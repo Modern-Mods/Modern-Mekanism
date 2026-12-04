@@ -1,0 +1,10 @@
+{
+  "type": "mekanism:crushing",
+  "input": {
+    "count": 1,
+    "tag": "c:cobblestones/normal"
+  },
+  "output": {
+    "id": "minecraft:gravel"
+  }
+}

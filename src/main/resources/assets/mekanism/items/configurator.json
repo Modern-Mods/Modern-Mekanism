@@ -1,0 +1,74 @@
+{
+  "model" : {
+    "entries" : [
+      {
+        "model" : {
+          "model" : "mekanism:item/configurator_empty",
+          "tints" : [
+            {
+              "index" : 0,
+              "type" : "mekanism:handler"
+            },
+            {
+              "index" : 1,
+              "type" : "mekanism:handler"
+            }
+          ],
+          "type" : "minecraft:model"
+        },
+        "threshold" : 1
+      },
+      {
+        "model" : {
+          "model" : "mekanism:item/configurator_rotate",
+          "tints" : [
+            {
+              "index" : 0,
+              "type" : "mekanism:handler"
+            },
+            {
+              "index" : 1,
+              "type" : "mekanism:handler"
+            }
+          ],
+          "type" : "minecraft:model"
+        },
+        "threshold" : 2
+      },
+      {
+        "model" : {
+          "model" : "mekanism:item/configurator_wrench",
+          "tints" : [
+            {
+              "index" : 0,
+              "type" : "mekanism:handler"
+            },
+            {
+              "index" : 1,
+              "type" : "mekanism:handler"
+            }
+          ],
+          "type" : "minecraft:model"
+        },
+        "threshold" : 3
+      }
+    ],
+    "fallback" : {
+      "model" : "mekanism:item/configurator",
+      "tints" : [
+        {
+          "index" : 0,
+          "type" : "mekanism:handler"
+        },
+        {
+          "index" : 1,
+          "type" : "mekanism:handler"
+        }
+      ],
+      "type" : "minecraft:model"
+    },
+    "key" : "mekanism:mode",
+    "property" : "mekanism:override",
+    "type" : "minecraft:range_dispatch"
+  }
+}

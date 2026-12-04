@@ -1,0 +1,10 @@
+{
+  "type": "mekanism:enriching",
+  "input": {
+    "count": 1,
+    "tag": "c:dirty_dusts/uranium"
+  },
+  "output": {
+    "id": "mekanism:dust_uranium"
+  }
+}

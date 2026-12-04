@@ -1,0 +1,10 @@
+{
+  "type": "mekanism:crushing",
+  "input": {
+    "count": 1,
+    "item": "minecraft:waxed_copper_bars"
+  },
+  "output": {
+    "id": "minecraft:copper_bars"
+  }
+}

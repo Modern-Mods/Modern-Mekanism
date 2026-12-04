@@ -1,0 +1,10 @@
+{
+  "type": "mekanism:crushing",
+  "input": {
+    "count": 1,
+    "tag": "c:gems/lapis"
+  },
+  "output": {
+    "id": "mekanism:dust_lapis_lazuli"
+  }
+}

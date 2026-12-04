@@ -1,0 +1,16 @@
+{
+  "model" : {
+    "model" : "mekanism:item/thermal_evaporation_block",
+    "tints" : [
+      {
+        "index" : 0,
+        "type" : "mekanism:handler"
+      },
+      {
+        "index" : 1,
+        "type" : "mekanism:handler"
+      }
+    ],
+    "type" : "minecraft:model"
+  }
+}

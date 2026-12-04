@@ -1,0 +1,40 @@
+{
+  "model" : {
+    "entries" : [
+      {
+        "model" : {
+          "model" : "mekanism:item/hdpe_broken_elytra",
+          "tints" : [
+            {
+              "index" : 0,
+              "type" : "mekanism:handler"
+            },
+            {
+              "index" : 1,
+              "type" : "mekanism:handler"
+            }
+          ],
+          "type" : "minecraft:model"
+        },
+        "threshold" : 1
+      }
+    ],
+    "fallback" : {
+      "model" : "mekanism:item/hdpe_elytra",
+      "tints" : [
+        {
+          "index" : 0,
+          "type" : "mekanism:handler"
+        },
+        {
+          "index" : 1,
+          "type" : "mekanism:handler"
+        }
+      ],
+      "type" : "minecraft:model"
+    },
+    "key" : "mekanism:broken",
+    "property" : "mekanism:override",
+    "type" : "minecraft:range_dispatch"
+  }
+}

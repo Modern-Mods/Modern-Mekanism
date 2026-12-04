@@ -1,0 +1,10 @@
+{
+  "type": "mekanism:crushing",
+  "input": {
+    "count": 1,
+    "item": "minecraft:cracked_deepslate_bricks"
+  },
+  "output": {
+    "id": "minecraft:deepslate_tiles"
+  }
+}

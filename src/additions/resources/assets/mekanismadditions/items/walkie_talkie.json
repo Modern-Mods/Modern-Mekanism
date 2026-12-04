@@ -1,0 +1,18 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "mekanismadditions:channel",
+    "fallback": {"type": "minecraft:model", "model": "mekanismadditions:item/walkie_talkie"},
+    "entries": [
+      {"threshold": 1, "model": {"type": "minecraft:model", "model": "mekanismadditions:item/walkie_talkie_ch1"}},
+      {"threshold": 2, "model": {"type": "minecraft:model", "model": "mekanismadditions:item/walkie_talkie_ch2"}},
+      {"threshold": 3, "model": {"type": "minecraft:model", "model": "mekanismadditions:item/walkie_talkie_ch3"}},
+      {"threshold": 4, "model": {"type": "minecraft:model", "model": "mekanismadditions:item/walkie_talkie_ch4"}},
+      {"threshold": 5, "model": {"type": "minecraft:model", "model": "mekanismadditions:item/walkie_talkie_ch5"}},
+      {"threshold": 6, "model": {"type": "minecraft:model", "model": "mekanismadditions:item/walkie_talkie_ch6"}},
+      {"threshold": 7, "model": {"type": "minecraft:model", "model": "mekanismadditions:item/walkie_talkie_ch7"}},
+      {"threshold": 8, "model": {"type": "minecraft:model", "model": "mekanismadditions:item/walkie_talkie_ch8"}},
+      {"threshold": 9, "model": {"type": "minecraft:model", "model": "mekanismadditions:item/walkie_talkie_ch9"}}
+    ]
+  }
+}

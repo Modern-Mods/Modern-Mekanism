@@ -1,0 +1,21 @@
+{
+  "type": "mekanism:painting",
+  "chemical_input": {
+    "amount": 32,
+    "chemical": "mekanism:white"
+  },
+  "item_input": {
+    "type": "neoforge:difference",
+    "base": {
+      "tag": "mekanism:colorable/terracotta"
+    },
+    "count": 1,
+    "subtracted": {
+      "item": "minecraft:white_terracotta"
+    }
+  },
+  "output": {
+    "id": "minecraft:white_terracotta"
+  },
+  "per_tick_usage": false
+}

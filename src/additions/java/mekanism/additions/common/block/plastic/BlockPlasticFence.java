@@ -1,0 +1,101 @@
+package mekanism.additions.common.block.plastic;
+
+import mekanism.common.registration.BlockIdContext;
+import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.LevelReader;
+import java.util.Optional;
+import mekanism.additions.common.block.IStateExtendedFluidLoggable;
+import mekanism.api.text.EnumColor;
+import mekanism.common.block.interfaces.IColoredBlock;
+import mekanism.common.block.states.BlockStateHelper;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
+import org.jetbrains.annotations.NotNull;
+
+public class BlockPlasticFence extends FenceBlock implements IColoredBlock, IStateExtendedFluidLoggable {
+
+    private final EnumColor color;
+
+    public BlockPlasticFence(EnumColor color) {
+        super(BlockStateHelper.applyLightLevelAdjustments(BlockIdContext.properties().mapColor(color.getMapColor()).strength(5, 6)));
+        this.color = color;
+        //Uses getDefaultState as starting state to take into account the stuff from super
+        registerDefaultState(BlockStateHelper.getDefaultState(defaultBlockState()));
+    }
+
+    @Override
+    public EnumColor getColor() {
+        return color;
+    }
+
+    @Override
+    protected void createBlockStateDefinition(@NotNull StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        BlockStateHelper.fillBlockStateContainer(this, builder);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(@NotNull BlockPlaceContext context) {
+        return BlockStateHelper.getStateForPlacement(super.getStateForPlacement(context), context);
+    }
+
+    @NotNull
+    @Override
+    protected FluidState getFluidState(@NotNull BlockState state) {
+        return getFluid(state);
+    }
+
+    @Override
+    public boolean placeLiquid(@NotNull LevelAccessor world, @NotNull BlockPos pos, @NotNull BlockState state, @NotNull FluidState fluidState) {
+        return IStateExtendedFluidLoggable.super.placeLiquid(world, pos, state, fluidState);
+    }
+
+    @Override
+    public boolean canPlaceLiquid(@Nullable LivingEntity player, @NotNull BlockGetter world, @NotNull BlockPos pos, @NotNull BlockState state, @NotNull Fluid fluid) {
+        return IStateExtendedFluidLoggable.super.canPlaceLiquid(player, world, pos, state, fluid);
+    }
+
+    @NotNull
+    @Override
+    protected BlockState updateShape(@NotNull BlockState state, @NotNull LevelReader world, @NotNull ScheduledTickAccess ticks, @NotNull BlockPos currentPos,
+          @NotNull Direction facing, @NotNull BlockPos facingPos, @NotNull BlockState facingState, @NotNull RandomSource random) {
+        updateFluids(state, world, ticks, currentPos);
+        return super.updateShape(state, world, ticks, currentPos, facing, facingPos, facingState, random);
+    }
+
+    @NotNull
+    @Override
+    public ItemStack pickupBlock(@Nullable LivingEntity player, @NotNull LevelAccessor world, @NotNull BlockPos pos, @NotNull BlockState state) {
+        //Manually declare which pickupBlock we want to be using
+        return IStateExtendedFluidLoggable.super.pickupBlock(player, world, pos, state);
+    }
+
+    @NotNull
+    @Override
+    public Optional<SoundEvent> getPickupSound() {
+        //Manually declare which getPickupSound we want to be using
+        return IStateExtendedFluidLoggable.super.getPickupSound();
+    }
+
+    @NotNull
+    @Override
+    public Optional<SoundEvent> getPickupSound(@NotNull BlockState state) {
+        //Manually declare which getPickupSound we want to be using
+        return IStateExtendedFluidLoggable.super.getPickupSound(state);
+    }
+}

@@ -1,0 +1,9 @@
+{
+  "model" : {
+    "base" : "mekanism:item/atomic_disassembler",
+    "model" : {
+      "type" : "mekanism:atomic_disassembler"
+    },
+    "type" : "minecraft:special"
+  }
+}

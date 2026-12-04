@@ -1,0 +1,21 @@
+{
+  "type": "mekanism:crushing",
+  "input": {
+    "type": "neoforge:compound",
+    "children": [
+      {
+        "item": "minecraft:vine"
+      },
+      {
+        "item": "minecraft:twisting_vines"
+      },
+      {
+        "item": "minecraft:weeping_vines"
+      }
+    ],
+    "count": 1
+  },
+  "output": {
+    "id": "mekanism:bio_fuel"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "model" : {
+    "models" : [
+      {
+        "model" : "mekanism:item/ultimate_fluid_tank_block",
+        "tints" : [
+          {
+            "index" : 0,
+            "type" : "mekanism:handler"
+          },
+          {
+            "index" : 1,
+            "type" : "mekanism:handler"
+          }
+        ],
+        "type" : "minecraft:model"
+      },
+      {
+        "base" : "mekanism:item/ultimate_fluid_tank",
+        "model" : {
+          "type" : "mekanism:fluid_tank"
+        },
+        "type" : "minecraft:special"
+      }
+    ],
+    "type" : "minecraft:composite"
+  }
+}

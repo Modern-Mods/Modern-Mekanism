@@ -1,0 +1,10 @@
+{
+  "type": "mekanism:crushing",
+  "input": {
+    "count": 1,
+    "item": "minecraft:mud_bricks"
+  },
+  "output": {
+    "id": "minecraft:packed_mud"
+  }
+}

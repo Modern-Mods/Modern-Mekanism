@@ -1,0 +1,10 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "mekanismadditions:item/blue_slick_plastic",
+    "tints": [
+      {"type": "mekanism:handler", "index": 0},
+      {"type": "mekanism:handler", "index": 1}
+    ]
+  }
+}

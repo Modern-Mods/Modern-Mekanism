@@ -1,0 +1,56 @@
+package mekanism.common.item.gear;
+
+import java.util.List;
+import java.util.function.Consumer;
+import mekanism.common.item.TooltipList;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.component.TooltipDisplay;
+
+import mekanism.api.chemical.Chemical;
+import mekanism.common.item.interfaces.IChemicalItem;
+import mekanism.common.registration.impl.CreativeTabDeferredRegister.ICustomCreativeTabContents;
+import mekanism.common.util.ChemicalUtil;
+import mekanism.common.util.StorageUtils;
+import net.minecraft.core.Holder;
+import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.TooltipFlag;
+import org.jetbrains.annotations.NotNull;
+
+public abstract class ItemChemicalArmor extends ItemSpecialArmor implements IChemicalItem, ICustomCreativeTabContents {
+
+    protected ItemChemicalArmor(ArmorMaterial material, ArmorType armorType, Properties properties) {
+        super(material, armorType, properties.rarity(Rarity.RARE).setNoCombineRepair().stacksTo(1));
+    }
+
+    protected abstract Holder<Chemical> getChemicalType();
+
+    @Override
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull Item.TooltipContext context, @NotNull TooltipDisplay display, @NotNull Consumer<Component> tooltipAdder, @NotNull TooltipFlag flag) {
+        List<Component> tooltip = TooltipList.of(tooltipAdder);
+        StorageUtils.addStoredChemical(stack, tooltip);
+    }
+
+    @Override
+    public boolean isBarVisible(@NotNull ItemStack stack) {
+        return true;
+    }
+
+    @Override
+    public int getBarWidth(@NotNull ItemStack stack) {
+        return StorageUtils.getBarWidth(stack);
+    }
+
+    @Override
+    public int getBarColor(@NotNull ItemStack stack) {
+        return ChemicalUtil.getRGBDurabilityForDisplay(stack);
+    }
+
+    @Override
+    public void addItems(Holder<Item> item, Consumer<ItemStack> tabOutput) {
+        tabOutput.accept(ChemicalUtil.getFilledVariant(item, getChemicalType()));
+    }
+}

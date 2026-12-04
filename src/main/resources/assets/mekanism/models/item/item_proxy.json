@@ -1,0 +1,6 @@
+{
+  "textures": {
+    "particle": "mekanism:block/steel_casing"
+  },
+    "parent": "minecraft:item/generated"
+}

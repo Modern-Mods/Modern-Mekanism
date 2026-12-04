@@ -1,0 +1,16 @@
+{
+  "model" : {
+    "model" : "mekanism:item/antiprotonic_nucleosynthesizer",
+    "tints" : [
+      {
+        "index" : 0,
+        "type" : "mekanism:handler"
+      },
+      {
+        "index" : 1,
+        "type" : "mekanism:handler"
+      }
+    ],
+    "type" : "minecraft:model"
+  }
+}

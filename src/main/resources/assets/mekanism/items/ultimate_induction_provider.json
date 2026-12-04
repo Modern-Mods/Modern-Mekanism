@@ -1,0 +1,16 @@
+{
+  "model" : {
+    "model" : "mekanism:item/ultimate_induction_provider",
+    "tints" : [
+      {
+        "index" : 0,
+        "type" : "mekanism:handler"
+      },
+      {
+        "index" : 1,
+        "type" : "mekanism:handler"
+      }
+    ],
+    "type" : "minecraft:model"
+  }
+}

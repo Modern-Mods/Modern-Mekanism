@@ -1,0 +1,52 @@
+package mekanism.common.item.predicate;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import java.util.Set;
+import mekanism.api.SerializationConstants;
+import mekanism.api.gear.IModule;
+import mekanism.api.gear.IModuleContainer;
+import mekanism.api.gear.IModuleHelper;
+import mekanism.api.gear.ModuleData;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.predicates.DataComponentPredicate;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.NotNull;
+
+public class MaxedModuleContainerItemPredicate implements DataComponentPredicate {
+
+    public static final Codec<MaxedModuleContainerItemPredicate> CODEC = BuiltInRegistries.ITEM.holderByNameCodec().comapFlatMap(item -> {
+        if (IModuleHelper.INSTANCE.isModuleContainer(item)) {
+            return DataResult.success(new MaxedModuleContainerItemPredicate(item));
+        }
+        return DataResult.error(() -> "Specified item is not a module container item.");
+    }, pred -> pred.item).fieldOf(SerializationConstants.ITEM).codec();
+    public static final DataComponentPredicate.Type<MaxedModuleContainerItemPredicate> TYPE = new DataComponentPredicate.ConcreteType<>(CODEC);
+
+    private final Set<ModuleData<?>> supportedModules;
+    private final Holder<Item> item;
+
+    public MaxedModuleContainerItemPredicate(Holder<Item> item) {
+        this.item = item;
+        this.supportedModules = IModuleHelper.INSTANCE.getSupported(this.item);
+    }
+
+    @Override
+    public boolean matches(@NotNull DataComponentGetter components) {
+        if (components instanceof ItemStack stack && stack.is(item)) {
+            IModuleContainer container = IModuleHelper.INSTANCE.getModuleContainer(stack);
+            if (container != null && container.moduleTypes().containsAll(supportedModules)) {
+                for (IModule<?> module : container.modules()) {
+                    if (module.getInstalledCount() != module.getUntypedData().getMaxStackSize()) {
+                        return false;
+                    }
+                }
+                return true;
+            }
+        }
+        return false;
+    }
+}

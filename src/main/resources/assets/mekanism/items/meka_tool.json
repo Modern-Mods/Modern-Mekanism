@@ -1,0 +1,42 @@
+{
+  "model" : {
+    "cases" : [
+      {
+        "model" : {
+          "model" : "mekanism:item/meka_tool_left",
+          "tints" : [
+            {
+              "index" : 0,
+              "type" : "mekanism:handler"
+            },
+            {
+              "index" : 1,
+              "type" : "mekanism:handler"
+            }
+          ],
+          "type" : "minecraft:model"
+        },
+        "when" : [
+          "firstperson_lefthand",
+          "thirdperson_lefthand"
+        ]
+      }
+    ],
+    "fallback" : {
+      "model" : "mekanism:item/meka_tool",
+      "tints" : [
+        {
+          "index" : 0,
+          "type" : "mekanism:handler"
+        },
+        {
+          "index" : 1,
+          "type" : "mekanism:handler"
+        }
+      ],
+      "type" : "minecraft:model"
+    },
+    "property" : "minecraft:display_context",
+    "type" : "minecraft:select"
+  }
+}

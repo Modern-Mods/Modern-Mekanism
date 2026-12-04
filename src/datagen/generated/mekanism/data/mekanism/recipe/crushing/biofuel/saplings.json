@@ -1,0 +1,10 @@
+{
+  "type": "mekanism:crushing",
+  "input": {
+    "count": 1,
+    "tag": "minecraft:saplings"
+  },
+  "output": {
+    "id": "mekanism:bio_fuel"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "type": "mekanism:crushing",
+  "input": {
+    "count": 1,
+    "tag": "c:gems/fluorite"
+  },
+  "output": {
+    "id": "mekanism:dust_fluorite"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "type": "mekanism:crushing",
+  "input": {
+    "count": 1,
+    "item": "minecraft:stone_bricks"
+  },
+  "output": {
+    "id": "minecraft:cracked_stone_bricks"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "type": "mekanism:crushing",
+  "input": {
+    "count": 1,
+    "item": "minecraft:polished_diorite_stairs"
+  },
+  "output": {
+    "id": "minecraft:diorite_stairs"
+  }
+}

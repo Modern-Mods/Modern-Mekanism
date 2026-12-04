@@ -1,0 +1,10 @@
+{
+  "type": "mekanism:enriching",
+  "input": {
+    "count": 1,
+    "item": "minecraft:cobbled_deepslate_wall"
+  },
+  "output": {
+    "id": "minecraft:polished_deepslate_wall"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "model" : {
+    "entries" : [
+      {
+        "model" : {
+          "model" : "mekanism:item/configuration_card_encoded",
+          "tints" : [
+            {
+              "index" : 0,
+              "type" : "mekanism:handler"
+            },
+            {
+              "index" : 1,
+              "type" : "mekanism:handler"
+            }
+          ],
+          "type" : "minecraft:model"
+        },
+        "threshold" : 1
+      }
+    ],
+    "fallback" : {
+      "model" : "mekanism:item/configuration_card",
+      "tints" : [
+        {
+          "index" : 0,
+          "type" : "mekanism:handler"
+        },
+        {
+          "index" : 1,
+          "type" : "mekanism:handler"
+        }
+      ],
+      "type" : "minecraft:model"
+    },
+    "key" : "mekanism:encoded",
+    "property" : "mekanism:override",
+    "type" : "minecraft:range_dispatch"
+  }
+}

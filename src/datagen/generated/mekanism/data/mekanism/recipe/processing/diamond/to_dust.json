@@ -1,0 +1,10 @@
+{
+  "type": "mekanism:crushing",
+  "input": {
+    "count": 1,
+    "tag": "c:gems/diamond"
+  },
+  "output": {
+    "id": "mekanism:dust_diamond"
+  }
+}

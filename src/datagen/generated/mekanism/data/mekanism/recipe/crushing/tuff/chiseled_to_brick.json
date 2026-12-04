@@ -1,0 +1,10 @@
+{
+  "type": "mekanism:crushing",
+  "input": {
+    "count": 1,
+    "item": "minecraft:chiseled_tuff"
+  },
+  "output": {
+    "id": "minecraft:tuff_bricks"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "mekanismadditions:item/black_plastic_glow_slab",
+    "tints": [
+      {"type": "mekanism:handler", "index": 0},
+      {"type": "mekanism:handler", "index": 1}
+    ]
+  }
+}

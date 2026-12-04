@@ -1,0 +1,10 @@
+{
+  "type": "mekanism:crushing",
+  "input": {
+    "count": 1,
+    "item": "minecraft:chiseled_nether_bricks"
+  },
+  "output": {
+    "id": "minecraft:nether_bricks"
+  }
+}

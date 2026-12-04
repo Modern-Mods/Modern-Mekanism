@@ -1,0 +1,16 @@
+{
+  "model" : {
+    "model" : "mekanism:item/module_vein_mining_unit",
+    "tints" : [
+      {
+        "index" : 0,
+        "type" : "mekanism:handler"
+      },
+      {
+        "index" : 1,
+        "type" : "mekanism:handler"
+      }
+    ],
+    "type" : "minecraft:model"
+  }
+}

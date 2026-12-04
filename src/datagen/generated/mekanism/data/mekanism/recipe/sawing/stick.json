@@ -1,0 +1,10 @@
+{
+  "type": "mekanism:sawing",
+  "input": {
+    "count": 1,
+    "tag": "c:rods/wooden"
+  },
+  "main_output": {
+    "id": "mekanism:sawdust"
+  }
+}

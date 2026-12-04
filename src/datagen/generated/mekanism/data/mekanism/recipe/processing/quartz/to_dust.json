@@ -1,0 +1,10 @@
+{
+  "type": "mekanism:crushing",
+  "input": {
+    "count": 1,
+    "tag": "c:gems/quartz"
+  },
+  "output": {
+    "id": "mekanism:dust_quartz"
+  }
+}

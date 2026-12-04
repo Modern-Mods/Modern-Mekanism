@@ -1,0 +1,10 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "mekanismadditions:item/lime_plastic_fence_gate",
+    "tints": [
+      {"type": "mekanism:handler", "index": 0},
+      {"type": "mekanism:handler", "index": 1}
+    ]
+  }
+}
