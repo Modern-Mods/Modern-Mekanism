@@ -73,16 +73,16 @@ jobs:
 
       # Publishes every module jar to its own CurseForge project only when the pushed commit message contains
       # [curseforge], optionally with a release type: [curseforge], [curseforge beta] or [curseforge alpha].
-      # Needs the CURSEFORGE_TOKEN secret and one variable per project: CURSEFORGE_PROJECT_ID_MEKANISM,
+      # Needs the CURSEFORGE_TOKEN secret and one variable (or secret) per project: CURSEFORGE_PROJECT_ID_MEKANISM,
       # CURSEFORGE_PROJECT_ID_ADDITIONS, CURSEFORGE_PROJECT_ID_GENERATORS and CURSEFORGE_PROJECT_ID_TOOLS.
       - name: Publish to CurseForge
         if: ${{ contains(github.event.head_commit.message, '[curseforge') }}
         env:
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
-          ID_MEKANISM: ${{ vars.CURSEFORGE_PROJECT_ID_MEKANISM }}
-          ID_ADDITIONS: ${{ vars.CURSEFORGE_PROJECT_ID_ADDITIONS }}
-          ID_GENERATORS: ${{ vars.CURSEFORGE_PROJECT_ID_GENERATORS }}
-          ID_TOOLS: ${{ vars.CURSEFORGE_PROJECT_ID_TOOLS }}
+          ID_MEKANISM: ${{ vars.CURSEFORGE_PROJECT_ID_MEKANISM || secrets.CURSEFORGE_PROJECT_ID_MEKANISM }}
+          ID_ADDITIONS: ${{ vars.CURSEFORGE_PROJECT_ID_ADDITIONS || secrets.CURSEFORGE_PROJECT_ID_ADDITIONS }}
+          ID_GENERATORS: ${{ vars.CURSEFORGE_PROJECT_ID_GENERATORS || secrets.CURSEFORGE_PROJECT_ID_GENERATORS }}
+          ID_TOOLS: ${{ vars.CURSEFORGE_PROJECT_ID_TOOLS || secrets.CURSEFORGE_PROJECT_ID_TOOLS }}
           COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
           MOD_VERSION: ${{ steps.gradle_props.outputs.mod_version }}
         run: |
