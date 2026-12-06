@@ -653,7 +653,7 @@
   "config.jade.plugin_mekanism.fluid": "Płyn",
   "config.jade.plugin_mekanism.remove_builtin": "Usuń nadpisane wbudowane rendery",
   "config.jade.plugin_mekanism.tooltip_renderer": "Renderer nagłówków Jade",
-  "configuration.mekanism..gear.meka_suit.toughness": "Wytrzymałość",
+  "configuration.mekanism.gear.meka_suit.toughness": "Wytrzymałość",
   "configuration.mekanism.client.accessibility": "Opcje dostępności",
   "configuration.mekanism.client.accessibility.button": "Edytuj opcje dostępności",
   "configuration.mekanism.client.accessibility.energy.color": "Kolor energii",

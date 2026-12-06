@@ -5,7 +5,6 @@ import java.util.function.BiFunction;
 import mekanism.api.energy.IStrictEnergyHandler;
 import mekanism.common.capabilities.Capabilities;
 import mekanism.common.integration.energy.forgeenergy.ForgeEnergyCompat;
-import mekanism.common.integration.energy.grandpower.GPEnergyCompat;
 import mekanism.common.registration.impl.TileEntityTypeDeferredRegister.BlockEntityTypeBuilder;
 import mekanism.common.tile.base.CapabilityTileEntity;
 import net.minecraft.core.BlockPos;
@@ -31,8 +30,7 @@ public class EnergyCompatUtils {
     private static final List<IEnergyCompat> energyCompats = List.of(
           //We always have our own energy capability as the first one we check
           new StrictEnergyCompat(),
-          //Note: We check the Grand Power capability above Forge's so that we allow it to use the higher throughput amount supported by Grand Power
-          new GPEnergyCompat(),
+          //TODO(port26): Re-add GPEnergyCompat (above Forge's) once Grand Power has a 26.1.2 version
           //TODO(port26): Re-add FNEnergyCompat (above Forge's) once Flux Networks has a version
           new ForgeEnergyCompat()
     );

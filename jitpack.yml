@@ -1,4 +1,7 @@
+# BUILDS THE JARS JITPACK SERVES TO THE MODS THAT COMPILE AGAINST MODERN MEKANISM
 jdk:
   - openjdk25
+# A TAG <modversion>-<loader>-<mcversion> (EXAMPLE 10.8.1-neoforge-26.1.2) IS SERVED AS
+# com.github.Modern-Mods:Modern-Mekanism:<tag>, WITH THE MODULES AS CLASSIFIERS (generators, additions, tools, api, all)
 install:
   - ./gradlew publishToMavenLocal -x test

@@ -1,5 +1,6 @@
 package mekanism.client.model.energycube;
 
+import mekanism.client.model.ModelProbe;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -44,8 +45,7 @@ public class EnergyCubeBakedModel extends DelegateBlockStateModel {
      * @return The wrapped model if the given model was baked using the energy cube geometry, otherwise the original model.
      */
     public static BlockStateModel wrap(BlockStateModel model) {
-        List<BlockStateModelPart> parts = new ArrayList<>();
-        model.collectParts(RandomSource.create(42), parts);
+        List<BlockStateModelPart> parts = ModelProbe.collect(model);
         for (BlockStateModelPart part : parts) {
             List<BakedQuad> quads = allQuads(part);
             if (!quads.isEmpty()) {

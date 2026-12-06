@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import mekanism.api.annotations.NothingNullByDefault;
+import mekanism.client.model.ModelProbe;
 import mekanism.client.model.QuadListPart;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
@@ -39,8 +40,7 @@ public class DataBasedBakedModel extends DelegateBlockStateModel {
      * @return The wrapped model if the given model was baked using the data based geometry, otherwise the original model.
      */
     public static BlockStateModel wrap(BlockStateModel model) {
-        List<BlockStateModelPart> parts = new ArrayList<>();
-        model.collectParts(RandomSource.create(42), parts);
+        List<BlockStateModelPart> parts = ModelProbe.collect(model);
         for (BlockStateModelPart part : parts) {
             Map<ModelProperty<Void>, QuadCollection> data = find(part);
             if (data != null) {

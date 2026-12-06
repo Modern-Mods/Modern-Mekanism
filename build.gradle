@@ -11,6 +11,7 @@ import net.darkhax.curseforgegradle.TaskPublishCurseForge
 import net.darkhax.curseforgegradle.UploadArtifact
 import org.gradle.buildconfiguration.tasks.UpdateDaemonJvm
 
+
 import java.util.function.Consumer
 
 plugins {
@@ -34,11 +35,13 @@ tasks.named('updateDaemonJvm', UpdateDaemonJvm) {
     languageVersion = JavaLanguageVersion.of("${java_version}")
 }
 
-group = 'velrondevs.mekanismmodern'
-//The jar (and the JitPack artifact) is versioned just with the mod version
-def basicVersion = "${mod_version}"
-version = basicVersion
-project.base.archivesName = 'Mekanism'
+version = minecraft_version + "-" + mod_version + "-" + tag_lanzador
+group = mod_group_id
+
+base {
+    archivesName = mod_named
+}
+
 java {
     toolchain {
         languageVersion.set(JavaLanguageVersion.of("${java_version}"))
@@ -66,6 +69,7 @@ sourceSets {
                 'mekanism/common/integration/computer/opencomputers/**',//OpenComputers
                 'mekanism/common/integration/computer/opencomputers2/**',//OpenComputers 2
                 'mekanism/common/integration/energy/fluxnetworks/**',//Flux Networks
+                'mekanism/common/integration/energy/grandpower/**',//Grand Power
                 'mekanism/common/integration/gender/**',//Female Gender Mod
                 'mekanism/client/recipe_viewer/emi/**'//EMI
         )
@@ -518,7 +522,7 @@ dependencies {
     // equivox (reemplaza a projecte)
     compileOnly("curse.maven:equivox-1597601:${projecte_api_id}")
     // grand power
-    compileOnly("dev.technici4n:GrandPower:${grand_power_version}")
+    // compileOnly("dev.technici4n:GrandPower:${grand_power_version}")
     // curios api
     compileOnly("top.theillusivec4.curios:curios-neoforge:${curios_version}:api")
     // framedblocks
@@ -666,7 +670,8 @@ publishing {
         publicationContainer.register('maven', MavenPublication) { MavenPublication publication ->
             publication.from((SoftwareComponent) components.java)
             publication.groupId = project.group
-            publication.version = project.version
+            //Same shape as the JitPack tag: <modversion>-<loader>-<mcversion>
+            publication.version = "${mod_version}-${tag_lanzador.toLowerCase()}-${minecraft_version}"
             publication.artifactId = System.getenv('MAVEN_ARTIFACT') ?: project.base.archivesName.get()
             publication.artifacts = [apiJar, jar, generatorsJar, additionsJar, toolsJar, allJar, sourcesJar]
             publication.pom {
@@ -748,7 +753,7 @@ if (System.getenv('CURSEFORGE_KEY') != null || project.hasProperty('curseforgeKe
                     'biomes-o-plenty', 'oh-the-biomes-weve-gone',
                     //Misc
                     'applied-energistics-2', 'ctm', 'curios-continuation', 'dark-mode-everywhere', 'farmers-delight', 'female-gender-neoforge', 'flux-networks',
-                    'framedblocks', 'grandpower', 'json-things', 'perviaminvenire', 'projecte', 'recipe-stages'
+                    'framedblocks', 'json-things', 'perviaminvenire', 'projecte', 'recipe-stages'
             )
         }
 
@@ -810,7 +815,7 @@ if (System.getenv('MODRINTH_TOKEN') != null || project.hasProperty('modrinthToke
         //Use the full "basic" version number rather than just mod version number so that if multiple releases end up happening due to bugs
         // then we don't run into conflicts in uploading
         //Note: The versionName is set to the versionNumber automatically
-        versionNumber = "${basicVersion}"
+        versionNumber = "${project.version}"
         versionType = "${release_type}"
         gameVersions.add("${minecraft_version}")
         environment = 'client_and_server'

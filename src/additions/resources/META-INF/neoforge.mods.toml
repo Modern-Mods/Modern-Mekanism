@@ -6,9 +6,9 @@ license="MIT"
 [[mods]]
     modId="mekanismadditions"
     version="${file.jarVersion}"
-    displayName="Mekanism: Additions"
+    displayName="Modern Mekanism: Additions"
     displayURL="https://aidancbrady.com/mekanism/"
-    authors="Aidancbrady, Thommy101, Thiakil, pupnewfster, dizzyd"
+    authors="Aidancbrady, Thommy101, Thiakil, pupnewfster, dizzyd, UnnamedUser12"
     credits="unpairedbracket, CyanideX, Ridanisaurus and many others"
     logoFile="logo.png"
     description='''Additions module for Mekanism, contains miscellaneous things that do not thematically fit in the other modules.'''

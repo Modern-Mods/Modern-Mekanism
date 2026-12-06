@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import mekanism.api.annotations.NothingNullByDefault;
+import mekanism.client.model.ModelProbe;
 import mekanism.client.model.BaseModelCache;
 import mekanism.client.model.QuadListPart;
 import mekanism.client.model.data.TransmitterModelData;
@@ -51,8 +52,7 @@ public class TransmitterBakedModel extends DelegateBlockStateModel {
      * @return The wrapped model if the given model was baked using the transmitter geometry, otherwise the original model.
      */
     public static BlockStateModel wrap(BlockStateModel model) {
-        List<BlockStateModelPart> parts = new ArrayList<>();
-        model.collectParts(RandomSource.create(42), parts);
+        List<BlockStateModelPart> parts = ModelProbe.collect(model);
         for (BlockStateModelPart part : parts) {
             List<BakedQuad> quads = part.getQuads(null);
             if (!quads.isEmpty()) {
