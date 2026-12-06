@@ -1,0 +1,132 @@
+name: Build and Release
+
+on:
+  push:
+    branches:
+      - "main"
+    paths:
+      - "src/**/*.java"
+      - "gradle.properties"
+      - ".github/workflows/build-release-curseforge.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          java-version: "25"
+          distribution: "temurin"
+
+      - name: Read Version
+        id: gradle_props
+        run: |
+          VERSION=$(grep '^mod_version=' gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
+          echo "mod_version=$VERSION" >> $GITHUB_OUTPUT
+          MC=$(grep '^minecraft_version=' gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
+          echo "mc_version=$MC" >> $GITHUB_OUTPUT
+          echo "release_version=${MC}-${VERSION}" >> $GITHUB_OUTPUT
+          echo "jitpack_tag=${VERSION}-neoforge-${MC}" >> $GITHUB_OUTPUT
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      - name: Build
+        run: ./gradlew build -x test
+
+      # <mcversion>-<modversion> is the release tag; <modversion>-neoforge-<mcversion> is the tag JitPack serves
+      - name: Create Tags
+        run: |
+          for TAG in "${{ steps.gradle_props.outputs.release_version }}" "${{ steps.gradle_props.outputs.jitpack_tag }}"; do
+            if git rev-parse -q --verify "refs/tags/$TAG" > /dev/null; then continue; fi
+            git tag "$TAG"
+            git push origin "$TAG"
+          done
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.gradle_props.outputs.release_version }}
+          name: Modern Mekanism ${{ steps.gradle_props.outputs.release_version }}
+          generate_release_notes: true
+          files: |
+            build/libs/Mekanism-${{ steps.gradle_props.outputs.mc_version }}-${{ steps.gradle_props.outputs.mod_version }}-NeoForge.jar
+            build/libs/MekanismAdditions-${{ steps.gradle_props.outputs.mc_version }}-${{ steps.gradle_props.outputs.mod_version }}-NeoForge.jar
+            build/libs/MekanismGenerators-${{ steps.gradle_props.outputs.mc_version }}-${{ steps.gradle_props.outputs.mod_version }}-NeoForge.jar
+            build/libs/MekanismTools-${{ steps.gradle_props.outputs.mc_version }}-${{ steps.gradle_props.outputs.mod_version }}-NeoForge.jar
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Publishes every module jar to its own CurseForge project only when the pushed commit message contains
+      # [curseforge], optionally with a release type: [curseforge], [curseforge beta] or [curseforge alpha].
+      # Needs the CURSEFORGE_TOKEN secret and one variable per project: CURSEFORGE_PROJECT_ID_MEKANISM,
+      # CURSEFORGE_PROJECT_ID_ADDITIONS, CURSEFORGE_PROJECT_ID_GENERATORS and CURSEFORGE_PROJECT_ID_TOOLS.
+      - name: Publish to CurseForge
+        if: ${{ contains(github.event.head_commit.message, '[curseforge') }}
+        env:
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          ID_MEKANISM: ${{ vars.CURSEFORGE_PROJECT_ID_MEKANISM }}
+          ID_ADDITIONS: ${{ vars.CURSEFORGE_PROJECT_ID_ADDITIONS }}
+          ID_GENERATORS: ${{ vars.CURSEFORGE_PROJECT_ID_GENERATORS }}
+          ID_TOOLS: ${{ vars.CURSEFORGE_PROJECT_ID_TOOLS }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+          MOD_VERSION: ${{ steps.gradle_props.outputs.mod_version }}
+        run: |
+          set -euo pipefail
+          : "${CURSEFORGE_TOKEN:?Add the CURSEFORGE_TOKEN secret to the repository}"
+          MC=$(grep '^minecraft_version=' gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
+          LOADER_NAME=NeoForge
+          RELEASE_TYPE=release
+          if [[ "$COMMIT_MESSAGE" =~ \[curseforge\ (alpha|beta|release)\] ]]; then RELEASE_TYPE="${BASH_REMATCH[1]}"; fi
+          # The changelog section of this mod version, or a plain line when it has none
+          CHANGELOG=$(awk -v v="$MOD_VERSION" 'index($0, "## 🚀 [") == 1 || index($0, "🚀 [") == 1 { if (found) exit; if (index($0, "## 🚀 [" v "-") == 1) found=1 } found' CHANGELOG.md)
+          [ -n "$CHANGELOG" ] || CHANGELOG="Modern Mekanism $MOD_VERSION for Minecraft $MC."
+          # A version that is already on CurseForge (marked with a ref once it was uploaded) is not uploaded again
+          marker="refs/curseforge/$MC-$MOD_VERSION"
+          if git ls-remote --exit-code origin "$marker" > /dev/null; then
+            echo "$LOADER_NAME $MC $MOD_VERSION is already on CurseForge ($marker), not uploading it again"
+            exit 0
+          fi
+
+          upload() { # <jar prefix> <project id> <description of required deps as slug list>
+            local prefix="$1" id="$2"; shift 2
+            : "${id:?Add the CURSEFORGE_PROJECT_ID_* variable of $prefix to the repository}"
+            local jar="build/libs/$prefix-$MC-$MOD_VERSION-$LOADER_NAME.jar"
+            [ -f "$jar" ] || { echo "No jar $jar found"; exit 1; }
+            local deps='[]'
+            for slug in "$@"; do deps=$(jq -c --arg s "$slug" '. + [{slug: $s, type: "requiredDependency"}]' <<< "$deps"); done
+            local metadata
+            metadata=$(jq -nc \
+              --arg changelog "$CHANGELOG" --arg type "$RELEASE_TYPE" \
+              --arg name "$(basename "$jar" .jar)" --arg mc "$MC" --arg loader "$LOADER_NAME" \
+              --argjson deps "$deps" \
+              '{changelog: $changelog, changelogType: "markdown", releaseType: $type, displayName: $name,
+                gameVersionNames: [$mc, $loader, "Client", "Server"],
+                relations: {projects: $deps}}')
+            echo "Uploading $jar to CurseForge project $id as a $RELEASE_TYPE for $LOADER_NAME $MC"
+            curl -sS --fail-with-body -X POST \
+              "https://minecraft.curseforge.com/api/projects/$id/upload-file" \
+              -H "X-Api-Token: $CURSEFORGE_TOKEN" \
+              --form-string "metadata=$metadata" -F "file=@$jar"
+            echo
+          }
+
+          upload Mekanism "$ID_MEKANISM"
+          upload MekanismAdditions "$ID_ADDITIONS" modern-mekanism
+          upload MekanismGenerators "$ID_GENERATORS" modern-mekanism
+          upload MekanismTools "$ID_TOOLS" modern-mekanism
+          git push origin "HEAD:$marker"
