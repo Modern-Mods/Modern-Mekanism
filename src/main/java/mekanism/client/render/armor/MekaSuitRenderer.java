@@ -72,7 +72,8 @@ import org.jetbrains.annotations.ApiStatus.Internal;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class MekaSuitArmor implements ICustomArmor, ISpecialGear {
+//Not named MekaSuitArmor on purpose: Iris has a mixin into that name whose target does not exist in 26.1, which crashes the game
+public class MekaSuitRenderer implements ICustomArmor, ISpecialGear {
 
     private static final String LED_TAG = "led";
     private static final String INACTIVE_TAG = "inactive_";
@@ -81,10 +82,10 @@ public class MekaSuitArmor implements ICustomArmor, ISpecialGear {
     private static final String SHARED_TAG = "shared_";
     private static final String GLASS_TAG = "glass";
 
-    public static final MekaSuitArmor HELMET = new MekaSuitArmor(EquipmentSlot.HEAD, EquipmentSlot.CHEST);
-    public static final MekaSuitArmor BODYARMOR = new MekaSuitArmor(EquipmentSlot.CHEST, EquipmentSlot.HEAD);
-    public static final MekaSuitArmor PANTS = new MekaSuitArmor(EquipmentSlot.LEGS, EquipmentSlot.FEET);
-    public static final MekaSuitArmor BOOTS = new MekaSuitArmor(EquipmentSlot.FEET, EquipmentSlot.LEGS);
+    public static final MekaSuitRenderer HELMET = new MekaSuitRenderer(EquipmentSlot.HEAD, EquipmentSlot.CHEST);
+    public static final MekaSuitRenderer BODYARMOR = new MekaSuitRenderer(EquipmentSlot.CHEST, EquipmentSlot.HEAD);
+    public static final MekaSuitRenderer PANTS = new MekaSuitRenderer(EquipmentSlot.LEGS, EquipmentSlot.FEET);
+    public static final MekaSuitRenderer BOOTS = new MekaSuitRenderer(EquipmentSlot.FEET, EquipmentSlot.LEGS);
 
     private static final Table<EquipmentSlot, Holder<ModuleData<?>>, ModuleModelSpec> moduleModelSpec = HashBasedTable.create();
 
@@ -105,7 +106,7 @@ public class MekaSuitArmor implements ICustomArmor, ISpecialGear {
     private final EquipmentSlot type;
     private final EquipmentSlot adjacentType;
 
-    private MekaSuitArmor(EquipmentSlot type, EquipmentSlot adjacentType) {
+    private MekaSuitRenderer(EquipmentSlot type, EquipmentSlot adjacentType) {
         this.type = type;
         this.adjacentType = adjacentType;
         MekanismModelCache.INSTANCE.reloadCallback(cache::invalidateAll);
@@ -519,7 +520,7 @@ public class MekaSuitArmor implements ICustomArmor, ISpecialGear {
         }
 
         public String processOverrideName(String part) {
-            return MekaSuitArmor.processOverrideName(part, name);
+            return MekaSuitRenderer.processOverrideName(part, name);
         }
     }
 

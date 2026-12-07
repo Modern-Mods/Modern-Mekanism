@@ -115,6 +115,15 @@ public abstract class TileEntityUpdateable extends BlockEntity implements ITileW
         setChanged(false);
     }
 
+    /**
+     * Variant of {@link #markForSave()} for use while a chunk is being serialized.
+     */
+    public final void markForSaveWhileSaving() {
+        if (level != null) {
+            WorldUtils.markChunkUnsavedSilently(level, worldPosition);
+        }
+    }
+
     protected void setChanged(boolean updateComparator) {
         //Copy of the base impl of markDirty in TileEntity, except only updates comparator state when something changed
         // and if our block supports having a comparator signal, instead of always doing it

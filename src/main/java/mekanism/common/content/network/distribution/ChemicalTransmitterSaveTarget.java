@@ -68,7 +68,7 @@ public class ChemicalTransmitterSaveTarget extends Target<ChemicalTransmitterSav
             }
             if (shouldSave) {
                 transmitter.saveShare = currentStored.copy();
-                transmitter.getTransmitterTile().markForSave();
+                transmitter.getTransmitterTile().markForSaveWhileSaving();
             }
         }
     }

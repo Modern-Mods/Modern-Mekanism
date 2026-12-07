@@ -16,11 +16,12 @@ import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 
-public class RenderFlame extends EntityRenderer<EntityFlame, RenderFlame.FlameRenderState> {
+//Not named RenderFlame on purpose: Iris has a mixin into that name whose target does not exist in 26.1, which crashes the game
+public class FlameEntityRenderer extends EntityRenderer<EntityFlame, FlameEntityRenderer.FlameRenderState> {
 
     private static final Identifier TEXTURE = MekanismUtils.getResource(ResourceType.RENDER, "flame.png");
 
-    public RenderFlame(EntityRendererProvider.Context context) {
+    public FlameEntityRenderer(EntityRendererProvider.Context context) {
         super(context);
     }
 

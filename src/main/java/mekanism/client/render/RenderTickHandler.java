@@ -18,7 +18,7 @@ import mekanism.client.gui.GuiRadialSelector;
 import mekanism.client.render.MekanismRenderer.Model3D;
 import mekanism.client.render.RenderResizableCuboid.FaceDisplay;
 import mekanism.client.render.armor.ISpecialGear;
-import mekanism.client.render.armor.MekaSuitArmor;
+import mekanism.client.render.armor.MekaSuitRenderer;
 import mekanism.client.render.hud.RadiationOverlay;
 import mekanism.client.render.lib.Outlines;
 import mekanism.client.render.lib.Outlines.Line;
@@ -225,7 +225,7 @@ public class RenderTickHandler {
         AbstractClientPlayer player = event.getPlayer();
         ItemStack chestStack = player.getItemBySlot(EquipmentSlot.CHEST);
         if (chestStack.getItem() instanceof ItemMekaSuitArmor armorItem) {
-            MekaSuitArmor armor = (MekaSuitArmor) ((ISpecialGear) IClientItemExtensions.of(armorItem)).gearModel();
+            MekaSuitRenderer armor = (MekaSuitRenderer) ((ISpecialGear) IClientItemExtensions.of(armorItem)).gearModel();
             //TODO(port26): PlayerModel is no longer generic and the pose is driven by the player render state, the model of the player's renderer is used as is
             AvatarRenderer<AbstractClientPlayer> renderer = (AvatarRenderer<AbstractClientPlayer>) Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player);
             PlayerModel model = renderer.getModel();

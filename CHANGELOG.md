@@ -1,5 +1,20 @@
 # ⚡ Mekanism — Changelog
 
+## 🚀 [10.8.3-26.1.2] 07/12/2026 20:05
+
+### Additions
+-
+
+### Fixes
+- Fixed a crash on startup when Iris is installed.
+- Fixed a server crash that could happen while saving a world containing Universal Cables, Mechanical Pipes or Pressurized Tubes.
+
+### Changes
+-
+
+### Lineas de codigo cambiadas
++48 −25
+
 ## 🚀 [10.8.2-26.1.2] 07/12/2026 14:51
 
 ### Additions

@@ -25,7 +25,7 @@ public class EnergyTransmitterSaveTarget extends EnergySaveTarget<CableSaveHandl
         protected void save(long currentStored) {
             if (currentStored != 0L || transmitter.lastWrite != 0L) {
                 transmitter.lastWrite = currentStored;
-                transmitter.getTransmitterTile().markForSave();
+                transmitter.getTransmitterTile().markForSaveWhileSaving();
             }
         }
 

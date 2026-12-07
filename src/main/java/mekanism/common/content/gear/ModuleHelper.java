@@ -19,7 +19,7 @@ import mekanism.api.gear.IModuleHelper;
 import mekanism.api.gear.ModuleData;
 import mekanism.api.providers.IModuleDataProvider;
 import mekanism.client.model.MekanismModelCache;
-import mekanism.client.render.armor.MekaSuitArmor;
+import mekanism.client.render.armor.MekaSuitRenderer;
 import mekanism.common.Mekanism;
 import mekanism.common.item.ItemModule;
 import mekanism.common.registries.MekanismDataComponents;
@@ -220,6 +220,6 @@ public class ModuleHelper implements IModuleHelper {//TODO - 1.22: Evaluate movi
 
     @Override
     public synchronized void addMekaSuitModuleModelSpec(String name, Holder<ModuleData<?>> moduleData, EquipmentSlot slotType, Predicate<LivingEntity> isActive) {
-        MekaSuitArmor.registerModule(name, moduleData, slotType, isActive);
+        MekaSuitRenderer.registerModule(name, moduleData, slotType, isActive);
     }
 }

@@ -494,6 +494,17 @@ public class WorldUtils {
     }
 
     /**
+     * Flags a chunk as unsaved without notifying the chunk map. Needed while a chunk is being serialized: the chunk map may be iterating its set of chunks to save,
+     * and adding to it at that point corrupts the set. The next full save still picks the chunk up.
+     */
+    public static void markChunkUnsavedSilently(Level world, BlockPos pos) {
+        ChunkAccess chunk = world.getChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()), ChunkStatus.FULL, false);
+        if (chunk != null) {
+            chunk.unsaved = true;
+        }
+    }
+
+    /**
      * Dismantles a block, adding to player inventory (or dropping it) and removing it from the world.
      */
     public static void dismantleBlock(BlockState state, Level world, BlockPos pos, @Nullable Entity entity, ItemStack tool) {
