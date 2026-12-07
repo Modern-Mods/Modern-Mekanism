@@ -19,7 +19,8 @@ public abstract class MekanismISTER implements SpecialModelRenderer<ItemStack> {
 
     @Override
     public ItemStack extractArgument(@NotNull ItemStack stack) {
-        return stack;
+        //Copy, as the render state outlives the stack: the item pickup particle keeps drawing it after the real one was emptied
+        return stack.copy();
     }
 
     @Override
