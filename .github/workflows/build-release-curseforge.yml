@@ -115,7 +115,7 @@ jobs:
               --arg name "$(basename "$jar" .jar)" --arg mc "$MC" --arg loader "$LOADER_NAME" \
               --argjson deps "$deps" \
               '{changelog: $changelog, changelogType: "markdown", releaseType: $type, displayName: $name,
-                gameVersionNames: [$mc, $loader, "Client", "Server"]}
+                gameVersionNames: [$mc, $loader, "Java 25", "Client", "Server"]}
                 + (if ($deps | length) > 0 then {relations: {projects: $deps}} else {} end)')
             echo "Uploading $jar to CurseForge project $id as a $RELEASE_TYPE for $LOADER_NAME $MC"
             curl -sS --fail-with-body -X POST \
