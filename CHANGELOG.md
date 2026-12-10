@@ -1,5 +1,19 @@
 # ⚡ Mekanism — Changelog
 
+## 🚀 [10.8.4-26.1.2] 10/12/2026 00:55
+
+### Additions
+-
+
+### Fixes
+- Fixed Energy Cubes and other Mekanism blocks rendering incorrectly when ModernFix has dynamic resources enabled.
+
+### Changes
+-
+
+### Lineas de codigo cambiadas
++3 −1
+
 ## 🚀 [10.8.3-26.1.2] 07/12/2026 20:05
 
 ### Additions

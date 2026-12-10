@@ -493,6 +493,8 @@ public class ClientRegistration {
     @SubscribeEvent
     public static void onModelBake(ModifyBakingResult event) {
         event.getBakingResult().blockStateModels().replaceAll((state, model) -> {
+            //ModernFix first calls this with a null model to find out which entries we change, and only replaces the ones where it throws or returns something
+            Objects.requireNonNull(model);
             BlockStateModel wrapped = DataBasedBakedModel.wrap(EnergyCubeBakedModel.wrap(TransmitterBakedModel.wrap(model)));
             CustomModelRegistryObject obj = customModels.get(BuiltInRegistries.BLOCK.getKey(state.getBlock()));
             return obj == null ? wrapped : obj.createModel(wrapped, event);
