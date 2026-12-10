@@ -1,5 +1,19 @@
 # ⚡ Mekanism — Changelog
 
+## 🚀 [10.8.5-26.1.2] 10/12/2026 15:34
+
+### Additions
+-
+
+### Fixes
+- Fixed Jade showing no tooltip at all on Mekanism and addon blocks when playing on a dedicated server. The server must be updated too.
+
+### Changes
+-
+
+### Lineas de codigo cambiadas
++40 −37
+
 ## 🚀 [10.8.4-26.1.2] 10/12/2026 00:55
 
 ### Additions
