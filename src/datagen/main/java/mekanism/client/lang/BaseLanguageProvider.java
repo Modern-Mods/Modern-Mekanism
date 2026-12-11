@@ -32,16 +32,21 @@ import org.jetbrains.annotations.NotNull;
 public abstract class BaseLanguageProvider extends LanguageProvider {
 
     private final ConvertibleLanguageProvider[] altProviders;
+    /**
+     * Name of the mod used in the texts. {@link Mekanism#MOD_NAME} is not used as it also names the folder of the configs.
+     */
+    private static final String DISPLAY_NAME = "Modern Mekanism";
+
     protected final String modName;
     protected final String basicModName;
     private final String modid;
 
     protected BaseLanguageProvider(PackOutput output, String modid) {
-        this(output, modid, Mekanism.MOD_NAME);
+        this(output, modid, DISPLAY_NAME);
     }
 
     protected BaseLanguageProvider(PackOutput output, String modid, IModModule module) {
-        this(output, modid, Mekanism.MOD_NAME + ": " + module.getName());
+        this(output, modid, DISPLAY_NAME + ": " + module.getName());
     }
 
     private BaseLanguageProvider(PackOutput output, String modid, String modName) {

@@ -92,6 +92,10 @@ public final class SerializationConstants {
     public static final String DAMAGE = "damage";
     public static final String KILLED = "killed";
     public static final String SKIN = "skin";
+    public static final String ROBIT_TINT_ENABLED = "tint_enabled";
+    public static final String ROBIT_TINT_COLOR = "tint_color";
+    public static final String ROBIT_EYE_TINT_ENABLED = "eye_tint_enabled";
+    public static final String ROBIT_EYE_TINT_COLOR = "eye_tint_color";
 
     //Server to Client specific sync constants
     public static final String ACTIVE = "active";

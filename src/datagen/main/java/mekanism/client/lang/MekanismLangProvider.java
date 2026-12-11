@@ -656,6 +656,7 @@ public class MekanismLangProvider extends BaseLanguageProvider {
     private void addRobitSkins() {
         addRobitSkin(MekanismRobitSkins.BASE, "Default");
         addRobitSkin(MekanismRobitSkins.ALLAY, "Allay Costume");
+        MekanismRobitSkins.CHARACTER_SKINS.forEach(this::addRobitSkin);
         for (Map.Entry<RobitPrideSkinData, ResourceKey<RobitSkin>> entry : MekanismRobitSkins.PRIDE_SKINS.entrySet()) {
             ResourceKey<RobitSkin> prideSkin = entry.getValue();
             String name = TextUtils.formatAndCapitalize(prideSkin.identifier().getPath());
@@ -1618,6 +1619,9 @@ public class MekanismLangProvider extends BaseLanguageProvider {
         add(MekanismLang.ROBIT_RENAME, "Rename this Robit");
         add(MekanismLang.ROBIT_SKIN, "Skin: %1$s");
         add(MekanismLang.ROBIT_SKIN_SELECT, "Change this Robit's appearance");
+        add(MekanismLang.ROBIT_TINT, "Tint");
+        add(MekanismLang.ROBIT_TINT_COLOR, "Tint Color");
+        add(MekanismLang.ROBIT_EYE_TINT_COLOR, "Eye Color");
         add(MekanismLang.ROBIT_TOGGLE_FOLLOW, "Toggle 'follow' mode");
         add(MekanismLang.ROBIT_GREETING, "Hi, I'm %1$s!");
         add(MekanismLang.ROBIT_OWNER, "Owner: %1$s");

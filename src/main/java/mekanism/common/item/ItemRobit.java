@@ -120,6 +120,8 @@ public class ItemRobit extends ItemEnergized implements ICapabilityAware {
                 }
                 robit.setSkin(stack.getOrDefault(MekanismDataComponents.ROBIT_SKIN, MekanismRobitSkins.BASE), player);
                 robit.setDefaultSkinManuallySelected(stack.getOrDefault(MekanismDataComponents.DEFAULT_MANUALLY_SELECTED, false));
+                robit.setTint(stack.getOrDefault(MekanismDataComponents.ROBIT_TINT_ENABLED, false), stack.getOrDefault(MekanismDataComponents.ROBIT_TINT_COLOR, 0xFFFFFF),
+                      stack.getOrDefault(MekanismDataComponents.ROBIT_EYE_TINT_ENABLED, false), stack.getOrDefault(MekanismDataComponents.ROBIT_EYE_TINT_COLOR, 0xFFFFFF));
                 world.addFreshEntity(robit);
                 world.gameEvent(player, GameEvent.ENTITY_PLACE, robit.blockPosition());
                 stack.shrink(1);

@@ -158,6 +158,9 @@ public class MekanismDatapackRegistryProvider extends BaseDatapackRegistryProvid
                     Mekanism.rl("item/robit_allay"),
                     Identifier.withDefaultNamespace("husbandry/allay_deliver_item_to_player")
               ));
+              for (ResourceKey<RobitSkin> key : MekanismRobitSkins.CHARACTER_SKINS.keySet()) {
+                  context.register(key, makeRobitSkin(key.identifier(), 2));
+              }
               for (Map.Entry<RobitPrideSkinData, ResourceKey<RobitSkin>> entry : MekanismRobitSkins.PRIDE_SKINS.entrySet()) {
                   ResourceKey<RobitSkin> key = entry.getValue();
                   context.register(key, makeRobitSkin(key.identifier(), entry.getKey().getColor().length));

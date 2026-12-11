@@ -1,5 +1,25 @@
 # ⚡ Mekanism — Changelog
 
+## 🚀 [10.8.6-26.1.2] 11/12/2026 19:02
+
+### Additions
+- Added 18 new Robit skins: Arrivedbog, Chill, Cult Lovato, Cult Owner, Goten, Herobrine (and its Builder, Mage, Spy, Stalker and Warrior variants), Joanfo, Matheu, Miguel, Mushashi, Pikachu Empresario, SrNadien and Troe.
+- Added a tint to Robits. The skin window has a new "Tint Color" button that colors the whole Robit (including the white parts of the skin, but not its face) and an "Eye Color" button that colors only its eyes. Both open the color picker, which has an On / Off option.
+- A Robit named after one of the new skins now takes that skin completely.
+- A Robit named after a premium Minecraft account now takes the skin of that player, adapted to the Robit. The skin is downloaded by the client, so it takes a few seconds to appear. This also works on the Robit item.
+- A Robit named "Dinnerbone" or "Grumm" is upside down, and one named "Jeb_" changes through all the colors, both on the Robit and on its item.
+- Robits that are following you now teleport with you when you change dimension or teleport far away (Waystones, teleport requests, /tp).
+- The Robit item keeps its tint and eye color when it is picked up with shift + right click, and shows them in the inventory.
+
+### Fixes
+- Fixed the item counts and the text of the search bar not being visible in the Portable QIO Dashboard (and in other text drawn with colors without transparency).
+
+### Changes
+- The mod name in the chat messages, the creative tab and the other texts is now "Modern Mekanism".
+
+### Lineas de codigo cambiadas
++1579 −142
+
 ## 🚀 [10.8.5-26.1.2] 10/12/2026 15:34
 
 ### Additions

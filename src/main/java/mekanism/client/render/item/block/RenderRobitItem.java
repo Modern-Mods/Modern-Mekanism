@@ -11,6 +11,10 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.ARGB;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
@@ -21,8 +25,19 @@ public class RenderRobitItem extends MekanismISTER {
           int light, int overlayLight, boolean hasFoil) {
         ClientLevel level = Minecraft.getInstance().level;
         if (level != null) {
-            RenderRobit.renderSkin(MekanismRobitSkins.lookup(level.registryAccess(), stack.getOrDefault(MekanismDataComponents.ROBIT_SKIN, MekanismRobitSkins.BASE)),
-                  0, matrix.last(), renderer, light, overlayLight, -1);
+            //The item shows the tint of the robit it was picked up from
+            int color = stack.getOrDefault(MekanismDataComponents.ROBIT_TINT_ENABLED, false) ?
+                        ARGB.opaque(stack.getOrDefault(MekanismDataComponents.ROBIT_TINT_COLOR, 0xFFFFFF)) : -1;
+            int eyeColor = stack.getOrDefault(MekanismDataComponents.ROBIT_EYE_TINT_ENABLED, false) ?
+                           ARGB.opaque(stack.getOrDefault(MekanismDataComponents.ROBIT_EYE_TINT_COLOR, 0xFFFFFF)) : -1;
+            Component nameComponent = stack.get(MekanismDataComponents.ROBIT_NAME);
+            String name = nameComponent == null ? null : ChatFormatting.stripFormatting(nameComponent.getString());
+            if ("jeb_".equalsIgnoreCase(name)) {
+                //Same rainbow as the robit entity named like that
+                color = ARGB.opaque(Mth.hsvToRgb((System.currentTimeMillis() / 50F / 100F) % 1F, 1, 1));
+            }
+            RenderRobit.renderSkinNamed(level.registryAccess(), MekanismRobitSkins.lookup(level.registryAccess(), stack.getOrDefault(MekanismDataComponents.ROBIT_SKIN, MekanismRobitSkins.BASE)),
+                  name, matrix.last(), renderer, light, overlayLight, color, eyeColor);
         }
     }
 

@@ -330,11 +330,11 @@ public class GuiTextField extends GuiElement {
     }
 
     public void setTextColor(int color) {
-        textField.setTextColor(color);
+        textField.setTextColor(GuiUtils.withAlpha(color));
     }
 
     public void setTextColorUneditable(int color) {
-        textField.setTextColorUneditable(color);
+        textField.setTextColorUneditable(GuiUtils.withAlpha(color));
     }
 
     public void setEditable(boolean enabled) {

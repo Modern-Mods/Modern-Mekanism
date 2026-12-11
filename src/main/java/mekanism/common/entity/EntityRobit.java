@@ -150,6 +150,10 @@ public class EntityRobit extends PathfinderMob implements IRobit, IMekanismInven
     //Note: We sync the default skin part, so that pick item on the robit will properly persist this
     private static final EntityDataAccessor<Boolean> DEFAULT_SKIN_MANUALLY_SELECTED = define(EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<ResourceKey<RobitSkin>> SKIN = define(MekanismDataSerializers.ROBIT_SKIN.value());
+    private static final EntityDataAccessor<Boolean> TINT_ENABLED = define(EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> TINT_COLOR = define(EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> EYE_TINT_ENABLED = define(EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> EYE_TINT_COLOR = define(EntityDataSerializers.INT);
 
     private static final List<RecipeError> TRACKED_ERROR_TYPES = List.of(
           RecipeError.NOT_ENOUGH_ENERGY,
@@ -281,6 +285,10 @@ public class EntityRobit extends PathfinderMob implements IRobit, IMekanismInven
         builder.define(DROP_PICKUP, false);
         builder.define(DEFAULT_SKIN_MANUALLY_SELECTED, false);
         builder.define(SKIN, MekanismRobitSkins.BASE);
+        builder.define(TINT_ENABLED, false);
+        builder.define(TINT_COLOR, 0xFFFFFF);
+        builder.define(EYE_TINT_ENABLED, false);
+        builder.define(EYE_TINT_COLOR, 0xFFFFFF);
     }
 
     private long getRoundedTravelEnergy() {
@@ -464,6 +472,10 @@ public class EntityRobit extends PathfinderMob implements IRobit, IMekanismInven
         }
         stack.set(MekanismDataComponents.DEFAULT_MANUALLY_SELECTED, isDefaultSkinManuallySelected());
         stack.set(MekanismDataComponents.ROBIT_SKIN, getSkin());
+        stack.set(MekanismDataComponents.ROBIT_TINT_ENABLED, isTinted());
+        stack.set(MekanismDataComponents.ROBIT_TINT_COLOR, getTintColor());
+        stack.set(MekanismDataComponents.ROBIT_EYE_TINT_ENABLED, isEyeTinted());
+        stack.set(MekanismDataComponents.ROBIT_EYE_TINT_COLOR, getEyeTintColor());
         return stack;
     }
 
@@ -499,6 +511,10 @@ public class EntityRobit extends PathfinderMob implements IRobit, IMekanismInven
         ContainerType.ENERGY.saveTo(nbtTags, getEnergyContainers(null));
         nbtTags.putInt(SerializationConstants.PROGRESS, getOperatingTicks());
         NBTUtils.writeResourceKey(nbtTags, SerializationConstants.SKIN, getSkin());
+        nbtTags.putBoolean(SerializationConstants.ROBIT_TINT_ENABLED, isTinted());
+        nbtTags.putInt(SerializationConstants.ROBIT_TINT_COLOR, getTintColor());
+        nbtTags.putBoolean(SerializationConstants.ROBIT_EYE_TINT_ENABLED, isEyeTinted());
+        nbtTags.putInt(SerializationConstants.ROBIT_EYE_TINT_COLOR, getEyeTintColor());
     }
 
     @Override
@@ -514,6 +530,8 @@ public class EntityRobit extends PathfinderMob implements IRobit, IMekanismInven
         progress = nbtTags.getIntOr(SerializationConstants.PROGRESS, 0);
         NBTUtils.setResourceKeyIfPresentElse(nbtTags, SerializationConstants.SKIN, MekanismAPI.ROBIT_SKIN_REGISTRY_NAME, skin -> setSkin(skin, null),
               () -> setSkin(MekanismRobitSkins.BASE, null));
+        setTint(nbtTags.getBooleanOr(SerializationConstants.ROBIT_TINT_ENABLED, false), nbtTags.getIntOr(SerializationConstants.ROBIT_TINT_COLOR, 0xFFFFFF),
+              nbtTags.getBooleanOr(SerializationConstants.ROBIT_EYE_TINT_ENABLED, false), nbtTags.getIntOr(SerializationConstants.ROBIT_EYE_TINT_COLOR, 0xFFFFFF));
     }
 
     @Override
@@ -726,6 +744,38 @@ public class EntityRobit extends PathfinderMob implements IRobit, IMekanismInven
 
     public boolean isDefaultSkinManuallySelected() {
         return entityData.get(DEFAULT_SKIN_MANUALLY_SELECTED);
+    }
+
+    public boolean isTinted() {
+        return entityData.get(TINT_ENABLED);
+    }
+
+    /**
+     * @return RGB color the robit is tinted with when the tint is enabled.
+     */
+    public int getTintColor() {
+        return entityData.get(TINT_COLOR);
+    }
+
+    /**
+     * @return {@code true} if the eyes of the robit have their own tint.
+     */
+    public boolean isEyeTinted() {
+        return entityData.get(EYE_TINT_ENABLED);
+    }
+
+    /**
+     * @return RGB color of the eyes when the eye tint is enabled.
+     */
+    public int getEyeTintColor() {
+        return entityData.get(EYE_TINT_COLOR);
+    }
+
+    public void setTint(boolean enabled, int rgb, boolean eyeEnabled, int eyeRgb) {
+        entityData.set(TINT_ENABLED, enabled);
+        entityData.set(TINT_COLOR, rgb & 0xFFFFFF);
+        entityData.set(EYE_TINT_ENABLED, eyeEnabled);
+        entityData.set(EYE_TINT_COLOR, eyeRgb & 0xFFFFFF);
     }
 
     public void setDefaultSkinManuallySelected(boolean value) {

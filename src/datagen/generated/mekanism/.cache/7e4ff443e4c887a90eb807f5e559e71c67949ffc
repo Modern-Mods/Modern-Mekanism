@@ -1,4 +1,4 @@
-// 26.1.2	2026-12-03T19:31:07.4170738	Datapack registries: mekanism
+// 26.1.2	2026-12-11T18:45:26.0740045	Datapack registries: mekanism
 52821c8942920c69142705aae7c0b11038d53cdd data/mekanism/damage_type/flamethrower.json
 3569c860b35530ba451e7442db81f25f1491a9c9 data/mekanism/damage_type/laser.json
 3d56d26f6e58ced8680ed0cde116e2b4f3850aef data/mekanism/damage_type/radiation.json
@@ -7,15 +7,33 @@ e64bec7d4e6f2fd3b9d80f0327f46e70a39f19d1 data/mekanism/damage_type/sps.json
 0d1b6505a0aec5f2664de808dfb4d954af5e70d8 data/mekanism/mekanism/robit_skin/agender.json
 f1e23db8aff6bfda685b99179902bac3b439e434 data/mekanism/mekanism/robit_skin/allay.json
 df3a462a20d38aad8cdf6097afc9acabb68b51c1 data/mekanism/mekanism/robit_skin/aro.json
+82ed3c1521e71b51f29079a0eb413479dbcf82fe data/mekanism/mekanism/robit_skin/arrivedbog.json
 643c68f83d46458c555f499f4d3b2cf068418322 data/mekanism/mekanism/robit_skin/bi.json
+3842c6de574be8e9d8705a38361a9bc0d2f237d3 data/mekanism/mekanism/robit_skin/chill.json
+8f8c23eb1fcbd142382e4683d5904ee94480c0d1 data/mekanism/mekanism/robit_skin/cult_lovato.json
+84de4d9cd6b8c19ba8e547368dc08e1eefd14957 data/mekanism/mekanism/robit_skin/cult_owner.json
 25046b5f2891eaffb12868adf472b5d0184f5dd9 data/mekanism/mekanism/robit_skin/enby.json
 66dfbc605ce0f3913a7ab0a1554f9085150f1fd3 data/mekanism/mekanism/robit_skin/gay.json
 0eab3cbd7f5e2bcb44978446480cc9ca65276489 data/mekanism/mekanism/robit_skin/genderfluid.json
+1c32b42dac4e33fea78a5076a3cc59803dc7099c data/mekanism/mekanism/robit_skin/goten.json
+bc1b8b7f84552f1534ec6d549664b6cb9e4e9152 data/mekanism/mekanism/robit_skin/herobrine.json
+3db6d039916b78b76d8194233180aef294407f94 data/mekanism/mekanism/robit_skin/herobrine_builder.json
+9fe08a1d208d539ce5449153a0a5b0c67acb183e data/mekanism/mekanism/robit_skin/herobrine_mage.json
+fe7d2e2a9155f0ce1d142749fcb5fbf8e0948529 data/mekanism/mekanism/robit_skin/herobrine_spy.json
+85150461443f89760551f6f9050a1b710ee92623 data/mekanism/mekanism/robit_skin/herobrine_stalker.json
+4b851106e1e4b0cde0f10ac1b6114df8e366013b data/mekanism/mekanism/robit_skin/herobrine_warrior.json
+ab763536d5291ca737585aaa79f63267dd461684 data/mekanism/mekanism/robit_skin/joanfo.json
 5e03fe6335e2314a334a4f0f8603706c975a74e9 data/mekanism/mekanism/robit_skin/lesbian.json
+4cc96aa266a31f11bc158a8ea1b3814c01218474 data/mekanism/mekanism/robit_skin/matheu.json
+b93271891e552c8a816fee6d54e94cd5d9416c3d data/mekanism/mekanism/robit_skin/miguel.json
+549bcf84dec110f0af970116fba322faeeb3c974 data/mekanism/mekanism/robit_skin/mushashi.json
 a120117c2e52ef2078c50e69a1907ec277c61934 data/mekanism/mekanism/robit_skin/pan.json
+c7b94c93fa5d7caa896ea0c348aea1abdf0fb7e5 data/mekanism/mekanism/robit_skin/pikachu_empresario.json
 6db289e40f4c9cedfe86a72926b00ad8706bd986 data/mekanism/mekanism/robit_skin/pride.json
 35389c6c93776b88f9bce85a24c3fa3248b8cf42 data/mekanism/mekanism/robit_skin/robit.json
+5ac12449489559c91a10f6f51ee097fdc344c701 data/mekanism/mekanism/robit_skin/srnadien.json
 21638cf606efe01420641470ef10c65606ab0a93 data/mekanism/mekanism/robit_skin/trans.json
+a503badbacab20b9caf301fa05bdce2521c4fbd6 data/mekanism/mekanism/robit_skin/troe.json
 4b5486b95ec20bf30a7181d57b88a7fe001d61b6 data/mekanism/neoforge/biome_modifier/fluorite.json
 03f4b3f12d317f18c3b6306766836593d91d0ca0 data/mekanism/neoforge/biome_modifier/lead.json
 6fda868e072a610b8a24cce473fe23e10deee556 data/mekanism/neoforge/biome_modifier/osmium.json

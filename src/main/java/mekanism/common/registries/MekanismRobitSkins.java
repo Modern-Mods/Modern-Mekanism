@@ -2,6 +2,7 @@ package mekanism.common.registries;
 
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 import mekanism.api.MekanismAPI;
@@ -40,6 +41,26 @@ public class MekanismRobitSkins {
         }
         return Collections.unmodifiableMap(internal);
     });
+
+    /**
+     * Skins based on player skins, keyed by their skin and mapped to the name that is displayed for them.
+     */
+    public static final Map<ResourceKey<RobitSkin>, String> CHARACTER_SKINS = Util.make(() -> {
+        Map<ResourceKey<RobitSkin>, String> internal = new LinkedHashMap<>();
+        String[][] skins = {
+              {"arrivedbog", "Arrivedbog"}, {"chill", "Chill"}, {"cult_lovato", "Cult Lovato"}, {"cult_owner", "Cult Owner"}, {"goten", "Goten"},
+              {"herobrine", "Herobrine"}, {"herobrine_builder", "Herobrine Builder"}, {"herobrine_mage", "Herobrine Mage"}, {"herobrine_spy", "Herobrine Spy"},
+              {"herobrine_stalker", "Herobrine Stalker"}, {"herobrine_warrior", "Herobrine Warrior"}, {"joanfo", "Joanfo"}, {"matheu", "Matheu"},
+              {"miguel", "Miguel"}, {"mushashi", "Mushashi"}, {"pikachu_empresario", "Pikachu Empresario"}, {"srnadien", "SrNadien"}, {"troe", "Troe"}
+        };
+        for (String[] skin : skins) {
+            internal.put(ROBIT_SKINS.dataKey(skin[0]), skin[1]);
+        }
+        return Collections.unmodifiableMap(internal);
+    });
+
+    public static final ResourceKey<RobitSkin> SRNADIEN = ROBIT_SKINS.dataKey("srnadien");
+    public static final ResourceKey<RobitSkin> JOANFO = ROBIT_SKINS.dataKey("joanfo");
 
     public static void createAndRegisterDatapack(IEventBus modEventBus) {
         ROBIT_SKINS.createAndRegisterDatapack(modEventBus, RobitSkinSerializationHelper.DIRECT_CODEC, RobitSkinSerializationHelper.NETWORK_CODEC.codec(),

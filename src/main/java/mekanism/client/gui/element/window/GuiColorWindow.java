@@ -14,6 +14,7 @@ import mekanism.client.gui.GuiUtils;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiElement;
 import mekanism.client.gui.element.GuiElementHolder;
+import mekanism.client.gui.element.button.RadioButton;
 import mekanism.client.gui.element.button.TranslationButton;
 import mekanism.client.gui.element.custom.GuiEntityPreview;
 import mekanism.client.gui.element.text.BackgroundType;
@@ -21,6 +22,7 @@ import mekanism.client.gui.element.text.GuiTextField;
 import mekanism.client.gui.tooltip.TooltipUtils;
 import mekanism.common.MekanismLang;
 import mekanism.common.inventory.container.SelectedWindowData.WindowType;
+import mekanism.common.registries.MekanismSounds;
 import mekanism.common.lib.Color;
 import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.MekanismUtils.ResourceType;
@@ -28,6 +30,9 @@ import mekanism.common.util.text.InputValidator;
 import mekanism.common.util.text.TextUtils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.network.chat.Component;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -48,6 +53,9 @@ public class GuiColorWindow extends GuiWindow {
     private final Consumer<Color> updatePreviewColor;
     @Nullable
     private final Runnable previewReset;
+    @Nullable
+    private final Consumer<Boolean> enabledCallback;
+    private boolean enabledState = true;
 
     private float hue;
     private float saturation = 0.5F;
@@ -55,12 +63,28 @@ public class GuiColorWindow extends GuiWindow {
     private float alpha = 1;
 
     public GuiColorWindow(IGuiWrapper gui, int x, int y, boolean handlesAlpha, Color initialColor, Consumer<Color> callback) {
-        this(gui, x, y, handlesAlpha, initialColor, callback, null, null, null);
+        this(gui, x, y, handlesAlpha, initialColor, callback, null, null, null, null, null);
+    }
+
+    /**
+     * Color window with an on/off option next to the color. The option starts as on, because picking a color means the player wants to see it.
+     *
+     * @param enabledLabel    Name of the option.
+     * @param enabledCallback Called with the state of the option when the color is confirmed.
+     */
+    public GuiColorWindow(IGuiWrapper gui, int x, int y, boolean handlesAlpha, Color initialColor, Consumer<Color> callback, Component enabledLabel, Consumer<Boolean> enabledCallback) {
+        this(gui, x, y, handlesAlpha, initialColor, callback, null, null, null, enabledLabel, enabledCallback);
     }
 
     public GuiColorWindow(IGuiWrapper gui, int x, int y, boolean handlesAlpha, Color initialColor, Consumer<Color> callback, @Nullable Supplier<LivingEntity> armorPreview,
           @Nullable Consumer<Color> updatePreviewColor, @Nullable Runnable previewReset) {
-        super(gui, x, y, (handlesAlpha ? 184 : 158) + (armorPreview == null ? 0 : 83), handlesAlpha ? 152 : 140, WindowType.COLOR);
+        this(gui, x, y, handlesAlpha, initialColor, callback, armorPreview, updatePreviewColor, previewReset, null, null);
+    }
+
+    private GuiColorWindow(IGuiWrapper gui, int x, int y, boolean handlesAlpha, Color initialColor, Consumer<Color> callback, @Nullable Supplier<LivingEntity> armorPreview,
+          @Nullable Consumer<Color> updatePreviewColor, @Nullable Runnable previewReset, @Nullable Component enabledLabel, @Nullable Consumer<Boolean> enabledCallback) {
+        super(gui, x, y, (handlesAlpha ? 184 : 158) + (armorPreview == null ? 0 : 83), (handlesAlpha ? 152 : 140) + (enabledLabel == null ? 0 : 16), WindowType.COLOR);
+        this.enabledCallback = enabledCallback;
         interactionStrategy = InteractionStrategy.NONE;
         this.handlesAlpha = handlesAlpha;
         this.updatePreviewColor = updatePreviewColor;
@@ -82,6 +106,10 @@ public class GuiColorWindow extends GuiWindow {
             addChild(new GuiAlphaPicker(gui, relativeX + 7, relativeY + 116, 144 + extraWidth, 8));
         }
 
+        if (enabledLabel != null) {
+            addChild(new GuiEnabledToggle(gui, relativeX + 6, relativeY + (this.handlesAlpha ? 127 : 115), 146 + extraWidth, 12, enabledLabel));
+        }
+
         int textOffset = this.handlesAlpha ? 6 : 0;
         textField = addChild(new GuiTextField(gui, this, relativeX + 30 + textOffset, relativeY + height - 20, 63 + extraWidth - textOffset, 12));
         textField.setInputValidator(InputValidator.DIGIT.or(c -> c == ','))
@@ -91,6 +119,9 @@ public class GuiColorWindow extends GuiWindow {
               .setMaxLength(this.handlesAlpha ? 15 : 11);
         addChild(new TranslationButton(gui, relativeX + 98 + extraWidth, relativeY + height - 21, 54, 14, MekanismLang.BUTTON_CONFIRM, (element, mouseX, mouseY) -> {
             callback.accept(getColor());
+            if (this.enabledCallback != null) {
+                this.enabledCallback.accept(enabledState);
+            }
             return close(element, mouseX, mouseY);
         }));
 
@@ -276,6 +307,67 @@ public class GuiColorWindow extends GuiWindow {
             drawTransparencyGrid(guiGraphics, relativeX, relativeY, width, height);
             Color c = getColor();
             GuiUtils.fill(guiGraphics, relativeX, relativeY, width, height, c.argb());
+        }
+    }
+
+    /**
+     * On/off option shown with the same radio buttons as the options of the modules.
+     */
+    private class GuiEnabledToggle extends GuiElement {
+
+        private static final int RADIO_SIZE = RadioButton.RADIO_SIZE;
+        private static final int ON_X = 66, OFF_X = 108;
+
+        private final Component label;
+
+        public GuiEnabledToggle(IGuiWrapper gui, int x, int y, int width, int height, Component label) {
+            super(gui, x, y, width, height);
+            this.label = label;
+        }
+
+        private void drawRadio(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean selected, int x) {
+            int drawX = relativeX + x;
+            int drawY = relativeY + 1;
+            if (selected) {
+                GuiUtils.blit(guiGraphics, RadioButton.RADIO, drawX, drawY, RADIO_SIZE, RADIO_SIZE, RADIO_SIZE, RADIO_SIZE, 2 * RADIO_SIZE, 2 * RADIO_SIZE);
+            } else {
+                boolean hovered = mouseX >= drawX && mouseX < drawX + RADIO_SIZE && mouseY >= drawY && mouseY < drawY + RADIO_SIZE;
+                GuiUtils.blit(guiGraphics, RadioButton.RADIO, drawX, drawY, hovered ? RADIO_SIZE : 0, 0, RADIO_SIZE, RADIO_SIZE, 2 * RADIO_SIZE, 2 * RADIO_SIZE);
+            }
+        }
+
+        @Override
+        public void drawBackground(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+            super.drawBackground(guiGraphics, mouseX, mouseY, partialTicks);
+            drawRadio(guiGraphics, mouseX, mouseY, enabledState, ON_X);
+            drawRadio(guiGraphics, mouseX, mouseY, !enabledState, OFF_X);
+        }
+
+        @Override
+        public void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+            super.renderForeground(guiGraphics, mouseX, mouseY);
+            int textColor = titleTextColor();
+            drawScaledScrollingString(guiGraphics, label, 0, 2, TextAlignment.LEFT, textColor, ON_X - 4, 2, false, 0.8F);
+            drawScaledScrollingString(guiGraphics, MekanismLang.ON.translate(), ON_X + RADIO_SIZE + 2, 2, TextAlignment.LEFT, textColor, OFF_X - ON_X - RADIO_SIZE - 4, 2, false, 0.8F);
+            drawScaledScrollingString(guiGraphics, MekanismLang.OFF.translate(), OFF_X + RADIO_SIZE + 2, 2, TextAlignment.LEFT, textColor, 30, 2, false, 0.8F);
+        }
+
+        @Override
+        public void onClick(MouseButtonEvent event, boolean doubleClick) {
+            super.onClick(event, doubleClick);
+            double localX = event.x() - getX();
+            boolean newState;
+            if (localX >= OFF_X - 2) {
+                newState = false;
+            } else if (localX >= ON_X - 2) {
+                newState = true;
+            } else {
+                return;
+            }
+            if (newState != enabledState) {
+                enabledState = newState;
+                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(newState ? MekanismSounds.BEEP_ON.get() : MekanismSounds.BEEP_OFF.get(), 1.0F, 1.0F));
+            }
         }
     }
 

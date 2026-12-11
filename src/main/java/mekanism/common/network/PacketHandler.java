@@ -58,6 +58,7 @@ import mekanism.common.network.to_server.qio.PacketQIOItemViewerSlotShiftTake;
 import mekanism.common.network.to_server.qio.PacketQIOItemViewerSlotTake;
 import mekanism.common.network.to_server.robit.PacketRobitName;
 import mekanism.common.network.to_server.robit.PacketRobitSkin;
+import mekanism.common.network.to_server.robit.PacketRobitTint;
 import net.minecraft.network.protocol.configuration.ServerConfigurationPacketListener;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
@@ -121,6 +122,7 @@ public class PacketHandler extends BasePacketHandler {
         //Robit
         registrar.play(PacketRobitName.TYPE, PacketRobitName.STREAM_CODEC);
         registrar.play(PacketRobitSkin.TYPE, PacketRobitSkin.STREAM_CODEC);
+        registrar.play(PacketRobitTint.TYPE, PacketRobitTint.STREAM_CODEC);
 
         //QIO
         registrar.play(PacketQIOClearCraftingWindow.TYPE, PacketQIOClearCraftingWindow.STREAM_CODEC);

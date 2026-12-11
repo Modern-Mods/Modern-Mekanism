@@ -4,6 +4,7 @@ import org.joml.Matrix3x2fStack;
 import java.util.Collections;
 import java.util.List;
 import mekanism.client.SpecialColors;
+import mekanism.client.gui.GuiUtils;
 import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -156,7 +157,7 @@ public interface IFancyFontRenderer {
             targetX = alignment.getTarget(font, minX, maxX, textWidth);
         }
         Matrix3x2fStack pose = prepTextScale(graphics, font, targetX, targetY, scale);
-        graphics.text(font, text, 0, 0, color, shadow);
+        graphics.text(font, text, 0, 0, GuiUtils.withAlpha(color), shadow);
         pose.popMatrix();
         if (isScrolling) {
             graphics.disableScissor();
@@ -222,7 +223,7 @@ public interface IFancyFontRenderer {
         Matrix3x2fStack pose = graphics.pose();
         pose.pushMatrix();
         pose.translate(x, y);
-        graphics.text(font, text, 0, 0, color, shadow);
+        graphics.text(font, text, 0, 0, GuiUtils.withAlpha(color), shadow);
         pose.popMatrix();
     }
 

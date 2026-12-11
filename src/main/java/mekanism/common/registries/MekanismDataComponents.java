@@ -209,6 +209,10 @@ public class MekanismDataComponents {
 
     public static final MekanismDeferredHolder<DataComponentType<?>, DataComponentType<Component>> ROBIT_NAME = DATA_COMPONENTS.registerComponent("robit_name");
     public static final MekanismDeferredHolder<DataComponentType<?>, DataComponentType<ResourceKey<RobitSkin>>> ROBIT_SKIN = DATA_COMPONENTS.registerResourceKey("robit_skin", MekanismAPI.ROBIT_SKIN_REGISTRY_NAME);
+    public static final MekanismDeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> ROBIT_TINT_ENABLED = DATA_COMPONENTS.registerBoolean("robit_tint_enabled");
+    public static final MekanismDeferredHolder<DataComponentType<?>, DataComponentType<Integer>> ROBIT_TINT_COLOR = DATA_COMPONENTS.registerInt("robit_tint_color");
+    public static final MekanismDeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> ROBIT_EYE_TINT_ENABLED = DATA_COMPONENTS.registerBoolean("robit_eye_tint_enabled");
+    public static final MekanismDeferredHolder<DataComponentType<?>, DataComponentType<Integer>> ROBIT_EYE_TINT_COLOR = DATA_COMPONENTS.registerInt("robit_eye_tint_color");
 
     public static final MekanismDeferredHolder<DataComponentType<?>, DataComponentType<UUID>> PERSONAL_STORAGE_ID = DATA_COMPONENTS.registerUUID("storage_id");
 

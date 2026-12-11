@@ -330,12 +330,19 @@ public class GuiUtils {
     /**
      * Draws text at float coordinates. In 26.1 text is simply queued, so there is no longer anything to "not flush".
      */
+    /**
+     * In 26.1 text drawn with a fully transparent color is not visible, so colors written as 0xRRGGBB (alpha 0) have to be made opaque.
+     */
+    public static int withAlpha(int color) {
+        return ARGB.alpha(color) == 0 ? ARGB.opaque(color) : color;
+    }
+
     public static int drawStringNoFlush(GuiGraphicsExtractor graphics, Font font, Component component, float x, float y, int color, boolean drawShadow) {
         //Note: The pose is a 2D matrix so fractional positions are applied through a translation instead of being passed to the draw call
         Matrix3x2fStack pose = graphics.pose();
         pose.pushMatrix();
         pose.translate(x, y);
-        graphics.text(font, component, 0, 0, color, drawShadow);
+        graphics.text(font, component, 0, 0, withAlpha(color), drawShadow);
         pose.popMatrix();
         return Mth.floor(x) + font.width(component);
     }

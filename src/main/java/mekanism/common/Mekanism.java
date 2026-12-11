@@ -27,6 +27,7 @@ import mekanism.common.command.builders.Builders.EvaporationBuilder;
 import mekanism.common.command.builders.Builders.MatrixBuilder;
 import mekanism.common.command.builders.Builders.SPSBuilder;
 import mekanism.common.command.builders.Builders.TankBuilder;
+import mekanism.common.entity.RobitFollowHandler;
 import mekanism.common.config.MekanismConfig;
 import mekanism.common.content.boiler.BoilerMultiblockData;
 import mekanism.common.content.boiler.BoilerValidator;
@@ -384,6 +385,7 @@ public class Mekanism {
         //Register player tracker
         NeoForge.EVENT_BUS.register(new CommonPlayerTracker());
         NeoForge.EVENT_BUS.register(new CommonPlayerTickHandler());
+        NeoForge.EVENT_BUS.register(new RobitFollowHandler());
         NeoForge.EVENT_BUS.register(worldTickHandler);
 
         NeoForge.EVENT_BUS.register(RadiationManager.get());
