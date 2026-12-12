@@ -3,7 +3,7 @@
 ## 🚀 [10.8.6-26.1.2] 11/12/2026 19:02
 
 ### Additions
-- Added 18 new Robit skins: Arrivedbog, Chill, Cult Lovato, Cult Owner, Goten, Herobrine (and its Builder, Mage, Spy, Stalker and Warrior variants), Joanfo, Matheu, Miguel, Mushashi, Pikachu Empresario, SrNadien and Troe.
+- Added 18 new Robit skins: Arrivedbog, Chill, Cult Lovato, Cult Owner, Goten, Herobrine (and its Builder, Mage, Spy, Stalker and Warrior variants), Joanfo, Matheu, Miguel, Mushashi, Pikachu Empresario and Troe.
 - Added a tint to Robits. The skin window has a new "Tint Color" button that colors the whole Robit (including the white parts of the skin, but not its face) and an "Eye Color" button that colors only its eyes. Both open the color picker, which has an On / Off option.
 - A Robit named after one of the new skins now takes that skin completely.
 - A Robit named after a premium Minecraft account now takes the skin of that player, adapted to the Robit. The skin is downloaded by the client, so it takes a few seconds to appear. This also works on the Robit item.
