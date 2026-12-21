@@ -30,7 +30,7 @@ public class ForeignFluidHandlerItem implements IFluidHandlerItem {
         ItemStacksResourceHandler slot = new ItemStacksResourceHandler(1);
         slot.set(0, ItemResource.of(stack), stack.getCount());
         ResourceHandler<FluidResource> handler = ItemAccess.forHandlerIndex(slot, 0).getCapability(capability);
-        return handler == null ? null : new ForeignFluidHandlerItem(slot, IFluidHandler.of(handler));
+        return handler == null ? null : new ForeignFluidHandlerItem(slot, new TransactionAwareFluidHandler(handler));
     }
 
     @Override

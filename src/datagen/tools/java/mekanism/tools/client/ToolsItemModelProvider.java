@@ -15,6 +15,8 @@ import net.minecraft.server.packs.resources.ResourceManager;
 
 public class ToolsItemModelProvider extends BaseItemModelProvider {
 
+    private static final String HORSE_ARMOR_SUFFIX = "_horse_armor";
+
     public ToolsItemModelProvider(PackOutput output, ResourceManager resourceManager) {
         super(output, MekanismTools.MODID, resourceManager);
     }
@@ -35,6 +37,11 @@ public class ToolsItemModelProvider extends BaseItemModelProvider {
                 continue;
             }
             String name = getPath(holder);
+            if (name.endsWith(HORSE_ARMOR_SUFFIX)) {
+                //Horse armor is a flat generated model rather than handheld, and the texture is item/<material>/horse_armor
+                generated(holder, modLoc("item/" + name.substring(0, name.length() - HORSE_ARMOR_SUFFIX.length()) + "/horse_armor"));
+                continue;
+            }
             Identifier texture;
             if (isVanilla(holder, name)) {
                 texture = itemTexture(holder);

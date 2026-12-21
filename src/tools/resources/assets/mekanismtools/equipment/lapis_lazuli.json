@@ -1,5 +1,10 @@
 {
   "layers": {
+    "horse_body": [
+      {
+        "texture": "mekanismtools:lapis_lazuli"
+      }
+    ],
     "humanoid": [
       {
         "texture": "mekanismtools:lapis_lazuli"

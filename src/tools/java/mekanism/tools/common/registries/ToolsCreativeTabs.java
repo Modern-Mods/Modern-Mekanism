@@ -13,11 +13,14 @@ import mekanism.tools.common.MekanismTools;
 import mekanism.tools.common.ToolsLang;
 import mekanism.tools.common.item.ItemMekanismArmor;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ShieldItem;
+import net.minecraft.world.item.equipment.Equippable;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 
 public class ToolsCreativeTabs {
@@ -42,11 +45,17 @@ public class ToolsCreativeTabs {
         } else if (tabKey == CreativeModeTabs.COMBAT) {
             for (Holder<Item> itemProvider : ToolsItems.ITEMS.getEntries()) {
                 Item item = itemProvider.value();
-                if (item instanceof ItemMekanismArmor || item instanceof ItemMekanismSword || item instanceof ShieldItem) {
+                if (item instanceof ItemMekanismArmor || item instanceof ItemMekanismSword || item instanceof ShieldItem || isHorseArmor(item)) {
                     CreativeTabDeferredRegister.addToDisplay(event, itemProvider);
                 }
             }
         }
+    }
+
+    private static boolean isHorseArmor(Item item) {
+        //Horse armor is a plain item, so detect it by it being equippable in the body slot
+        Equippable equippable = item.components().get(DataComponents.EQUIPPABLE);
+        return equippable != null && equippable.slot() == EquipmentSlot.BODY;
     }
 
     private static boolean isDiggerTool(Item item) {

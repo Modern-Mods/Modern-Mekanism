@@ -27,6 +27,7 @@ import mekanism.api.recipes.basic.BasicPurifyingRecipe;
 import mekanism.api.recipes.basic.BasicRotaryRecipe;
 import mekanism.api.recipes.basic.BasicSawmillRecipe;
 import mekanism.api.recipes.basic.BasicSmeltingRecipe;
+import mekanism.api.recipes.basic.BasicTankConversionRecipe;
 import mekanism.api.recipes.basic.BasicWashingRecipe;
 import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess;
 import mekanism.common.Mekanism;
@@ -103,6 +104,8 @@ public class MekanismRecipeSerializersInternal {
         MekanismRecipeSerializers.ROTARY = RECIPE_SERIALIZERS.register("rotary", () -> RotaryRecipeSerializer.create(BasicRotaryRecipe::new, BasicRotaryRecipe::new, BasicRotaryRecipe::new));
 
         MekanismRecipeSerializers.SAWING = RECIPE_SERIALIZERS.register("sawing", () -> SawmillRecipeSerializer.create(BasicSawmillRecipe::new));
+
+        MekanismRecipeSerializers.TANK_CONVERTING = RECIPE_SERIALIZERS.register("tank_converting", () -> MekanismRecipeSerializer.tankConverting(BasicTankConversionRecipe::new));
 
     }
 

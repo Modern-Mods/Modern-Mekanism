@@ -34,6 +34,7 @@ public class MekanismRecipeTypes {
     public static final Identifier NAME_REACTION = Identifier.fromNamespaceAndPath(MekanismAPI.MEKANISM_MODID, "reaction");
     public static final Identifier NAME_ROTARY = Identifier.fromNamespaceAndPath(MekanismAPI.MEKANISM_MODID, "rotary");
     public static final Identifier NAME_SAWING = Identifier.fromNamespaceAndPath(MekanismAPI.MEKANISM_MODID, "sawing");
+    public static final Identifier NAME_TANK_CONVERTING = Identifier.fromNamespaceAndPath(MekanismAPI.MEKANISM_MODID, "tank_converting");
 
     public static final DeferredHolder<RecipeType<?>, RecipeType<ItemStackToItemStackRecipe>> TYPE_CRUSHING = DeferredHolder.create(Registries.RECIPE_TYPE, NAME_CRUSHING);
     public static final DeferredHolder<RecipeType<?>, RecipeType<ItemStackToItemStackRecipe>> TYPE_ENRICHING = DeferredHolder.create(Registries.RECIPE_TYPE, NAME_ENRICHING);
@@ -61,5 +62,6 @@ public class MekanismRecipeTypes {
     public static final DeferredHolder<RecipeType<?>, RecipeType<PressurizedReactionRecipe>> TYPE_REACTION = DeferredHolder.create(Registries.RECIPE_TYPE, NAME_REACTION);
     public static final DeferredHolder<RecipeType<?>, RecipeType<RotaryRecipe>> TYPE_ROTARY = DeferredHolder.create(Registries.RECIPE_TYPE, NAME_ROTARY);
     public static final DeferredHolder<RecipeType<?>, RecipeType<SawmillRecipe>> TYPE_SAWING = DeferredHolder.create(Registries.RECIPE_TYPE, NAME_SAWING);
+    public static final DeferredHolder<RecipeType<?>, RecipeType<TankConversionRecipe>> TYPE_TANK_CONVERTING = DeferredHolder.create(Registries.RECIPE_TYPE, NAME_TANK_CONVERTING);
 
 }

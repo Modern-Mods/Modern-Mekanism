@@ -9,6 +9,7 @@ import mekanism.additions.client.model.ModelBabyEnderman;
 import mekanism.additions.client.render.entity.RenderBabyBogged;
 import mekanism.additions.client.render.entity.RenderBabyCreeper;
 import mekanism.additions.client.render.entity.RenderBabyEnderman;
+import mekanism.additions.client.render.entity.RenderBabyParched;
 import mekanism.additions.client.render.entity.RenderBabySkeleton;
 import mekanism.additions.client.render.entity.RenderBabyStray;
 import mekanism.additions.client.render.entity.RenderBabyWitherSkeleton;
@@ -59,6 +60,7 @@ public class AdditionsClientRegistration {
         event.registerEntityRenderer(AdditionsEntityTypes.BABY_BOGGED.get(), RenderBabyBogged::new);
         event.registerEntityRenderer(AdditionsEntityTypes.BABY_CREEPER.get(), RenderBabyCreeper::new);
         event.registerEntityRenderer(AdditionsEntityTypes.BABY_ENDERMAN.get(), RenderBabyEnderman::new);
+        event.registerEntityRenderer(AdditionsEntityTypes.BABY_PARCHED.get(), RenderBabyParched::new);
         event.registerEntityRenderer(AdditionsEntityTypes.BABY_SKELETON.get(), RenderBabySkeleton::new);
         event.registerEntityRenderer(AdditionsEntityTypes.BABY_STRAY.get(), RenderBabyStray::new);
         event.registerEntityRenderer(AdditionsEntityTypes.BABY_WITHER_SKELETON.get(), RenderBabyWitherSkeleton::new);

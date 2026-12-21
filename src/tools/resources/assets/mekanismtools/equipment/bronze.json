@@ -1,5 +1,10 @@
 {
   "layers": {
+    "horse_body": [
+      {
+        "texture": "mekanismtools:bronze"
+      }
+    ],
     "humanoid": [
       {
         "texture": "mekanismtools:bronze"

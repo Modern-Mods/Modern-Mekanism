@@ -24,6 +24,7 @@ import mekanism.api.recipes.NucleosynthesizingRecipe;
 import mekanism.api.recipes.PressurizedReactionRecipe;
 import mekanism.api.recipes.RotaryRecipe;
 import mekanism.api.recipes.SawmillRecipe;
+import mekanism.api.recipes.TankConversionRecipe;
 import mekanism.api.recipes.basic.BasicSmeltingRecipe;
 import mekanism.api.recipes.ingredients.ItemStackIngredient;
 import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess;
@@ -128,6 +129,8 @@ public class MekanismRecipeType<VANILLA_INPUT extends RecipeInput, RECIPE extend
     public static final RecipeTypeRegistryObject<RotaryRecipeInput, RotaryRecipe, RotaryInputRecipeCache> ROTARY = register(MekanismRecipeTypes.NAME_ROTARY, RotaryInputRecipeCache::new);
 
     public static final RecipeTypeRegistryObject<SingleRecipeInput, SawmillRecipe, SingleItem<SawmillRecipe>> SAWING = register(MekanismRecipeTypes.NAME_SAWING, recipeType -> new SingleItem<>(recipeType, SawmillRecipe::getInput));
+
+    public static final RecipeTypeRegistryObject<SingleRecipeInput, TankConversionRecipe, SingleItem<TankConversionRecipe>> TANK_CONVERTING = register(MekanismRecipeTypes.NAME_TANK_CONVERTING, recipeType -> new SingleItem<>(recipeType, TankConversionRecipe::getItemInput));
 
     private static <VANILLA_INPUT extends RecipeInput, RECIPE extends MekanismRecipe<VANILLA_INPUT>, INPUT_CACHE extends IInputRecipeCache>
     RecipeTypeRegistryObject<VANILLA_INPUT, RECIPE, INPUT_CACHE> register(

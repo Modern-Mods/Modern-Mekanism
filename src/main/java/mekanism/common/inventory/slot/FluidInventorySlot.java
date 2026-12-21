@@ -5,6 +5,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import mekanism.api.Action;
 import mekanism.api.AutomationType;
 import mekanism.api.IContentsListener;
@@ -14,7 +15,9 @@ import mekanism.api.fluid.IExtendedFluidTank;
 import mekanism.api.functions.ConstantPredicates;
 import mekanism.common.capabilities.Capabilities;
 import mekanism.common.inventory.container.slot.ContainerSlotType;
+import mekanism.common.recipe.MekanismRecipeType;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
@@ -34,6 +37,18 @@ public class FluidInventorySlot extends BasicInventorySlot implements IFluidHand
     public static FluidInventorySlot input(IExtendedFluidTank fluidTank, @Nullable IContentsListener listener, int x, int y) {
         Objects.requireNonNull(fluidTank, "Fluid tank cannot be null");
         return new FluidInventorySlot(fluidTank, ConstantPredicates.alwaysFalse(), getInputPredicate(fluidTank), listener, x, y);
+    }
+
+    /**
+     * Same as {@link #input(IExtendedFluidTank, IContentsListener, int, int)} but it also accepts items that have a {@link mekanism.api.recipes.TankConversionRecipe}, so
+     * that they can be converted using the fluid that is in the tank.
+     */
+    public static FluidInventorySlot tankInput(IExtendedFluidTank fluidTank, Supplier<@Nullable Level> worldSupplier, @Nullable IContentsListener listener, int x, int y) {
+        Objects.requireNonNull(fluidTank, "Fluid tank cannot be null");
+        Objects.requireNonNull(worldSupplier, "World supplier cannot be null");
+        Predicate<ItemStack> containerPredicate = getInputPredicate(fluidTank);
+        return new FluidInventorySlot(fluidTank, ConstantPredicates.alwaysFalse(),
+              stack -> containerPredicate.test(stack) || MekanismRecipeType.TANK_CONVERTING.getInputCache().containsInput(worldSupplier.get(), stack), listener, x, y);
     }
 
     protected static Predicate<ItemStack> getInputPredicate(IExtendedFluidTank fluidTank) {

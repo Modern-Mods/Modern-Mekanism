@@ -88,6 +88,7 @@ public class AdditionsLangProvider extends BaseLanguageProvider {
         add(AdditionsItems.BABY_BOGGED_SPAWN_EGG, "Baby Bogged Spawn Egg");
         add(AdditionsItems.BABY_CREEPER_SPAWN_EGG, "Baby Creeper Spawn Egg");
         add(AdditionsItems.BABY_ENDERMAN_SPAWN_EGG, "Baby Enderman Spawn Egg");
+        add(AdditionsItems.BABY_PARCHED_SPAWN_EGG, "Baby Parched Spawn Egg");
         add(AdditionsItems.BABY_SKELETON_SPAWN_EGG, "Baby Skeleton Spawn Egg");
         add(AdditionsItems.BABY_STRAY_SPAWN_EGG, "Baby Stray Spawn Egg");
         add(AdditionsItems.BABY_WITHER_SKELETON_SPAWN_EGG, "Baby Wither Skeleton Spawn Egg");
@@ -120,6 +121,7 @@ public class AdditionsLangProvider extends BaseLanguageProvider {
         addEntity(AdditionsEntityTypes.BABY_BOGGED, "Baby Bogged");
         addEntity(AdditionsEntityTypes.BABY_CREEPER, "Baby Creeper");
         addEntity(AdditionsEntityTypes.BABY_ENDERMAN, "Baby Enderman");
+        addEntity(AdditionsEntityTypes.BABY_PARCHED, "Baby Parched");
         addEntity(AdditionsEntityTypes.BABY_SKELETON, "Baby Skeleton");
         addEntity(AdditionsEntityTypes.BABY_STRAY, "Baby Stray");
         addEntity(AdditionsEntityTypes.BABY_WITHER_SKELETON, "Baby Wither Skeleton");

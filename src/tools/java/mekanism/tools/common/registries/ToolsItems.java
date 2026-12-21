@@ -52,6 +52,7 @@ public class ToolsItems {
     public static final ItemRegistryObject<ItemMekanismArmor> BRONZE_LEGGINGS = registerArmor(MekanismToolsConfig.materials.bronze, ArmorType.LEGGINGS);
     public static final ItemRegistryObject<ItemMekanismArmor> BRONZE_BOOTS = registerArmor(MekanismToolsConfig.materials.bronze, ArmorType.BOOTS);
     public static final ItemRegistryObject<ItemMekanismShield> BRONZE_SHIELD = registerShield(MekanismToolsConfig.materials.bronze);
+    public static final ItemRegistryObject<Item> BRONZE_HORSE_ARMOR = registerHorseArmor(MekanismToolsConfig.materials.bronze);
 
     public static final ItemRegistryObject<ItemMekanismPickaxe> LAPIS_LAZULI_PICKAXE = registerPickaxe(MekanismToolsConfig.materials.lapisLazuli);
     public static final ItemRegistryObject<ItemMekanismAxe> LAPIS_LAZULI_AXE = registerAxe(MekanismToolsConfig.materials.lapisLazuli);
@@ -64,6 +65,7 @@ public class ToolsItems {
     public static final ItemRegistryObject<ItemMekanismArmor> LAPIS_LAZULI_LEGGINGS = registerArmor(MekanismToolsConfig.materials.lapisLazuli, ArmorType.LEGGINGS);
     public static final ItemRegistryObject<ItemMekanismArmor> LAPIS_LAZULI_BOOTS = registerArmor(MekanismToolsConfig.materials.lapisLazuli, ArmorType.BOOTS);
     public static final ItemRegistryObject<ItemMekanismShield> LAPIS_LAZULI_SHIELD = registerShield(MekanismToolsConfig.materials.lapisLazuli);
+    public static final ItemRegistryObject<Item> LAPIS_LAZULI_HORSE_ARMOR = registerHorseArmor(MekanismToolsConfig.materials.lapisLazuli);
 
     public static final ItemRegistryObject<ItemMekanismPickaxe> OSMIUM_PICKAXE = registerPickaxe(MekanismToolsConfig.materials.osmium);
     public static final ItemRegistryObject<ItemMekanismAxe> OSMIUM_AXE = registerAxe(MekanismToolsConfig.materials.osmium);
@@ -76,6 +78,7 @@ public class ToolsItems {
     public static final ItemRegistryObject<ItemMekanismArmor> OSMIUM_LEGGINGS = registerArmor(MekanismToolsConfig.materials.osmium, ArmorType.LEGGINGS);
     public static final ItemRegistryObject<ItemMekanismArmor> OSMIUM_BOOTS = registerArmor(MekanismToolsConfig.materials.osmium, ArmorType.BOOTS);
     public static final ItemRegistryObject<ItemMekanismShield> OSMIUM_SHIELD = registerShield(MekanismToolsConfig.materials.osmium);
+    public static final ItemRegistryObject<Item> OSMIUM_HORSE_ARMOR = registerHorseArmor(MekanismToolsConfig.materials.osmium);
 
     public static final ItemRegistryObject<ItemMekanismPickaxe> REFINED_GLOWSTONE_PICKAXE = registerPickaxe(MekanismToolsConfig.materials.refinedGlowstone);
     public static final ItemRegistryObject<ItemMekanismAxe> REFINED_GLOWSTONE_AXE = registerAxe(MekanismToolsConfig.materials.refinedGlowstone);
@@ -88,6 +91,7 @@ public class ToolsItems {
     public static final ItemRegistryObject<ItemMekanismArmor> REFINED_GLOWSTONE_LEGGINGS = registerArmor(MekanismToolsConfig.materials.refinedGlowstone, ArmorType.LEGGINGS, ItemRefinedGlowstoneArmor::new);
     public static final ItemRegistryObject<ItemMekanismArmor> REFINED_GLOWSTONE_BOOTS = registerArmor(MekanismToolsConfig.materials.refinedGlowstone, ArmorType.BOOTS, ItemRefinedGlowstoneArmor::new);
     public static final ItemRegistryObject<ItemMekanismShield> REFINED_GLOWSTONE_SHIELD = registerShield(MekanismToolsConfig.materials.refinedGlowstone);
+    public static final ItemRegistryObject<Item> REFINED_GLOWSTONE_HORSE_ARMOR = registerHorseArmor(MekanismToolsConfig.materials.refinedGlowstone);
 
     public static final ItemRegistryObject<ItemMekanismPickaxe> REFINED_OBSIDIAN_PICKAXE = registerPickaxe(MekanismToolsConfig.materials.refinedObsidian);
     public static final ItemRegistryObject<ItemMekanismAxe> REFINED_OBSIDIAN_AXE = registerAxe(MekanismToolsConfig.materials.refinedObsidian);
@@ -100,6 +104,7 @@ public class ToolsItems {
     public static final ItemRegistryObject<ItemMekanismArmor> REFINED_OBSIDIAN_LEGGINGS = registerArmor(MekanismToolsConfig.materials.refinedObsidian, ArmorType.LEGGINGS);
     public static final ItemRegistryObject<ItemMekanismArmor> REFINED_OBSIDIAN_BOOTS = registerArmor(MekanismToolsConfig.materials.refinedObsidian, ArmorType.BOOTS);
     public static final ItemRegistryObject<ItemMekanismShield> REFINED_OBSIDIAN_SHIELD = registerShield(MekanismToolsConfig.materials.refinedObsidian);
+    public static final ItemRegistryObject<Item> REFINED_OBSIDIAN_HORSE_ARMOR = registerHorseArmor(MekanismToolsConfig.materials.refinedObsidian);
 
     public static final ItemRegistryObject<ItemMekanismPickaxe> STEEL_PICKAXE = registerPickaxe(MekanismToolsConfig.materials.steel);
     public static final ItemRegistryObject<ItemMekanismAxe> STEEL_AXE = registerAxe(MekanismToolsConfig.materials.steel);
@@ -112,6 +117,7 @@ public class ToolsItems {
     public static final ItemRegistryObject<ItemMekanismArmor> STEEL_LEGGINGS = registerArmor(MekanismToolsConfig.materials.steel, ArmorType.LEGGINGS);
     public static final ItemRegistryObject<ItemMekanismArmor> STEEL_BOOTS = registerArmor(MekanismToolsConfig.materials.steel, ArmorType.BOOTS);
     public static final ItemRegistryObject<ItemMekanismShield> STEEL_SHIELD = registerShield(MekanismToolsConfig.materials.steel);
+    public static final ItemRegistryObject<Item> STEEL_HORSE_ARMOR = registerHorseArmor(MekanismToolsConfig.materials.steel);
 
     private static ItemRegistryObject<ItemMekanismShield> registerShield(MaterialCreator material) {
         return register(ItemMekanismShield::new, "_shield", material);
@@ -158,6 +164,12 @@ public class ToolsItems {
     private static ItemRegistryObject<ItemMekanismArmor> registerArmor(MaterialCreator material, ArmorType armorType, ArmorCreator armorCreator) {
         return ITEMS.register(material.getRegistryPrefix() + "_" + armorType.getName(), id -> armorCreator.create(ToolsArmorMaterials.create(material), armorType,
               getBaseProperties(id, material).durability(material.getDurabilityForType(armorType))));
+    }
+
+    private static ItemRegistryObject<Item> registerHorseArmor(MaterialCreator material) {
+        //Note: Horse armor does not have durability, so unlike humanoid armor we do not need to set it
+        return ITEMS.register(material.getRegistryPrefix() + "_horse_armor", id -> new Item(getBaseProperties(id, material)
+              .horseArmor(ToolsArmorMaterials.create(material))));
     }
 
     private static <ITEM extends Item> ItemRegistryObject<ITEM> register(BiFunction<MaterialCreator, Item.Properties, ITEM> itemCreator, String suffix,

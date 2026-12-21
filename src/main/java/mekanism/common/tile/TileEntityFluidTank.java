@@ -9,11 +9,13 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import mekanism.api.Action;
+import mekanism.api.AutomationType;
 import mekanism.api.IConfigurable;
 import mekanism.api.IContentsListener;
 import mekanism.api.SerializationConstants;
 import mekanism.api.fluid.IExtendedFluidTank;
 import mekanism.api.functions.ConstantPredicates;
+import mekanism.api.recipes.TankConversionRecipe;
 import mekanism.common.Mekanism;
 import mekanism.common.attachments.containers.ContainerType;
 import mekanism.common.block.attribute.Attribute;
@@ -35,6 +37,7 @@ import mekanism.common.inventory.container.slot.SlotOverlay;
 import mekanism.common.inventory.container.sync.SyncableEnum;
 import mekanism.common.inventory.slot.FluidInventorySlot;
 import mekanism.common.inventory.slot.OutputInventorySlot;
+import mekanism.common.recipe.MekanismRecipeType;
 import mekanism.common.registries.MekanismDataComponents;
 import mekanism.common.tier.FluidTankTier;
 import mekanism.common.tile.base.TileEntityMekanism;
@@ -64,6 +67,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -128,7 +132,7 @@ public class TileEntityFluidTank extends TileEntityMekanism implements IConfigur
     @Override
     protected IInventorySlotHolder getInitialInventory(IContentsListener listener) {
         InventorySlotHelper builder = InventorySlotHelper.forSide(facingSupplier);
-        builder.addSlot(inputSlot = FluidInventorySlot.input(fluidTank, listener, 146, 19));
+        builder.addSlot(inputSlot = FluidInventorySlot.tankInput(fluidTank, this::getLevel, listener, 146, 19));
         builder.addSlot(outputSlot = OutputInventorySlot.at(listener, 146, 51));
         inputSlot.setSlotOverlay(SlotOverlay.INPUT);
         outputSlot.setSlotOverlay(SlotOverlay.OUTPUT);
@@ -181,6 +185,7 @@ public class TileEntityFluidTank extends TileEntityMekanism implements IConfigur
             sendUpdatePacket = true;
         }
         inputSlot.handleTank(outputSlot, editMode);
+        convertInputItem();
         if (getActive()) {
             if (fluidHandlerBelow.isEmpty()) {
                 //Note: We just pass true for this always being valid, and allow GC to handle figuring out when it no longer is valid
@@ -204,6 +209,42 @@ public class TileEntityFluidTank extends TileEntityMekanism implements IConfigur
             needsPacket = false;
         }
         return sendUpdatePacket;
+    }
+
+    /**
+     * Converts one item from the input slot using the fluid that is in the tank (for example concrete powder into concrete with water), if there is a matching
+     * {@link TankConversionRecipe}. The fluid and the item are only consumed if the result fits in the output slot.
+     */
+    private void convertInputItem() {
+        if (inputSlot.isEmpty()) {
+            return;
+        }
+        ItemStack input = inputSlot.getStack();
+        TankConversionRecipe recipe = MekanismRecipeType.TANK_CONVERTING.getInputCache().findFirstRecipe(level, input);
+        if (recipe == null) {
+            return;
+        }
+        FluidStack fluid = fluidTank.getFluid();
+        if (!recipe.getFluidInput().test(fluid)) {
+            return;
+        }
+        ItemStack itemInput = recipe.getItemInput().getMatchingInstance(input);
+        if (itemInput.isEmpty()) {
+            return;
+        }
+        ItemStack output = recipe.getOutput(itemInput);
+        if (output.isEmpty() || !outputSlot.insertItem(output, Action.SIMULATE, AutomationType.INTERNAL).isEmpty()) {
+            //The result won't fit in the output slot
+            return;
+        }
+        int fluidAmount = recipe.getFluidInput().getMatchingInstance(fluid).getAmount();
+        if (fluidTank.extract(fluidAmount, Action.SIMULATE, AutomationType.INTERNAL).getAmount() < fluidAmount) {
+            return;
+        }
+        fluidTank.extract(fluidAmount, Action.EXECUTE, AutomationType.INTERNAL);
+        outputSlot.insertItem(output, Action.EXECUTE, AutomationType.INTERNAL);
+        int used = itemInput.getCount();
+        MekanismUtils.logMismatchedStackSize(inputSlot.shrinkStack(used, Action.EXECUTE), used);
     }
 
     @Nullable

@@ -21,11 +21,13 @@ public class BabySkeletonLayers {
     public static final ModelLayerLocation STRAY_OUTER = layer("baby_stray", "outer");
     public static final ModelLayerLocation BOGGED = layer("baby_bogged", "main");
     public static final ModelLayerLocation BOGGED_OUTER = layer("baby_bogged", "outer");
+    public static final ModelLayerLocation PARCHED = layer("baby_parched", "main");
     public static final ModelLayerLocation WITHER_SKELETON = layer("baby_wither_skeleton", "main");
 
     public static final ArmorModelSet<ModelLayerLocation> SKELETON_ARMOR = armor("baby_skeleton");
     public static final ArmorModelSet<ModelLayerLocation> STRAY_ARMOR = armor("baby_stray");
     public static final ArmorModelSet<ModelLayerLocation> BOGGED_ARMOR = armor("baby_bogged");
+    public static final ArmorModelSet<ModelLayerLocation> PARCHED_ARMOR = armor("baby_parched");
     public static final ArmorModelSet<ModelLayerLocation> WITHER_SKELETON_ARMOR = armor("baby_wither_skeleton");
 
     private BabySkeletonLayers() {
@@ -47,10 +49,13 @@ public class BabySkeletonLayers {
         event.registerLayerDefinition(STRAY_OUTER, () -> overlay(0.25F).apply(baby));
         event.registerLayerDefinition(BOGGED, () -> BoggedModel.createBodyLayer().apply(baby));
         event.registerLayerDefinition(BOGGED_OUTER, () -> overlay(0.2F).apply(baby));
+        //Parched uses a single model that contains both the inner and outer layers
+        event.registerLayerDefinition(PARCHED, () -> SkeletonModel.createSingleModelDualBodyLayer().apply(baby));
         event.registerLayerDefinition(WITHER_SKELETON, () -> SkeletonModel.createBodyLayer().apply(baby).apply(witherScale));
         registerArmor(event, SKELETON_ARMOR, baby, null);
         registerArmor(event, STRAY_ARMOR, baby, null);
         registerArmor(event, BOGGED_ARMOR, baby, null);
+        registerArmor(event, PARCHED_ARMOR, baby, null);
         registerArmor(event, WITHER_SKELETON_ARMOR, baby, witherScale);
     }
 

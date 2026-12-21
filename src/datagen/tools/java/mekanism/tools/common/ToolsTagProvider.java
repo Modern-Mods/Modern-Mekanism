@@ -78,6 +78,7 @@ public class ToolsTagProvider extends BaseTagProvider {
         addChestplates();
         addLeggings();
         addBoots();
+        addHorseArmors();
     }
 
     private void addPaxels() {
@@ -211,6 +212,17 @@ public class ToolsTagProvider extends BaseTagProvider {
               ToolsItems.REFINED_GLOWSTONE_BOOTS,
               ToolsItems.REFINED_OBSIDIAN_BOOTS,
               ToolsItems.STEEL_BOOTS
+        );
+    }
+
+    private void addHorseArmors() {
+        getBuilder(Tags.Items.ARMORS_HORSE).add(
+              ToolsItems.BRONZE_HORSE_ARMOR,
+              ToolsItems.LAPIS_LAZULI_HORSE_ARMOR,
+              ToolsItems.OSMIUM_HORSE_ARMOR,
+              ToolsItems.REFINED_GLOWSTONE_HORSE_ARMOR,
+              ToolsItems.REFINED_OBSIDIAN_HORSE_ARMOR,
+              ToolsItems.STEEL_HORSE_ARMOR
         );
     }
 

@@ -24,11 +24,9 @@ public class ToolsArmorMaterials {
     public static ArmorMaterial create(BaseMekanismMaterial material) {
         EnumMap<ArmorType, Integer> defense = new EnumMap<>(ArmorType.class);
         for (ArmorType type : ArmorType.values()) {
-            if (type != ArmorType.BODY) {
-                int providedDefense = material.getDefense(type);
-                if (providedDefense > 0) {
-                    defense.put(type, providedDefense);
-                }
+            int providedDefense = material.getDefense(type);
+            if (providedDefense > 0) {
+                defense.put(type, providedDefense);
             }
         }
         //Note: Durability is set per piece based on the config, so the durability multiplier of the material is not used

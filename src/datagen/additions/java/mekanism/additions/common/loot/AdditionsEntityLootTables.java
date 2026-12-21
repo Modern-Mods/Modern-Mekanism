@@ -70,6 +70,18 @@ public class AdditionsEntityLootTables extends BaseEntityLootTables {
                     )
               )
         );
+        //Copy of vanilla's parched drops
+        add(AdditionsEntityTypes.BABY_PARCHED, skeletonDrops()
+              .withPool(LootPool.lootPool()
+                    .name("tipped_arrows")
+                    .setRolls(ConstantValue.exactly(1))
+                    .add(LootItem.lootTableItem(Items.TIPPED_ARROW)
+                          .apply(SetItemCountFunction.setCount(UniformGenerator.between(0.0F, 1.0F)))
+                          .apply(EnchantedCountIncreaseFunction.lootingMultiplier(this.registries, UniformGenerator.between(0.0F, 1.0F)).setLimit(1))
+                          .apply(SetPotionFunction.setPotion(Potions.WEAKNESS))
+                    ).when(LootItemKilledByPlayerCondition.killedByPlayer())
+              )
+        );
         //Copy of vanilla's skeleton drops
         add(AdditionsEntityTypes.BABY_SKELETON, skeletonDrops());
         //Copy of vanilla's stray drops

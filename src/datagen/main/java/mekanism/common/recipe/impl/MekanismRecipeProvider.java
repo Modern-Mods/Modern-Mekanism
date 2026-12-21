@@ -154,6 +154,7 @@ public class MekanismRecipeProvider extends BaseRecipeProvider {
               new SawingRecipeProvider(),
               new SeparatingRecipeProvider(),
               new StorageRecipeProvider(),
+              new TankConversionRecipeProvider(),
               new ThermalEvaporationRecipeProvider(),
               new TierInstallerRecipeProvider(),
               new TransmitterRecipeProvider(),

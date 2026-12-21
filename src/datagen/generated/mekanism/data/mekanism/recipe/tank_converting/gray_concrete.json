@@ -1,0 +1,14 @@
+{
+  "type": "mekanism:tank_converting",
+  "item_input": {
+    "count": 1,
+    "item": "minecraft:gray_concrete_powder"
+  },
+  "fluid_input": {
+    "amount": 125,
+    "tag": "minecraft:water"
+  },
+  "output": {
+    "id": "minecraft:gray_concrete"
+  }
+}

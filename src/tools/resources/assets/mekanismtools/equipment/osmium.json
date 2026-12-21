@@ -1,5 +1,10 @@
 {
   "layers": {
+    "horse_body": [
+      {
+        "texture": "mekanismtools:osmium"
+      }
+    ],
     "humanoid": [
       {
         "texture": "mekanismtools:osmium"

@@ -52,6 +52,10 @@ public class MekanismAPITags {
          */
         public static final TagKey<Biome> BLACKLIST_BABY_ENDERMEN = additionsTag("blacklist_baby_endermen");
         /**
+         * Represents any biomes that baby parched should not spawn in, even if normal parched do.
+         */
+        public static final TagKey<Biome> BLACKLIST_BABY_PARCHED = additionsTag("blacklist_baby_parched");
+        /**
          * Represents any biomes that baby skeletons should not spawn in, even if normal skeletons do.
          */
         public static final TagKey<Biome> BLACKLIST_BABY_SKELETONS = additionsTag("blacklist_baby_skeletons");
@@ -282,6 +286,10 @@ public class MekanismAPITags {
          * Represents any structure that baby endermen should not spawn in, even if normal endermen do.
          */
         public static final TagKey<Structure> BLACKLIST_BABY_ENDERMEN = additionsTag("blacklist_baby_endermen");
+        /**
+         * Represents any structure that baby parched should not spawn in, even if normal parched do.
+         */
+        public static final TagKey<Structure> BLACKLIST_BABY_PARCHED = additionsTag("blacklist_baby_parched");
         /**
          * Represents any structure that baby skeletons should not spawn in, even if normal skeletons do.
          */

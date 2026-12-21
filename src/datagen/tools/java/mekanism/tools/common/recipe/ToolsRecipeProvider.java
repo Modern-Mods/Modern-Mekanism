@@ -61,6 +61,10 @@ public class ToolsRecipeProvider extends BaseRecipeProvider {
           TripleLine.of(Pattern.INGOT, Pattern.PREVIOUS, Pattern.INGOT),
           TripleLine.of(Pattern.INGOT, Pattern.INGOT, Pattern.INGOT),
           TripleLine.of(Pattern.EMPTY, Pattern.INGOT, Pattern.EMPTY));
+    private static final RecipePattern HORSE_ARMOR = RecipePattern.createPattern(
+          TripleLine.of(Pattern.INGOT, Pattern.EMPTY, Pattern.INGOT),
+          TripleLine.of(Pattern.INGOT, Pattern.INGOT, Pattern.INGOT),
+          TripleLine.of(Pattern.INGOT, Pattern.PREVIOUS, Pattern.INGOT));
     //Tool Patterns
     private static final RecipePattern AXE = RecipePattern.createPattern(
           DoubleLine.of(Pattern.INGOT, Pattern.INGOT),
@@ -89,25 +93,31 @@ public class ToolsRecipeProvider extends BaseRecipeProvider {
     protected void addRecipes(RecipeOutput consumer, HolderLookup.Provider registries) {
         registerRecipeSet(consumer, "bronze", ToolsItems.BRONZE_HELMET, ToolsItems.BRONZE_CHESTPLATE, ToolsItems.BRONZE_LEGGINGS, ToolsItems.BRONZE_BOOTS,
               ToolsItems.BRONZE_SWORD, ToolsItems.BRONZE_PICKAXE, ToolsItems.BRONZE_AXE, ToolsItems.BRONZE_SHOVEL, ToolsItems.BRONZE_HOE, ToolsItems.BRONZE_PAXEL,
-              ToolsItems.BRONZE_SHIELD, MekanismTags.Items.INGOTS_BRONZE, Tags.Items.RODS_WOODEN, MekanismItems.BRONZE_NUGGET);
+              ToolsItems.BRONZE_SHIELD, MekanismTags.Items.INGOTS_BRONZE, Tags.Items.RODS_WOODEN, MekanismItems.BRONZE_NUGGET,
+              ToolsItems.BRONZE_HORSE_ARMOR, Items.COPPER_HORSE_ARMOR);
         registerRecipeSet(consumer, "lapis_lazuli", ToolsItems.LAPIS_LAZULI_HELMET, ToolsItems.LAPIS_LAZULI_CHESTPLATE, ToolsItems.LAPIS_LAZULI_LEGGINGS,
               ToolsItems.LAPIS_LAZULI_BOOTS, ToolsItems.LAPIS_LAZULI_SWORD, ToolsItems.LAPIS_LAZULI_PICKAXE, ToolsItems.LAPIS_LAZULI_AXE, ToolsItems.LAPIS_LAZULI_SHOVEL,
-              ToolsItems.LAPIS_LAZULI_HOE, ToolsItems.LAPIS_LAZULI_PAXEL, ToolsItems.LAPIS_LAZULI_SHIELD, Tags.Items.GEMS_LAPIS, Tags.Items.RODS_WOODEN, null);
+              ToolsItems.LAPIS_LAZULI_HOE, ToolsItems.LAPIS_LAZULI_PAXEL, ToolsItems.LAPIS_LAZULI_SHIELD, Tags.Items.GEMS_LAPIS, Tags.Items.RODS_WOODEN, null,
+              ToolsItems.LAPIS_LAZULI_HORSE_ARMOR, Items.LEATHER_HORSE_ARMOR);
         registerRecipeSet(consumer, "osmium", ToolsItems.OSMIUM_HELMET, ToolsItems.OSMIUM_CHESTPLATE, ToolsItems.OSMIUM_LEGGINGS, ToolsItems.OSMIUM_BOOTS,
               ToolsItems.OSMIUM_SWORD, ToolsItems.OSMIUM_PICKAXE, ToolsItems.OSMIUM_AXE, ToolsItems.OSMIUM_SHOVEL, ToolsItems.OSMIUM_HOE, ToolsItems.OSMIUM_PAXEL,
               ToolsItems.OSMIUM_SHIELD, MekanismTags.Items.PROCESSED_RESOURCES.get(ResourceType.INGOT, PrimaryResource.OSMIUM), Tags.Items.RODS_WOODEN,
-              MekanismItems.PROCESSED_RESOURCES.get(ResourceType.NUGGET, PrimaryResource.OSMIUM));
+              MekanismItems.PROCESSED_RESOURCES.get(ResourceType.NUGGET, PrimaryResource.OSMIUM),
+              ToolsItems.OSMIUM_HORSE_ARMOR, Items.IRON_HORSE_ARMOR);
         registerRecipeSet(consumer, "refined_glowstone", ToolsItems.REFINED_GLOWSTONE_HELMET, ToolsItems.REFINED_GLOWSTONE_CHESTPLATE,
               ToolsItems.REFINED_GLOWSTONE_LEGGINGS, ToolsItems.REFINED_GLOWSTONE_BOOTS, ToolsItems.REFINED_GLOWSTONE_SWORD, ToolsItems.REFINED_GLOWSTONE_PICKAXE,
               ToolsItems.REFINED_GLOWSTONE_AXE, ToolsItems.REFINED_GLOWSTONE_SHOVEL, ToolsItems.REFINED_GLOWSTONE_HOE, ToolsItems.REFINED_GLOWSTONE_PAXEL,
-              ToolsItems.REFINED_GLOWSTONE_SHIELD, MekanismTags.Items.INGOTS_REFINED_GLOWSTONE, Tags.Items.RODS_WOODEN, MekanismItems.REFINED_GLOWSTONE_NUGGET);
+              ToolsItems.REFINED_GLOWSTONE_SHIELD, MekanismTags.Items.INGOTS_REFINED_GLOWSTONE, Tags.Items.RODS_WOODEN, MekanismItems.REFINED_GLOWSTONE_NUGGET,
+              ToolsItems.REFINED_GLOWSTONE_HORSE_ARMOR, Items.GOLDEN_HORSE_ARMOR);
         registerRecipeSet(consumer, "refined_obsidian", ToolsItems.REFINED_OBSIDIAN_HELMET, ToolsItems.REFINED_OBSIDIAN_CHESTPLATE,
               ToolsItems.REFINED_OBSIDIAN_LEGGINGS, ToolsItems.REFINED_OBSIDIAN_BOOTS, ToolsItems.REFINED_OBSIDIAN_SWORD, ToolsItems.REFINED_OBSIDIAN_PICKAXE,
               ToolsItems.REFINED_OBSIDIAN_AXE, ToolsItems.REFINED_OBSIDIAN_SHOVEL, ToolsItems.REFINED_OBSIDIAN_HOE, ToolsItems.REFINED_OBSIDIAN_PAXEL,
-              ToolsItems.REFINED_OBSIDIAN_SHIELD, MekanismTags.Items.INGOTS_REFINED_OBSIDIAN, Tags.Items.RODS_WOODEN, MekanismItems.REFINED_OBSIDIAN_NUGGET);
+              ToolsItems.REFINED_OBSIDIAN_SHIELD, MekanismTags.Items.INGOTS_REFINED_OBSIDIAN, Tags.Items.RODS_WOODEN, MekanismItems.REFINED_OBSIDIAN_NUGGET,
+              ToolsItems.REFINED_OBSIDIAN_HORSE_ARMOR, Items.DIAMOND_HORSE_ARMOR);
         registerRecipeSet(consumer, "steel", ToolsItems.STEEL_HELMET, ToolsItems.STEEL_CHESTPLATE, ToolsItems.STEEL_LEGGINGS, ToolsItems.STEEL_BOOTS,
               ToolsItems.STEEL_SWORD, ToolsItems.STEEL_PICKAXE, ToolsItems.STEEL_AXE, ToolsItems.STEEL_SHOVEL, ToolsItems.STEEL_HOE, ToolsItems.STEEL_PAXEL,
-              ToolsItems.STEEL_SHIELD, MekanismTags.Items.INGOTS_STEEL, Tags.Items.INGOTS_IRON, MekanismItems.STEEL_NUGGET);
+              ToolsItems.STEEL_SHIELD, MekanismTags.Items.INGOTS_STEEL, Tags.Items.INGOTS_IRON, MekanismItems.STEEL_NUGGET,
+              ToolsItems.STEEL_HORSE_ARMOR, Items.IRON_HORSE_ARMOR);
         registerVanillaPaxels(consumer);
         SpecialRecipeBuilder.special(() -> MekBannerShieldRecipe.INSTANCE)
               .save(consumer, ResourceKey.create(Registries.RECIPE, ToolsRecipeSerializers.BANNER_SHIELD.getId()));
@@ -115,12 +125,19 @@ public class ToolsRecipeProvider extends BaseRecipeProvider {
 
     private void registerRecipeSet(RecipeOutput consumer, String name, Holder<Item> helmet, Holder<Item> chestplate, Holder<Item> leggings, Holder<Item> boots,
           Holder<Item> sword, Holder<Item> pickaxe, Holder<Item> axe, Holder<Item> shovel, Holder<Item> hoe, Holder<Item> paxel, Holder<Item> shield,
-          TagKey<Item> ingot, TagKey<Item> rod, @Nullable Holder<Item> nugget) {
+          TagKey<Item> ingot, TagKey<Item> rod, @Nullable Holder<Item> nugget,
+          Holder<Item> horseArmor, Item baseHorseArmor) {
         String baseArmorPath = name + "/armor/";
         armor(HELMET, helmet, ingot).build(consumer, MekanismTools.rl(baseArmorPath + "helmet"));
         armor(CHESTPLATE, chestplate, ingot).build(consumer, MekanismTools.rl(baseArmorPath + "chestplate"));
         armor(LEGGINGS, leggings, ingot).build(consumer, MekanismTools.rl(baseArmorPath + "leggings"));
         armor(BOOTS, boots, ingot).build(consumer, MekanismTools.rl(baseArmorPath + "boots"));
+        ExtendedShapedRecipeBuilder.shapedRecipe(horseArmor)
+              .pattern(HORSE_ARMOR)
+              .key(Pattern.PREVIOUS, baseHorseArmor)
+              .key(Pattern.INGOT, ingot)
+              .category(RecipeCategory.COMBAT)
+              .build(consumer, MekanismTools.rl(baseArmorPath + "horse"));
         ExtendedShapedRecipeBuilder.shapedRecipe(shield)
               .pattern(SHIELD)
               .key(Pattern.PREVIOUS, Items.SHIELD)

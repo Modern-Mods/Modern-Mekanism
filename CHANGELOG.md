@@ -1,5 +1,23 @@
 # ⚡ Mekanism — Changelog
 
+## 🚀 [10.8.7-26.1.2] 20/12/2026 23:58
+
+### Additions
+- Fluid Tanks can now turn items into other items using the fluid they hold. Put concrete powder in the input slot of a Fluid Tank with water and it becomes concrete in the output slot, using 125 mB of water per item. It works with the 16 colors, with hoppers, and nothing is used if the output slot is full. The new recipe type `mekanism:tank_converting` can also be used from datapacks.
+- Added horse armor for Bronze, Lapis Lazuli, Osmium, Refined Glowstone, Refined Obsidian and Steel, with the same stats as in the official Mekanism (6, 4, 11, 11, 25 and 7 protection). The protection can be changed in the config with the `<material>BodyArmor` options.
+- Added the Baby Parched, with its spawn egg, config options, drops and advancements, like the other baby mobs.
+
+### Fixes
+- Fixed a crash when a hopper (or any other automation) inserted a bucket or any other fluid container into the input slot of a Fluid Tank ("A root transaction ... is already active on this thread"). The same problem with fluid containers from other mods is fixed too.
+
+### Changes
+- The Oredictionificator now converts as many items as fit in its output slot at once, instead of one item per tick.
+- Updated the incompatibility with Applied Mekanistics: its message and its version range now say that it requires version 1.0.0 or higher.
+- Added velrondevs and joanfo360 to the authors of the mod.
+
+### Lineas de codigo cambiadas
++1440 −50
+
 ## 🚀 [10.8.6-26.1.2] 11/12/2026 19:02
 
 ### Additions

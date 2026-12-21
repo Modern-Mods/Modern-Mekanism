@@ -30,7 +30,7 @@ public class LegacyAdapters {
         if (handler == null) {
             return null;
         }
-        return handler instanceof FluidHandlerAdapter adapter ? adapter.legacy() : IFluidHandler.of(handler);
+        return handler instanceof FluidHandlerAdapter adapter ? adapter.legacy() : new TransactionAwareFluidHandler(handler);
     }
 
     @Nullable

@@ -52,6 +52,7 @@ public class AdditionsAdvancementProvider extends BaseAdvancementProvider {
                     damagedCriterion(AdditionsEntityTypes.BABY_BOGGED),
                     damagedCriterion(AdditionsEntityTypes.BABY_CREEPER),
                     damagedCriterion(AdditionsEntityTypes.BABY_ENDERMAN),
+                    damagedCriterion(AdditionsEntityTypes.BABY_PARCHED),
                     damagedCriterion(AdditionsEntityTypes.BABY_SKELETON),
                     damagedCriterion(AdditionsEntityTypes.BABY_STRAY),
                     damagedCriterion(AdditionsEntityTypes.BABY_WITHER_SKELETON)
@@ -62,6 +63,7 @@ public class AdditionsAdvancementProvider extends BaseAdvancementProvider {
                     killCriterion(AdditionsEntityTypes.BABY_BOGGED),
                     killCriterion(AdditionsEntityTypes.BABY_CREEPER),
                     killCriterion(AdditionsEntityTypes.BABY_ENDERMAN),
+                    killCriterion(AdditionsEntityTypes.BABY_PARCHED),
                     killCriterion(AdditionsEntityTypes.BABY_SKELETON),
                     killCriterion(AdditionsEntityTypes.BABY_STRAY),
                     killCriterion(AdditionsEntityTypes.BABY_WITHER_SKELETON)

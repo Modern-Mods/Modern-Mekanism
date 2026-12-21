@@ -82,14 +82,24 @@ public class TileEntityOredictionificator extends TileEntityConfigurableMachine 
         if (canFunction() && !inputSlot.isEmpty()) {
             ItemStack result = getResult(filterManager.getEnabledFilters(), inputSlot.getStack());
             if (!result.isEmpty()) {
+                //Process as many items as fit in the output slot at once instead of a single item per tick
                 ItemStack outputStack = outputSlot.getStack();
+                int outputNeeded;
                 if (outputStack.isEmpty()) {
-                    inputSlot.shrinkStack(1, Action.EXECUTE);
-                    outputSlot.setStack(result);
-                    didProcess = true;
-                } else if (ItemStack.isSameItemSameComponents(outputStack, result) && outputStack.getCount() < outputSlot.getLimit(outputStack)) {
-                    inputSlot.shrinkStack(1, Action.EXECUTE);
-                    outputSlot.growStack(1, Action.EXECUTE);
+                    outputNeeded = outputSlot.getLimit(result);
+                } else if (ItemStack.isSameItemSameComponents(outputStack, result)) {
+                    outputNeeded = outputSlot.getLimit(outputStack) - outputStack.getCount();
+                } else {
+                    outputNeeded = 0;
+                }
+                int toProcess = Math.min(outputNeeded, inputSlot.getCount());
+                if (toProcess > 0) {
+                    inputSlot.shrinkStack(toProcess, Action.EXECUTE);
+                    if (outputStack.isEmpty()) {
+                        outputSlot.setStack(result.copyWithCount(toProcess));
+                    } else {
+                        outputSlot.growStack(toProcess, Action.EXECUTE);
+                    }
                     didProcess = true;
                 }
             }

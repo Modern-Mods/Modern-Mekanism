@@ -38,6 +38,7 @@ import mekanism.api.recipes.basic.BasicItemStackToEnergyRecipe;
 import mekanism.api.recipes.basic.BasicItemStackToItemStackRecipe;
 import mekanism.api.recipes.basic.BasicNucleosynthesizingRecipe;
 import mekanism.api.recipes.basic.BasicPressurizedReactionRecipe;
+import mekanism.api.recipes.basic.BasicTankConversionRecipe;
 import mekanism.api.recipes.basic.BasicWashingRecipe;
 import mekanism.api.recipes.basic.IBasicChemicalOutput;
 import mekanism.api.recipes.basic.IBasicItemStackOutput;
@@ -78,6 +79,19 @@ public final class MekanismRecipeSerializer {
         ).apply(instance, factory)), StreamCodec.composite(
               ItemStackIngredient.STREAM_CODEC, BasicItemStackToItemStackRecipe::getInput,
               ItemStackTemplate.STREAM_CODEC, BasicItemStackToItemStackRecipe::getOutputTemplate,
+              factory
+        ));
+    }
+
+    public static RecipeSerializer<BasicTankConversionRecipe> tankConverting(Function3<ItemStackIngredient, FluidStackIngredient, ItemStackTemplate, BasicTankConversionRecipe> factory) {
+        return new RecipeSerializer<>(RecordCodecBuilder.mapCodec(instance -> instance.group(
+              ItemStackIngredient.CODEC.fieldOf(SerializationConstants.ITEM_INPUT).forGetter(BasicTankConversionRecipe::getItemInput),
+              FluidStackIngredient.CODEC.fieldOf(SerializationConstants.FLUID_INPUT).forGetter(BasicTankConversionRecipe::getFluidInput),
+              ItemStackTemplate.CODEC.fieldOf(SerializationConstants.OUTPUT).forGetter(BasicTankConversionRecipe::getOutputTemplate)
+        ).apply(instance, factory)), StreamCodec.composite(
+              ItemStackIngredient.STREAM_CODEC, BasicTankConversionRecipe::getItemInput,
+              FluidStackIngredient.STREAM_CODEC, BasicTankConversionRecipe::getFluidInput,
+              ItemStackTemplate.STREAM_CODEC, BasicTankConversionRecipe::getOutputTemplate,
               factory
         ));
     }

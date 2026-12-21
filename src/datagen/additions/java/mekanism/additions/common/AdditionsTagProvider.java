@@ -59,6 +59,7 @@ public class AdditionsTagProvider extends BaseTagProvider {
         getBuilder(EntityTypeTags.FALL_DAMAGE_IMMUNE).add(AdditionsEntityTypes.BALLOON);
         getBuilder(EntityTypeTags.SKELETONS).add(
               AdditionsEntityTypes.BABY_BOGGED,
+              AdditionsEntityTypes.BABY_PARCHED,
               AdditionsEntityTypes.BABY_SKELETON,
               AdditionsEntityTypes.BABY_STRAY,
               AdditionsEntityTypes.BABY_WITHER_SKELETON
@@ -76,10 +77,14 @@ public class AdditionsTagProvider extends BaseTagProvider {
         getBuilder(AdditionsTags.Entities.ENDERMEN)
               .addIntrinsic(BuiltInRegistries.ENTITY_TYPE, EntityType.ENDERMAN)
               .add(AdditionsEntityTypes.BABY_ENDERMAN);
+        getBuilder(AdditionsTags.Entities.PARCHED)
+              .addIntrinsic(BuiltInRegistries.ENTITY_TYPE, EntityType.PARCHED)
+              .add(AdditionsEntityTypes.BABY_PARCHED);
         getBuilder(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES).add(AdditionsEntityTypes.BABY_STRAY);
         getBuilder(PVI_COMPAT).add(
               AdditionsEntityTypes.BABY_CREEPER,
               AdditionsEntityTypes.BABY_ENDERMAN,
+              AdditionsEntityTypes.BABY_PARCHED,
               AdditionsEntityTypes.BABY_SKELETON,
               AdditionsEntityTypes.BABY_STRAY,
               AdditionsEntityTypes.BABY_WITHER_SKELETON
