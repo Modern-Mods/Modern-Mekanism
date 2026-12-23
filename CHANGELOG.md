@@ -1,6 +1,6 @@
 # ⚡ Mekanism — Changelog
 
-## 🚀 [10.8.0-1.21.1] 22/12/2026 12:00
+## 🚀 [10.8.8-1.21.1] 22/12/2026 12:00
 
 ### Additions
 - Port of Modern Mekanism to Minecraft 1.21.1 (NeoForge 21.1.250, Java 21), based on the official Mekanism 1.21.x branch (10.7.20) with all the Modern additions applied on top.

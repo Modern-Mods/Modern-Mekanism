@@ -61,7 +61,7 @@ sourceSets {
             include('**/**')
             // copy everything else, but blender and bbmodel files.
             // And also exclude the cache of the generated data from what gets built
-            exclude('**/*.blend', '**/*.bbmodel', '.cache')
+            exclude('**/*.blend', '**/*.bbmodel', '.cache', '**/.cache/**')
             //Add the generated main module resources
             srcDirs += ['src/datagen/generated/mekanism']
         }
@@ -77,6 +77,7 @@ sourceSets {
         compileClasspath += api.output
         resources {
             srcDirs += ['src/gameTest/generated']
+            exclude('.cache', '**/.cache/**')
         }
     }
     // These source-sets only exist for the sake of assembling a dependency graph
@@ -117,7 +118,7 @@ for (String name : secondaryModules) {
         //Add the generated module resources
         srcDirs += ["src/datagen/generated/mekanism${name}"]
         //But exclude the cache of the generated data from what gets built
-        exclude('.cache')
+        exclude('.cache', '**/.cache/**')
     }
     sourceSet.compileClasspath += sourceSets.api.output
     sourceSet.compileClasspath += sourceSets.main.output
@@ -377,15 +378,17 @@ neoForge {
             data()
             gameDirectory.value(runsFolder.dir('data'))
             programArguments.addAll('--all', '--output', file('src/datagen/generated/').absolutePath,
-                    '--mod', 'mekanism', '--existing', file('src/main/resources/').absolutePath)
+                    '--mod', 'mekanism', '--existing', file('src/main/resources/').absolutePath,
+                    //Models and blockstates that are emitted by SourceAssetsProvider also have to be visible as existing files
+                    '--existing', file('src/datagen/source/mekanism/').absolutePath)
 
             sourceSet = sourceSets.runData
             loadedMods = [mods.mekanismData]
 
             for (String name : secondaryModules) {
-                //println("Adding $name")
                 loadedMods.add(mods.named(name + 'Data'))
-                programArguments.addAll('--mod', 'mekanism' + name, '--existing', file("src/${name}/resources/").absolutePath)
+                programArguments.addAll('--mod', 'mekanism' + name, '--existing', file("src/${name}/resources/").absolutePath,
+                        '--existing', file("src/datagen/source/mekanism${name}/").absolutePath)
             }
         }
     }

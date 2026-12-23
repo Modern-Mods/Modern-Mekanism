@@ -1,0 +1,21 @@
+{
+  "base": {
+    "parent": "mekanismadditions:item/balloon_latched"
+  },
+  "loader": "neoforge:separate_transforms",
+  "perspectives": {
+    "fixed": {
+      "parent": "mekanismadditions:item/balloon_fixed"
+    },
+    "ground": {
+      "parent": "mekanismadditions:item/balloon_fixed"
+    },
+    "gui": {
+      "parent": "mekanismadditions:item/balloon_gui"
+    }
+  },
+  "textures": {
+    "1": "mekanismadditions:entity/balloon_string",
+    "all": "mekanismadditions:entity/balloon"
+  }
+}

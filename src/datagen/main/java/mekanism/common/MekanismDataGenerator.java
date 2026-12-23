@@ -21,6 +21,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 import mekanism.client.lang.MekanismLangProvider;
 import mekanism.client.model.MekanismItemModelProvider;
+import mekanism.client.particle.MekanismParticleProvider;
 import mekanism.client.sound.MekanismSoundProvider;
 import mekanism.client.state.MekanismBlockStateProvider;
 import mekanism.client.texture.MekanismSpriteSourceProvider;
@@ -86,10 +87,12 @@ public class MekanismDataGenerator {
         MekanismDatapackRegistryProvider drProvider = new MekanismDatapackRegistryProvider(output, event.getLookupProvider());
         CompletableFuture<HolderLookup.Provider> lookupProvider = drProvider.getRegistryProvider();
         gen.addProvider(true, new BasePackMetadataGenerator(output, MekanismLang.PACK_DESCRIPTION));
+        gen.addProvider(event.includeClient(), new SourceAssetsProvider(output, "mekanism"));
         //Client side data generators
         gen.addProvider(event.includeClient(), new MekanismLangProvider(output));
         gen.addProvider(event.includeClient(), new PrideRobitTextureProvider(output, existingFileHelper));
         gen.addProvider(event.includeClient(), new MekanismSoundProvider(output, existingFileHelper));
+        gen.addProvider(event.includeClient(), new MekanismParticleProvider(output, existingFileHelper));
         gen.addProvider(event.includeClient(), new MekanismSpriteSourceProvider(output, existingFileHelper, lookupProvider));
         gen.addProvider(event.includeClient(), new MekanismItemModelProvider(output, existingFileHelper));
         gen.addProvider(event.includeClient(), new MekanismBlockStateProvider(output, existingFileHelper));

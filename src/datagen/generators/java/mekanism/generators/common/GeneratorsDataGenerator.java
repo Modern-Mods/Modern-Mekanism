@@ -35,6 +35,7 @@ public class GeneratorsDataGenerator {
         GeneratorsDatapackRegistryProvider drProvider = new GeneratorsDatapackRegistryProvider(output, event.getLookupProvider());
         CompletableFuture<HolderLookup.Provider> lookupProvider = drProvider.getRegistryProvider();
         gen.addProvider(true, new BasePackMetadataGenerator(output, GeneratorsLang.PACK_DESCRIPTION));
+        gen.addProvider(event.includeClient(), new mekanism.common.SourceAssetsProvider(output, "mekanismgenerators"));
         //Client side data generators
         gen.addProvider(event.includeClient(), new GeneratorsLangProvider(output));
         gen.addProvider(event.includeClient(), new GeneratorsSoundProvider(output, existingFileHelper));

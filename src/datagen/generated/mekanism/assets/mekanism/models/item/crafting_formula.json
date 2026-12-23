@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:item/generated",
+  "overrides": [
+    {
+      "model": "mekanism:item/crafting_formula_invalid",
+      "predicate": {
+        "mekanism:invalid": 1
+      }
+    },
+    {
+      "model": "mekanism:item/crafting_formula_encoded",
+      "predicate": {
+        "mekanism:encoded": 1
+      }
+    }
+  ],
+  "textures": {
+    "layer0": "mekanism:item/crafting_formula"
+  }
+}

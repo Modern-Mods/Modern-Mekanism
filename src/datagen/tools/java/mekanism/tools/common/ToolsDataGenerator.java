@@ -32,6 +32,7 @@ public class ToolsDataGenerator {
         ExistingFileHelper existingFileHelper = event.getExistingFileHelper();
         CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
         gen.addProvider(true, new BasePackMetadataGenerator(output, ToolsLang.PACK_DESCRIPTION));
+        gen.addProvider(event.includeClient(), new mekanism.common.SourceAssetsProvider(output, "mekanismtools"));
         //Client side data generators
         gen.addProvider(event.includeClient(), new ToolsLangProvider(output));
         gen.addProvider(event.includeClient(), new ToolsSpriteSourceProvider(output, existingFileHelper, lookupProvider));

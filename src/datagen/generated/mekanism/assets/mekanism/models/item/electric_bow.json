@@ -1,0 +1,28 @@
+{
+  "parent": "item/bow",
+  "overrides": [
+    {
+      "model": "mekanism:item/electric_bow_pulling_0",
+      "predicate": {
+        "mekanism:pulling": 1
+      }
+    },
+    {
+      "model": "mekanism:item/electric_bow_pulling_1",
+      "predicate": {
+        "mekanism:pull": 0.65,
+        "mekanism:pulling": 1
+      }
+    },
+    {
+      "model": "mekanism:item/electric_bow_pulling_2",
+      "predicate": {
+        "mekanism:pull": 0.9,
+        "mekanism:pulling": 1
+      }
+    }
+  ],
+  "textures": {
+    "layer0": "mekanism:item/electric_bow"
+  }
+}

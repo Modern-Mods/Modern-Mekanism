@@ -1,0 +1,26 @@
+{
+  "parent": "item/handheld",
+  "overrides": [
+    {
+      "model": "mekanism:item/configurator_empty",
+      "predicate": {
+        "mekanism:mode": 1
+      }
+    },
+    {
+      "model": "mekanism:item/configurator_rotate",
+      "predicate": {
+        "mekanism:mode": 2
+      }
+    },
+    {
+      "model": "mekanism:item/configurator_wrench",
+      "predicate": {
+        "mekanism:mode": 3
+      }
+    }
+  ],
+  "textures": {
+    "layer0": "mekanism:item/configurator_config"
+  }
+}

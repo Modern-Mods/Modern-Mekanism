@@ -1,0 +1,5 @@
+{
+  "emitting": "mekanism:block/qio_redstone_adapter_lit",
+  "loader": "mekanism:data_based",
+  "no_data": "mekanism:block/qio_redstone_adapter_unlit"
+}

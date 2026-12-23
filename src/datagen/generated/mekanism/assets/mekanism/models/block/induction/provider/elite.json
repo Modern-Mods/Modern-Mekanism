@@ -1,0 +1,10 @@
+{
+  "parent": "mekanism:block/induction/provider/base",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "all": "mekanism:block/elite_induction_provider",
+    "glow": "mekanism:block/induction_provider_glow",
+    "led": "mekanism:block/elite_induction_provider_led",
+    "particle": "mekanism:block/elite_induction_provider"
+  }
+}

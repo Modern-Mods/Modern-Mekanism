@@ -1,0 +1,9 @@
+{
+  "parent": "mekanismadditions:block/colored/slab_top",
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "bottom": "mekanismadditions:block/transparent_plastic_block",
+    "side": "mekanismadditions:block/transparent_plastic_block",
+    "top": "mekanismadditions:block/transparent_plastic_block"
+  }
+}

@@ -36,6 +36,7 @@ public class AdditionsDataGenerator {
         AdditionsDatapackRegistryProvider drProvider = new AdditionsDatapackRegistryProvider(output, event.getLookupProvider());
         CompletableFuture<HolderLookup.Provider> lookupProvider = drProvider.getRegistryProvider();
         gen.addProvider(true, new BasePackMetadataGenerator(output, AdditionsLang.PACK_DESCRIPTION));
+        gen.addProvider(event.includeClient(), new mekanism.common.SourceAssetsProvider(output, "mekanismadditions"));
         //Client side data generators
         gen.addProvider(event.includeClient(), new AdditionsLangProvider(output));
         gen.addProvider(event.includeClient(), new AdditionsSoundProvider(output, existingFileHelper));

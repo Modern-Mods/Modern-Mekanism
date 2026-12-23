@@ -38,7 +38,9 @@ public class AdditionsItemModelProvider extends BaseItemModelProvider {
         withParent(AdditionsBlocks.TRANSPARENT_PLASTIC_STAIRS, "block/plastic/transparent_stairs");
         withParent(AdditionsBlocks.TRANSPARENT_PLASTIC_SLABS, "block/plastic/transparent_slab");
         ModelFile spawnEgg = getExistingFile(mcLoc("item/template_spawn_egg"));
-        for (ItemRegistryObject<DeferredSpawnEggItem> egg : List.of(AdditionsItems.BABY_BLAZE_SPAWN_EGG, AdditionsItems.BABY_BREEZE_SPAWN_EGG,
+        for (ItemRegistryObject<DeferredSpawnEggItem> egg : List.of(AdditionsItems.BABY_BOGGED_SPAWN_EGG, AdditionsItems.BABY_CREEPER_SPAWN_EGG,
+              AdditionsItems.BABY_ENDERMAN_SPAWN_EGG, AdditionsItems.BABY_SKELETON_SPAWN_EGG, AdditionsItems.BABY_STRAY_SPAWN_EGG,
+              AdditionsItems.BABY_WITHER_SKELETON_SPAWN_EGG, AdditionsItems.BABY_BLAZE_SPAWN_EGG, AdditionsItems.BABY_BREEZE_SPAWN_EGG,
               AdditionsItems.BABY_EVOKER_SPAWN_EGG, AdditionsItems.BABY_ILLUSIONER_SPAWN_EGG, AdditionsItems.BABY_PILLAGER_SPAWN_EGG,
               AdditionsItems.BABY_RAVAGER_SPAWN_EGG, AdditionsItems.BABY_VINDICATOR_SPAWN_EGG, AdditionsItems.BABY_WITCH_SPAWN_EGG)) {
             getBuilder(egg.getName()).parent(spawnEgg);

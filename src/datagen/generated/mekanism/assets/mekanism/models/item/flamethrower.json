@@ -1,0 +1,141 @@
+{
+  "parent": "builtin/entity",
+  "display": {
+    "firstperson_lefthand": {
+      "rotation": [
+        10,
+        -175,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "translation": [
+        2,
+        16,
+        0
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        10,
+        -175,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "translation": [
+        2,
+        16,
+        0
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        270,
+        130,
+        90
+      ],
+      "scale": [
+        -0.8,
+        0.8,
+        -0.8
+      ],
+      "translation": [
+        13,
+        7.5,
+        -1.5
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.25,
+        0.25,
+        0.25
+      ],
+      "translation": [
+        0,
+        5,
+        0
+      ]
+    },
+    "gui": {
+      "rotation": [
+        90,
+        135,
+        270
+      ],
+      "scale": [
+        0.625,
+        0.625,
+        0.625
+      ],
+      "translation": [
+        -10.5,
+        6,
+        0
+      ]
+    },
+    "head": {
+      "rotation": [
+        175,
+        15,
+        180
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "translation": [
+        6,
+        20,
+        0
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        85,
+        195,
+        0
+      ],
+      "scale": [
+        0.9375,
+        0.9375,
+        0.9375
+      ],
+      "translation": [
+        2,
+        0,
+        17
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        85,
+        190,
+        0
+      ],
+      "scale": [
+        0.9375,
+        0.9375,
+        0.9375
+      ],
+      "translation": [
+        2,
+        0,
+        16
+      ]
+    }
+  }
+}

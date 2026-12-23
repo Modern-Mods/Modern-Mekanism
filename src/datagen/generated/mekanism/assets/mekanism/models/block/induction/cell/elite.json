@@ -1,0 +1,8 @@
+{
+  "parent": "mekanism:block/induction/cell/basic",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "all": "mekanism:block/elite_induction_cell",
+    "particle": "mekanism:block/elite_induction_cell"
+  }
+}

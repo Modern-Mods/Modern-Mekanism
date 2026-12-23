@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "overrides": [
+    {
+      "model": "mekanism:item/configuration_card_encoded",
+      "predicate": {
+        "mekanism:encoded": 1
+      }
+    }
+  ],
+  "textures": {
+    "layer0": "mekanism:item/configuration_card"
+  }
+}
