@@ -1,0 +1,6 @@
+{
+  "textures": {
+    "particle": "mekanism:block/steel_casing"
+  },
+    "parent": "mekanism:item/jetpack"
+}

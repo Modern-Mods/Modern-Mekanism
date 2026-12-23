@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {"type": "minecraft:model", "model": "mekanism:item/qio_drive_array", "tints": [{"type": "mekanism:handler", "index": 0}, {"type": "mekanism:handler", "index": 1}]},
+      {"type": "minecraft:special", "base": "mekanism:item/qio_drive_array", "model": {"type": "mekanism:drive_array"}}
+    ]
+  }
+}

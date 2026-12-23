@@ -49,23 +49,39 @@ public class AdditionsAdvancementProvider extends BaseAdvancementProvider {
         advancement(AdditionsAdvancements.HURT_BY_BABIES)
               .display(Items.CREEPER_HEAD, null, AdvancementType.GOAL, true, true, true)
               .andCriteria(
+                    damagedCriterion(AdditionsEntityTypes.BABY_BLAZE),
                     damagedCriterion(AdditionsEntityTypes.BABY_BOGGED),
+                    damagedCriterion(AdditionsEntityTypes.BABY_BREEZE),
                     damagedCriterion(AdditionsEntityTypes.BABY_CREEPER),
                     damagedCriterion(AdditionsEntityTypes.BABY_ENDERMAN),
+                    damagedCriterion(AdditionsEntityTypes.BABY_EVOKER),
+                    damagedCriterion(AdditionsEntityTypes.BABY_ILLUSIONER),
                     damagedCriterion(AdditionsEntityTypes.BABY_PARCHED),
+                    damagedCriterion(AdditionsEntityTypes.BABY_PILLAGER),
+                    damagedCriterion(AdditionsEntityTypes.BABY_RAVAGER),
                     damagedCriterion(AdditionsEntityTypes.BABY_SKELETON),
                     damagedCriterion(AdditionsEntityTypes.BABY_STRAY),
+                    damagedCriterion(AdditionsEntityTypes.BABY_VINDICATOR),
+                    damagedCriterion(AdditionsEntityTypes.BABY_WITCH),
                     damagedCriterion(AdditionsEntityTypes.BABY_WITHER_SKELETON)
               ).save(consumer);
         advancement(AdditionsAdvancements.NOT_THE_BABIES)
               .display(Items.WITHER_SKELETON_SKULL, AdvancementType.GOAL, false)
               .orCriteria(
+                    killCriterion(AdditionsEntityTypes.BABY_BLAZE),
                     killCriterion(AdditionsEntityTypes.BABY_BOGGED),
+                    killCriterion(AdditionsEntityTypes.BABY_BREEZE),
                     killCriterion(AdditionsEntityTypes.BABY_CREEPER),
                     killCriterion(AdditionsEntityTypes.BABY_ENDERMAN),
+                    killCriterion(AdditionsEntityTypes.BABY_EVOKER),
+                    killCriterion(AdditionsEntityTypes.BABY_ILLUSIONER),
                     killCriterion(AdditionsEntityTypes.BABY_PARCHED),
+                    killCriterion(AdditionsEntityTypes.BABY_PILLAGER),
+                    killCriterion(AdditionsEntityTypes.BABY_RAVAGER),
                     killCriterion(AdditionsEntityTypes.BABY_SKELETON),
                     killCriterion(AdditionsEntityTypes.BABY_STRAY),
+                    killCriterion(AdditionsEntityTypes.BABY_VINDICATOR),
+                    killCriterion(AdditionsEntityTypes.BABY_WITCH),
                     killCriterion(AdditionsEntityTypes.BABY_WITHER_SKELETON)
               ).save(consumer);
     }

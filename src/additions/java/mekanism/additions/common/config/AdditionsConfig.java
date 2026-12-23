@@ -55,12 +55,20 @@ public class AdditionsConfig extends BaseMekanismConfig {
         babyArrowDamageMultiplier = CachedDoubleValue.wrap(this, AdditionsConfigTranslations.SERVER_BABY_ARROW_DAMAGE.applyToBuilder(builder)
               .defineInRange("arrowDamageMultiplier", 0.25, 0.1, 10));
 
+        addBabyTypeConfig(BabyType.BLAZE, builder, AdditionsEntityTypes.BABY_BLAZE, EntityType.BLAZE);
         addBabyTypeConfig(BabyType.BOGGED, builder, AdditionsEntityTypes.BABY_BOGGED, EntityType.BOGGED);
+        addBabyTypeConfig(BabyType.BREEZE, builder, AdditionsEntityTypes.BABY_BREEZE, EntityType.BREEZE);
         addBabyTypeConfig(BabyType.CREEPER, builder, AdditionsEntityTypes.BABY_CREEPER, EntityType.CREEPER);
         addBabyTypeConfig(BabyType.ENDERMAN, builder, AdditionsEntityTypes.BABY_ENDERMAN, EntityType.ENDERMAN);
+        addBabyTypeConfig(BabyType.EVOKER, builder, AdditionsEntityTypes.BABY_EVOKER, EntityType.EVOKER);
+        addBabyTypeConfig(BabyType.ILLUSIONER, builder, AdditionsEntityTypes.BABY_ILLUSIONER, EntityType.ILLUSIONER);
         addBabyTypeConfig(BabyType.PARCHED, builder, AdditionsEntityTypes.BABY_PARCHED, EntityType.PARCHED);
+        addBabyTypeConfig(BabyType.PILLAGER, builder, AdditionsEntityTypes.BABY_PILLAGER, EntityType.PILLAGER);
+        addBabyTypeConfig(BabyType.RAVAGER, builder, AdditionsEntityTypes.BABY_RAVAGER, EntityType.RAVAGER);
         addBabyTypeConfig(BabyType.SKELETON, builder, AdditionsEntityTypes.BABY_SKELETON, EntityType.SKELETON);
         addBabyTypeConfig(BabyType.STRAY, builder, AdditionsEntityTypes.BABY_STRAY, EntityType.STRAY);
+        addBabyTypeConfig(BabyType.VINDICATOR, builder, AdditionsEntityTypes.BABY_VINDICATOR, EntityType.VINDICATOR);
+        addBabyTypeConfig(BabyType.WITCH, builder, AdditionsEntityTypes.BABY_WITCH, EntityType.WITCH);
         addBabyTypeConfig(BabyType.WITHER_SKELETON, builder, AdditionsEntityTypes.BABY_WITHER_SKELETON, EntityType.WITHER_SKELETON);
         builder.pop();
 

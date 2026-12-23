@@ -1,0 +1,15 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "mekanism:item/clump_copper",
+    "tints": [
+      {
+        "type": "mekanism:handler"
+      },
+      {
+        "type": "mekanism:handler",
+        "index": 1
+      }
+    ]
+  }
+}

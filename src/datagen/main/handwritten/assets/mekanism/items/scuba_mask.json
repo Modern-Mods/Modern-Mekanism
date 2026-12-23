@@ -1,0 +1,9 @@
+{
+  "model" : {
+    "base" : "mekanism:item/scuba_mask",
+    "model" : {
+      "type" : "mekanism:scuba_mask"
+    },
+    "type" : "minecraft:special"
+  }
+}

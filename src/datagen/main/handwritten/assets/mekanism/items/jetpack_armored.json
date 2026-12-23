@@ -1,0 +1,10 @@
+{
+  "model" : {
+    "base" : "mekanism:item/jetpack_armored",
+    "model" : {
+      "armored" : true,
+      "type" : "mekanism:jetpack"
+    },
+    "type" : "minecraft:special"
+  }
+}

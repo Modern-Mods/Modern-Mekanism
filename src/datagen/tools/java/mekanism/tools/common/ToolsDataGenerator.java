@@ -1,5 +1,7 @@
 package mekanism.tools.common;
 
+import mekanism.common.HandwrittenResourceProvider;
+import mekanism.common.HandwrittenResources;
 import mekanism.common.recipe.DataGenIngredients;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.PackType;
@@ -7,6 +9,7 @@ import java.util.concurrent.CompletableFuture;
 import mekanism.common.BasePackMetadataGenerator;
 import mekanism.common.MekanismDataGenerator;
 import mekanism.common.PersistingDisabledProvidersProvider;
+import mekanism.tools.client.ToolsEquipmentAssetProvider;
 import mekanism.tools.client.ToolsItemModelProvider;
 import mekanism.tools.client.ToolsLangProvider;
 import mekanism.tools.client.ToolsSpriteSourceProvider;
@@ -34,6 +37,8 @@ public class ToolsDataGenerator {
         event.addProvider(new ToolsLangProvider(output));
         event.addProvider(new ToolsSpriteSourceProvider(output, lookupProvider));
         event.addProvider(new ToolsItemModelProvider(output, resourceManager));
+        event.addProvider(new HandwrittenResourceProvider(output, MekanismTools.MODID + " models", HandwrittenResources.handwritten(output, MekanismTools.MODID), ""));
+        event.addProvider(new ToolsEquipmentAssetProvider(output));
         //Server side data generators
         event.addProvider(new ToolsTagProvider(output, lookupProvider));
         event.addProvider(new ToolsRecipeProvider.Runner(output, lookupProvider));

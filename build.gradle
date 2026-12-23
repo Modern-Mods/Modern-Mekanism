@@ -77,7 +77,7 @@ sourceSets {
             include('**/**')
             // copy everything else, but blender and bbmodel files.
             // And also exclude the cache of the generated data from what gets built
-            exclude('**/*.blend', '**/*.bbmodel', '.cache')
+            exclude('**/*.blend', '**/*.bbmodel', '**/.cache/**')
             //Add the generated main module resources
             srcDirs += ['src/datagen/generated/mekanism']
         }
@@ -141,7 +141,7 @@ for (String name : secondaryModules) {
         //Add the generated module resources
         srcDirs += ["src/datagen/generated/mekanism${name}"]
         //But exclude the cache of the generated data from what gets built
-        exclude('.cache')
+        exclude('**/.cache/**')
     }
     sourceSet.compileClasspath += sourceSets.api.output
     sourceSet.compileClasspath += sourceSets.main.output

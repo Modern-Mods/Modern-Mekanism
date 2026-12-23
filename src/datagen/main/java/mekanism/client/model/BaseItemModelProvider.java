@@ -1,36 +1,59 @@
 package mekanism.client.model;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
+import mekanism.common.HandwrittenResources;
 import mekanism.common.item.ItemModule;
 import mekanism.common.registration.impl.ItemDeferredRegister;
 import mekanism.common.util.RegistryUtils;
+import net.minecraft.client.color.item.ItemTintSource;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
+import net.minecraft.client.data.models.ItemModelOutput;
 import net.minecraft.client.data.models.ModelProvider;
+import net.minecraft.client.data.models.model.ItemModelUtils;
+import net.minecraft.client.renderer.item.ItemModel;
+import net.minecraft.client.renderer.item.SelectItemModel;
+import net.minecraft.client.renderer.item.properties.select.TrimMaterialProperty;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.equipment.trim.TrimMaterial;
+import net.minecraft.world.item.equipment.trim.TrimMaterials;
 import net.minecraft.world.level.block.Block;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Only generates models, the client item definitions (items/*.json) are written by hand.
+ * Generates the models and the client item definitions (items/*.json) of the items of a module. Items that do not get an explicit definition get a plain one pointing
+ * to their item model (see {@link #registerDefaultDefinitions()}), the items that need a special definition (specials, composites, fluid containers, ...) are
+ * the only ones that are still written by hand.
  */
 public abstract class BaseItemModelProvider extends ModelProvider {
 
-    private static final List<String> TRIM_MATERIALS = List.of("quartz", "iron", "netherite", "redstone", "copper", "gold", "emerald", "diamond", "lapis", "amethyst");
+    private static final List<ResourceKey<TrimMaterial>> TRIM_MATERIAL_KEYS = List.of(TrimMaterials.QUARTZ, TrimMaterials.IRON, TrimMaterials.NETHERITE,
+          TrimMaterials.REDSTONE, TrimMaterials.COPPER, TrimMaterials.GOLD, TrimMaterials.EMERALD, TrimMaterials.DIAMOND, TrimMaterials.LAPIS, TrimMaterials.AMETHYST);
 
     private final ResourceManager resourceManager;
+    private final Path handwritten;
+    private final Set<Item> definedItems = new HashSet<>();
+    private final Set<String> generatedItemModels = new HashSet<>();
     private ModelWriter writer;
+    private ItemModelOutput itemModelOutput;
 
     protected BaseItemModelProvider(PackOutput output, String modid, ResourceManager resourceManager) {
         super(output, modid);
         this.resourceManager = resourceManager;
+        this.handwritten = HandwrittenResources.handwritten(output, modid);
     }
 
     @NotNull
@@ -54,13 +77,56 @@ public abstract class BaseItemModelProvider extends ModelProvider {
     @Override
     protected void registerModels(@NotNull BlockModelGenerators blockModels, @NotNull ItemModelGenerators itemModels) {
         writer = new ModelWriter(modId, itemModels.modelOutput, resourceManager);
+        itemModelOutput = itemModels.itemModelOutput;
         registerModels();
+        registerDefaultDefinitions();
     }
 
     protected abstract void registerModels();
 
+    /**
+     * Tints that the default (plain) client item definition of an item gets, none by default.
+     */
+    protected List<ItemTintSource> defaultTints(Item item) {
+        return List.of();
+    }
+
+    /**
+     * Gives a plain client item definition (model item/&lt;name&gt;) to every item of this mod that has no explicit definition, has a model and does not have a
+     * hand-written definition. The special definitions (specials, composites, fluid containers, ...) that are only available as json are emitted by the
+     * {@link mekanism.common.HandwrittenResourceProvider}, so they are skipped here.
+     */
+    private void registerDefaultDefinitions() {
+        for (Item item : BuiltInRegistries.ITEM) {
+            Identifier id = BuiltInRegistries.ITEM.getKey(item);
+            if (!id.getNamespace().equals(modId) || definedItems.contains(item)) {
+                continue;
+            }
+            String name = id.getPath();
+            if (!generatedItemModels.contains(name) && !handwrittenExists("models/item/" + name + ".json") &&
+                resourceManager.getResource(modLoc("models/item/" + name + ".json")).isEmpty()) {
+                //No model for this item
+                continue;
+            }
+            if (handwrittenExists("items/" + name + ".json")) {
+                continue;
+            }
+            define(item, ItemModelUtils.tintedModel(modLoc("item/" + name), defaultTints(item).toArray(new ItemTintSource[0])));
+        }
+    }
+
+    private boolean handwrittenExists(String path) {
+        return Files.exists(handwritten.resolve("assets").resolve(modId).resolve(path));
+    }
+
+    private void define(Item item, ItemModel.Unbaked model) {
+        if (definedItems.add(item)) {
+            itemModelOutput.accept(item, model);
+        }
+    }
+
     protected Identifier modLoc(String path) {
-        return writer.modLoc(path);
+        return writer == null ? Identifier.fromNamespaceAndPath(modId, path) : writer.modLoc(path);
     }
 
     protected Identifier mcLoc(String path) {
@@ -72,7 +138,15 @@ public abstract class BaseItemModelProvider extends ModelProvider {
     }
 
     protected Identifier model(String name, Identifier parent, Object... textures) {
+        generatedItemModels.add(name);
         return writer.model("item/" + name, parent, textures);
+    }
+
+    /**
+     * Generates the client item definition (items/*.json) of an item so that it uses the given model.
+     */
+    protected void itemDefinition(Holder<Item> item, Identifier model) {
+        define(item.value(), ItemModelUtils.plainModel(model));
     }
 
     protected String getPath(Holder<Item> holder) {
@@ -134,10 +208,15 @@ public abstract class BaseItemModelProvider extends ModelProvider {
         }
         if (armorType != null) {
             generated(holder, texture);
-            for (String trim : TRIM_MATERIALS) {
-                model(getPath(holder) + "_" + trim + "_trim", mcLoc("item/generated"), "layer0", texture,
-                      "layer1", mcLoc("trims/items/" + armorType.getName() + "_trim_" + trim));
+            List<SelectItemModel.SwitchCase<ResourceKey<TrimMaterial>>> cases = new ArrayList<>();
+            for (ResourceKey<TrimMaterial> trim : TRIM_MATERIAL_KEYS) {
+                String trimName = trim.identifier().getPath();
+                Identifier trimModel = model(path + "_" + trimName + "_trim", mcLoc("item/generated"), "layer0", texture,
+                      "layer1", mcLoc("trims/items/" + armorType.getName() + "_trim_" + trimName));
+                cases.add(ItemModelUtils.when(trim, ItemModelUtils.plainModel(trimModel)));
             }
+            //Armor changes its model depending on the trim material
+            define(holder.value(), ItemModelUtils.select(new TrimMaterialProperty(), ItemModelUtils.plainModel(modLoc("item/" + path)), cases));
         } else {
             handheld(holder, texture);
         }

@@ -22,7 +22,9 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
+import mekanism.client.equipment.MekanismEquipmentAssetProvider;
 import mekanism.client.lang.MekanismLangProvider;
+import mekanism.client.particle.MekanismParticleDescriptionProvider;
 import mekanism.client.model.MekanismItemModelProvider;
 import mekanism.client.sound.MekanismSoundProvider;
 import mekanism.client.state.MekanismBlockStateProvider;
@@ -92,6 +94,9 @@ public class MekanismDataGenerator {
         event.addProvider(new MekanismSoundProvider(output));
         event.addProvider(new MekanismSpriteSourceProvider(output, lookupProvider));
         event.addProvider(new MekanismItemModelProvider(output, resourceManager));
+        event.addProvider(new HandwrittenResourceProvider(output, Mekanism.MODID + " models", HandwrittenResources.handwritten(output, Mekanism.MODID), ""));
+        event.addProvider(new MekanismEquipmentAssetProvider(output));
+        event.addProvider(new MekanismParticleDescriptionProvider(output));
         event.addProvider(new MekanismBlockStateProvider(output, resourceManager));
         //Server side data generators
         event.addProvider(new MekanismTagProvider(output, lookupProvider));

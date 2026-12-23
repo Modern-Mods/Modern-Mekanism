@@ -1,5 +1,7 @@
 package mekanism.additions.common;
 
+import mekanism.common.HandwrittenResourceProvider;
+import mekanism.common.HandwrittenResources;
 import mekanism.common.recipe.DataGenIngredients;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.PackType;
@@ -39,6 +41,7 @@ public class AdditionsDataGenerator {
         event.addProvider(new AdditionsSoundProvider(output));
         event.addProvider(new AdditionsSpriteSourceProvider(output, lookupProvider));
         event.addProvider(new AdditionsItemModelProvider(output, resourceManager));
+        event.addProvider(new HandwrittenResourceProvider(output, MekanismAdditions.MODID + " models", HandwrittenResources.handwritten(output, MekanismAdditions.MODID), ""));
         event.addProvider(new AdditionsBlockStateProvider(output, resourceManager));
         //Server side data generators
         event.addProvider(new AdditionsTagProvider(output, lookupProvider));

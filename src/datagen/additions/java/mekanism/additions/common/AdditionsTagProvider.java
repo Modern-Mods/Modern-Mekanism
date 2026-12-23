@@ -56,7 +56,25 @@ public class AdditionsTagProvider extends BaseTagProvider {
     }
 
     private void addEntities() {
-        getBuilder(EntityTypeTags.FALL_DAMAGE_IMMUNE).add(AdditionsEntityTypes.BALLOON);
+        getBuilder(EntityTypeTags.FALL_DAMAGE_IMMUNE).add(AdditionsEntityTypes.BALLOON, AdditionsEntityTypes.BABY_BLAZE, AdditionsEntityTypes.BABY_BREEZE);
+        getBuilder(EntityTypeTags.FREEZE_HURTS_EXTRA_TYPES).add(AdditionsEntityTypes.BABY_BLAZE);
+        getBuilder(EntityTypeTags.DEFLECTS_PROJECTILES).add(AdditionsEntityTypes.BABY_BREEZE);
+        getBuilder(EntityTypeTags.CAN_TURN_IN_BOATS).add(AdditionsEntityTypes.BABY_BREEZE);
+        getBuilder(EntityTypeTags.DISMOUNTS_UNDERWATER).add(AdditionsEntityTypes.BABY_RAVAGER);
+        getBuilder(EntityTypeTags.ILLAGER).add(
+              AdditionsEntityTypes.BABY_EVOKER,
+              AdditionsEntityTypes.BABY_ILLUSIONER,
+              AdditionsEntityTypes.BABY_PILLAGER,
+              AdditionsEntityTypes.BABY_VINDICATOR
+        );
+        getBuilder(EntityTypeTags.RAIDERS).add(
+              AdditionsEntityTypes.BABY_EVOKER,
+              AdditionsEntityTypes.BABY_ILLUSIONER,
+              AdditionsEntityTypes.BABY_PILLAGER,
+              AdditionsEntityTypes.BABY_RAVAGER,
+              AdditionsEntityTypes.BABY_VINDICATOR,
+              AdditionsEntityTypes.BABY_WITCH
+        );
         getBuilder(EntityTypeTags.SKELETONS).add(
               AdditionsEntityTypes.BABY_BOGGED,
               AdditionsEntityTypes.BABY_PARCHED,
@@ -65,6 +83,7 @@ public class AdditionsTagProvider extends BaseTagProvider {
               AdditionsEntityTypes.BABY_WITHER_SKELETON
         );
         getBuilder(EntityTypeTags.NO_ANGER_FROM_WIND_CHARGE).add(
+              AdditionsEntityTypes.BABY_BREEZE,
               AdditionsEntityTypes.BABY_BOGGED,
               AdditionsEntityTypes.BABY_SKELETON,
               AdditionsEntityTypes.BABY_STRAY
@@ -87,6 +106,12 @@ public class AdditionsTagProvider extends BaseTagProvider {
               AdditionsEntityTypes.BABY_PARCHED,
               AdditionsEntityTypes.BABY_SKELETON,
               AdditionsEntityTypes.BABY_STRAY,
+              AdditionsEntityTypes.BABY_EVOKER,
+              AdditionsEntityTypes.BABY_ILLUSIONER,
+              AdditionsEntityTypes.BABY_PILLAGER,
+              AdditionsEntityTypes.BABY_RAVAGER,
+              AdditionsEntityTypes.BABY_VINDICATOR,
+              AdditionsEntityTypes.BABY_WITCH,
               AdditionsEntityTypes.BABY_WITHER_SKELETON
         );
     }

@@ -5,12 +5,20 @@ import java.util.Map;
 import mekanism.additions.common.MekanismAdditions;
 import mekanism.additions.common.entity.EntityBalloon;
 import mekanism.additions.common.entity.EntityObsidianTNT;
+import mekanism.additions.common.entity.baby.EntityBabyBlaze;
 import mekanism.additions.common.entity.baby.EntityBabyBogged;
+import mekanism.additions.common.entity.baby.EntityBabyBreeze;
 import mekanism.additions.common.entity.baby.EntityBabyCreeper;
 import mekanism.additions.common.entity.baby.EntityBabyEnderman;
+import mekanism.additions.common.entity.baby.EntityBabyEvoker;
+import mekanism.additions.common.entity.baby.EntityBabyIllusioner;
 import mekanism.additions.common.entity.baby.EntityBabyParched;
+import mekanism.additions.common.entity.baby.EntityBabyPillager;
+import mekanism.additions.common.entity.baby.EntityBabyRavager;
 import mekanism.additions.common.entity.baby.EntityBabySkeleton;
 import mekanism.additions.common.entity.baby.EntityBabyStray;
+import mekanism.additions.common.entity.baby.EntityBabyVindicator;
+import mekanism.additions.common.entity.baby.EntityBabyWitch;
 import mekanism.additions.common.entity.baby.EntityBabyWitherSkeleton;
 import mekanism.common.registration.MekanismDeferredHolder;
 import mekanism.common.registration.impl.EntityTypeDeferredRegister;
@@ -27,6 +35,15 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Blaze;
+import net.minecraft.world.entity.monster.PatrollingMonster;
+import net.minecraft.world.entity.monster.Ravager;
+import net.minecraft.world.entity.monster.Witch;
+import net.minecraft.world.entity.monster.breeze.Breeze;
+import net.minecraft.world.entity.monster.illager.Evoker;
+import net.minecraft.world.entity.monster.illager.Illusioner;
+import net.minecraft.world.entity.monster.illager.Pillager;
+import net.minecraft.world.entity.monster.illager.Vindicator;
 import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
 import net.minecraft.world.entity.monster.skeleton.Bogged;
 import net.minecraft.world.entity.monster.skeleton.Parched;
@@ -48,12 +65,20 @@ public class AdditionsEntityTypes {
 
     public static final EntityTypeDeferredRegister ENTITY_TYPES = new EntityTypeDeferredRegister(MekanismAdditions.MODID);
 
+    public static final MekanismDeferredHolder<EntityType<?>, EntityType<EntityBabyBlaze>> BABY_BLAZE = ENTITY_TYPES.registerBasicPlacement("baby_blaze", () -> baby(EntityBabyBlaze::new, EntityType.BLAZE), Blaze::createAttributes, Monster::checkAnyLightMonsterSpawnRules);
     public static final MekanismDeferredHolder<EntityType<?>, EntityType<EntityBabyBogged>> BABY_BOGGED = ENTITY_TYPES.registerBasicMonster("baby_bogged", () -> baby(EntityBabyBogged::new, EntityType.BOGGED), Bogged::createAttributes);
+    public static final MekanismDeferredHolder<EntityType<?>, EntityType<EntityBabyBreeze>> BABY_BREEZE = ENTITY_TYPES.registerBasicPlacement("baby_breeze", () -> baby(EntityBabyBreeze::new, EntityType.BREEZE), Breeze::createAttributes, Monster::checkAnyLightMonsterSpawnRules);
     public static final MekanismDeferredHolder<EntityType<?>, EntityType<EntityBabyCreeper>> BABY_CREEPER = ENTITY_TYPES.registerBasicMonster("baby_creeper", () -> baby(EntityBabyCreeper::new, EntityType.CREEPER, 0.625F), Creeper::createAttributes);
     public static final MekanismDeferredHolder<EntityType<?>, EntityType<EntityBabyEnderman>> BABY_ENDERMAN = ENTITY_TYPES.registerBasicMonster("baby_enderman", () -> baby(EntityBabyEnderman::new, EntityType.ENDERMAN, 0.525F), EnderMan::createAttributes);
+    public static final MekanismDeferredHolder<EntityType<?>, EntityType<EntityBabyEvoker>> BABY_EVOKER = ENTITY_TYPES.registerBasicMonster("baby_evoker", () -> baby(EntityBabyEvoker::new, EntityType.EVOKER), Evoker::createAttributes);
+    public static final MekanismDeferredHolder<EntityType<?>, EntityType<EntityBabyIllusioner>> BABY_ILLUSIONER = ENTITY_TYPES.registerBasicMonster("baby_illusioner", () -> baby(EntityBabyIllusioner::new, EntityType.ILLUSIONER), Illusioner::createAttributes);
     public static final MekanismDeferredHolder<EntityType<?>, EntityType<EntityBabyParched>> BABY_PARCHED = ENTITY_TYPES.registerBasicPlacement("baby_parched", () -> baby(EntityBabyParched::new, EntityType.PARCHED), Parched::createAttributes, Monster::checkSurfaceMonstersSpawnRules);
+    public static final MekanismDeferredHolder<EntityType<?>, EntityType<EntityBabyPillager>> BABY_PILLAGER = ENTITY_TYPES.registerBasicPlacement("baby_pillager", () -> baby(EntityBabyPillager::new, EntityType.PILLAGER), Pillager::createAttributes, PatrollingMonster::checkPatrollingMonsterSpawnRules);
+    public static final MekanismDeferredHolder<EntityType<?>, EntityType<EntityBabyRavager>> BABY_RAVAGER = ENTITY_TYPES.registerBasicMonster("baby_ravager", () -> baby(EntityBabyRavager::new, EntityType.RAVAGER), Ravager::createAttributes);
     public static final MekanismDeferredHolder<EntityType<?>, EntityType<EntityBabySkeleton>> BABY_SKELETON = ENTITY_TYPES.registerBasicMonster("baby_skeleton", () -> baby(EntityBabySkeleton::new, EntityType.SKELETON), AbstractSkeleton::createAttributes);
     public static final MekanismDeferredHolder<EntityType<?>, EntityType<EntityBabyStray>> BABY_STRAY = ENTITY_TYPES.registerBasicPlacement("baby_stray", () -> baby(EntityBabyStray::new, EntityType.STRAY), AbstractSkeleton::createAttributes, EntityBabyStray::spawnRestrictions);
+    public static final MekanismDeferredHolder<EntityType<?>, EntityType<EntityBabyVindicator>> BABY_VINDICATOR = ENTITY_TYPES.registerBasicMonster("baby_vindicator", () -> baby(EntityBabyVindicator::new, EntityType.VINDICATOR), Vindicator::createAttributes);
+    public static final MekanismDeferredHolder<EntityType<?>, EntityType<EntityBabyWitch>> BABY_WITCH = ENTITY_TYPES.registerBasicMonster("baby_witch", () -> baby(EntityBabyWitch::new, EntityType.WITCH), Witch::createAttributes);
     public static final MekanismDeferredHolder<EntityType<?>, EntityType<EntityBabyWitherSkeleton>> BABY_WITHER_SKELETON = ENTITY_TYPES.registerBasicMonster("baby_wither_skeleton", () -> baby(EntityBabyWitherSkeleton::new, EntityType.WITHER_SKELETON), AbstractSkeleton::createAttributes);
     public static final MekanismDeferredHolder<EntityType<?>, EntityType<EntityBalloon>> BALLOON = ENTITY_TYPES.registerBuilder("balloon", () -> EntityType.Builder.of(EntityBalloon::new, MobCategory.MISC)
           .sized(0.4F, 0.45F)

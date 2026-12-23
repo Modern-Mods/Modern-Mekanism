@@ -3,15 +3,24 @@ package mekanism.additions.client;
 import java.util.List;
 import java.util.Map;
 import mekanism.additions.client.model.AdditionsModelCache;
+import mekanism.additions.client.model.BabyMobLayers;
 import mekanism.additions.client.model.BabySkeletonLayers;
 import mekanism.additions.client.model.ModelBabyCreeper;
 import mekanism.additions.client.model.ModelBabyEnderman;
+import mekanism.additions.client.render.entity.RenderBabyBlaze;
 import mekanism.additions.client.render.entity.RenderBabyBogged;
+import mekanism.additions.client.render.entity.RenderBabyBreeze;
 import mekanism.additions.client.render.entity.RenderBabyCreeper;
 import mekanism.additions.client.render.entity.RenderBabyEnderman;
+import mekanism.additions.client.render.entity.RenderBabyEvoker;
+import mekanism.additions.client.render.entity.RenderBabyIllusioner;
 import mekanism.additions.client.render.entity.RenderBabyParched;
+import mekanism.additions.client.render.entity.RenderBabyPillager;
+import mekanism.additions.client.render.entity.RenderBabyRavager;
 import mekanism.additions.client.render.entity.RenderBabySkeleton;
 import mekanism.additions.client.render.entity.RenderBabyStray;
+import mekanism.additions.client.render.entity.RenderBabyVindicator;
+import mekanism.additions.client.render.entity.RenderBabyWitch;
 import mekanism.additions.client.render.entity.RenderBabyWitherSkeleton;
 import mekanism.additions.client.render.entity.RenderBalloon;
 import mekanism.additions.common.MekanismAdditions;
@@ -57,6 +66,14 @@ public class AdditionsClientRegistration {
         //Register entity rendering handlers
         event.registerEntityRenderer(AdditionsEntityTypes.OBSIDIAN_TNT.get(), TntRenderer::new);
         event.registerEntityRenderer(AdditionsEntityTypes.BALLOON.get(), RenderBalloon::new);
+        event.registerEntityRenderer(AdditionsEntityTypes.BABY_BLAZE.get(), RenderBabyBlaze::new);
+        event.registerEntityRenderer(AdditionsEntityTypes.BABY_BREEZE.get(), RenderBabyBreeze::new);
+        event.registerEntityRenderer(AdditionsEntityTypes.BABY_EVOKER.get(), RenderBabyEvoker::new);
+        event.registerEntityRenderer(AdditionsEntityTypes.BABY_ILLUSIONER.get(), RenderBabyIllusioner::new);
+        event.registerEntityRenderer(AdditionsEntityTypes.BABY_PILLAGER.get(), RenderBabyPillager::new);
+        event.registerEntityRenderer(AdditionsEntityTypes.BABY_RAVAGER.get(), RenderBabyRavager::new);
+        event.registerEntityRenderer(AdditionsEntityTypes.BABY_VINDICATOR.get(), RenderBabyVindicator::new);
+        event.registerEntityRenderer(AdditionsEntityTypes.BABY_WITCH.get(), RenderBabyWitch::new);
         event.registerEntityRenderer(AdditionsEntityTypes.BABY_BOGGED.get(), RenderBabyBogged::new);
         event.registerEntityRenderer(AdditionsEntityTypes.BABY_CREEPER.get(), RenderBabyCreeper::new);
         event.registerEntityRenderer(AdditionsEntityTypes.BABY_ENDERMAN.get(), RenderBabyEnderman::new);
@@ -73,6 +90,7 @@ public class AdditionsClientRegistration {
         event.registerLayerDefinition(ModelBabyCreeper.ARMOR_LAYER, () -> ModelBabyCreeper.createBodyLayer(new CubeDeformation(1)));
         event.registerLayerDefinition(ModelBabyEnderman.ENDERMAN_LAYER, ModelBabyEnderman::createBabyLayer);
         BabySkeletonLayers.register(event);
+        BabyMobLayers.register(event);
     }
 
     @SubscribeEvent
