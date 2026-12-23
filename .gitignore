@@ -29,3 +29,6 @@ libs/
 # volcados de memoria y notas de trabajo
 *.hprof
 continuar.md
+docs/PORTING.md
+docs/UPDATE-*.md
+docs/diagnostico-*
