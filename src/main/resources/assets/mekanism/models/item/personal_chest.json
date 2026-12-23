@@ -1,7 +1,6 @@
 {
   "parent": "block/block",
   "textures": {
-    "particle": "mekanism:block/steel_casing",
     "all": "mekanism:block/models/personal_chest"
   },
   "elements": [

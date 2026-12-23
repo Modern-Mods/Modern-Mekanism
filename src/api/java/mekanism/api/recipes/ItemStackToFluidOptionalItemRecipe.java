@@ -1,9 +1,5 @@
 package mekanism.api.recipes;
 
-import org.jetbrains.annotations.Nullable;
-import net.neoforged.neoforge.fluids.FluidStackTemplate;
-import net.minecraft.world.item.ItemStackTemplate;
-import java.util.Optional;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
@@ -83,48 +79,26 @@ public abstract class ItemStackToFluidOptionalItemRecipe extends MekanismRecipe<
     /**
      * @apiNote Fluid must be present, but the item may be empty.
      */
-    public static final class FluidOptionalItemOutput {
+    public record FluidOptionalItemOutput(FluidStack fluid, ItemStack optionalItem) {
 
         public static final Codec<FluidOptionalItemOutput> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-              FluidStackTemplate.CODEC.fieldOf(SerializationConstants.FLUID).forGetter(output -> output.fluid),
-              ItemStackTemplate.CODEC.optionalFieldOf(SerializationConstants.ITEM).forGetter(output -> Optional.ofNullable(output.optionalItem))
-        ).apply(instance, (fluid, item) -> new FluidOptionalItemOutput(fluid, item.orElse(null))));
+              FluidStack.CODEC.fieldOf(SerializationConstants.FLUID).forGetter(FluidOptionalItemOutput::fluid),
+              ItemStack.CODEC.optionalFieldOf(SerializationConstants.ITEM, ItemStack.EMPTY).forGetter(FluidOptionalItemOutput::optionalItem)
+        ).apply(instance, FluidOptionalItemOutput::new));
 
-        private final FluidStackTemplate fluid;
-        @Nullable
-        private final ItemStackTemplate optionalItem;
-
-        public FluidOptionalItemOutput(FluidStack fluid, ItemStack optionalItem) {
+        public FluidOptionalItemOutput {
             Objects.requireNonNull(fluid, "Fluid output cannot be null.");
             Objects.requireNonNull(optionalItem, "Item output cannot be null.");
             if (fluid.isEmpty()) {
                 throw new IllegalArgumentException("Fluid output cannot be empty.");
             }
-            this.fluid = FluidStackTemplate.fromNonEmptyStack(fluid);
-            this.optionalItem = optionalItem.isEmpty() ? null : ItemStackTemplate.fromNonEmptyStack(optionalItem);
-        }
-
-        public FluidOptionalItemOutput(FluidStackTemplate fluid, @Nullable ItemStackTemplate optionalItem) {
-            this.fluid = Objects.requireNonNull(fluid, "Fluid output cannot be null.");
-            this.optionalItem = optionalItem;
         }
 
         /**
-         * {@return a new stack of the fluid output}
+         * Copies the backing objects of this output object.
          */
-        public FluidStack fluid() {
-            return fluid.create();
-        }
-
-        /**
-         * {@return a new stack of the item output, or the empty stack if there is none}
-         */
-        public ItemStack optionalItem() {
-            return optionalItem == null ? ItemStack.EMPTY : optionalItem.create();
-        }
-
         public FluidOptionalItemOutput copy() {
-            return new FluidOptionalItemOutput(fluid, optionalItem);
+            return new FluidOptionalItemOutput(fluid.copy(), optionalItem.copy());
         }
 
         @Override
@@ -135,17 +109,18 @@ public abstract class ItemStackToFluidOptionalItemRecipe extends MekanismRecipe<
                 return false;
             }
             FluidOptionalItemOutput other = (FluidOptionalItemOutput) o;
-            return fluid.equals(other.fluid) && Objects.equals(optionalItem, other.optionalItem);
+            return FluidStack.matches(fluid, other.fluid) && ItemStack.matches(optionalItem, other.optionalItem);
         }
 
         @Override
         public int hashCode() {
-            return 31 * fluid.hashCode() + Objects.hashCode(optionalItem);
-        }
-
-        @Override
-        public String toString() {
-            return "FluidOptionalItemOutput[fluid=" + fluid + ", optionalItem=" + optionalItem + "]";
+            int hash = FluidStack.hashFluidAndComponents(fluid);
+            hash = 31 * hash + fluid.getAmount();
+            if (!optionalItem.isEmpty()) {
+                hash = 31 * hash + ItemStack.hashItemAndComponents(optionalItem);
+                hash = 31 * hash + optionalItem.getCount();
+            }
+            return hash;
         }
     }
 }

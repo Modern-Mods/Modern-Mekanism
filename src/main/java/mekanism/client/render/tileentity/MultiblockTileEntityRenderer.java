@@ -26,7 +26,7 @@ public abstract class MultiblockTileEntityRenderer<MULTIBLOCK extends Multiblock
     protected abstract void render(TILE tile, MULTIBLOCK multiblock, float partialTick, PoseStack matrix, MultiBufferSource renderer, int light, int overlayLight, ProfilerFiller profiler);
 
     @Override
-    public final boolean shouldRenderOffScreen() {
+    public final boolean shouldRenderOffScreen(TILE tile) {
         return true;
     }
 

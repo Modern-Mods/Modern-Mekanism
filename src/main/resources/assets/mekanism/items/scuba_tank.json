@@ -1,9 +1,0 @@
-{
-  "model" : {
-    "base" : "mekanism:item/scuba_tank",
-    "model" : {
-      "type" : "mekanism:scuba_tank"
-    },
-    "type" : "minecraft:special"
-  }
-}

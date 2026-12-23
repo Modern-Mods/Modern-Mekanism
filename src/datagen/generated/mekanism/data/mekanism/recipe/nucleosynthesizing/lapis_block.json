@@ -10,6 +10,7 @@
     "item": "minecraft:blue_wool"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:lapis_block"
   },
   "per_tick_usage": false

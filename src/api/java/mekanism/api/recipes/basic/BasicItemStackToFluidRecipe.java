@@ -1,6 +1,5 @@
 package mekanism.api.recipes.basic;
 
-import net.neoforged.neoforge.fluids.FluidStackTemplate;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -15,24 +14,19 @@ import org.jetbrains.annotations.Contract;
 public abstract class BasicItemStackToFluidRecipe extends ItemStackToFluidRecipe {
 
     protected final ItemStackIngredient input;
-    protected final FluidStackTemplate output;
+    protected final FluidStack output;
 
     /**
      * @param input  Input.
      * @param output Output.
      */
     public BasicItemStackToFluidRecipe(ItemStackIngredient input, FluidStack output) {
-        this(input, RecipeTemplates.require(output, "Output"));
-    }
-
-    /**
-     * @param input  Input.
-     * @param output Output.
-     */
-    public BasicItemStackToFluidRecipe(ItemStackIngredient input, FluidStackTemplate output) {
         this.input = Objects.requireNonNull(input, "Input cannot be null.");
         Objects.requireNonNull(output, "Output cannot be null.");
-        this.output = output;
+        if (output.isEmpty()) {
+            throw new IllegalArgumentException("Output cannot be empty.");
+        }
+        this.output = output.copy();
     }
 
     @Override
@@ -48,12 +42,12 @@ public abstract class BasicItemStackToFluidRecipe extends ItemStackToFluidRecipe
     @Override
     @Contract(value = "_ -> new", pure = true)
     public FluidStack getOutput(ItemStack input) {
-        return output.create();
+        return output.copy();
     }
 
     @Override
     public List<FluidStack> getOutputDefinition() {
-        return Collections.singletonList(output.create());
+        return Collections.singletonList(output);
     }
 
     @Override
@@ -64,13 +58,14 @@ public abstract class BasicItemStackToFluidRecipe extends ItemStackToFluidRecipe
             return false;
         }
         BasicItemStackToFluidRecipe other = (BasicItemStackToFluidRecipe) o;
-        return input.equals(other.input) && output.equals(other.output);
+        return input.equals(other.input) && FluidStack.matches(output, other.output);
     }
 
     @Override
     public int hashCode() {
         int hash = input.hashCode();
-        hash = 31 * hash + output.hashCode();
+        hash = 31 * hash + FluidStack.hashFluidAndComponents(output);
+        hash = 31 * hash + output.getAmount();
         return hash;
     }
 }

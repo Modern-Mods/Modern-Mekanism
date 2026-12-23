@@ -5,6 +5,7 @@
     "item": "minecraft:mossy_cobblestone"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:cobblestone"
   }
 }

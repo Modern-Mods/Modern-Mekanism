@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "I": "#c:ingots/refined_glowstone",
-    "P": "minecraft:shield"
+    "I": {
+      "tag": "c:ingots/refined_glowstone"
+    },
+    "P": {
+      "item": "minecraft:shield"
+    }
   },
   "pattern": [
     "IPI",
@@ -11,6 +15,7 @@
     " I "
   ],
   "result": {
+    "count": 1,
     "id": "mekanismtools:refined_glowstone_shield"
   }
 }

@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": "#mekanism:alloys/reinforced",
-    "P": "mekanism:advanced_mechanical_pipe"
+    "A": {
+      "tag": "mekanism:alloys/reinforced"
+    },
+    "P": {
+      "item": "mekanism:advanced_mechanical_pipe"
+    }
   },
   "pattern": [
     "PPP",

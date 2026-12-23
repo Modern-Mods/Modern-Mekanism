@@ -2,11 +2,21 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "minecraft:iron_bars",
-    "A": "#c:alloys/elite",
-    "C": "#c:circuits/elite",
-    "H": "#c:pellets/polonium",
-    "P": "mekanism:module_base"
+    "#": {
+      "item": "minecraft:iron_bars"
+    },
+    "A": {
+      "tag": "c:alloys/elite"
+    },
+    "C": {
+      "tag": "c:circuits/elite"
+    },
+    "H": {
+      "tag": "c:pellets/polonium"
+    },
+    "P": {
+      "item": "mekanism:module_base"
+    }
   },
   "pattern": [
     "A#A",
@@ -14,6 +24,7 @@
     "HHH"
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:module_magnetic_attraction_unit"
   }
 }

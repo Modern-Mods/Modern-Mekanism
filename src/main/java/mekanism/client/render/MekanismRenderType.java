@@ -1,92 +1,107 @@
 package mekanism.client.render;
 
-import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.blaze3d.platform.GlStateManager.DestFactor;
+import com.mojang.blaze3d.platform.GlStateManager.SourceFactor;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import java.util.function.Function;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.rendertype.RenderSetup;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.Util;
+import java.util.function.UnaryOperator;
+import net.minecraft.Util;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.RenderStateShard;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
 
 public class MekanismRenderType {
 
-    public static final RenderType MEK_LIGHTNING = RenderType.create("mek_lightning", RenderSetup.builder(RenderPipelines.LIGHTNING)
-          .sortOnUpload()
-          .bufferSize(256)
-          .createRenderSetup());
+    private static final RenderStateShard.TransparencyStateShard BLADE_TRANSPARENCY = new RenderStateShard.TransparencyStateShard("mek_blade_transparency", () -> {
+        RenderSystem.enableBlend();
+        RenderSystem.blendFunc(SourceFactor.ONE, DestFactor.ONE_MINUS_SRC_ALPHA);
+    }, () -> {
+        RenderSystem.disableBlend();
+        RenderSystem.defaultBlendFunc();
+    });
+    private static final RenderStateShard.TransparencyStateShard PARTICLE_TRANSPARENCY = new RenderStateShard.TransparencyStateShard("mek_particle_transparency", () -> {
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+    }, RenderSystem::disableBlend);
+    private static final RenderStateShard.ShaderStateShard PARTICLE_SHADER = new RenderStateShard.ShaderStateShard(GameRenderer::getParticleShader);
 
-    public static final Function<Identifier, RenderType> STANDARD = Util.memoize(texture -> createStandard("mek_standard", texture, false));
-    //TODO(port26): the 1.21.1 TRANSLUCENT_TARGET output state no longer exists, so this is the same as STANDARD apart from sorting
-    public static final Function<Identifier, RenderType> STANDARD_TRANSLUCENT_TARGET = Util.memoize(texture -> createStandard("mek_standard_translucent_target", texture, true));
-    public static final Function<Identifier, RenderType> ALARM = Util.memoize(texture -> createStandard("mek_alarm", texture, true));
+    public static final RenderType MEK_LIGHTNING = RenderType.create("mek_lightning", DefaultVertexFormat.POSITION_COLOR, Mode.QUADS, 256,
+          false, true, RenderType.CompositeState.builder()
+                .setShaderState(RenderType.RENDERTYPE_LIGHTNING_SHADER)
+                .setTransparencyState(RenderType.LIGHTNING_TRANSPARENCY)
+                .createCompositeState(false)
+    );
+
+    public static final Function<ResourceLocation, RenderType> STANDARD = Util.memoize(resourceLocation ->
+          createStandard("mek_standard", resourceLocation, UnaryOperator.identity(), false));
+    public static final Function<ResourceLocation, RenderType> STANDARD_TRANSLUCENT_TARGET = Util.memoize(resourceLocation ->
+          createStandard("mek_standard_translucent_target", resourceLocation, state -> state.setOutputState(RenderType.TRANSLUCENT_TARGET), true));
+    public static final Function<ResourceLocation, RenderType> ALARM = Util.memoize(resourceLocation ->
+          createStandard("mek_alarm", resourceLocation, state -> state.setCullState(RenderType.NO_CULL).setOutputState(RenderType.TRANSLUCENT_TARGET), true));
     //Similar to mekStandard but blurs the texture
-    public static final Function<Identifier, RenderType> JETPACK_GLASS = Util.memoize(texture -> RenderType.create("mek_jetpack_glass", RenderSetup.builder(RenderPipelines.EYES)
-          .withTexture("Sampler0", texture, () -> RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR))
-          .useLightmap()
-          .useOverlay()
-          .affectsCrumbling()
-          .bufferSize(256)
-          .createRenderSetup()));
+    public static final Function<ResourceLocation, RenderType> JETPACK_GLASS = Util.memoize(resourceLocation -> createStandard("mek_jetpack_glass", resourceLocation,
+          state -> state.setTextureState(new RenderStateShard.TextureStateShard(resourceLocation, true, false)), false));
 
-    private static RenderType createStandard(String name, Identifier texture, boolean sortOnUpload) {
-        //Note: We use the eyes pipeline as it is effectively equivalent to NEW_ENTITY except takes fog into account for purposes of
-        // things like blindness and darkness
-        RenderSetup.RenderSetupBuilder builder = RenderSetup.builder(RenderPipelines.EYES)
-              .withTexture("Sampler0", texture)
-              .useLightmap()
-              .useOverlay()
-              .affectsCrumbling()
-              .bufferSize(256);
-        if (sortOnUpload) {
-            builder.sortOnUpload();
-        }
-        return RenderType.create(name, builder.createRenderSetup());
+    private static RenderType createStandard(String name, ResourceLocation resourceLocation, UnaryOperator<RenderType.CompositeState.CompositeStateBuilder> stateModifier,
+          boolean sortOnUpload) {
+        RenderType.CompositeState state = stateModifier.apply(RenderType.CompositeState.builder()
+              //Note: We use the eyes shader as it is effectively equivalent to NEW_ENTITY except takes fog into account for purposes of
+              // things like blindness and darkness
+              .setShaderState(RenderType.RENDERTYPE_EYES_SHADER)
+              .setTextureState(new RenderStateShard.TextureStateShard(resourceLocation, false, false))
+              .setTransparencyState(RenderType.TRANSLUCENT_TRANSPARENCY)
+        ).createCompositeState(true);
+        return RenderType.create(name, DefaultVertexFormat.NEW_ENTITY, Mode.QUADS, 256, true, sortOnUpload, state);
     }
 
-    public static final Function<Identifier, RenderType> BLADE = Util.memoize(texture -> RenderType.create("mek_blade", RenderSetup.builder(MekanismShaders.BLADE)
-          .withTexture("Sampler0", texture)
-          .useLightmap()
-          .useOverlay()
-          .affectsCrumbling()
-          .bufferSize(256)
-          .createRenderSetup()));
+    public static final Function<ResourceLocation, RenderType> BLADE = Util.memoize(resourceLocation -> {
+        RenderType.CompositeState state = RenderType.CompositeState.builder()
+              //Note: We use the eyes shader as it is effectively equivalent to NEW_ENTITY except takes fog into account for purposes of
+              // things like blindness and darkness
+              .setShaderState(RenderType.RENDERTYPE_EYES_SHADER)
+              .setTextureState(new RenderStateShard.TextureStateShard(resourceLocation, false, false))
+              .setTransparencyState(BLADE_TRANSPARENCY)
+              .createCompositeState(true);
+        return RenderType.create("mek_blade", DefaultVertexFormat.NEW_ENTITY, Mode.QUADS, 256, true, false, state);
+    });
 
-    public static final Function<Identifier, RenderType> FLAME = Util.memoize(texture -> RenderType.create("mek_flame", RenderSetup.builder(MekanismShaders.FLAME)
-          .withTexture("Sampler0", texture)
-          .affectsCrumbling()
-          .bufferSize(256)
-          .createRenderSetup()));
+    public static final Function<ResourceLocation, RenderType> FLAME = Util.memoize(resourceLocation -> {
+        RenderType.CompositeState state = RenderType.CompositeState.builder()
+              .setShaderState(MekanismShaders.FLAME.shard)
+              .setTextureState(new RenderStateShard.TextureStateShard(resourceLocation, false, false))
+              .setTransparencyState(RenderType.TRANSLUCENT_TRANSPARENCY)
+              .createCompositeState(true);
+        return RenderType.create("mek_flame", DefaultVertexFormat.POSITION_TEX_COLOR, Mode.QUADS, 256, true, false, state);
+    });
 
-    //Replacements of Sheets#translucentCullBlockSheet and Sheets#solidBlockSheet from 1.21.1 (block atlas with the entity vertex format)
-    public static final RenderType BLOCK_TRANSLUCENT = RenderType.create("mek_block_translucent", RenderSetup.builder(RenderPipelines.ENTITY_TRANSLUCENT_CULL)
-          .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS)
-          .useLightmap()
-          .useOverlay()
-          .sortOnUpload()
-          .affectsCrumbling()
-          .bufferSize(786_432)
-          .createRenderSetup());
-    public static final RenderType BLOCK_SOLID = RenderType.create("mek_block_solid", RenderSetup.builder(RenderPipelines.ENTITY_SOLID)
-          .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS)
-          .useLightmap()
-          .useOverlay()
-          .affectsCrumbling()
-          .bufferSize(4_194_304)
-          .createRenderSetup());
+    public static final RenderType NUTRITIONAL_PARTICLE = RenderType.create("mek_nutritional_particle", DefaultVertexFormat.PARTICLE, Mode.QUADS,
+          256, false, false, RenderType.CompositeState.builder()
+                .setShaderState(PARTICLE_SHADER)
+                .setTextureState(RenderType.BLOCK_SHEET)
+                .setTransparencyState(PARTICLE_TRANSPARENCY)
+                .setLightmapState(RenderType.LIGHTMAP)
+                .createCompositeState(false)
+    );
 
-    public static final RenderType MEKASUIT = RenderType.create("mekasuit", RenderSetup.builder(MekanismShaders.MEKASUIT)
-          .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS)
-          .useLightmap()
-          .useOverlay()
-          .affectsCrumbling()
-          .bufferSize(131_072)
-          .createRenderSetup());
+    public static final RenderType MEKASUIT = RenderType.create("mekasuit", DefaultVertexFormat.NEW_ENTITY, Mode.QUADS, 131_072, true, false,
+          RenderType.CompositeState.builder()
+                .setShaderState(MekanismShaders.MEKASUIT.shard)
+                .setTextureState(RenderType.BLOCK_SHEET)
+                .setLightmapState(RenderType.LIGHTMAP)
+                .setOverlayState(RenderType.OVERLAY)
+                .createCompositeState(true)
+    );
 
-    public static final Function<Identifier, RenderType> SPS = Util.memoize(texture -> RenderType.create("mek_sps", RenderSetup.builder(MekanismShaders.SPS)
-          .withTexture("Sampler0", texture)
-          .sortOnUpload()
-          .bufferSize(1_536)
-          .createRenderSetup()));
+    public static final Function<ResourceLocation, RenderType> SPS = Util.memoize(resourceLocation -> {
+        RenderType.CompositeState state = RenderType.CompositeState.builder()
+              .setShaderState(MekanismShaders.SPS.shard)
+              .setTextureState(new RenderStateShard.TextureStateShard(resourceLocation, false, false))
+              .setTransparencyState(RenderType.LIGHTNING_TRANSPARENCY)
+              .setOutputState(RenderType.TRANSLUCENT_TARGET)
+              .createCompositeState(false);
+        return RenderType.create("mek_sps", DefaultVertexFormat.POSITION_TEX_COLOR, Mode.QUADS, 1_536, false, true, state);
+    });
 }

@@ -13,9 +13,11 @@ import mekanism.common.attachments.containers.item.ComponentBackedBinInventorySl
 import mekanism.common.item.block.ItemBlockBin;
 import mekanism.common.registries.MekanismDataComponents;
 import mekanism.common.registries.MekanismRecipeSerializersInternal;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
@@ -25,16 +27,12 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent.ItemCraftedEvent;
 @NothingNullByDefault
 public class BinInsertRecipe extends BinRecipe {
 
-    public BinInsertRecipe() {
-        super();
+    public BinInsertRecipe(CraftingBookCategory category) {
+        super(category);
     }
 
     @Override
     public boolean matches(CraftingInput inv, Level world) {
-        //Require at least two slots as we have to represent at least the bin and the stack we are adding to it
-        if (inv.size() < 2) {
-            return false;
-        }
         ItemStack binStack = ItemStack.EMPTY;
         ItemStack foundType = ItemStack.EMPTY;
         //Note: We don't use inv#getItems as that may do unnecessary copies depending on impl
@@ -67,7 +65,7 @@ public class BinInsertRecipe extends BinRecipe {
     }
 
     @Override
-    public ItemStack assemble(CraftingInput inv) {
+    public ItemStack assemble(CraftingInput inv, HolderLookup.Provider provider) {
         ItemStack binStack = ItemStack.EMPTY;
         ItemStack foundType = ItemStack.EMPTY;
         List<ItemStack> foundItems = new ArrayList<>();
@@ -173,7 +171,13 @@ public class BinInsertRecipe extends BinRecipe {
     }
 
     @Override
-    public RecipeSerializer<BinInsertRecipe> getSerializer() {
+    public boolean canCraftInDimensions(int width, int height) {
+        //Require at least two slots as we have to represent at least the bin and the stack we are adding to it
+        return width * height >= 2;
+    }
+
+    @Override
+    public RecipeSerializer<?> getSerializer() {
         return MekanismRecipeSerializersInternal.BIN_INSERT.get();
     }
 

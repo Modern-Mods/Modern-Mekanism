@@ -1,7 +1,5 @@
 package mekanism.common.content.gear.mekasuit;
 
-import net.minecraft.world.entity.EquipmentSlot;
-import mekanism.common.util.EnumUtils;
 import mekanism.api.Action;
 import mekanism.api.AutomationType;
 import mekanism.api.annotations.ParametersAreNotNullByDefault;
@@ -19,7 +17,7 @@ import mekanism.common.integration.curios.CuriosIntegration;
 import mekanism.common.integration.energy.EnergyCompatUtils;
 import mekanism.common.util.EmitUtils;
 import mekanism.common.util.StorageUtils;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -27,8 +25,8 @@ import net.neoforged.neoforge.items.IItemHandler;
 @ParametersAreNotNullByDefault
 public record ModuleChargeDistributionUnit(boolean chargeSuit, boolean chargeInventory) implements ICustomModule<ModuleChargeDistributionUnit> {
 
-    public static final Identifier CHARGE_SUIT = Mekanism.rl("charge_suit");
-    public static final Identifier CHARGE_INVENTORY = Mekanism.rl("charge_inventory");
+    public static final ResourceLocation CHARGE_SUIT = Mekanism.rl("charge_suit");
+    public static final ResourceLocation CHARGE_INVENTORY = Mekanism.rl("charge_inventory");
 
     public ModuleChargeDistributionUnit(IModule<ModuleChargeDistributionUnit> module) {
         this(module.getBooleanConfigOrFalse(CHARGE_SUIT), module.getBooleanConfigOrFalse(CHARGE_INVENTORY));
@@ -51,8 +49,7 @@ public record ModuleChargeDistributionUnit(boolean chargeSuit, boolean chargeInv
 
     private void chargeSuit(Player player) {
         EnergySaveTarget<DelegateSaveHandler> saveTarget = new EnergySaveTarget<>(4);
-        for (EquipmentSlot armorSlot : EnumUtils.ARMOR_SLOTS_FEET_FIRST) {
-            ItemStack stack = player.getItemBySlot(armorSlot);
+        for (ItemStack stack : player.getArmorSlots()) {
             IEnergyContainer energyContainer = StorageUtils.getEnergyContainer(stack, 0);
             if (energyContainer != null) {
                 saveTarget.addHandler(new DelegateSaveHandler(energyContainer));
@@ -78,7 +75,7 @@ public record ModuleChargeDistributionUnit(boolean chargeSuit, boolean chargeInv
         toCharge = charge(energyContainer, mainHand, toCharge);
         toCharge = charge(energyContainer, offHand, toCharge);
         if (toCharge > 0L) {
-            for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
+            for (ItemStack stack : player.getInventory().items) {
                 if (stack != mainHand && stack != offHand) {
                     toCharge = charge(energyContainer, stack, toCharge);
                     if (toCharge == 0L) {

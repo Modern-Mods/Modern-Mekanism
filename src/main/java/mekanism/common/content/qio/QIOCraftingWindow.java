@@ -1,8 +1,5 @@
 package mekanism.common.content.qio;
 
-import java.util.Optional;
-import net.minecraft.core.Holder;
-import net.minecraft.server.level.ServerLevel;
 import it.unimi.dsi.fastutil.ints.Int2IntArrayMap;
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
@@ -43,7 +40,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.ShapedRecipe;
-import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.util.RecipeMatcher;
@@ -128,7 +125,7 @@ public class QIOCraftingWindow implements IContentsListener {
         } else {
             //If we are not currently crafting, recalculate the contents for the output slot
             Level world = holder.getLevel();
-            if (world != null && !world.isClientSide()) {
+            if (world != null && !world.isClientSide) {
                 updateOutputSlot(world);
             }
         }
@@ -141,7 +138,7 @@ public class QIOCraftingWindow implements IContentsListener {
             outputSlot.setEmpty();
         }
         Level world = holder.getLevel();
-        if (world != null && !world.isClientSide()) {
+        if (world != null && !world.isClientSide) {
             //And recheck the recipe
             updateOutputSlot(world);
         }
@@ -194,7 +191,7 @@ public class QIOCraftingWindow implements IContentsListener {
                 return stagedRecipe.forceAssemble(craftingInput, registryAccess);
             }
         }*/
-        return recipe.assemble(craftingInput);
+        return recipe.assemble(craftingInput, registryAccess);
     }
 
     public boolean canViewRecipe(@NotNull ServerPlayer player) {
@@ -213,7 +210,7 @@ public class QIOCraftingWindow implements IContentsListener {
         }*/
         //If the recipe is dynamic, doLimitedCrafting is disabled, or the recipe is unlocked
         // allow viewing the recipe
-        return lastRecipe.value().isSpecial() || !(player.level() instanceof ServerLevel serverLevel && serverLevel.getGameRules().get(GameRules.LIMITED_CRAFTING)) || player.getRecipeBook().contains(lastRecipe.id());
+        return lastRecipe.value().isSpecial() || !player.level().getGameRules().getBoolean(GameRules.RULE_LIMITED_CRAFTING) || player.getRecipeBook().contains(lastRecipe);
     }
 
     @Contract("null, _, _ -> false")
@@ -226,8 +223,8 @@ public class QIOCraftingWindow implements IContentsListener {
         if (lastRecipe != null) {
             player.triggerRecipeCrafted(lastRecipe, craftingInput.items());
             if (!lastRecipe.value().isSpecial()) {
-                if (player instanceof ServerPlayer serverPlayer && serverPlayer.level().getGameRules().get(GameRules.LIMITED_CRAFTING) &&
-                    !serverPlayer.getRecipeBook().contains(lastRecipe.id())) {
+                if (player instanceof ServerPlayer serverPlayer && world.getGameRules().getBoolean(GameRules.RULE_LIMITED_CRAFTING) &&
+                    !serverPlayer.getRecipeBook().contains(lastRecipe)) {
                     //If the player cannot use the recipe, don't allow crafting
                     return false;
                 }
@@ -350,7 +347,7 @@ public class QIOCraftingWindow implements IContentsListener {
         //Figure out the base of the result stack after crafting (onCreated can adjust it slightly)
         ItemStack result = outputSlot.getStack().copy();
         Item resultItem = result.getItem();
-        resultItem.onCraftedBy(result, player);
+        resultItem.onCraftedBy(result, world, player);
         Stat<Item> itemCraftedStat = Stats.ITEM_CRAFTED.get(resultItem);
         int maxToCraft = calculateMaxCraftAmount(result, frequency);
         int amountPerCraft = result.getCount();
@@ -384,7 +381,7 @@ public class QIOCraftingWindow implements IContentsListener {
                 //If they may still be compatible, copy the stack, and apply the onCreated to it so that
                 // we can adjust the NBT if it needs adjusting
                 ItemStack potentialUpdatedOutput = updatedOutput.copy();
-                resultItem.onCraftedBy(potentialUpdatedOutput, player);
+                resultItem.onCraftedBy(potentialUpdatedOutput, world, player);
                 if (!ItemStack.matches(result, potentialUpdatedOutput)) {
                     //If some data is different about the output, stop crafting
                     // Note: we check if the stacks are equal instead of just if they can stack as if they are different sizes
@@ -511,7 +508,7 @@ public class QIOCraftingWindow implements IContentsListener {
         //Mark that we are crafting so changes to the slots below don't force a bunch of recalculations to take place
         craftingStarted(player);
         //Craft the result, note the result stack should always be a new instance by the time this method is called
-        result.onCraftedBy(player, amountCrafted);
+        result.onCraftedBy(world, player, amountCrafted);
         //Note: We don't fire a crafting event as we don't want to allow for people to modify the output
         // stack or more importantly the input inventory during crafting
         //TODO: If this ends up causing major issues with some weird way another mod ends up doing crafting
@@ -741,12 +738,11 @@ public class QIOCraftingWindow implements IContentsListener {
                 //If something about mapping the recipe went wrong, we can't find any equivalents
                 return;
             }
-            Ingredient usedIngredient = slotIngredients.get(index);
+            Ingredient usedIngredient = slotIngredients.getOrDefault(index, Ingredient.EMPTY);
             //Validate the ingredient was valid for its spot, because if it isn't something went wrong and there is no point
             // in attempting to find a replacement
-            if (usedIngredient != null && usedIngredient.test(used)) {
-                for (Holder<Item> holder : usedIngredient.items().toList()) {
-                    ItemStack item = new ItemStack(holder);
+            if (usedIngredient.test(used)) {
+                for (ItemStack item : usedIngredient.getItems()) {
                     if (item.isEmpty()) {
                         //If for some reason the ingredient returns empty stacks, just skip those
                         continue;
@@ -823,7 +819,7 @@ public class QIOCraftingWindow implements IContentsListener {
                     invalid = true;
                     return;
                 }
-                List<Ingredient> ingredients = lastRecipe.value().placementInfo().ingredients();
+                NonNullList<Ingredient> ingredients = lastRecipe.value().getIngredients();
                 if (ingredients.isEmpty()) {
                     //Something went wrong
                     invalid = true;
@@ -833,7 +829,7 @@ public class QIOCraftingWindow implements IContentsListener {
                 remainderHelper.updateInputsWithReplacement(index, used);
                 if (lastRecipe.value() instanceof ShapedRecipe shapedRecipe) {
                     //It is a shaped recipe, make use of this information to attempt to find the proper match
-                    mapShapedRecipe(shapedRecipe, index, used);
+                    mapShapedRecipe(shapedRecipe, ingredients, index, used);
                 } else {
                     mapShapelessRecipe(ingredients, index, used);
                 }
@@ -849,8 +845,7 @@ public class QIOCraftingWindow implements IContentsListener {
             return ItemStack.EMPTY;
         }
 
-        private void mapShapedRecipe(ShapedRecipe shapedRecipe, int index, ItemStack used) {
-            List<Optional<Ingredient>> ingredients = shapedRecipe.getIngredients();
+        private void mapShapedRecipe(ShapedRecipe shapedRecipe, NonNullList<Ingredient> ingredients, int index, ItemStack used) {
             int recipeWidth = shapedRecipe.getWidth();
             int recipeHeight = shapedRecipe.getHeight();
             for (int columnStart = 0; columnStart <= 3 - recipeWidth; columnStart++) {
@@ -871,13 +866,13 @@ public class QIOCraftingWindow implements IContentsListener {
             invalid = true;
         }
 
-        private boolean mapShapedRecipe(List<Optional<Ingredient>> ingredients, int columnStart, int rowStart, int recipeWidth, int recipeHeight, boolean mirrored,
+        private boolean mapShapedRecipe(NonNullList<Ingredient> ingredients, int columnStart, int rowStart, int recipeWidth, int recipeHeight, boolean mirrored,
               int index, ItemStack used) {
             for (int actualColumn = 0; actualColumn < 3; actualColumn++) {
                 for (int actualRow = 0; actualRow < 3; actualRow++) {
                     int column = actualColumn - columnStart;
                     int row = actualRow - rowStart;
-                    Optional<Ingredient> ingredient = Optional.empty();
+                    Ingredient ingredient = Ingredient.EMPTY;
                     if (column >= 0 && row >= 0 && column < recipeWidth && row < recipeHeight) {
                         if (mirrored) {
                             ingredient = ingredients.get(recipeWidth - column - 1 + row * recipeWidth);
@@ -886,11 +881,9 @@ public class QIOCraftingWindow implements IContentsListener {
                         }
                     }
                     int i = actualColumn + actualRow * 3;
-                    if (Ingredient.testOptionalIngredient(ingredient, getItem(i, index, used))) {
+                    if (ingredient.test(getItem(i, index, used))) {
                         //If the ingredient matches, add it to our map
-                        if (ingredient.isPresent()) {
-                            slotIngredients.put(i, ingredient.get());
-                        }
+                        slotIngredients.put(i, ingredient);
                     } else {
                         //Otherwise, if the ingredient doesn't match, clear our stored ingredients
                         // as they were empty to start and return there is no match
@@ -902,7 +895,7 @@ public class QIOCraftingWindow implements IContentsListener {
             return true;
         }
 
-        private void mapShapelessRecipe(List<Ingredient> ingredients, int index, ItemStack used) {
+        private void mapShapelessRecipe(NonNullList<Ingredient> ingredients, int index, ItemStack used) {
             //Note: We don't make use of the "simple" way of looking the ingredients up that Vanilla's Shapeless recipe uses,
             // when all the ingredients are simple, as we care about which slot the various things happens in, which is much
             // easier to grab from forge's RecipeMatcher which works for simple ingredients as well, and is just not used

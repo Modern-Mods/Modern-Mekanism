@@ -7,8 +7,8 @@ import net.minecraft.core.Holder;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.equipment.ArmorType;
-import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
 import org.jetbrains.annotations.NotNull;
 
@@ -55,7 +55,7 @@ public class RefinedGlowstoneMaterialDefaults implements BaseMekanismMaterial {
     }
 
     @Override
-    public int getDurabilityForType(@NotNull ArmorType armorType) {
+    public int getDurabilityForType(@NotNull ArmorItem.Type armorType) {
         return switch (armorType) {
             case BOOTS -> 221;
             case LEGGINGS -> 255;
@@ -65,7 +65,7 @@ public class RefinedGlowstoneMaterialDefaults implements BaseMekanismMaterial {
     }
 
     @Override
-    public int getDefense(@NotNull ArmorType armorType) {
+    public int getDefense(@NotNull ArmorItem.Type armorType) {
         return switch (armorType) {
             case BOOTS, HELMET -> 3;
             case LEGGINGS -> 6;
@@ -94,8 +94,8 @@ public class RefinedGlowstoneMaterialDefaults implements BaseMekanismMaterial {
 
     @NotNull
     @Override
-    public TagKey<Item> getRepairTag() {
-        return MekanismTags.Items.INGOTS_REFINED_GLOWSTONE;
+    public Ingredient getRepairIngredient() {
+        return Ingredient.of(MekanismTags.Items.INGOTS_REFINED_GLOWSTONE);
     }
 
     @Override

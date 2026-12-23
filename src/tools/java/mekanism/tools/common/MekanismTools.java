@@ -4,10 +4,11 @@ import mekanism.common.Mekanism;
 import mekanism.common.base.IModModule;
 import mekanism.common.lib.Version;
 import mekanism.tools.common.config.MekanismToolsConfig;
+import mekanism.tools.common.registries.ToolsArmorMaterials;
 import mekanism.tools.common.registries.ToolsCreativeTabs;
 import mekanism.tools.common.registries.ToolsItems;
 import mekanism.tools.common.registries.ToolsRecipeSerializers;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -36,13 +37,14 @@ public class MekanismTools implements IModModule {
 
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(MekanismToolsConfig::onConfigLoad);
+        ToolsArmorMaterials.ARMOR_MATERIALS.register(modEventBus);
         ToolsItems.ITEMS.register(modEventBus);
         ToolsCreativeTabs.CREATIVE_TABS.register(modEventBus);
         ToolsRecipeSerializers.RECIPE_SERIALIZERS.register(modEventBus);
     }
 
-    public static Identifier rl(String path) {
-        return Identifier.fromNamespaceAndPath(MODID, path);
+    public static ResourceLocation rl(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MODID, path);
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {

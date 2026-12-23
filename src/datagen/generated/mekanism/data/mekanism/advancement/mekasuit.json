@@ -30,6 +30,7 @@
     },
     "frame": "goal",
     "icon": {
+      "count": 1,
       "id": "mekanism:mekasuit_bodyarmor"
     },
     "title": {

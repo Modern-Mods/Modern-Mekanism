@@ -1,11 +1,6 @@
 package mekanism.common.item;
 
-import net.minecraft.world.InteractionResult;
 import java.util.List;
-import java.util.function.Consumer;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.component.TooltipDisplay;
-
 import mekanism.api.chemical.ChemicalStack;
 import mekanism.api.chemical.IChemicalHandler;
 import mekanism.api.fluid.IExtendedFluidHandler;
@@ -18,7 +13,9 @@ import mekanism.common.config.MekanismConfig;
 import mekanism.common.util.ChemicalUtil;
 import mekanism.common.util.FluidUtils;
 import mekanism.common.util.StorageUtils;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -67,10 +64,10 @@ public class ItemGaugeDropper extends Item {
 
     @NotNull
     @Override
-    public InteractionResult use(@NotNull Level world, Player player, @NotNull InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(@NotNull Level world, Player player, @NotNull InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (player.isShiftKeyDown()) {
-            if (!world.isClientSide()) {
+            if (!world.isClientSide) {
                 IFluidHandlerItem fluidHandler = Capabilities.FLUID.getCapability(stack);
                 if (fluidHandler instanceof IExtendedFluidHandler fluidHandlerItem) {
                     for (int tank = 0, tanks = fluidHandlerItem.getTanks(); tank < tanks; tank++) {
@@ -84,14 +81,13 @@ public class ItemGaugeDropper extends Item {
                     }
                 }
             }
-            return InteractionResult.SUCCESS;
+            return InteractionResultHolder.sidedSuccess(stack, world.isClientSide);
         }
-        return InteractionResult.PASS;
+        return InteractionResultHolder.pass(stack);
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull Item.TooltipContext context, @NotNull TooltipDisplay display, @NotNull Consumer<Component> tooltipAdder, @NotNull TooltipFlag flag) {
-        List<Component> tooltip = TooltipList.of(tooltipAdder);
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull Item.TooltipContext context, @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
         StorageUtils.addStoredSubstance(stack, tooltip, false);
     }
 }

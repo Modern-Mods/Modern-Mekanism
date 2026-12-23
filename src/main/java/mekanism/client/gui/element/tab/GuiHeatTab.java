@@ -1,8 +1,5 @@
 package mekanism.client.gui.element.tab;
 
-import net.minecraft.client.input.MouseButtonInfo;
-import net.minecraft.client.input.MouseButtonEvent;
-import mekanism.client.gui.GuiUtils;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -18,17 +15,17 @@ import mekanism.common.config.MekanismConfig;
 import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.MekanismUtils.ResourceType;
 import mekanism.common.util.UnitDisplayUtils.TemperatureUnit;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
 public class GuiHeatTab extends GuiTexturedElement {
 
-    private static final Map<TemperatureUnit, Identifier> ICONS = new EnumMap<>(TemperatureUnit.class);
+    private static final Map<TemperatureUnit, ResourceLocation> ICONS = new EnumMap<>(TemperatureUnit.class);
     private final IInfoHandler infoHandler;
 
     private List<Component> lastInfo = Collections.emptyList();
@@ -41,9 +38,9 @@ public class GuiHeatTab extends GuiTexturedElement {
     }
 
     @Override
-    public void drawBackground(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void drawBackground(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
         super.drawBackground(guiGraphics, mouseX, mouseY, partialTicks);
-        GuiUtils.blit(guiGraphics, getResource(), relativeX, relativeY, 0, 0, width, height, width, height);
+        guiGraphics.blit(getResource(), relativeX, relativeY, 0, 0, width, height, width, height);
     }
 
     @Override
@@ -58,16 +55,13 @@ public class GuiHeatTab extends GuiTexturedElement {
     }
 
     @Override
-    protected Identifier getResource() {
+    protected ResourceLocation getResource() {
         return ICONS.computeIfAbsent(MekanismConfig.common.tempUnit.get(), type -> MekanismUtils.getResource(ResourceType.GUI_TAB,
               "heat_info_" + type.getTabName() + ".png"));
     }
 
     @Override
-    public void onClick(MouseButtonEvent event, boolean doubleClick) {
-        double mouseX = event.x();
-        double mouseY = event.y();
-        int button = event.button();
+    public void onClick(double mouseX, double mouseY, int button) {
         if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
             updateTemperatureUnit(IIncrementalEnum::getNext);
         } else if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
@@ -76,8 +70,7 @@ public class GuiHeatTab extends GuiTexturedElement {
     }
 
     @Override
-    public boolean isValidClickButton(MouseButtonInfo info) {
-        int button = info.button();
+    public boolean isValidClickButton(int button) {
         return button == GLFW.GLFW_MOUSE_BUTTON_LEFT || button == GLFW.GLFW_MOUSE_BUTTON_RIGHT;
     }
 

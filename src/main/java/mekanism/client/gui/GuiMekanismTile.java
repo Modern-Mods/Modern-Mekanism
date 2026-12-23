@@ -26,11 +26,6 @@ public abstract class GuiMekanismTile<TILE extends TileEntityMekanism, CONTAINER
         tile = container.getTileEntity();
     }
 
-    protected GuiMekanismTile(CONTAINER container, Inventory inv, Component title, int imageWidth, int imageHeight) {
-        super(container, inv, title, imageWidth, imageHeight);
-        tile = container.getTileEntity();
-    }
-
     public TILE getTileEntity() {
         return tile;
     }

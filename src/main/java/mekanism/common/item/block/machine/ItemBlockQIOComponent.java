@@ -1,8 +1,5 @@
 package mekanism.common.item.block.machine;
 
-import org.jetbrains.annotations.Nullable;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.server.level.ServerLevel;
 import java.util.List;
 import mekanism.common.attachments.FrequencyAware;
 import mekanism.common.block.prefab.BlockTile;
@@ -35,9 +32,9 @@ public class ItemBlockQIOComponent extends ItemBlockTooltip<BlockTile<?, ?>> imp
     }
 
     @Override
-    public void inventoryTick(@NotNull ItemStack stack, @NotNull ServerLevel level, @NotNull Entity entity, @Nullable EquipmentSlot slot) {
-        super.inventoryTick(stack, level, entity, slot);
-        if (level.getGameTime() % (5 * SharedConstants.TICKS_PER_SECOND) == 0) {
+    public void inventoryTick(@NotNull ItemStack stack, @NotNull Level level, @NotNull Entity entity, int slotId, boolean isSelected) {
+        super.inventoryTick(stack, level, entity, slotId, isSelected);
+        if (!level.isClientSide && level.getGameTime() % (5 * SharedConstants.TICKS_PER_SECOND) == 0) {
             syncColorWithFrequency(stack);
         }
     }

@@ -5,6 +5,7 @@
     "item": "minecraft:dried_kelp"
   },
   "output": {
+    "count": 1,
     "id": "mekanism:bio_fuel"
   }
 }

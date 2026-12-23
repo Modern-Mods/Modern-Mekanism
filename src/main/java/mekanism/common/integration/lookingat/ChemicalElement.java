@@ -6,17 +6,16 @@ import mekanism.api.SerializationConstants;
 import mekanism.api.SerializerHelper;
 import mekanism.api.chemical.ChemicalStack;
 import mekanism.api.math.MathUtils;
-import mekanism.client.gui.GuiUtils;
 import mekanism.client.render.MekanismRenderer;
 import mekanism.common.MekanismLang;
 import mekanism.common.util.text.TextUtils;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 public class ChemicalElement extends LookingAtElement {
@@ -75,13 +74,13 @@ public class ChemicalElement extends LookingAtElement {
     }
 
     @Override
-    protected boolean applyRenderColor(GuiGraphicsExtractor guiGraphics) {
-        GuiUtils.color(guiGraphics, stored);
+    protected boolean applyRenderColor(GuiGraphics guiGraphics) {
+        MekanismRenderer.color(guiGraphics, stored);
         return true;
     }
 
     @Override
-    public Identifier getID() {
+    public ResourceLocation getID() {
         return LookingAtUtils.CHEMICAL;
     }
 }

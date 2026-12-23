@@ -1,6 +1,7 @@
 package mekanism.client.gui.element;
 
-import org.joml.Matrix3x2fStack;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -21,7 +22,7 @@ import mekanism.common.util.MekanismUtils.ResourceType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
@@ -32,15 +33,12 @@ import net.minecraft.client.gui.navigation.FocusNavigationEvent.ArrowNavigation;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent.InitialFocus;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent.TabNavigation;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -51,8 +49,8 @@ import org.jetbrains.annotations.Nullable;
 public abstract class GuiElement extends AbstractWidget implements IFancyFontRenderer, ContainerEventHandler {
 
     private static final int BUTTON_TEX_X = 200, BUTTON_TEX_Y = 60, BUTTON_INDIVIDUAL_TEX_Y = BUTTON_TEX_Y / 3;
-    public static final Identifier WARNING_BACKGROUND_TEXTURE = MekanismUtils.getResource(ResourceType.GUI, "warning_background.png");
-    public static final Identifier WARNING_TEXTURE = MekanismUtils.getResource(ResourceType.GUI, "warning.png");
+    public static final ResourceLocation WARNING_BACKGROUND_TEXTURE = MekanismUtils.getResource(ResourceType.GUI, "warning_background.png");
+    public static final ResourceLocation WARNING_TEXTURE = MekanismUtils.getResource(ResourceType.GUI, "warning.png");
     protected static Supplier<SoundEvent> BUTTON_CLICK_SOUND = SoundEvents.UI_BUTTON_CLICK::value;
 
     public static final Minecraft minecraft = Minecraft.getInstance();
@@ -248,7 +246,7 @@ public abstract class GuiElement extends AbstractWidget implements IFancyFontRen
         children.forEach(GuiElement::onWindowClose);
     }
 
-    protected static Identifier getButtonLocation(String name) {
+    protected static ResourceLocation getButtonLocation(String name) {
         return MekanismUtils.getResource(ResourceType.GUI_BUTTON, name + ".png");
     }
 
@@ -273,9 +271,10 @@ public abstract class GuiElement extends AbstractWidget implements IFancyFontRen
         }
     }
 
-    public final void onRenderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, int zOffset, int totalOffset) {
+    public final void onRenderForeground(GuiGraphics guiGraphics, int mouseX, int mouseY, int zOffset, int totalOffset) {
         if (visible) {
-            Matrix3x2fStack pose = guiGraphics.pose();
+            PoseStack pose = guiGraphics.pose();
+            pose.translate(0, 0, zOffset);
             // update the max total offset to prevent clashing of future overlays
             GuiMekanism.maxZOffset = Math.max(totalOffset, GuiMekanism.maxZOffset);
             // render background overlay and children above everything else
@@ -291,18 +290,18 @@ public abstract class GuiElement extends AbstractWidget implements IFancyFontRen
             // translate forward to render child foreground
             for (GuiElement child : children) {//Only apply the z shift to each child instead of having future children be translated by more as well
                 // Note: Does not apply to compounding with grandchildren as we want those to compound
-                pose.pushMatrix();
+                pose.pushPose();
                 child.onRenderForeground(guiGraphics, mouseX, mouseY, 50, totalOffset + 50);
-                pose.popMatrix();
+                pose.popPose();
             }
         }
     }
 
-    public void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    public void renderForeground(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         drawButtonText(guiGraphics, mouseX, mouseY);
     }
 
-    public void renderBackgroundOverlay(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    public void renderBackgroundOverlay(GuiGraphics guiGraphics, int mouseX, int mouseY) {
     }
 
     public void openPinnedWindows() {
@@ -310,12 +309,12 @@ public abstract class GuiElement extends AbstractWidget implements IFancyFontRen
     }
 
     //TODO: Evaluate if we can somehow move the remaining uses to the new tooltip system
-    public void renderToolTip(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    public void renderToolTip(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY) {
         updateTooltip(mouseX, mouseY);
         //If there is a tooltip, update it for the next render pass
         // We also call it regardless of whether the backing tooltip is null so that we properly mark wasDisplayed as false
         //Note: We only call this method if we are hovering the proper spot
-        tooltip.refreshTooltipForNextRenderPass(guiGraphics, mouseX, mouseY, true, isFocused(), getTooltipRectangle(mouseX, mouseY));
+        tooltip.refreshTooltipForNextRenderPass(true, isFocused(), getTooltipRectangle(mouseX, mouseY));
         //We do this before child renders so that if one has a tooltip then they can override the target tooltip
         for (GuiElement child : children) {
             if (child.isMouseOver(mouseX, mouseY)) {
@@ -422,8 +421,8 @@ public abstract class GuiElement extends AbstractWidget implements IFancyFontRen
 
     //TODO - 1.20: Do we want things like the merged bars/gauges to have setFocused also mark the "children" as focused?
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        GuiElement clickedChild = GuiUtils.findChild(children, event, doubleClick, GuiElement::mouseClicked);
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        GuiElement clickedChild = GuiUtils.findChild(children, mouseX, mouseY, button, GuiElement::mouseClicked);
         //Note: This setFocused call is outside the clickedChild find, so that if we couldn't find one
         // then we un-focus whatever child is currently focused
         if (clickedChild != null) {
@@ -433,36 +432,36 @@ public abstract class GuiElement extends AbstractWidget implements IFancyFontRen
             //If we can't find a child, but we do have some, allow clearing whatever focus we currently have
             clearFocus();
         }
-        return super.mouseClicked(event, doubleClick);
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
-    public boolean keyPressed(KeyEvent event) {
-        return GuiUtils.checkChildren(children, event, GuiElement::keyPressed) || super.keyPressed(event);
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        return GuiUtils.checkChildren(children, keyCode, scanCode, modifiers, GuiElement::keyPressed) || super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     @Override
-    public boolean charTyped(CharacterEvent event) {
-        return GuiUtils.checkChildrenChar(children, event, GuiElement::charTyped) || super.charTyped(event);
+    public boolean charTyped(char c, int keyCode) {
+        return GuiUtils.checkChildrenChar(children, c, keyCode, GuiElement::charTyped) || super.charTyped(c, keyCode);
     }
 
     @Override
-    public void onDrag(MouseButtonEvent event, double deltaX, double deltaY) {
+    public void onDrag(double mouseX, double mouseY, double deltaX, double deltaY) {
         //TODO - 1.20.4: For this and onRelease etc do we want to somewhat do something like ContainerEventHandler does
         // where it only does the focused element?
         for (GuiElement element : children) {
-            element.onDrag(event, deltaX, deltaY);
+            element.onDrag(mouseX, mouseY, deltaX, deltaY);
         }
-        super.onDrag(event, deltaX, deltaY);
+        super.onDrag(mouseX, mouseY, deltaX, deltaY);
     }
 
     @Override
-    public void onRelease(MouseButtonEvent event) {
+    public void onRelease(double mouseX, double mouseY) {
         setDragging(false);
         for (GuiElement element : children) {
-            element.onRelease(event);
+            element.onRelease(mouseX, mouseY);
         }
-        super.onRelease(event);
+        super.onRelease(mouseX, mouseY);
     }
 
     @Override
@@ -488,6 +487,13 @@ public abstract class GuiElement extends AbstractWidget implements IFancyFontRen
 
     public void setButtonBackground(ButtonBackground buttonBackground) {
         this.buttonBackground = buttonBackground;
+    }
+
+    @Override
+    protected boolean clicked(double mouseX, double mouseY) {
+        //The code for clicked and isMouseOver is the same. Overriding it here lets us override isMouseOver in subclasses
+        // and have it propagate to clicking
+        return isMouseOver(mouseX, mouseY);
     }
 
     /**
@@ -520,7 +526,7 @@ public abstract class GuiElement extends AbstractWidget implements IFancyFontRen
     }
 
     /**
-     * Override this if you do not want {@link #drawButton(GuiGraphicsExtractor, int, int)} to reset the color before drawing.
+     * Override this if you do not want {@link #drawButton(GuiGraphics, int, int)} to reset the color before drawing.
      */
     protected boolean resetColorBeforeRender() {
         return true;
@@ -563,19 +569,19 @@ public abstract class GuiElement extends AbstractWidget implements IFancyFontRen
         return isHovering;
     }
 
-    public void drawBackground(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void drawBackground(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
         if (buttonBackground != ButtonBackground.NONE) {
             drawButton(guiGraphics, mouseX, mouseY);
         }
     }
 
-    public final void onDrawBackground(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public final void onDrawBackground(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
         if (visible) {
             drawBackground(guiGraphics, mouseX, mouseY, partialTicks);
         }
     }
 
-    public final void renderShifted(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public final void renderShifted(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
         //Copy of super.render, except doesn't update the tooltip for the next render pass, as we handle that via renderTooltip
         if (this.visible) {
             //TODO - 1.21: Do we need to add support for guiGraphics.containsPointInScissor(mouseX, mouseY) to more places where we do adhoc mouse over checks?
@@ -585,33 +591,21 @@ public abstract class GuiElement extends AbstractWidget implements IFancyFontRen
         }
     }
 
-    /**
-     * Note: In 26.1 {@link AbstractWidget#extractRenderState} is final and always refreshes the tooltip, so instead of overriding it our screens call this method directly (they do not
-     * register the elements as vanilla renderables).
-     */
-    public void render(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    @Override
+    public void render(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
         //Note: We copy super's visible check here so that if it is not visible we can skip the pose stack transforms
         if (visible) {
-            Matrix3x2fStack pose = guiGraphics.pose();
-            pose.pushMatrix();
+            PoseStack pose = guiGraphics.pose();
+            pose.pushPose();
             // fix render offset to be as we expect things to be for how we implement our render methods (based on relatives)
-            pose.translate(getGuiLeft(), getGuiTop());
+            pose.translate(getGuiLeft(), getGuiTop(), 0);
             renderShifted(guiGraphics, mouseX, mouseY, partialTicks);
-            pose.popMatrix();
+            pose.popPose();
         }
     }
 
     @Override
-    protected void extractWidgetRenderState(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        //Only used if this element ends up being rendered through vanilla, our screens go through #render
-        Matrix3x2fStack pose = guiGraphics.pose();
-        pose.pushMatrix();
-        pose.translate(getGuiLeft(), getGuiTop());
-        renderWidget(guiGraphics, mouseX, mouseY, partialTicks);
-        pose.popMatrix();
-    }
-
-    public void renderWidget(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void renderWidget(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
     }
 
     @Override
@@ -630,7 +624,7 @@ public abstract class GuiElement extends AbstractWidget implements IFancyFontRen
         return true;
     }
 
-    protected void drawButtonText(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void drawButtonText(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         Component text = getMessage();
         //Only attempt to draw the message if we have a message to draw
         if (!text.getString().isEmpty()) {
@@ -654,22 +648,25 @@ public abstract class GuiElement extends AbstractWidget implements IFancyFontRen
     /**
      * Based on the code in AbstractButton#renderWidget
      */
-    protected void drawButton(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void drawButton(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         if (resetColorBeforeRender()) {
-            GuiUtils.resetColor(guiGraphics);
+            MekanismRenderer.resetColor(guiGraphics);
         }
-        Identifier texture = buttonBackground.getTexture();
+        ResourceLocation texture = buttonBackground.getTexture();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.enableDepthTest();
         int i = getButtonTextureY(isMouseOverCheckWindows(mouseX, mouseY));
         //Note: SliceWidth and sliceHeight are copied from AbstractButton
         GuiUtils.blitNineSlicedSized(guiGraphics, texture, getButtonX(), getButtonY(), getButtonWidth(), getButtonHeight(), 20, 4, BUTTON_TEX_X,
               BUTTON_INDIVIDUAL_TEX_Y, 0, i * 20, BUTTON_TEX_X, BUTTON_TEX_Y);
     }
 
-    protected void renderExtendedTexture(GuiGraphicsExtractor guiGraphics, Identifier resource, int sideWidth, int sideHeight) {
+    protected void renderExtendedTexture(GuiGraphics guiGraphics, ResourceLocation resource, int sideWidth, int sideHeight) {
         GuiUtils.renderExtendedTexture(guiGraphics, resource, sideWidth, sideHeight, getButtonX(), getButtonY(), getButtonWidth(), getButtonHeight());
     }
 
-    protected void renderBackgroundTexture(GuiGraphicsExtractor guiGraphics, Identifier resource, int sideWidth, int sideHeight) {
+    protected void renderBackgroundTexture(GuiGraphics guiGraphics, ResourceLocation resource, int sideWidth, int sideHeight) {
         GuiUtils.renderBackgroundTexture(guiGraphics, resource, sideWidth, sideHeight, getButtonX(), getButtonY(), getButtonWidth(), getButtonHeight(), 256, 256);
     }
 
@@ -689,7 +686,7 @@ public abstract class GuiElement extends AbstractWidget implements IFancyFontRen
         soundHandler.play(SimpleSoundInstance.forUI(sound.get(), 1.0F, clickVolume));
     }
 
-    protected void drawTiledSprite(GuiGraphicsExtractor guiGraphics, int xPosition, int yPosition, int yOffset, int desiredWidth, int desiredHeight, TextureAtlasSprite sprite,
+    protected void drawTiledSprite(GuiGraphics guiGraphics, int xPosition, int yPosition, int yOffset, int desiredWidth, int desiredHeight, TextureAtlasSprite sprite,
           TilingDirection tilingDirection) {
         GuiUtils.drawTiledSprite(guiGraphics, xPosition, yPosition, yOffset, desiredWidth, desiredHeight, sprite, 16, 16, 0, tilingDirection);
     }
@@ -700,13 +697,13 @@ public abstract class GuiElement extends AbstractWidget implements IFancyFontRen
     }
 
     @Override
-    public final void drawScrollingString(GuiGraphicsExtractor graphics, Component text, int x, int y, TextAlignment alignment, int color, int width, int height, int maxLengthPad,
+    public final void drawScrollingString(GuiGraphics graphics, Component text, int x, int y, TextAlignment alignment, int color, int width, int height, int maxLengthPad,
           boolean shadow, long msVisible) {
         IFancyFontRenderer.super.drawScrollingString(graphics, text, relativeX + x, relativeY + y, alignment, color, width, height, maxLengthPad, shadow, msVisible);
     }
 
     @Override
-    public final void drawScaledScrollingString(GuiGraphicsExtractor graphics, Component text, int x, int y, TextAlignment alignment, int color, int width, int height, int maxLengthPad,
+    public final void drawScaledScrollingString(GuiGraphics graphics, Component text, int x, int y, TextAlignment alignment, int color, int width, int height, int maxLengthPad,
           boolean shadow, float scale, long msVisible) {
         IFancyFontRenderer.super.drawScaledScrollingString(graphics, text, relativeX + x, relativeY + y, alignment, color, width, height, maxLengthPad, shadow, scale, msVisible);
     }
@@ -716,13 +713,13 @@ public abstract class GuiElement extends AbstractWidget implements IFancyFontRen
         DIGITAL(MekanismUtils.getResource(ResourceType.GUI, "button_digital.png")),
         NONE(null);
 
-        private final Identifier texture;
+        private final ResourceLocation texture;
 
-        ButtonBackground(Identifier texture) {
+        ButtonBackground(ResourceLocation texture) {
             this.texture = texture;
         }
 
-        public Identifier getTexture() {
+        public ResourceLocation getTexture() {
             return texture;
         }
     }

@@ -7,7 +7,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
-import net.minecraft.world.item.crafting.AbstractCookingRecipe.CookingBookInfo;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe.Factory;
 import net.minecraft.world.item.crafting.BlastingRecipe;
 import net.minecraft.world.item.crafting.CampfireCookingRecipe;
@@ -85,10 +84,10 @@ public class ExtendedCookingRecipeBuilder extends BaseRecipeBuilder<ExtendedCook
     @Override
     protected Recipe<?> asRecipe() {
         return factory.create(
-              new Recipe.CommonInfo(true),
-              new CookingBookInfo(bookCategory, Objects.requireNonNullElse(this.group, "")),
+              Objects.requireNonNullElse(this.group, ""),
+              bookCategory,
               this.ingredient,
-              resultTemplate(),
+              resultStack(),
               this.experience,
               this.cookingTime
         );

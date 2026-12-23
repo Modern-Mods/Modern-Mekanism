@@ -6,12 +6,13 @@
   },
   "display": {
     "announce_to_chat": false,
-    "background": "mekanism:block/block_osmium",
+    "background": "mekanism:textures/block/block_osmium.png",
     "description": {
       "translate": "advancements.mekanism.root.description"
     },
     "frame": "goal",
     "icon": {
+      "count": 1,
       "id": "mekanism:atomic_disassembler"
     },
     "show_toast": false,

@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "#minecraft:wool",
-    "I": "#mekanism:muffling_center"
+    "#": {
+      "tag": "minecraft:wool"
+    },
+    "I": {
+      "tag": "mekanism:muffling_center"
+    }
   },
   "pattern": [
     " # ",
@@ -11,6 +15,7 @@
     " # "
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:upgrade_muffling"
   }
 }

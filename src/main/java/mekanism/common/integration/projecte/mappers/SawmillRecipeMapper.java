@@ -9,10 +9,10 @@ import mekanism.api.recipes.SawmillRecipe.ChanceOutput;
 import mekanism.api.recipes.basic.BasicSawmillRecipe;
 import mekanism.common.config.MekanismConfigTranslations;
 import mekanism.common.recipe.MekanismRecipeType;
-import com.yaskulsky.equivox.api.mapper.collector.IMappingCollector;
-import com.yaskulsky.equivox.api.mapper.recipe.RecipeTypeMapper;
-import com.yaskulsky.equivox.api.nss.NSSItem;
-import com.yaskulsky.equivox.api.nss.NormalizedSimpleStack;
+import moze_intel.projecte.api.mapper.collector.IMappingCollector;
+import moze_intel.projecte.api.mapper.recipe.RecipeTypeMapper;
+import moze_intel.projecte.api.nss.NSSItem;
+import moze_intel.projecte.api.nss.NormalizedSimpleStack;
 import net.minecraft.world.item.ItemStack;
 import org.apache.commons.lang3.math.Fraction;
 

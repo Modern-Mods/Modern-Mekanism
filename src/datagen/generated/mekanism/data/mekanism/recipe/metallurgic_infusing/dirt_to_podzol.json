@@ -9,6 +9,7 @@
     "item": "minecraft:dirt"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:podzol"
   },
   "per_tick_usage": false

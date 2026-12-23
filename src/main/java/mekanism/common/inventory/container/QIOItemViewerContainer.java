@@ -51,7 +51,7 @@ import mekanism.common.util.MekanismUtils.ResourceType;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
@@ -775,18 +775,18 @@ public abstract class QIOItemViewerContainer extends MekanismContainer implement
         ASCENDING(MekanismUtils.getResource(ResourceType.GUI, "arrow_up.png"), MekanismLang.LIST_SORT_ASCENDING, MekanismLang.LIST_SORT_ASCENDING_DESC),
         DESCENDING(MekanismUtils.getResource(ResourceType.GUI, "arrow_down.png"), MekanismLang.LIST_SORT_DESCENDING, MekanismLang.LIST_SORT_DESCENDING_DESC);
 
-        private final Identifier icon;
+        private final ResourceLocation icon;
         private final ILangEntry name;
         private final ILangEntry tooltip;
 
-        SortDirection(Identifier icon, ILangEntry name, ILangEntry tooltip) {
+        SortDirection(ResourceLocation icon, ILangEntry name, ILangEntry tooltip) {
             this.icon = icon;
             this.name = name;
             this.tooltip = tooltip;
         }
 
         @Override
-        public Identifier getIcon() {
+        public ResourceLocation getIcon() {
             return icon;
         }
 
@@ -815,8 +815,8 @@ public abstract class QIOItemViewerContainer extends MekanismContainer implement
               Comparator.comparing(IScrollableSlot::getModID).thenComparing(IScrollableSlot::getDisplayName),
               Comparator.comparing(IScrollableSlot::getModID).reversed().thenComparing(IScrollableSlot::getDisplayName)),
         REGISTRY_NAME(MekanismLang.LIST_SORT_REGISTRY_NAME, MekanismLang.LIST_SORT_REGISTRY_NAME_DESC, true,
-              Comparator.comparing(IScrollableSlot::getRegistryName, Identifier::compareNamespaced).thenComparingLong(IScrollableSlot::count),
-              Comparator.comparing(IScrollableSlot::getRegistryName, Identifier::compareNamespaced).reversed().thenComparingLong(IScrollableSlot::count));
+              Comparator.comparing(IScrollableSlot::getRegistryName, ResourceLocation::compareNamespaced).thenComparingLong(IScrollableSlot::count),
+              Comparator.comparing(IScrollableSlot::getRegistryName, ResourceLocation::compareNamespaced).reversed().thenComparingLong(IScrollableSlot::count));
 
         private final ILangEntry name;
         private final ILangEntry tooltip;

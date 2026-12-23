@@ -3,8 +3,11 @@
   "category": "misc",
   "cookingtime": 100,
   "experience": 0.5,
-  "ingredient": "mekanism:dust_gold",
+  "ingredient": {
+    "item": "mekanism:dust_gold"
+  },
   "result": {
+    "count": 1,
     "id": "minecraft:gold_ingot"
   }
 }

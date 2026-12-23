@@ -26,6 +26,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -159,18 +160,18 @@ public class FissionReactorValidator extends CuboidStructureValidator<FissionRea
 
         public CompoundTag write() {
             CompoundTag ret = new CompoundTag();
-            ret.store(SerializationConstants.POSITION, BlockPos.CODEC, pos);
+            ret.put(SerializationConstants.POSITION, NbtUtils.writeBlockPos(pos));
             ret.putInt(SerializationConstants.HEIGHT, height);
             return ret;
         }
 
         @Nullable
         public static FormedAssembly read(CompoundTag nbt) {
-            BlockPos blockPos = nbt.read(SerializationConstants.POSITION, BlockPos.CODEC).orElse(null);
+            BlockPos blockPos = NbtUtils.readBlockPos(nbt, SerializationConstants.POSITION).orElse(null);
             if (blockPos == null) {
                 return null;
             }
-            return new FormedAssembly(blockPos, nbt.getIntOr(SerializationConstants.HEIGHT, 0));
+            return new FormedAssembly(blockPos, nbt.getInt(SerializationConstants.HEIGHT));
         }
     }
 

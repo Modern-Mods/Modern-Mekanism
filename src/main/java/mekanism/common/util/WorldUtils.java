@@ -1,7 +1,5 @@
 package mekanism.common.util;
 
-import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.attribute.EnvironmentAttributes;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -33,6 +31,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
@@ -90,7 +89,7 @@ public class WorldUtils {
      */
     @Contract("null, _ -> false")
     public static boolean isChunkLoaded(@Nullable LevelReader world, ChunkPos chunkPos) {
-        return isChunkLoaded(world, chunkPos.x(), chunkPos.z());
+        return isChunkLoaded(world, chunkPos.x, chunkPos.z);
     }
 
     /**
@@ -105,7 +104,7 @@ public class WorldUtils {
         if (world == null) {
             return false;
         } else if (world instanceof LevelAccessor accessor) {
-            if (!(accessor instanceof Level level) || !level.isClientSide()) {
+            if (!(accessor instanceof Level level) || !level.isClientSide) {
                 return accessor.hasChunk(chunkX, chunkZ);
             }
             //Don't allow the client level to just return true for all cases, as we actually care if it is present
@@ -210,7 +209,7 @@ public class WorldUtils {
         }
         int chunkX = SectionPos.blockToSectionCoord(pos.getX());
         int chunkZ = SectionPos.blockToSectionCoord(pos.getZ());
-        long combinedChunk = ChunkPos.pack(chunkX, chunkZ);
+        long combinedChunk = ChunkPos.asLong(chunkX, chunkZ);
         //We get the chunk rather than the world, so we can cache the chunk improving the overall
         // performance for retrieving a bunch of chunks in the general vicinity
         ChunkAccess chunk = chunkMap.get(combinedChunk);
@@ -489,18 +488,7 @@ public class WorldUtils {
     public static void markChunkDirty(Level world, int chunkX, int chunkZ) {
         ChunkAccess chunk = world.getChunk(chunkX, chunkZ, ChunkStatus.FULL, false);
         if (chunk != null) {
-            chunk.markUnsaved();
-        }
-    }
-
-    /**
-     * Flags a chunk as unsaved without notifying the chunk map. Needed while a chunk is being serialized: the chunk map may be iterating its set of chunks to save,
-     * and adding to it at that point corrupts the set. The next full save still picks the chunk up.
-     */
-    public static void markChunkUnsavedSilently(Level world, BlockPos pos) {
-        ChunkAccess chunk = world.getChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()), ChunkStatus.FULL, false);
-        if (chunk != null) {
-            chunk.unsaved = true;
+            chunk.setUnsaved(true);
         }
     }
 
@@ -521,7 +509,7 @@ public class WorldUtils {
             if (entity instanceof Player player) {
                 for (ItemStack dropStack : getDrops(state, level, pos, tile, entity, tool)) {
                     if (player.addItem(dropStack)) {
-                        world.playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.2F, (world.getRandom().nextFloat() - world.getRandom().nextFloat()) * 1.4F + 2.0F);
+                        world.playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.2F, (world.random.nextFloat() - world.random.nextFloat()) * 1.4F + 2.0F);
                     } else {
                         player.drop(dropStack, false);
                     }
@@ -555,9 +543,9 @@ public class WorldUtils {
                     double z = pos.getZ() + 0.5;
                     if (applyMomentum) {
                         //Apply momentum similar to Block#popResource
-                        x += Mth.nextDouble(level.getRandom(), -0.25, 0.25);
-                        y += Mth.nextDouble(level.getRandom(), -0.25, 0.25) - itemHeight;
-                        z += Mth.nextDouble(level.getRandom(), -0.25, 0.25);
+                        x += Mth.nextDouble(level.random, -0.25, 0.25);
+                        y += Mth.nextDouble(level.random, -0.25, 0.25) - itemHeight;
+                        z += Mth.nextDouble(level.random, -0.25, 0.25);
                     }
                     ItemEntity item = new ItemEntity(level, x, y, z, rawDrop);
                     item.setDefaultPickUpDelay();
@@ -677,8 +665,8 @@ public class WorldUtils {
      */
     public static boolean isChunkVibrated(ChunkPos chunk, Level world) {
         for (GlobalPos coord : Mekanism.activeVibrators) {
-            if (coord.dimension() == world.dimension() && SectionPos.blockToSectionCoord(coord.pos().getX()) == chunk.x() &&
-                SectionPos.blockToSectionCoord(coord.pos().getZ()) == chunk.z()) {
+            if (coord.dimension() == world.dimension() && SectionPos.blockToSectionCoord(coord.pos().getX()) == chunk.x &&
+                SectionPos.blockToSectionCoord(coord.pos().getZ()) == chunk.z) {
                 return true;
             }
         }
@@ -843,7 +831,7 @@ public class WorldUtils {
             if (isBlockLoaded(world, offset)) {
                 BlockState offsetState = world.getBlockState(offset);
                 offsetState.onNeighborChange(world, offset, pos);
-                offsetState.handleNeighborChanged(world, offset, state.getBlock(), null, false);
+                offsetState.handleNeighborChanged(world, offset, state.getBlock(), pos, false);
                 if (offsetState.isRedstoneConductor(world, offset)) {
                     //If redstone can be conducted through it, forward the change along an extra spot
                     offset.move(dir);
@@ -870,7 +858,7 @@ public class WorldUtils {
         if (blockState.isPresent() && world != null) {//World can't be null here but double check it
             BlockState state = blockState.get();
             state.onNeighborChange(world, pos, fromPos);
-            state.handleNeighborChanged(world, pos, world.getBlockState(fromPos).getBlock(), null, false);
+            state.handleNeighborChanged(world, pos, world.getBlockState(fromPos).getBlock(), fromPos, false);
         }
     }
 
@@ -891,8 +879,8 @@ public class WorldUtils {
      * Vanilla copy of {@link net.minecraft.client.multiplayer.ClientLevel#getSkyDarken(float)} used to be World#getSunBrightness
      */
     public static float getSunBrightness(Level world, float partialTicks) {
-        float sunAngle = world.environmentAttributes().getValue(EnvironmentAttributes.SUN_ANGLE, Vec3.ZERO) * Mth.DEG_TO_RAD;
-        float f1 = 1.0F - (Mth.cos(sunAngle) * 2.0F + 0.2F);
+        float f = world.getTimeOfDay(partialTicks);
+        float f1 = 1.0F - (Mth.cos(f * Mth.TWO_PI) * 2.0F + 0.2F);
         f1 = Mth.clamp(f1, 0.0F, 1.0F);
         f1 = 1.0F - f1;
         f1 = (float) (f1 * (1.0D - world.getRainLevel(partialTicks) * 5.0F / 16.0D));

@@ -34,14 +34,23 @@ public class FreeRunnerArmor implements ICustomArmor, ResourceManagerReloadListe
     }
 
     @Override
-    public void render(HumanoidModel<?> baseModel, @NotNull PoseStack matrix, @NotNull MultiBufferSource renderer,
+    public void render(HumanoidModel<? extends LivingEntity> baseModel, @NotNull PoseStack matrix, @NotNull MultiBufferSource renderer,
           int light, int overlayLight, float partialTicks, boolean hasEffect, LivingEntity entity, ItemStack stack) {
-        //TODO(port26): baby armor models are separate models now, so the baby scaling is not applied
-        renderLeg(baseModel, matrix, renderer, light, overlayLight, hasEffect, true);
-        renderLeg(baseModel, matrix, renderer, light, overlayLight, hasEffect, false);
+        if (baseModel.young) {
+            matrix.pushPose();
+            float f1 = 1.0F / baseModel.babyBodyScale;
+            matrix.scale(f1, f1, f1);
+            matrix.translate(0.0D, baseModel.bodyYOffset / 16.0F, 0.0D);
+            renderLeg(baseModel, matrix, renderer, light, overlayLight, hasEffect, true);
+            renderLeg(baseModel, matrix, renderer, light, overlayLight, hasEffect, false);
+            matrix.popPose();
+        } else {
+            renderLeg(baseModel, matrix, renderer, light, overlayLight, hasEffect, true);
+            renderLeg(baseModel, matrix, renderer, light, overlayLight, hasEffect, false);
+        }
     }
 
-    private void renderLeg(HumanoidModel<?> baseModel, @NotNull PoseStack matrix, @NotNull MultiBufferSource renderer, int light,
+    private void renderLeg(HumanoidModel<? extends LivingEntity> baseModel, @NotNull PoseStack matrix, @NotNull MultiBufferSource renderer, int light,
           int overlayLight, boolean hasEffect, boolean left) {
         if (left && !baseModel.leftLeg.visible || !left && !baseModel.rightLeg.visible) {
             //If the model isn't meant to be shown don't bother rendering it

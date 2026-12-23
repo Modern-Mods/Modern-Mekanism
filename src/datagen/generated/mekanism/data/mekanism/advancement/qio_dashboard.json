@@ -17,6 +17,7 @@
       "translate": "advancements.mekanism.qio_dashboard.description"
     },
     "icon": {
+      "count": 1,
       "id": "mekanism:qio_dashboard"
     },
     "title": {

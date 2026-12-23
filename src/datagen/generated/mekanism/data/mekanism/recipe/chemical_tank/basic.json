@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": "#mekanism:alloys/basic",
-    "O": "#c:ingots/osmium"
+    "A": {
+      "tag": "mekanism:alloys/basic"
+    },
+    "O": {
+      "tag": "c:ingots/osmium"
+    }
   },
   "pattern": [
     "AOA",
@@ -11,6 +15,7 @@
     "AOA"
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:basic_chemical_tank"
   }
 }

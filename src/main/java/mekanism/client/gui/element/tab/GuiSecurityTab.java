@@ -1,8 +1,5 @@
 package mekanism.client.gui.element.tab;
 
-import net.minecraft.client.input.MouseButtonInfo;
-import net.minecraft.client.input.MouseButtonEvent;
-import mekanism.client.gui.GuiUtils;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -35,10 +32,10 @@ import mekanism.common.network.to_server.PacketItemGuiInteract.ItemGuiInteractio
 import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.MekanismUtils.ResourceType;
 import mekanism.common.util.text.OwnerDisplay;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -48,9 +45,9 @@ import org.lwjgl.glfw.GLFW;
 
 public class GuiSecurityTab extends GuiInsetElement<SecurityInfoProvider<?>> {
 
-    private static final Identifier PUBLIC = MekanismUtils.getResource(ResourceType.GUI, "public.png");
-    private static final Identifier PRIVATE = MekanismUtils.getResource(ResourceType.GUI, "private.png");
-    private static final Identifier PROTECTED = MekanismUtils.getResource(ResourceType.GUI, "protected.png");
+    private static final ResourceLocation PUBLIC = MekanismUtils.getResource(ResourceType.GUI, "public.png");
+    private static final ResourceLocation PRIVATE = MekanismUtils.getResource(ResourceType.GUI, "private.png");
+    private static final ResourceLocation PROTECTED = MekanismUtils.getResource(ResourceType.GUI, "protected.png");
 
     @Nullable
     private final InteractionHand currentHand;
@@ -84,12 +81,12 @@ public class GuiSecurityTab extends GuiInsetElement<SecurityInfoProvider<?>> {
     }
 
     @Override
-    protected void colorTab(GuiGraphicsExtractor guiGraphics) {
-        GuiUtils.color(guiGraphics, SpecialColors.TAB_SECURITY);
+    protected void colorTab(GuiGraphics guiGraphics) {
+        MekanismRenderer.color(guiGraphics, SpecialColors.TAB_SECURITY);
     }
 
     @Override
-    protected Identifier getOverlay() {
+    protected ResourceLocation getOverlay() {
         return switch (dataSource.securityMode()) {
             case PUBLIC -> super.getOverlay();
             case PRIVATE -> PRIVATE;
@@ -120,10 +117,7 @@ public class GuiSecurityTab extends GuiInsetElement<SecurityInfoProvider<?>> {
     }
 
     @Override
-    public void onClick(MouseButtonEvent event, boolean doubleClick) {
-        double mouseX = event.x();
-        double mouseY = event.y();
-        int button = event.button();
+    public void onClick(double mouseX, double mouseY, int button) {
         ISecurityObject security = dataSource.securityObject();
         if (security != null && security.ownerMatches(minecraft.player)) {
             if (currentHand != null) {
@@ -143,8 +137,7 @@ public class GuiSecurityTab extends GuiInsetElement<SecurityInfoProvider<?>> {
     }
 
     @Override
-    public boolean isValidClickButton(MouseButtonInfo info) {
-        int button = info.button();
+    public boolean isValidClickButton(int button) {
         return button == GLFW.GLFW_MOUSE_BUTTON_LEFT || button == GLFW.GLFW_MOUSE_BUTTON_RIGHT;
     }
 

@@ -1,6 +1,5 @@
 package mekanism.generators.client.render;
 
-import net.minecraft.util.LightCoordsUtil;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -12,6 +11,8 @@ import mekanism.client.render.tileentity.RenderEnergyCube;
 import mekanism.generators.common.GeneratorsProfilerConstants;
 import mekanism.generators.common.content.fusion.FusionReactorMultiblockData;
 import mekanism.generators.common.tile.fusion.TileEntityFusionReactorController;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.util.Mth;
@@ -26,14 +27,14 @@ public class RenderFusionReactor extends MultiblockTileEntityRenderer<FusionReac
 
     public RenderFusionReactor(BlockEntityRendererProvider.Context context) {
         super(context);
-        core = new ModelEnergyCore(context.entityModelSet());
+        core = new ModelEnergyCore(context.getModelSet());
     }
 
     @Override
     protected void render(TileEntityFusionReactorController tile, FusionReactorMultiblockData multiblock, float partialTicks, PoseStack matrix, MultiBufferSource renderer,
           int light, int overlayLight, ProfilerFiller profiler) {
         long scaledTemp = Math.round(multiblock.getLastPlasmaTemp() / SCALE);
-        float ticks = tile.getLevel().getGameTime() + partialTicks;
+        float ticks = Minecraft.getInstance().levelRenderer.getTicks() + partialTicks;
         VertexConsumer buffer = renderer.getBuffer(core.RENDER_TYPE);
         matrix.pushPose();
         matrix.translate(0.5, -1.5, 0.5);
@@ -47,6 +48,7 @@ public class RenderFusionReactor extends MultiblockTileEntityRenderer<FusionReac
         renderPart(matrix, buffer, overlayLight, EnumColor.ORANGE, scale, ticks, 5, -3, -35, 106);
 
         matrix.popPose();
+        endIfNeeded(renderer, core.RENDER_TYPE);
     }
 
     private static float sinDegrees(float degrees) {
@@ -64,7 +66,7 @@ public class RenderFusionReactor extends MultiblockTileEntityRenderer<FusionReac
         matrix.scale(scale, scale, scale);
         matrix.mulPose(Axis.YP.rotationDegrees(ticks * mult1 + shift1));
         matrix.mulPose(RenderEnergyCube.coreVec.rotationDegrees(ticks * mult2 + shift2));
-        core.render(matrix, buffer, LightCoordsUtil.FULL_BRIGHT, overlayLight, color, 1);
+        core.render(matrix, buffer, LightTexture.FULL_BRIGHT, overlayLight, color, 1);
         matrix.popPose();
     }
 

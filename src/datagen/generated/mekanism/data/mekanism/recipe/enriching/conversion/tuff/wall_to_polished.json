@@ -5,6 +5,7 @@
     "item": "minecraft:tuff_wall"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:polished_tuff_wall"
   }
 }

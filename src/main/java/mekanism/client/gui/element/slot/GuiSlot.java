@@ -1,7 +1,5 @@
 package mekanism.client.gui.element.slot;
 
-import net.minecraft.client.input.MouseButtonEvent;
-import mekanism.client.gui.GuiUtils;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.BooleanSupplier;
@@ -27,10 +25,11 @@ import mekanism.common.tile.component.config.ConfigInfo;
 import mekanism.common.tile.component.config.DataType;
 import mekanism.common.tile.component.config.slot.InventorySlotInfo;
 import mekanism.common.tile.interfaces.ISideConfiguration;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -138,37 +137,37 @@ public class GuiSlot extends GuiTexturedElement implements IRecipeViewerGhostTar
     }
 
     @Override
-    public void renderWidget(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void renderWidget(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
         if (!renderAboveSlots) {
             draw(guiGraphics);
         }
     }
 
     @Override
-    public void drawBackground(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void drawBackground(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
         if (renderAboveSlots) {
             draw(guiGraphics);
         }
     }
 
-    private void draw(@NotNull GuiGraphicsExtractor guiGraphics) {
-        Identifier texture;
+    private void draw(@NotNull GuiGraphics guiGraphics) {
+        ResourceLocation texture;
         if (warningSupplier != null && warningSupplier.getAsBoolean()) {
             texture = slotType.getWarningTexture();
         } else {
             texture = getResource();
         }
-        GuiUtils.blit(guiGraphics, texture, relativeX, relativeY, 0, 0, width, height, width, height);
+        guiGraphics.blit(texture, relativeX, relativeY, 0, 0, width, height, width, height);
         if (overlaySupplier != null) {
             overlay = overlaySupplier.get();
         }
         if (overlay != null) {
-            GuiUtils.blit(guiGraphics, overlay.getTexture(), relativeX, relativeY, 0, 0, overlay.getWidth(), overlay.getHeight(), overlay.getWidth(), overlay.getHeight());
+            guiGraphics.blit(overlay.getTexture(), relativeX, relativeY, 0, 0, overlay.getWidth(), overlay.getHeight(), overlay.getWidth(), overlay.getHeight());
         }
         drawContents(guiGraphics);
     }
 
-    protected void drawContents(@NotNull GuiGraphicsExtractor guiGraphics) {
+    protected void drawContents(@NotNull GuiGraphics guiGraphics) {
         if (validityCheck != null) {
             ItemStack invalid = validityCheck.get();
             if (!invalid.isEmpty()) {
@@ -186,17 +185,17 @@ public class GuiSlot extends GuiTexturedElement implements IRecipeViewerGhostTar
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    public void renderForeground(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         boolean hovered = checkWindows(mouseX, mouseY, isHovered());
         if (renderHover && hovered) {
             int xPos = relativeX + 1;
             int yPos = relativeY + 1;
-            guiGraphics.fill(xPos, yPos, xPos + 16, yPos + 16, DEFAULT_HOVER_COLOR);
+            guiGraphics.fill(RenderType.guiOverlay(), xPos, yPos, xPos + 16, yPos + 16, DEFAULT_HOVER_COLOR);
         }
         if (overlayColorSupplier != null) {
             int xPos = relativeX + 1;
             int yPos = relativeY + 1;
-            guiGraphics.fill(xPos, yPos, xPos + 16, yPos + 16, overlayColorSupplier.getAsInt());
+            guiGraphics.fill(RenderType.guiOverlay(), xPos, yPos, xPos + 16, yPos + 16, overlayColorSupplier.getAsInt());
         }
         if (hovered) {
             //TODO: Should it pass it the proper mouseX and mouseY. Probably, though buttons may have to be redone slightly then
@@ -233,11 +232,8 @@ public class GuiSlot extends GuiTexturedElement implements IRecipeViewerGhostTar
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        double mouseX = event.x();
-        double mouseY = event.y();
-        int button = event.button();
-        if (onClick != null && isValidClickButton(event.buttonInfo())) {
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (onClick != null && isValidClickButton(button)) {
             if (mouseX >= getX() + borderSize() && mouseY >= getY() + borderSize() && mouseX < getRight() - borderSize() && mouseY < getBottom() - borderSize()) {
                 if (onClick.onClick(this, mouseX, mouseY)) {
                     playDownSound(minecraft.getSoundManager());
@@ -246,7 +242,7 @@ public class GuiSlot extends GuiTexturedElement implements IRecipeViewerGhostTar
                 //If clicking the slot fails check super as maybe it has children that can handle clicks
             }
         }
-        return super.mouseClicked(event, doubleClick);
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Nullable

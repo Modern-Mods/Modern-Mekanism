@@ -20,7 +20,7 @@ import mekanism.common.util.MekanismUtils.ResourceType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -54,8 +54,8 @@ public interface IJetpackItem {
         private final String serializedName;
         private final ILangEntry langEntry;
         private final EnumColor color;
-        private final Identifier hudIcon;
-        private final Identifier modeIcon;
+        private final ResourceLocation hudIcon;
+        private final ResourceLocation modeIcon;
 
         JetpackMode(ILangEntry langEntry, EnumColor color, String icon) {
             this.serializedName = name().toLowerCase(Locale.ROOT);
@@ -75,12 +75,12 @@ public interface IJetpackItem {
             return BY_ID.apply(index);
         }
 
-        public Identifier getHUDIcon() {
+        public ResourceLocation getHUDIcon() {
             return hudIcon;
         }
 
         @Override
-        public Identifier getModeIcon() {
+        public ResourceLocation getModeIcon() {
             return modeIcon;
         }
 
@@ -105,7 +105,7 @@ public interface IJetpackItem {
             return ItemStack.EMPTY;
         }
         ItemStack jetpack = getJetpack(entity, stack -> stack.getItem() instanceof IJetpackItem jetpackItem && jetpackItem.canUseJetpack(stack));
-        if (entity instanceof Player player && player.getCooldowns().isOnCooldown(jetpack)) {
+        if (entity instanceof Player player && player.getCooldowns().isOnCooldown(jetpack.getItem())) {
             return ItemStack.EMPTY;
         }
         return jetpack;

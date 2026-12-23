@@ -3,8 +3,11 @@
   "category": "misc",
   "cookingtime": 200,
   "experience": 0.6,
-  "ingredient": "mekanism:raw_tin",
+  "ingredient": {
+    "item": "mekanism:raw_tin"
+  },
   "result": {
+    "count": 1,
     "id": "mekanism:ingot_tin"
   }
 }

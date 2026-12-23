@@ -1,8 +1,8 @@
 package mekanism.common.recipe.impl;
 
 import mekanism.api.datagen.recipe.builder.TankConversionRecipeBuilder;
+import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess;
 import mekanism.common.Mekanism;
-import mekanism.common.recipe.DataGenIngredients;
 import mekanism.common.recipe.ISubRecipeProvider;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -44,8 +44,8 @@ class TankConversionRecipeProvider implements ISubRecipeProvider {
 
     private void addConcrete(RecipeOutput consumer, String basePath, String color, ItemLike powder, ItemLike concrete) {
         TankConversionRecipeBuilder.converting(
-              DataGenIngredients.item().from(powder),
-              DataGenIngredients.fluid().from(FluidTags.WATER, CONCRETE_WATER_AMOUNT),
+              IngredientCreatorAccess.item().from(powder),
+              IngredientCreatorAccess.fluid().from(FluidTags.WATER, CONCRETE_WATER_AMOUNT),
               new ItemStack(concrete)
         ).build(consumer, Mekanism.rl(basePath + color + "_concrete"));
     }

@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "#": "mekanismadditions:magenta_plastic",
-    "O": "#c:dusts/osmium"
+    "#": {
+      "item": "mekanismadditions:magenta_plastic"
+    },
+    "O": {
+      "tag": "c:dusts/osmium"
+    }
   },
   "pattern": [
     " # ",

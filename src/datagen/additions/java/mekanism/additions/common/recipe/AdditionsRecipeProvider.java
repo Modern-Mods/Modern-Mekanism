@@ -10,7 +10,6 @@ import mekanism.additions.common.registries.AdditionsItems;
 import mekanism.api.annotations.NothingNullByDefault;
 import mekanism.api.datagen.recipe.builder.ItemStackChemicalToItemStackRecipeBuilder;
 import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess;
-import mekanism.common.recipe.DataGenIngredients;
 import mekanism.api.text.EnumColor;
 import mekanism.common.recipe.BaseRecipeProvider;
 import mekanism.common.recipe.ISubRecipeProvider;
@@ -31,13 +30,13 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 @NothingNullByDefault
 public class AdditionsRecipeProvider extends BaseRecipeProvider {
@@ -56,8 +55,8 @@ public class AdditionsRecipeProvider extends BaseRecipeProvider {
           TripleLine.of(PLASTIC_SHEET_CHAR, Pattern.DYE, PLASTIC_SHEET_CHAR),
           TripleLine.of(Pattern.GLOWSTONE, PLASTIC_SHEET_CHAR, Pattern.GLOWSTONE));
 
-    private AdditionsRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
-        super(registries, output);
+    public AdditionsRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> provider, ExistingFileHelper existingFileHelper) {
+        super(output, provider, existingFileHelper);
     }
 
     @Override
@@ -117,7 +116,7 @@ public class AdditionsRecipeProvider extends BaseRecipeProvider {
                       .build(consumer, MekanismAdditions.rl(basePath + "recolor/" + colorString));
             }
             ItemStackChemicalToItemStackRecipeBuilder.painting(
-                  DataGenIngredients.item().from(recolorInput),
+                  IngredientCreatorAccess.item().from(recolorInput),
                   IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.PIGMENT_COLOR_LOOKUP.get(color), PigmentExtractingRecipeProvider.DYE_RATE),
                   new ItemStack(balloon),
                   false
@@ -142,23 +141,6 @@ public class AdditionsRecipeProvider extends BaseRecipeProvider {
                       .build(consumer, MekanismAdditions.rl(basePath + color.getRegistryPrefix()));
             }
             PlasticBlockRecipeProvider.registerRecolor(consumer, glowPanel, AdditionsTags.Items.GLOW_PANELS, color, basePath);
-        }
-    }
-
-    public static class Runner extends RecipeProvider.Runner {
-
-        public Runner(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-            super(output, registries);
-        }
-
-        @Override
-        protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
-            return new AdditionsRecipeProvider(registries, output);
-        }
-
-        @Override
-        public String getName() {
-            return "Recipes: mekanismadditions";
         }
     }
 }

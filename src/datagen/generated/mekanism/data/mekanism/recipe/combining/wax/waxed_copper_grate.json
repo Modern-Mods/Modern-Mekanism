@@ -9,6 +9,7 @@
     "item": "minecraft:copper_grate"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:waxed_copper_grate"
   }
 }

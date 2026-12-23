@@ -1,4 +1,4 @@
-// 26.1.2	2026-12-03T19:31:07.4280677	Tags: mekanism
+// 1.21.1	2025-08-15T17:45:13.9032188	Tags: mekanism
 8a89da3b810e00ad44b7ee4d062a88db6298c8fe data/create/tags/fluid/no_infinite_draining.json
 b881c0bb158879ac88758c2b0562b422271e6397 data/c/tags/block/barrels.json
 adb3ecfd3180c123cdc984320eab5ce930bdc5be data/c/tags/block/barrels/personal.json
@@ -195,7 +195,6 @@ f5cef9314ee390feebf4b2036219d1c3df23e351 data/c/tags/item/storage_blocks/steel.j
 f6bbab17ecd58eef0855b7776fdc3f663ca1f3a3 data/c/tags/item/tools/mining_tool.json
 98c2bd0ffddf16fb66fd75e274145f45ca022846 data/c/tags/item/tools/ranged_weapon.json
 a0e1d0be802d6dafd3d9be7540058fffce14f805 data/c/tags/item/tools/wrench.json
-b79a9a1e0ddcf1344df98002024bc070480b51d7 data/equivox/tags/block/vein/shovel.json
 82609011027adf63a2c28a29af5035bafcbca56e data/framedblocks/tags/block/blockentity_whitelisted.json
 82609011027adf63a2c28a29af5035bafcbca56e data/framedblocks/tags/block/frameable.json
 3c3e1e01636cabf5d70a709a28d1f495998f79c1 data/mekanism/tags/block/atomic_disassembler_ore.json
@@ -239,7 +238,6 @@ dca316bda51ed84e85e6cbfbf3951b15f8e970da data/mekanism/tags/item/enriched/redsto
 2637a7099be4b951892b8d1c163837011868e91b data/mekanism/tags/item/mekasuit_hud_renderer.json
 b2120789859908320dbc76815630b40fe060ebc2 data/mekanism/tags/item/muffling_center.json
 a58ddd5a8f5be0c88b72a84ee584f41d15b7b367 data/mekanism/tags/item/personal_storage.json
-35133e95f1c8fdd7a1c21afcc231fc0bffefb9a8 data/mekanism/tags/item/repairs_nothing.json
 aa53bc6da85fb79e3103e642309bd81593088499 data/mekanism/tags/item/shards.json
 da5fac0b5280e7ffa0b5a33de0d7e696f1fdbad0 data/mekanism/tags/item/stone_crafting_materials.json
 c0fa4c502fa4977bb024aa5c59ab99d00fb853ff data/mekanism/tags/item/unit.json
@@ -261,7 +259,6 @@ b52afb060e54f9fa521b82346af5cb3cd4378697 data/mekanism/tags/mekanism/chemical/re
 b79a9a1e0ddcf1344df98002024bc070480b51d7 data/minecraft/tags/block/axolotls_spawnable_on.json
 8702bbea19451a114725d603fecfd2359f3fcb5b data/minecraft/tags/block/beacon_base_blocks.json
 b79a9a1e0ddcf1344df98002024bc070480b51d7 data/minecraft/tags/block/camel_sand_step_sound_blocks.json
-77057c97184a9efc4bf336a1947832a6362b3761 data/minecraft/tags/block/cannot_support_snow_layer.json
 76c3b1172e0f737e9f67a7801456e83390a59a66 data/minecraft/tags/block/guarded_by_piglins.json
 6324664c1a0daf8a605a37765c2c09be7f0117eb data/minecraft/tags/block/hoglin_repellents.json
 82609011027adf63a2c28a29af5035bafcbca56e data/minecraft/tags/block/impermeable.json
@@ -273,6 +270,7 @@ d38d7e371e2b8bbf34fb9050178a8db980f242fe data/minecraft/tags/block/needs_stone_t
 eb49540974a606ef95d77f140b9b9bdd083e1549 data/minecraft/tags/block/replaceable.json
 b79a9a1e0ddcf1344df98002024bc070480b51d7 data/minecraft/tags/block/sculk_replaceable.json
 126bb288e656325f718c704f6e9d414c37adbc2a data/minecraft/tags/block/snaps_goat_horn.json
+77057c97184a9efc4bf336a1947832a6362b3761 data/minecraft/tags/block/snow_layer_cannot_survive_on.json
 d451e484febbddaf23af8d8dc2331f0f5fc6f320 data/minecraft/tags/damage_type/always_hurts_ender_dragons.json
 25459ccb98c75127cef5885e11d6f2a7b835e096 data/minecraft/tags/damage_type/always_kills_armor_stands.json
 b43dbbb6d0fcaf41f77b1449ade419e30521402a data/minecraft/tags/damage_type/bypasses_armor.json
@@ -321,3 +319,4 @@ c0ce6a50075da89bf71f5aebe24272ed6f32b70f data/minecraft/tags/item/enchantable/he
 2a7a0ca44ecbdfdfcda188a4fee34692dc24e2cf data/neoforge/tags/block/enderman_place_on_blacklist.json
 87b902979fae3b74fea0244d63fdc6b8cd2ecd0d data/neoforge/tags/damage_type/is_environment.json
 903060898e7790a3059ae8734191a498ce75e0cb data/per-viam-invenire/tags/entity_type/replace_vanilla_navigator.json
+b79a9a1e0ddcf1344df98002024bc070480b51d7 data/projecte/tags/block/vein/shovel.json

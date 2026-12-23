@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "I": "#c:ingots/lead",
-    "S": "#c:ingots/steel"
+    "I": {
+      "tag": "c:ingots/lead"
+    },
+    "S": {
+      "tag": "c:ingots/steel"
+    }
   },
   "pattern": [
     "SIS",
@@ -11,6 +15,7 @@
     "SIS"
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:radioactive_waste_barrel"
   }
 }

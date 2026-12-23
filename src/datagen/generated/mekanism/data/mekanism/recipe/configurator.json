@@ -2,9 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": "#c:ingots/osmium",
-    "I": "#c:ingots/iron",
-    "S": "#c:ingots/steel"
+    "A": {
+      "tag": "c:ingots/osmium"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "S": {
+      "tag": "c:ingots/steel"
+    }
   },
   "pattern": [
     "II",
@@ -12,6 +18,7 @@
     " S"
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:configurator"
   }
 }

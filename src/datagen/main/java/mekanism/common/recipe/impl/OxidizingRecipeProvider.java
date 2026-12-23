@@ -1,7 +1,7 @@
 package mekanism.common.recipe.impl;
 
 import mekanism.api.datagen.recipe.builder.ItemStackToChemicalRecipeBuilder;
-import mekanism.common.recipe.DataGenIngredients;
+import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess;
 import mekanism.common.Mekanism;
 import mekanism.common.recipe.ISubRecipeProvider;
 import mekanism.common.registries.MekanismChemicals;
@@ -16,17 +16,17 @@ class OxidizingRecipeProvider implements ISubRecipeProvider {
         String basePath = "oxidizing/";
         //Brine
         ItemStackToChemicalRecipeBuilder.oxidizing(
-              DataGenIngredients.item().from(MekanismTags.Items.DUSTS_SALT),
+              IngredientCreatorAccess.item().from(MekanismTags.Items.DUSTS_SALT),
               MekanismChemicals.BRINE.asStack(15)
         ).build(consumer, Mekanism.rl(basePath + "brine"));
         //Lithium
         ItemStackToChemicalRecipeBuilder.oxidizing(
-              DataGenIngredients.item().from(MekanismTags.Items.DUSTS_LITHIUM),
+              IngredientCreatorAccess.item().from(MekanismTags.Items.DUSTS_LITHIUM),
               MekanismChemicals.LITHIUM.asStack(100)
         ).build(consumer, Mekanism.rl(basePath + "lithium"));
         //Sulfur dioxide
         ItemStackToChemicalRecipeBuilder.oxidizing(
-              DataGenIngredients.item().from(MekanismTags.Items.DUSTS_SULFUR),
+              IngredientCreatorAccess.item().from(MekanismTags.Items.DUSTS_SULFUR),
               MekanismChemicals.SULFUR_DIOXIDE.asStack(100)
         ).build(consumer, Mekanism.rl(basePath + "sulfur_dioxide"));
     }

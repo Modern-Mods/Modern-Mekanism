@@ -2,10 +2,18 @@
   "type": "mekanism:mek_data",
   "category": "misc",
   "key": {
-    "#": "mekanism:purification_chamber",
-    "A": "#mekanism:alloys/reinforced",
-    "C": "#c:circuits/elite",
-    "I": "#c:ingots/gold"
+    "#": {
+      "item": "mekanism:purification_chamber"
+    },
+    "A": {
+      "tag": "mekanism:alloys/reinforced"
+    },
+    "C": {
+      "tag": "c:circuits/elite"
+    },
+    "I": {
+      "tag": "c:ingots/gold"
+    }
   },
   "pattern": [
     "ACA",
@@ -13,6 +21,7 @@
     "ACA"
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:chemical_injection_chamber"
   }
 }

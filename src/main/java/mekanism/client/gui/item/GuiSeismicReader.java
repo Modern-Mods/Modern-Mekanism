@@ -1,7 +1,6 @@
 package mekanism.client.gui.item;
 
-import mekanism.client.gui.GuiUtils;
-import org.joml.Matrix3x2fStack;
+import com.mojang.blaze3d.vertex.PoseStack;
 import it.unimi.dsi.fastutil.objects.Reference2IntMap;
 import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
 import java.util.ArrayList;
@@ -15,12 +14,11 @@ import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.button.MekanismImageButton;
 import mekanism.client.gui.element.scroll.GuiScrollBar;
 import mekanism.client.render.MekanismRenderer;
-import mekanism.client.render.MekanismRenderer.FluidTextureType;
 import mekanism.common.MekanismLang;
 import mekanism.common.inventory.container.item.SeismicReaderContainer;
 import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.MekanismUtils.ResourceType;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -37,7 +35,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.fluids.FluidStack;
+import net.minecraft.world.phys.BlockHitResult;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.fluids.FluidType;
 import org.jetbrains.annotations.NotNull;
 
@@ -52,10 +51,12 @@ public class GuiSeismicReader extends GuiMekanism<SeismicReaderContainer> {
     private GuiScrollBar scrollBar;
 
     public GuiSeismicReader(SeismicReaderContainer container, Inventory inv, Component title) {
-        super(container, inv, title, 150, 182);
+        super(container, inv, title);
+        imageWidth = 150;
+        imageHeight = 182;
         Player player = inv.player;
         Level level = player.level();
-        this.minHeight = level.getMinY();
+        this.minHeight = level.getMinBuildHeight();
         BlockPos pos = player.blockPosition();
         //Calculate all the blocks in the column
         for (BlockPos p : BlockPos.betweenClosed(new BlockPos(pos.getX(), minHeight, pos.getZ()), pos)) {
@@ -66,7 +67,7 @@ public class GuiSeismicReader extends GuiMekanism<SeismicReaderContainer> {
             Block block = state.getBlock();
             blockFrequencies.mergeInt(block, 1, Integer::sum);
             //Try to get the clone item stack as maybe it has one, though it might not have a corresponding block
-            ItemStack stack = state.getCloneItemStack(p, level, false, player);
+            ItemStack stack = state.getCloneItemStack(new BlockHitResult(p.getCenter().relative(Direction.UP, 0.5), Direction.UP, p, false), level, p, player);
             if (stack.isEmpty()) {
                 Fluid fluid = Fluids.EMPTY;
                 if (block instanceof LiquidBlock liquidBlock) {
@@ -78,12 +79,12 @@ public class GuiSeismicReader extends GuiMekanism<SeismicReaderContainer> {
                     blockList.add(new BlockInfo<>(state, state, null));
                 } else {
                     FluidType fluidType = fluid.getFluidType();
-                    FluidStack fluidStack = new FluidStack(fluid, FluidType.BUCKET_VOLUME);
                     blockList.add(new BlockInfo<>(state, fluidType, (graphics, f, x, y) -> {
-                        GuiUtils.color(graphics, MekanismRenderer.getColorARGB(fluidStack));
-                        TextureAtlasSprite texture = MekanismRenderer.getFluidTexture(fluidStack, FluidTextureType.STILL);
-                        GuiUtils.blit(graphics, x, y, 0, 16, 16, texture);
-                        GuiUtils.resetColor(graphics);
+                        IClientFluidTypeExtensions properties = IClientFluidTypeExtensions.of(f);
+                        MekanismRenderer.color(graphics, properties.getTintColor());
+                        TextureAtlasSprite texture = MekanismRenderer.getSprite(properties.getStillTexture());
+                        graphics.blit(x, y, 0, 16, 16, texture);
+                        MekanismRenderer.resetColor(graphics);
                     }));
                     fluidFrequencies.mergeInt(fluidType, 1, Integer::sum);
                 }
@@ -152,7 +153,7 @@ public class GuiSeismicReader extends GuiMekanism<SeismicReaderContainer> {
     }
 
     @Override
-    protected void drawForegroundText(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void drawForegroundText(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY) {
         //TODO - V11: Eventually instead of just rendering the item stacks, it would be nice to be able to render the actual vertical column of blocks
         //Render the item stacks or fluids
         int currentLayer = getCurrentLayer();
@@ -168,17 +169,17 @@ public class GuiSeismicReader extends GuiMekanism<SeismicReaderContainer> {
                 if (i == 4) {
                     info.render(guiGraphics, renderX, renderY);
                 } else {
-                    Matrix3x2fStack pose = guiGraphics.pose();
-                    pose.pushMatrix();
-                    pose.translate(renderX, renderY);
+                    PoseStack pose = guiGraphics.pose();
+                    pose.pushPose();
+                    pose.translate(renderX, renderY, 0);
                     if (i < 4) {
-                        pose.translate(1.7F, 2.5F);
+                        pose.translate(1.7F, 2.5F, 0);
                     } else {
-                        pose.translate(1.5F, 0);
+                        pose.translate(1.5F, 0, 0);
                     }
-                    pose.scale(0.8F, 0.8F);
+                    pose.scale(0.8F, 0.8F, 0.8F);
                     info.render(guiGraphics, 0, 0);
-                    pose.popMatrix();
+                    pose.popPose();
                 }
             }
         }
@@ -192,7 +193,7 @@ public class GuiSeismicReader extends GuiMekanism<SeismicReaderContainer> {
 
     private record BlockInfo<TYPE>(BlockState state, TYPE type, RenderTarget<TYPE> renderTarget) {
 
-        public void render(GuiGraphicsExtractor guiGraphics, int x, int y) {
+        public void render(GuiGraphics guiGraphics, int x, int y) {
             renderTarget.render(guiGraphics, type, x, y);
         }
     }
@@ -200,6 +201,6 @@ public class GuiSeismicReader extends GuiMekanism<SeismicReaderContainer> {
     @FunctionalInterface
     private interface RenderTarget<TYPE> {
 
-        void render(GuiGraphicsExtractor guiGraphics, TYPE type, int x, int y);
+        void render(GuiGraphics guiGraphics, TYPE type, int x, int y);
     }
 }

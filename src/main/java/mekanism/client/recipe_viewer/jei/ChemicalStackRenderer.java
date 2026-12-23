@@ -20,7 +20,7 @@ import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.ingredients.IIngredientRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.TooltipFlag;
@@ -54,7 +54,7 @@ public class ChemicalStackRenderer implements IIngredientRenderer<ChemicalStack>
     }
 
     @Override
-    public void render(@NotNull GuiGraphicsExtractor guiGraphics, ChemicalStack stack) {
+    public void render(@NotNull GuiGraphics guiGraphics, ChemicalStack stack) {
         if (!stack.isEmpty()) {
             int desiredHeight = MathUtils.clampToInt(height * (double) stack.getAmount() / capacityMb);
             if (desiredHeight < MIN_CHEMICAL_HEIGHT) {
@@ -63,11 +63,11 @@ public class ChemicalStackRenderer implements IIngredientRenderer<ChemicalStack>
             if (desiredHeight > height) {
                 desiredHeight = height;
             }
-            GuiUtils.color(guiGraphics, stack);
+            MekanismRenderer.color(guiGraphics, stack);
             //Tile upwards and to the right as the majority of things we render are gauges which look better when tiling upwards
             GuiUtils.drawTiledSprite(guiGraphics, 0, 0, height, width, desiredHeight, MekanismRenderer.getChemicalTexture(stack),
                   TEXTURE_SIZE, TEXTURE_SIZE, 100, TilingDirection.UP_RIGHT);
-            GuiUtils.resetColor(guiGraphics);
+            MekanismRenderer.resetColor(guiGraphics);
         }
     }
 

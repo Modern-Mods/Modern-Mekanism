@@ -18,6 +18,7 @@
       "translate": "advancements.mekanism.diversion_item_transport.description"
     },
     "icon": {
+      "count": 1,
       "id": "mekanism:diversion_transporter"
     },
     "title": {

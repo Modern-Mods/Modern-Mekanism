@@ -1,7 +1,5 @@
 package mekanism.common.attachments.containers.energy;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import java.util.function.LongSupplier;
 import java.util.function.Predicate;
 import mekanism.api.Action;
@@ -12,6 +10,8 @@ import mekanism.api.energy.IEnergyContainer;
 import mekanism.common.attachments.containers.ComponentBackedContainer;
 import mekanism.common.attachments.containers.ContainerType;
 import mekanism.common.util.NBTUtils;
+import net.minecraft.core.HolderLookup.Provider;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -133,15 +133,17 @@ public class ComponentBackedEnergyContainer extends ComponentBackedContainer<Lon
     }
 
     @Override
-    public void serialize(ValueOutput output) {
+    public CompoundTag serializeNBT(Provider provider) {
+        CompoundTag nbt = new CompoundTag();
         long stored = getEnergy();
         if (stored > 0L) {
-            output.putLong(SerializationConstants.STORED, stored);
+            nbt.putLong(SerializationConstants.STORED, stored);
         }
+        return nbt;
     }
 
     @Override
-    public void deserialize(ValueInput input) {
-        NBTUtils.setLegacyEnergyIfPresent(input, SerializationConstants.STORED, this::setEnergy);
+    public void deserializeNBT(Provider provider, CompoundTag nbt) {
+        NBTUtils.setLegacyEnergyIfPresent(nbt, SerializationConstants.STORED, this::setEnergy);
     }
 }

@@ -1,9 +1,7 @@
 {
-  "textures": {
-    "particle": "mekanism:block/steel_casing"
-  },
 	"parent": "mekanism:item/robit",
 	"credit": "Model by CyanideX, Modified by agnor99",
+	"loader": "mekanism:robit",
 	"elements": [
 		{
 			"name": "trackLeft",

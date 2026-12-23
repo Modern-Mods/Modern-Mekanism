@@ -37,6 +37,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -156,8 +158,8 @@ public class SPSMultiblockData extends MultiblockData implements IValveHandler {
     public void readUpdateTag(CompoundTag tag, HolderLookup.Provider provider) {
         super.readUpdateTag(tag, provider);
         coilData.read(tag);
-        lastReceivedEnergy = tag.getLongOr(SerializationConstants.ENERGY_USAGE, 0L);
-        lastProcessed = tag.getDoubleOr(SerializationConstants.LAST_PROCESSED, 0D);
+        lastReceivedEnergy = tag.getLong(SerializationConstants.ENERGY_USAGE);
+        lastProcessed = tag.getDouble(SerializationConstants.LAST_PROCESSED);
     }
 
     @Override
@@ -201,10 +203,10 @@ public class SPSMultiblockData extends MultiblockData implements IValveHandler {
                 LightningBolt lightningBolt = null;
                 List<ServerPlayer> nearbyPlayers = null;
                 for (Entity entity : entitiesToDie) {
-                    if (entity.hurtOrSimulate(damageSource, lastReceivedEnergy / 1_000F) && entity.isAlive()) {
+                    if (entity.hurt(damageSource, lastReceivedEnergy / 1_000F) && entity.isAlive()) {
                         //If the entity is still alive, see if there is any special handling we want to do
                         EntityType<?> type = entity.getType();
-                        if (type.builtInRegistryHolder().is(MekanismTags.Entities.VALID_SPS_EXPERIMENT)) {
+                        if (type.is(MekanismTags.Entities.VALID_SPS_EXPERIMENT)) {
                             if (lightningBolt == null) {
                                 lightningBolt = new LightningBolt(EntityType.LIGHTNING_BOLT, world);
                                 //Set the damage to zero so when we call thunderHit we don't actually hurt the entity
@@ -304,7 +306,7 @@ public class SPSMultiblockData extends MultiblockData implements IValveHandler {
             ListTag list = new ListTag(coilMap.size());
             for (CoilData data : coilMap.values()) {
                 CompoundTag tag = new CompoundTag();
-                tag.store(SerializationConstants.POSITION, BlockPos.CODEC, data.coilPos);
+                tag.put(SerializationConstants.POSITION, NbtUtils.writeBlockPos(data.coilPos));
                 NBTUtils.writeEnum(tag, SerializationConstants.SIDE, data.side);
                 tag.putInt(SerializationConstants.LEVEL, data.prevLevel);
                 list.add(tag);
@@ -314,14 +316,14 @@ public class SPSMultiblockData extends MultiblockData implements IValveHandler {
 
         public void read(CompoundTag tags) {
             coilMap.clear();
-            ListTag list = tags.getListOrEmpty(SerializationConstants.COILS);
+            ListTag list = tags.getList(SerializationConstants.COILS, Tag.TAG_COMPOUND);
             for (int i = 0; i < list.size(); i++) {
-                CompoundTag tag = list.getCompoundOrEmpty(i);
-                Optional<BlockPos> pos = tag.read(SerializationConstants.POSITION, BlockPos.CODEC);
+                CompoundTag tag = list.getCompound(i);
+                Optional<BlockPos> pos = NbtUtils.readBlockPos(tag, SerializationConstants.POSITION);
                 if (pos.isPresent()) {
-                    Direction side = Direction.from3DDataValue(tag.getIntOr(SerializationConstants.SIDE, 0));
+                    Direction side = Direction.from3DDataValue(tag.getInt(SerializationConstants.SIDE));
                     CoilData data = new CoilData(pos.get(), side);
-                    data.prevLevel = tag.getIntOr(SerializationConstants.LEVEL, 0);
+                    data.prevLevel = tag.getInt(SerializationConstants.LEVEL);
                     coilMap.put(data.coilPos, data);
                 }
             }

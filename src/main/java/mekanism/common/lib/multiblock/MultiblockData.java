@@ -45,6 +45,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.redstone.Redstone;
@@ -185,7 +186,7 @@ public class MultiblockData implements IMekanismInventory, IMekanismFluidHandler
         }
         double sum = 0;
         for (BlockPos pos : positions) {
-            sum += world.getBiome(pos).value().getTemperature(pos, world.getSeaLevel());
+            sum += world.getBiome(pos).value().getTemperature(pos);
         }
         return sum / positions.length;
     }
@@ -272,8 +273,8 @@ public class MultiblockData implements IMekanismInventory, IMekanismFluidHandler
     public void readUpdateTag(CompoundTag tag, HolderLookup.Provider provider) {
         NBTUtils.setIntIfPresent(tag, SerializationConstants.VOLUME, this::setVolume);
         NBTUtils.setBlockPosIfPresent(tag, SerializationConstants.RENDER_LOCATION, value -> renderLocation = value);
-        Optional<BlockPos> minPos = tag.read(SerializationConstants.MIN, BlockPos.CODEC);
-        Optional<BlockPos> maxPos = tag.read(SerializationConstants.MAX, BlockPos.CODEC);
+        Optional<BlockPos> minPos = NbtUtils.readBlockPos(tag, SerializationConstants.MIN);
+        Optional<BlockPos> maxPos = NbtUtils.readBlockPos(tag, SerializationConstants.MAX);
         if (minPos.isPresent() && maxPos.isPresent()) {
             bounds = new VoxelCuboid(minPos.get(), maxPos.get());
         }
@@ -283,12 +284,12 @@ public class MultiblockData implements IMekanismInventory, IMekanismFluidHandler
     public void writeUpdateTag(CompoundTag tag, HolderLookup.Provider provider) {
         tag.putInt(SerializationConstants.VOLUME, getVolume());
         if (renderLocation != null) {//In theory this shouldn't be null here but check it anyway
-            tag.store(SerializationConstants.RENDER_LOCATION, BlockPos.CODEC, renderLocation);
+            tag.put(SerializationConstants.RENDER_LOCATION, NbtUtils.writeBlockPos(renderLocation));
         }
-        tag.store(SerializationConstants.MIN, BlockPos.CODEC, bounds.getMinPos());
-        tag.store(SerializationConstants.MAX, BlockPos.CODEC, bounds.getMaxPos());
+        tag.put(SerializationConstants.MIN, NbtUtils.writeBlockPos(bounds.getMinPos()));
+        tag.put(SerializationConstants.MAX, NbtUtils.writeBlockPos(bounds.getMaxPos()));
         if (inventoryID != null) {
-            NBTUtils.writeUUID(tag, SerializationConstants.INVENTORY_ID, inventoryID);
+            tag.putUUID(SerializationConstants.INVENTORY_ID, inventoryID);
         }
     }
 

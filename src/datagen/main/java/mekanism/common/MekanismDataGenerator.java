@@ -1,8 +1,5 @@
 package mekanism.common;
 
-import mekanism.common.recipe.DataGenIngredients;
-import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.PackType;
 import com.electronwill.nightconfig.core.CommentedConfig;
 import com.electronwill.nightconfig.core.InMemoryCommentedFormat;
 import com.electronwill.nightconfig.core.concurrent.SynchronizedConfig;
@@ -35,9 +32,10 @@ import mekanism.common.loot.MekanismLootProvider;
 import mekanism.common.recipe.impl.MekanismRecipeProvider;
 import mekanism.common.registries.MekanismDatapackRegistryProvider;
 import mekanism.common.tag.MekanismTagProvider;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.CachedOutput;
+import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -51,6 +49,7 @@ import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.fml.event.lifecycle.InterModEnqueueEvent;
 import net.neoforged.fml.event.lifecycle.InterModProcessEvent;
 import net.neoforged.fml.util.ObfuscationReflectionHelper;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 
 @EventBusSubscriber(modid = Mekanism.MODID)
@@ -78,32 +77,34 @@ public class MekanismDataGenerator {
     }
 
     @SubscribeEvent
-    public static void gatherData(GatherDataEvent.Client event) {
+    public static void gatherData(GatherDataEvent event) {
         bootstrapConfigs(Mekanism.MODID);
         bootstrapIMC();
-        PackOutput output = event.getGenerator().getPackOutput();
-        ResourceManager resourceManager = event.getResourceManager(PackType.CLIENT_RESOURCES);
+        DataGenerator gen = event.getGenerator();
+        PackOutput output = gen.getPackOutput();
+        ExistingFileHelper existingFileHelper = event.getExistingFileHelper();
         MekanismDatapackRegistryProvider drProvider = new MekanismDatapackRegistryProvider(output, event.getLookupProvider());
-        CompletableFuture<HolderLookup.Provider> lookupProvider = drProvider.getRegistryProvider().thenApply(DataGenIngredients::bootstrap);
-        event.addProvider(new BasePackMetadataGenerator(output, MekanismLang.PACK_DESCRIPTION));
+        CompletableFuture<HolderLookup.Provider> lookupProvider = drProvider.getRegistryProvider();
+        gen.addProvider(true, new BasePackMetadataGenerator(output, MekanismLang.PACK_DESCRIPTION));
         //Client side data generators
-        event.addProvider(new MekanismLangProvider(output));
-        event.addProvider(new PrideRobitTextureProvider(output, resourceManager));
-        event.addProvider(new MekanismSoundProvider(output));
-        event.addProvider(new MekanismSpriteSourceProvider(output, lookupProvider));
-        event.addProvider(new MekanismItemModelProvider(output, resourceManager));
-        event.addProvider(new MekanismBlockStateProvider(output, resourceManager));
+        gen.addProvider(event.includeClient(), new MekanismLangProvider(output));
+        gen.addProvider(event.includeClient(), new PrideRobitTextureProvider(output, existingFileHelper));
+        gen.addProvider(event.includeClient(), new MekanismSoundProvider(output, existingFileHelper));
+        gen.addProvider(event.includeClient(), new MekanismSpriteSourceProvider(output, existingFileHelper, lookupProvider));
+        gen.addProvider(event.includeClient(), new MekanismItemModelProvider(output, existingFileHelper));
+        gen.addProvider(event.includeClient(), new MekanismBlockStateProvider(output, existingFileHelper));
         //Server side data generators
-        event.addProvider(new MekanismTagProvider(output, lookupProvider));
-        event.addProvider(new MekanismLootProvider(output, lookupProvider));
-        event.addProvider(drProvider);
-        event.addProvider(new MekanismDataMapsProvider(output, lookupProvider));
-        event.addProvider(new MekanismRecipeProvider.Runner(output, lookupProvider));
-        event.addProvider(new MekanismAdvancementProvider(output, lookupProvider));
-        event.addProvider(new ComputerHelpProvider(output, lookupProvider, Mekanism.MODID));
+        gen.addProvider(event.includeServer(), new MekanismTagProvider(output, lookupProvider, existingFileHelper));
+        gen.addProvider(event.includeServer(), new MekanismLootProvider(output, lookupProvider));
+        gen.addProvider(event.includeServer(), drProvider);
+        gen.addProvider(event.includeServer(), new MekanismDataMapsProvider(output, lookupProvider));
+        MekanismRecipeProvider recipeProvider = new MekanismRecipeProvider(output, lookupProvider, existingFileHelper);
+        gen.addProvider(event.includeServer(), recipeProvider);
+        gen.addProvider(event.includeServer(), new MekanismAdvancementProvider(output, lookupProvider, existingFileHelper));
+        gen.addProvider(event.includeServer(), new ComputerHelpProvider(output, lookupProvider, Mekanism.MODID));
         //Data generator to help with persisting data when porting across MC versions when optional deps aren't updated yet
         // DO NOT ADD OTHERS AFTER THIS ONE
-        PersistingDisabledProvidersProvider.addDisableableProviders(event, MekanismRecipeProvider.getDisabledCompats());
+        PersistingDisabledProvidersProvider.addDisableableProviders(event, lookupProvider, recipeProvider.getDisabledCompats());
     }
 
     /**

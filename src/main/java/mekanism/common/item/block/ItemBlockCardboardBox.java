@@ -1,12 +1,6 @@
 package mekanism.common.item.block;
 
-import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import java.util.List;
-import java.util.function.Consumer;
-import mekanism.common.item.TooltipList;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.component.TooltipDisplay;
-
 import mekanism.api.security.IBlockSecurityUtils;
 import mekanism.api.text.EnumColor;
 import mekanism.common.CommonWorldTickHandler;
@@ -24,7 +18,8 @@ import mekanism.common.util.text.BooleanStateDisplay.YesNo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentMap;
-import net.minecraft.resources.Identifier;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -36,6 +31,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import org.jetbrains.annotations.NotNull;
 
 public class ItemBlockCardboardBox extends ItemBlockMekanism<BlockCardboardBox> {
@@ -45,8 +41,7 @@ public class ItemBlockCardboardBox extends ItemBlockMekanism<BlockCardboardBox> 
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull Item.TooltipContext context, @NotNull TooltipDisplay display, @NotNull Consumer<Component> tooltipAdder, @NotNull TooltipFlag flag) {
-        List<Component> tooltip = TooltipList.of(tooltipAdder);
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull Item.TooltipContext context, @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
         BlockData existingData = stack.get(MekanismDataComponents.BLOCK_DATA);
         tooltip.add(MekanismLang.BLOCK_DATA.translateColored(EnumColor.INDIGO, YesNo.of(existingData != null, true)));
         if (existingData != null) {
@@ -58,7 +53,7 @@ public class ItemBlockCardboardBox extends ItemBlockMekanism<BlockCardboardBox> 
         //Check if the player is allowed to use the cardboard box in the given position
         if (world.mayInteract(player, pos) && player.mayUseItemAt(pos.relative(sideClicked), sideClicked, stack)) {
             //If they are then check if they can "break" the block that is in that spot
-            if (!NeoForge.EVENT_BUS.post(new BreakBlockEvent(world, pos, state, player)).isCanceled()) {
+            if (!NeoForge.EVENT_BUS.post(new BlockEvent.BreakEvent(world, pos, state, player)).isCanceled()) {
                 //If they can then we need to see if they are allowed to "place" the cardboard box in the given position
                 //TODO: Once forge fixes https://github.com/MinecraftForge/MinecraftForge/issues/7609 use block snapshots
                 // and fire a place event to see if the player is able to "place" the cardboard box
@@ -83,7 +78,7 @@ public class ItemBlockCardboardBox extends ItemBlockMekanism<BlockCardboardBox> 
                 if (state.is(MekanismTags.Blocks.CARDBOARD_BLACKLIST)) {
                     return InteractionResult.FAIL;
                 }
-                Identifier stateName = RegistryUtils.getName(state.typeHolder());
+                ResourceLocation stateName = RegistryUtils.getName(state.getBlockHolder());
                 if (stateName == null || MekanismConfig.general.cardboardModBlacklist.get().contains(stateName.getNamespace()) ||
                     !canReplace(world, player, pos, context.getClickedFace(), state, stack)) {
                     return InteractionResult.FAIL;
@@ -94,7 +89,7 @@ public class ItemBlockCardboardBox extends ItemBlockMekanism<BlockCardboardBox> 
                     // don't allow them to pick it up with a cardboard box
                     return InteractionResult.FAIL;
                 }
-                if (!world.isClientSide()) {
+                if (!world.isClientSide) {
                     BlockData data = new BlockData(world.registryAccess(), state, tile);
                     if (!player.isCreative()) {
                         stack.shrink(1);

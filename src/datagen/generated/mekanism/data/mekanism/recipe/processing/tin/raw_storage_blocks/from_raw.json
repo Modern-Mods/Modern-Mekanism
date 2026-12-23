@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "#c:raw_materials/tin",
-    "P": "mekanism:raw_tin"
+    "#": {
+      "tag": "c:raw_materials/tin"
+    },
+    "P": {
+      "item": "mekanism:raw_tin"
+    }
   },
   "pattern": [
     "###",
@@ -11,6 +15,7 @@
     "###"
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:block_raw_tin"
   }
 }

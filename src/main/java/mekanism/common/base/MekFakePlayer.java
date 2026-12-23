@@ -1,8 +1,8 @@
 package mekanism.common.base;
 
-import net.minecraft.server.players.NameAndId;
 import com.mojang.authlib.GameProfile;
 import java.lang.ref.WeakReference;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Function;
 import mekanism.common.Mekanism;
@@ -35,25 +35,8 @@ public class MekFakePlayer extends FakePlayer {
     private UUID emulatingUUID = null;
 
     private MekFakePlayer(ServerLevel world) {
-        super(world, new GameProfile(Mekanism.gameProfile.id(), Mekanism.gameProfile.name()));
-    }
-
-    /**
-     * Game profile supporting our UUID emulation
-     */
-    @NotNull
-    @Override
-    public GameProfile getGameProfile() {
-        if (emulatingUUID == null) {
-            return super.getGameProfile();
-        }
-        return new GameProfile(emulatingUUID, MekanismUtils.getLastKnownUsername(emulatingUUID));
-    }
-
-    @NotNull
-    @Override
-    public NameAndId nameAndId() {
-        return new NameAndId(getGameProfile());
+        super(world, new FakeGameProfile());
+        ((FakeGameProfile) this.getGameProfile()).myFakePlayer = this;
     }
 
     @Override
@@ -139,9 +122,58 @@ public class MekFakePlayer extends FakePlayer {
         // If the fake player has a reference to the world getting unloaded,
         // null out the fake player so that the world can unload
         MekFakePlayer actual = INSTANCE == null ? null : INSTANCE.get();
-        if (actual != null && actual.level() == world) {
+        if (actual != null && actual.serverLevel() == world) {
             //don't keep reference to the World, note we set it to the overworld to avoid any potential null pointers
             actual.setServerLevel(world.getServer().overworld());
+        }
+    }
+
+    /**
+     * Game profile supporting our UUID emulation
+     */
+    private static class FakeGameProfile extends GameProfile {
+
+        private MekFakePlayer myFakePlayer = null;
+
+        public FakeGameProfile() {
+            super(Mekanism.gameProfile.getId(), Mekanism.gameProfile.getName());
+        }
+
+        private UUID getEmulatingUUID() {
+            return myFakePlayer == null ? null : myFakePlayer.emulatingUUID;
+        }
+
+        @Override
+        public UUID getId() {
+            UUID emulatingUUID = getEmulatingUUID();
+            return emulatingUUID == null ? super.getId() : emulatingUUID;
+        }
+
+        @Override
+        public String getName() {
+            UUID emulatingUUID = getEmulatingUUID();
+            return emulatingUUID == null ? super.getName() : MekanismUtils.getLastKnownUsername(emulatingUUID);
+        }
+
+        //NB: super check they're the same class, we only check that name & id match
+        @Override
+        public boolean equals(final Object o) {
+            if (this == o) {
+                return true;
+            }
+            if (!(o instanceof GameProfile that)) {
+                return false;
+            }
+            return Objects.equals(getId(), that.getId()) && Objects.equals(getName(), that.getName());
+        }
+
+        @Override
+        public int hashCode() {
+            UUID id = getId();
+            String name = getName();
+            int result = id == null ? 0 : id.hashCode();
+            result = 31 * result + (name == null ? 0 : name.hashCode());
+            return result;
         }
     }
 }

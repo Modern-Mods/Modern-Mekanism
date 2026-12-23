@@ -5,6 +5,7 @@
     "item": "minecraft:melon_slice"
   },
   "output": {
+    "count": 1,
     "id": "mekanism:bio_fuel"
   }
 }

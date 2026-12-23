@@ -8,7 +8,7 @@ import mekanism.api.chemical.Chemical;
 import mekanism.api.chemical.ChemicalStack;
 import mekanism.api.chemical.attribute.ChemicalAttributes;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.ApiStatus.Internal;
 
 /**
@@ -29,7 +29,7 @@ public record CooledCoolant(Holder<Chemical> otherVariant, double thermalEnthalp
      *
      * @see mekanism.api.datamaps.IMekanismDataMapTypes#cooledChemicalCoolant()
      */
-    public static final Identifier ID = Identifier.fromNamespaceAndPath(MekanismAPI.MEKANISM_MODID, "chemical_attribute_cooled_coolant");
+    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(MekanismAPI.MEKANISM_MODID, "chemical_attribute_cooled_coolant");
 
     /**
      * Codec for serializing and deserializing cooled coolants.

@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "I": "#c:ingots/steel",
-    "P": "minecraft:shield"
+    "I": {
+      "tag": "c:ingots/steel"
+    },
+    "P": {
+      "item": "minecraft:shield"
+    }
   },
   "pattern": [
     "IPI",
@@ -11,6 +15,7 @@
     " I "
   ],
   "result": {
+    "count": 1,
     "id": "mekanismtools:steel_shield"
   }
 }

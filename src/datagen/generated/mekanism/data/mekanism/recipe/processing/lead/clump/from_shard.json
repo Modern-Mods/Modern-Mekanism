@@ -9,6 +9,7 @@
     "tag": "c:shards/lead"
   },
   "output": {
+    "count": 1,
     "id": "mekanism:clump_lead"
   },
   "per_tick_usage": true

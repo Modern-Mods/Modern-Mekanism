@@ -8,7 +8,7 @@
   "type": "mekanism:pigment_extracting",
   "input": {
     "count": 1,
-    "item": "biomesoplenty:purple_wildflowers"
+    "item": "biomesoplenty:wildflower"
   },
   "output": {
     "amount": 768,

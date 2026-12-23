@@ -16,7 +16,7 @@ import mekanism.common.tile.factory.TileEntityFactory;
 import mekanism.common.tile.factory.TileEntityItemStackChemicalToItemStackFactory;
 import mekanism.common.tile.factory.TileEntitySawingFactory;
 import mekanism.common.tile.interfaces.IHasDumpButton;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import org.jetbrains.annotations.NotNull;
@@ -28,16 +28,18 @@ public class GuiFactory extends GuiConfigurableTile<TileEntityFactory<?>, Mekani
     private GuiDumpButton<?> dumpButton;
 
     public GuiFactory(MekanismTileContainer<TileEntityFactory<?>> container, Inventory inv, Component title) {
-        super(container, inv, title, container.getTileEntity().tier == FactoryTier.ULTIMATE ? DEFAULT_IMAGE_WIDTH + 34 : DEFAULT_IMAGE_WIDTH,
-              DEFAULT_IMAGE_HEIGHT + (container.getTileEntity().hasSecondaryResourceBar() ? 11 : container.getTileEntity() instanceof TileEntitySawingFactory ? 21 : 0));
+        super(container, inv, title);
         if (tile.hasSecondaryResourceBar()) {
+            imageHeight += 11;
             inventoryLabelY = 85;
         } else if (tile instanceof TileEntitySawingFactory) {
+            imageHeight += 21;
             inventoryLabelY = 95;
         } else {
             inventoryLabelY = 75;
         }
         if (tile.tier == FactoryTier.ULTIMATE) {
+            imageWidth += 34;
             inventoryLabelX = 26;
         }
         titleLabelY = 4;
@@ -72,7 +74,7 @@ public class GuiFactory extends GuiConfigurableTile<TileEntityFactory<?>, Mekani
     }
 
     @Override
-    protected void drawForegroundText(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void drawForegroundText(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY) {
         renderTitleText(guiGraphics);
         renderInventoryText(guiGraphics, dumpButton == null ? getXSize() : dumpButton.getRelativeX());
         super.drawForegroundText(guiGraphics, mouseX, mouseY);

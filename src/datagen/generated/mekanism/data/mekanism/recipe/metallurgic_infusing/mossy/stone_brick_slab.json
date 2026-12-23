@@ -9,6 +9,7 @@
     "item": "minecraft:stone_brick_slab"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:mossy_stone_brick_slab"
   },
   "per_tick_usage": false

@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "mekanism:boiler_casing",
-    "C": "#c:circuits/advanced"
+    "#": {
+      "item": "mekanism:boiler_casing"
+    },
+    "C": {
+      "tag": "c:circuits/advanced"
+    }
   },
   "pattern": [
     " # ",

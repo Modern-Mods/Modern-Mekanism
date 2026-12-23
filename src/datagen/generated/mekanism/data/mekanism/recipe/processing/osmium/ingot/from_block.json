@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "mekanism:block_osmium"
+    {
+      "item": "mekanism:block_osmium"
+    }
   ],
   "result": {
     "count": 9,

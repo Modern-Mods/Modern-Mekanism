@@ -4,18 +4,17 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import mekanism.api.SerializationConstants;
 import mekanism.api.math.MathUtils;
-import mekanism.client.gui.GuiUtils;
 import mekanism.client.render.MekanismRenderer;
 import mekanism.client.render.MekanismRenderer.FluidTextureType;
 import mekanism.common.MekanismLang;
 import mekanism.common.util.text.TextUtils;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.jetbrains.annotations.NotNull;
@@ -76,13 +75,13 @@ public class FluidElement extends LookingAtElement {
     }
 
     @Override
-    protected boolean applyRenderColor(GuiGraphicsExtractor guiGraphics) {
-        GuiUtils.color(guiGraphics, stored);
+    protected boolean applyRenderColor(GuiGraphics guiGraphics) {
+        MekanismRenderer.color(guiGraphics, stored);
         return true;
     }
 
     @Override
-    public Identifier getID() {
+    public ResourceLocation getID() {
         return LookingAtUtils.FLUID;
     }
 }

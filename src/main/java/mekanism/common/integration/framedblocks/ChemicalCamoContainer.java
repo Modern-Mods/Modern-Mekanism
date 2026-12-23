@@ -2,11 +2,9 @@ package mekanism.common.integration.framedblocks;
 
 import mekanism.api.chemical.Chemical;
 import net.minecraft.core.Holder;
-import net.minecraft.world.level.block.Mirror;
-import net.minecraft.world.level.block.Rotation;
 import org.jetbrains.annotations.Nullable;
-import io.github.xfacthd.framedblocks.api.camo.CamoContainer;
-import io.github.xfacthd.framedblocks.api.camo.CamoContainerFactory;
+import xfacthd.framedblocks.api.camo.CamoContainer;
+import xfacthd.framedblocks.api.camo.CamoContainerFactory;
 
 final class ChemicalCamoContainer extends CamoContainer<ChemicalCamoContent, ChemicalCamoContainer> {
 
@@ -27,11 +25,6 @@ final class ChemicalCamoContainer extends CamoContainer<ChemicalCamoContent, Che
     @Nullable
     public ChemicalCamoContainer rotateCamo() {
         return null;
-    }
-
-    @Override
-    public ChemicalCamoContainer adjustForCarrierRotation(Mirror mirror, Rotation rotation) {
-        return this;
     }
 
     @Override

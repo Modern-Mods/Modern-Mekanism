@@ -11,6 +11,7 @@
     "item": "biomesoplenty:magic_pressure_plate"
   },
   "main_output": {
+    "count": 1,
     "id": "biomesoplenty:magic_planks"
   },
   "secondary_chance": 0.25,

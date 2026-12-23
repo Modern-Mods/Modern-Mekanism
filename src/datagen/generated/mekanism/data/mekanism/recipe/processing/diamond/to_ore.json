@@ -9,6 +9,7 @@
     "tag": "c:dusts/diamond"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:diamond_ore"
   }
 }

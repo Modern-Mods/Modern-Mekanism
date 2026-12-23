@@ -10,13 +10,12 @@ import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
+import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.ItemLike;
@@ -78,7 +77,7 @@ public abstract class MekanismRecipeBuilder<BUILDER extends MekanismRecipeBuilde
      *
      * @param id ID of the recipe validation is being performed on.
      */
-    protected void validate(Identifier id) {
+    protected void validate(ResourceLocation id) {
     }
 
     /**
@@ -87,20 +86,19 @@ public abstract class MekanismRecipeBuilder<BUILDER extends MekanismRecipeBuilde
      * @param recipeOutput Finished Recipe Consumer.
      * @param id           Name of the recipe being built.
      */
-    public void build(RecipeOutput recipeOutput, Identifier id) {
+    public void build(RecipeOutput recipeOutput, ResourceLocation id) {
         validate(id);
-        ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, id);
         AdvancementHolder advancementHolder = null;
         if (!this.criteria.isEmpty()) {
             Advancement.Builder advancementBuilder = recipeOutput.advancement()
-                  .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(key))
-                  .rewards(AdvancementRewards.Builder.recipe(key))
+                  .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(id))
+                  .rewards(AdvancementRewards.Builder.recipe(id))
                   .requirements(AdvancementRequirements.Strategy.OR);
             //If there is a way to "unlock" this recipe then add an advancement with the criteria
             this.criteria.forEach(advancementBuilder::addCriterion);
             advancementHolder = advancementBuilder.build(id.withPrefix("recipes/"));
         }
-        recipeOutput.accept(key, asRecipe(), advancementHolder, conditions.toArray(new ICondition[0]));
+        recipeOutput.accept(id, asRecipe(), advancementHolder, conditions.toArray(new ICondition[0]));
     }
 
     /**
@@ -112,7 +110,7 @@ public abstract class MekanismRecipeBuilder<BUILDER extends MekanismRecipeBuilde
      */
     @Deprecated(forRemoval = true, since = "10.7.11")
     protected void build(RecipeOutput recipeOutput, ItemLike output) {
-        Identifier registryName = BuiltInRegistries.ITEM.getKey(output.asItem());
+        ResourceLocation registryName = BuiltInRegistries.ITEM.getKeyOrNull(output.asItem());
         if (registryName == null) {
             throw new IllegalStateException("Could not retrieve registry name for output.");
         }
@@ -127,10 +125,10 @@ public abstract class MekanismRecipeBuilder<BUILDER extends MekanismRecipeBuilde
      * @since 10.7.11
      */
     protected void build(RecipeOutput recipeOutput, Holder<Item> output) {
-        ResourceKey<Item> key = output.unwrapKey().orElse(null);
+        ResourceKey<Item> key = output.getKey();
         if (key == null) {
             throw new IllegalStateException("Could not retrieve registry name for output.");
         }
-        build(recipeOutput, key.identifier());
+        build(recipeOutput, key.location());
     }
 }

@@ -1,7 +1,5 @@
 package mekanism.generators.common.tile;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import mekanism.api.Action;
 import mekanism.api.AutomationType;
 import mekanism.api.IContentsListener;
@@ -27,6 +25,8 @@ import mekanism.generators.common.registries.GeneratorsBlocks;
 import mekanism.generators.common.registries.GeneratorsFluids;
 import mekanism.generators.common.slot.FluidFuelInventorySlot;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
@@ -87,16 +87,18 @@ public class TileEntityBioGenerator extends TileEntityGenerator {
         return sendUpdatePacket;
     }
 
+    @NotNull
     @Override
-    public void writeReducedUpdateTag(@NotNull ValueOutput updateTag) {
-        super.writeReducedUpdateTag(updateTag);
-        bioFuelTank.serialize(updateTag.child(SerializationConstants.FLUID));
+    public CompoundTag getReducedUpdateTag(@NotNull HolderLookup.Provider provider) {
+        CompoundTag updateTag = super.getReducedUpdateTag(provider);
+        updateTag.put(SerializationConstants.FLUID, bioFuelTank.serializeNBT(provider));
+        return updateTag;
     }
 
     @Override
-    public void handleUpdateTag(@NotNull ValueInput tag) {
-        super.handleUpdateTag(tag);
-        tag.child(SerializationConstants.FLUID).ifPresent(bioFuelTank::deserialize);
+    public void handleUpdateTag(@NotNull CompoundTag tag, @NotNull HolderLookup.Provider provider) {
+        super.handleUpdateTag(tag, provider);
+        NBTUtils.setCompoundIfPresent(tag, SerializationConstants.FLUID, nbt -> bioFuelTank.deserializeNBT(provider, nbt));
     }
 
     @Override

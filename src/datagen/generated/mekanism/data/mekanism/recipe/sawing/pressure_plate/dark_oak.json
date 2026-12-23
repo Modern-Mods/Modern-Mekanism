@@ -5,6 +5,7 @@
     "item": "minecraft:dark_oak_pressure_plate"
   },
   "main_output": {
+    "count": 1,
     "id": "minecraft:dark_oak_planks"
   },
   "secondary_chance": 0.25,

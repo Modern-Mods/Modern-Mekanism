@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": "#mekanism:alloys/basic",
-    "I": "#c:ingots/iron"
+    "A": {
+      "tag": "mekanism:alloys/basic"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    }
   },
   "pattern": [
     "AIA",
@@ -11,6 +15,7 @@
     "AIA"
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:basic_fluid_tank"
   }
 }

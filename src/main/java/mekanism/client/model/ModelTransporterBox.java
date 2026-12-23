@@ -1,6 +1,5 @@
 package mekanism.client.model;
 
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import mekanism.api.text.EnumColor;
@@ -13,16 +12,16 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 public class ModelTransporterBox extends MekanismJavaModel {
 
     public static final ModelLayerLocation BOX_LAYER = new ModelLayerLocation(Mekanism.rl("transporter_box"), "main");
-    private static final Identifier BOX_TEXTURE = MekanismUtils.getResource(ResourceType.RENDER, "transporter_box.png");
+    private static final ResourceLocation BOX_TEXTURE = MekanismUtils.getResource(ResourceType.RENDER, "transporter_box.png");
 
     private static final ModelPartData BOX = new ModelPartData("box", CubeListBuilder.create()
           .addBox(0F, 0F, 0F, 7, 7, 7),
@@ -36,22 +35,20 @@ public class ModelTransporterBox extends MekanismJavaModel {
     private final ModelPart box;
 
     public ModelTransporterBox(EntityModelSet entityModelSet) {
-        this(entityModelSet.bakeLayer(BOX_LAYER));
-    }
-
-    private ModelTransporterBox(ModelPart root) {
-        super(root, RenderTypes::entityCutout);
+        super(RenderType::entityCutoutNoCull);
+        ModelPart root = entityModelSet.bakeLayer(BOX_LAYER);
         box = BOX.getFromRoot(root);
     }
 
     public void render(@NotNull PoseStack matrix, @NotNull MultiBufferSource renderer, int overlayLight, float x, float y, float z, EnumColor color) {
         matrix.pushPose();
         matrix.translate(x, y, z);
-        renderModel(matrix, renderer.getBuffer(RENDER_TYPE), LightCoordsUtil.FULL_BRIGHT, overlayLight, color.getPackedColor());
+        renderToBuffer(matrix, renderer.getBuffer(RENDER_TYPE), LightTexture.FULL_BRIGHT, overlayLight, color.getPackedColor());
         matrix.popPose();
     }
 
-    public void renderModel(@NotNull PoseStack matrix, @NotNull VertexConsumer vertexBuilder, int light, int overlayLight, int color) {
+    @Override
+    public void renderToBuffer(@NotNull PoseStack matrix, @NotNull VertexConsumer vertexBuilder, int light, int overlayLight, int color) {
         box.render(matrix, vertexBuilder, light, overlayLight, color);
     }
 }

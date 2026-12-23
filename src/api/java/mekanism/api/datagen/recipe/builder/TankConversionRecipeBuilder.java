@@ -47,6 +47,6 @@ public class TankConversionRecipeBuilder extends MekanismRecipeBuilder<TankConve
      * @param recipeOutput Finished Recipe Consumer.
      */
     public void build(RecipeOutput recipeOutput) {
-        build(recipeOutput, output.typeHolder());
+        build(recipeOutput, output.getItemHolder());
     }
 }

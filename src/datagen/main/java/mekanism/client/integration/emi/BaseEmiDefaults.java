@@ -20,7 +20,7 @@ import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.PackOutput.PathProvider;
 import net.minecraft.data.PackOutput.Target;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.util.ExtraCodecs;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
@@ -29,12 +29,12 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 @NothingNullByDefault
 public abstract class BaseEmiDefaults implements DataProvider {
 
-    private static final Codec<List<Identifier>> CODEC = ExtraCodecs.nonEmptyList(Identifier.CODEC.listOf())
+    private static final Codec<List<ResourceLocation>> CODEC = ExtraCodecs.nonEmptyList(ResourceLocation.CODEC.listOf())
           .fieldOf(DataGenSerializationConstants.ADDED)
           .codec();
 
     private final CompletableFuture<HolderLookup.Provider> registries;
-    private final Set<Identifier> recipes = new HashSet<>();
+    private final Set<ResourceLocation> recipes = new HashSet<>();
     private final ExistingFileHelper existingFileHelper;
     private final PathProvider pathProvider;
     private final String modid;
@@ -56,8 +56,8 @@ public abstract class BaseEmiDefaults implements DataProvider {
         return this.registries.thenCompose(lookupProvider -> {
             addDefaults(lookupProvider);
             //Sort to make the output more stable
-            List<Identifier> sortedRecipes = new ArrayList<>(recipes);
-            sortedRecipes.sort(Identifier::compareNamespaced);
+            List<ResourceLocation> sortedRecipes = new ArrayList<>(recipes);
+            sortedRecipes.sort(ResourceLocation::compareNamespaced);
             Path path = pathProvider.json(Mekanism.hooks.emi.rl(modid));
             return DataProvider.saveStable(cachedOutput, lookupProvider, CODEC, sortedRecipes, path);
         });
@@ -80,14 +80,14 @@ public abstract class BaseEmiDefaults implements DataProvider {
     protected void addRotaryRecipe(INamedEntry gas) {
         //Allow showing all gas -> fluid rotary recipes by default, in case someone needs a fluid variant that then it consistently gets them to the gas
         // But we don't bother with the decondensentrating ones
-        addUncheckedRecipe(RecipeViewerUtils.synthetic(Identifier.fromNamespaceAndPath(modid, "rotary/" + gas.getName()), "condensentrating"));
+        addUncheckedRecipe(RecipeViewerUtils.synthetic(ResourceLocation.fromNamespaceAndPath(modid, "rotary/" + gas.getName()), "condensentrating"));
     }
 
     protected void addRecipe(String recipePath) {
-        addRecipe(Identifier.fromNamespaceAndPath(modid, recipePath));
+        addRecipe(ResourceLocation.fromNamespaceAndPath(modid, recipePath));
     }
 
-    protected void addRecipe(Identifier recipe) {
+    protected void addRecipe(ResourceLocation recipe) {
         if (recipeExists(recipe)) {
             addUncheckedRecipe(recipe);
         } else {
@@ -95,13 +95,13 @@ public abstract class BaseEmiDefaults implements DataProvider {
         }
     }
 
-    protected void addUncheckedRecipe(Identifier recipe) {
+    protected void addUncheckedRecipe(ResourceLocation recipe) {
         if (!recipes.add(recipe)) {
             throw new IllegalArgumentException("Recipe '" + recipe + "' was added multiple times.");
         }
     }
 
-    public boolean recipeExists(Identifier location) {
+    public boolean recipeExists(ResourceLocation location) {
         return existingFileHelper.exists(location, PackType.SERVER_DATA, ".json", "recipes");
     }
 }

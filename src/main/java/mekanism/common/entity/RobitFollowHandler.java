@@ -8,10 +8,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -36,7 +35,6 @@ public class RobitFollowHandler {
 
     private final Map<UUID, Snapshot> lastKnown = new HashMap<>();
 
-
     @SubscribeEvent
     public void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
@@ -49,7 +47,7 @@ public class RobitFollowHandler {
         }
         boolean changedDimension = before.dimension != now.dimension;
         if (changedDimension || before.position.distanceToSqr(now.position) > TELEPORT_DISTANCE_SQ) {
-            ServerLevel oldLevel = player.level().getServer().getLevel(before.dimension);
+            ServerLevel oldLevel = player.server.getLevel(before.dimension);
             if (oldLevel != null) {
                 bringRobits(player, oldLevel, before.position);
             }
@@ -67,14 +65,14 @@ public class RobitFollowHandler {
         if (robits.isEmpty()) {
             return;
         }
-        ServerLevel level = player.level();
+        ServerLevel level = player.serverLevel();
         BlockPos base = player.blockPosition();
         for (int i = 0; i < robits.size(); i++) {
             //Spread them around the player so that they do not end up inside each other
             double angle = 2 * Math.PI * i / robits.size();
             Vec3 target = new Vec3(base.getX() + 0.5 + Math.cos(angle) * 1.5, player.getY(), base.getZ() + 0.5 + Math.sin(angle) * 1.5);
             EntityRobit robit = robits.get(i);
-            robit.teleport(new TeleportTransition(level, target, Vec3.ZERO, player.getYRot(), 0, TeleportTransition.DO_NOTHING));
+            robit.changeDimension(new DimensionTransition(level, target, Vec3.ZERO, player.getYRot(), 0, DimensionTransition.DO_NOTHING));
         }
     }
 

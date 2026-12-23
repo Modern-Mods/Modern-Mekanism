@@ -9,6 +9,7 @@
     "tag": "c:raw_materials/osmium"
   },
   "output": {
+    "count": 1,
     "id": "mekanism:deepslate_osmium_ore"
   }
 }

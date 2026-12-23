@@ -5,6 +5,7 @@
     "item": "minecraft:packed_mud"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:mud_bricks"
   }
 }

@@ -9,6 +9,7 @@
     "item": "minecraft:copper_trapdoor"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:waxed_copper_trapdoor"
   }
 }

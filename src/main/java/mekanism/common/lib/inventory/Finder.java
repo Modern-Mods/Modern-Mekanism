@@ -29,7 +29,7 @@ public interface Finder extends Predicate<ItemStack> {
     }
 
     static Finder tag(String tagName) {
-        return stack -> !stack.isEmpty() && stack.tags().anyMatch(tag -> WildcardMatcher.matches(tagName, tag));
+        return stack -> !stack.isEmpty() && stack.getTags().anyMatch(tag -> WildcardMatcher.matches(tagName, tag));
     }
 
     static Finder modID(String modID) {

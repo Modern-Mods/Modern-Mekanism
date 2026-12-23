@@ -32,7 +32,7 @@ public abstract class TankConversionRecipe extends MekanismRecipe<SingleRecipeIn
 
     @NotNull
     @Override
-    public ItemStack assemble(SingleRecipeInput input) {
+    public ItemStack assemble(SingleRecipeInput input, HolderLookup.Provider provider) {
         if (!isIncomplete() && test(input.item())) {
             return getOutput(input.item());
         }

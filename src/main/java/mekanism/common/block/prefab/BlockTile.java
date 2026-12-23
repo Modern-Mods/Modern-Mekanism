@@ -1,9 +1,5 @@
 package mekanism.common.block.prefab;
 
-import net.minecraft.world.level.redstone.Orientation;
-import net.minecraft.world.level.ScheduledTickAccess;
-import net.minecraft.world.level.LevelReader;
-import mekanism.common.registration.BlockIdContext;
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
 import mekanism.common.block.attribute.Attribute;
@@ -23,6 +19,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -38,7 +35,7 @@ import org.jetbrains.annotations.Nullable;
 public class BlockTile<TILE extends TileEntityMekanism, TYPE extends BlockTypeTile<TILE>> extends BlockBase<TYPE> implements IHasTileEntity<TILE> {
 
     public BlockTile(TYPE type, UnaryOperator<BlockBehaviour.Properties> propertiesModifier) {
-        this(type, propertiesModifier.apply(BlockIdContext.properties().strength(3.5F, 16).requiresCorrectToolForDrops()));
+        this(type, propertiesModifier.apply(BlockBehaviour.Properties.of().strength(3.5F, 16).requiresCorrectToolForDrops()));
         //TODO - 1.18: Figure out what the resistance should be (it used to be different in 1.12)
     }
 
@@ -53,16 +50,16 @@ public class BlockTile<TILE extends TileEntityMekanism, TYPE extends BlockTypeTi
 
     @NotNull
     @Override
-    protected InteractionResult useItemOn(@NotNull ItemStack stack, @NotNull BlockState state, @NotNull Level world, @NotNull BlockPos pos, @NotNull Player player,
+    protected ItemInteractionResult useItemOn(@NotNull ItemStack stack, @NotNull BlockState state, @NotNull Level world, @NotNull BlockPos pos, @NotNull Player player,
           @NotNull InteractionHand hand, @NotNull BlockHitResult hit) {
         if (stack.isEmpty()) {
-            return InteractionResult.TRY_WITH_EMPTY_HAND;
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         TileEntityMekanism tile = WorldUtils.getTileEntity(TileEntityMekanism.class, world, pos);
         if (tile == null) {
             //No tile, we can just skip trying to use without an item
-            return InteractionResult.PASS;
-        } else if (world.isClientSide()) {
+            return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+        } else if (world.isClientSide) {
             return genericClientActivated(stack, tile);
         }
         return tile.tryWrench(state, player, stack).getInteractionResult();
@@ -74,7 +71,7 @@ public class BlockTile<TILE extends TileEntityMekanism, TYPE extends BlockTypeTi
         TileEntityMekanism tile = WorldUtils.getTileEntity(TileEntityMekanism.class, world, pos);
         if (tile == null) {
             return InteractionResult.PASS;
-        } else if (world.isClientSide()) {
+        } else if (world.isClientSide) {
             return Attribute.has(this, AttributeGui.class) ? InteractionResult.SUCCESS : InteractionResult.PASS;
         }
         return tile.openGui(player);
@@ -105,28 +102,14 @@ public class BlockTile<TILE extends TileEntityMekanism, TYPE extends BlockTypeTi
     }
 
     @Override
-    protected void neighborChanged(@NotNull BlockState state, @NotNull Level world, @NotNull BlockPos pos, @NotNull Block neighborBlock, @Nullable Orientation orientation,
+    protected void neighborChanged(@NotNull BlockState state, @NotNull Level world, @NotNull BlockPos pos, @NotNull Block neighborBlock, @NotNull BlockPos neighborPos,
           boolean isMoving) {
-        if (!world.isClientSide()) {
+        if (!world.isClientSide) {
             TileEntityMekanism tile = WorldUtils.getTileEntity(TileEntityMekanism.class, world, pos);
             if (tile != null) {
-                //Note: The neighbor position is no longer provided here; position dependent handling is done in updateShape
-                tile.updatePower();
+                tile.onNeighborChange(neighborBlock, neighborPos);
             }
         }
-    }
-
-    @NotNull
-    @Override
-    protected BlockState updateShape(@NotNull BlockState state, @NotNull LevelReader world, @NotNull ScheduledTickAccess ticks, @NotNull BlockPos currentPos,
-          @NotNull Direction facing, @NotNull BlockPos facingPos, @NotNull BlockState facingState, @NotNull RandomSource random) {
-        if (world instanceof Level level && !level.isClientSide()) {
-            TileEntityMekanism tile = WorldUtils.getTileEntity(TileEntityMekanism.class, level, currentPos);
-            if (tile != null) {
-                tile.onNeighborChange(facingState.getBlock(), facingPos);
-            }
-        }
-        return super.updateShape(state, world, ticks, currentPos, facing, facingPos, facingState, random);
     }
 
     @Override

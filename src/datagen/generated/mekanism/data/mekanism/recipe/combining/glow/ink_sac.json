@@ -9,6 +9,7 @@
     "item": "minecraft:ink_sac"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:glow_ink_sac"
   }
 }

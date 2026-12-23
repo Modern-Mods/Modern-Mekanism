@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "I": "#c:ingots/osmium",
-    "R": "#c:rods/wooden"
+    "I": {
+      "tag": "c:ingots/osmium"
+    },
+    "R": {
+      "tag": "c:rods/wooden"
+    }
   },
   "pattern": [
     "I",
@@ -11,6 +15,7 @@
     "R"
   ],
   "result": {
+    "count": 1,
     "id": "mekanismtools:osmium_shovel"
   }
 }

@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": "#mekanism:alloys/infused",
-    "S": "#c:ingots/steel"
+    "A": {
+      "tag": "mekanism:alloys/infused"
+    },
+    "S": {
+      "tag": "c:ingots/steel"
+    }
   },
   "pattern": [
     " S ",
@@ -11,6 +15,7 @@
     " S "
   ],
   "result": {
+    "count": 1,
     "id": "mekanismgenerators:turbine_blade"
   }
 }

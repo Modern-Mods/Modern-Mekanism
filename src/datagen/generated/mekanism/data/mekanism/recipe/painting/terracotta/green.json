@@ -15,6 +15,7 @@
     }
   },
   "output": {
+    "count": 1,
     "id": "minecraft:green_terracotta"
   },
   "per_tick_usage": false

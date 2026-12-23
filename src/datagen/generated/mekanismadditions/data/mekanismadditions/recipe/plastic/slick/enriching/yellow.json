@@ -5,6 +5,7 @@
     "item": "mekanismadditions:yellow_plastic"
   },
   "output": {
+    "count": 1,
     "id": "mekanismadditions:yellow_slick_plastic"
   }
 }

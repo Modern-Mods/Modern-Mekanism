@@ -2,7 +2,7 @@ package mekanism.common;
 
 import mekanism.api.annotations.NothingNullByDefault;
 import mekanism.api.text.ILangEntry;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 import net.minecraft.world.entity.EquipmentSlot;
 
 @NothingNullByDefault
@@ -882,7 +882,7 @@ public enum MekanismLang implements ILangEntry {
     public static ILangEntry get(EquipmentSlot type) {
         return switch (type) {
             case HEAD -> HEAD;
-            case CHEST, BODY, SADDLE -> BODY;
+            case CHEST, BODY -> BODY;
             case LEGS -> LEGS;
             case FEET -> FEET;
             case MAINHAND -> MAINHAND;

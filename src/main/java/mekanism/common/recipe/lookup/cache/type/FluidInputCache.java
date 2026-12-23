@@ -2,9 +2,7 @@ package mekanism.common.recipe.lookup.cache.type;
 
 import mekanism.api.recipes.MekanismRecipe;
 import mekanism.api.recipes.ingredients.FluidStackIngredient;
-import net.minecraft.core.Holder;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidStackLinkedSet;
 import net.neoforged.neoforge.fluids.crafting.CompoundFluidIngredient;
@@ -26,10 +24,10 @@ public class FluidInputCache<RECIPE extends MekanismRecipe<?>> extends Component
         if (input.isSimple()) {
             //Simple ingredients don't actually check anything related to NBT,
             // so we can add the items to our base/raw input cache directly
-            for (Holder<Fluid> fluid : input.fluids()) {
-                if (!fluid.value().equals(Fluids.EMPTY)) {
+            for (FluidStack fluid : input.getStacks()) {
+                if (!fluid.isEmpty()) {
                     //Ignore empty stacks as some mods have ingredients that some stacks are empty
-                    addInputCache(fluid.value(), recipe);
+                    addInputCache(fluid.getFluid(), recipe);
                 }
             }
         } else if (input instanceof CompoundFluidIngredient compoundIngredient) {
@@ -42,10 +40,10 @@ public class FluidInputCache<RECIPE extends MekanismRecipe<?>> extends Component
             return result;
         } else if (input instanceof DataComponentFluidIngredient componentIngredient && componentIngredient.isStrict()) {
             //Special handling for neo's NBT Ingredient as it requires an exact component match
-            for (Holder<Fluid> fluid : input.fluids()) {
+            for (FluidStack fluid : input.getStacks()) {
                 //Note: We copy it with a count of one, as we need to copy it anyway to ensure nothing somehow causes our backing map to mutate it,
                 // so while we are at it, we just set the size to one, as we don't care about the size
-                addNbtInputCache(new FluidStack(fluid, 1, componentIngredient.components().asPatch()), recipe);
+                addNbtInputCache(fluid.copyWithAmount(1), recipe);
             }
         } else {
             //Else it is a custom ingredient, so we don't have a great way of handling it using the normal extraction checks

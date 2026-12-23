@@ -1,8 +1,6 @@
 {
-  "textures": {
-    "particle": "mekanism:block/steel_casing"
-  },
 	"credit": "Model by CyanideX",
+	"loader": "mekanism:robit",
 	"elements": [
 		{
 			"name": "eyeLeft",

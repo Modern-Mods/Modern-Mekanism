@@ -3,17 +3,17 @@
   "values": {
     "before": [
       {
-        "type": "equivox:item",
+        "type": "projecte:item",
         "emc_value": 8,
         "id": "mekanism:salt"
       },
       {
-        "type": "equivox:item",
+        "type": "projecte:item",
         "emc_value": 576,
         "id": "mekanism:fluorite_gem"
       },
       {
-        "type": "equivox:item",
+        "type": "projecte:item",
         "emc_value": 32,
         "id": "mekanism:hdpe_pellet"
       }

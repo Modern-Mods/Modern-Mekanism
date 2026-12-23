@@ -1,14 +1,15 @@
 {
   "type": "mekanism:tank_converting",
-  "item_input": {
-    "count": 1,
-    "item": "minecraft:blue_concrete_powder"
-  },
   "fluid_input": {
     "amount": 125,
     "tag": "minecraft:water"
   },
+  "item_input": {
+    "count": 1,
+    "item": "minecraft:blue_concrete_powder"
+  },
   "output": {
+    "count": 1,
     "id": "minecraft:blue_concrete"
   }
 }

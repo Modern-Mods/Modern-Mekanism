@@ -16,7 +16,7 @@ import mekanism.generators.common.network.to_server.PacketGeneratorsTileButtonPr
 import mekanism.generators.common.network.to_server.PacketGeneratorsTileButtonPress.ClickedGeneratorsTileButton;
 import mekanism.generators.common.tile.turbine.TileEntityTurbineCasing;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public class GuiTurbineTab extends GuiTabElementType<TileEntityTurbineCasing, TurbineTab> {
 
@@ -41,7 +41,7 @@ public class GuiTurbineTab extends GuiTabElementType<TileEntityTurbineCasing, Tu
         }
 
         @Override
-        public Identifier getResource() {
+        public ResourceLocation getResource() {
             return MekanismUtils.getResource(ResourceType.GUI, path);
         }
 

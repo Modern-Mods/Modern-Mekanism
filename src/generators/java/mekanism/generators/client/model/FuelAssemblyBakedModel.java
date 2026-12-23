@@ -1,7 +1,28 @@
 package mekanism.generators.client.model;
 
-//TODO(port26): unused model wrapper (its registration was already commented out). BakedModelWrapper no longer exists; code kept for a future port.
-/*
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import mekanism.api.annotations.NothingNullByDefault;
+import mekanism.client.render.MekanismRenderer;
+import mekanism.client.render.lib.Quad;
+import mekanism.common.lib.Color;
+import mekanism.generators.common.tile.fission.TileEntityFissionAssembly;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.client.ChunkRenderTypeSet;
+import net.neoforged.neoforge.client.model.BakedModelWrapper;
+import net.neoforged.neoforge.client.model.data.ModelData;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
+
 //TODO: Eventually make use of this if we figure out a way to not have coolant rendering make this invisible
 @NothingNullByDefault
 public class FuelAssemblyBakedModel extends BakedModelWrapper<BakedModel> {
@@ -69,4 +90,3 @@ public class FuelAssemblyBakedModel extends BakedModelWrapper<BakedModel> {
         return super.getRenderTypes(state, rand, data);
     }
 }
-*/

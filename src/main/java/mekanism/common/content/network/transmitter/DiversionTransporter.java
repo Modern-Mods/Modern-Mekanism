@@ -18,6 +18,7 @@ import mekanism.common.util.WorldUtils;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -82,11 +83,12 @@ public class DiversionTransporter extends LogisticalTransporterBase {
     }
 
     private void readModes(@NotNull CompoundTag tag) {
-        tag.getIntArray(SerializationConstants.MODE).ifPresent(modeIndices -> {
+        if (tag.contains(SerializationConstants.MODE, Tag.TAG_INT_ARRAY)) {
+            int[] modeIndices = tag.getIntArray(SerializationConstants.MODE);
             for (int i = 0; i < modeIndices.length && i < modes.length; i++) {
                 modes[i] = DiversionControl.BY_ID.apply(modeIndices[i]);
             }
-        });
+        }
     }
 
     @NotNull
@@ -156,7 +158,7 @@ public class DiversionTransporter extends LogisticalTransporterBase {
         side = getTransmitterTile().getSideLookingAt(player, side);
         DiversionControl newMode = modes[side.ordinal()].getNext();
         updateMode(side, newMode);
-        player.sendOverlayMessage(MekanismLang.TOGGLE_DIVERTER.translateColored(EnumColor.GRAY, EnumColor.RED, newMode));
+        player.displayClientMessage(MekanismLang.TOGGLE_DIVERTER.translateColored(EnumColor.GRAY, EnumColor.RED, newMode), true);
         return InteractionResult.SUCCESS;
     }
 

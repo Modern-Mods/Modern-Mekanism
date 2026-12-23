@@ -1,10 +1,5 @@
 package mekanism.common.tile.machine;
 
-import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
-import mekanism.common.capabilities.LegacyCapabilityCache;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.core.component.DataComponentGetter;
 import com.mojang.serialization.DataResult;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
@@ -57,7 +52,7 @@ import mekanism.common.integration.computer.ComputerException;
 import mekanism.common.integration.computer.SpecialComputerMethodWrapper.ComputerIInventorySlotWrapper;
 import mekanism.common.integration.computer.annotation.ComputerMethod;
 import mekanism.common.integration.computer.annotation.WrappingComputerMethod;
-import mekanism.common.util.ComputerConstants;
+import mekanism.common.integration.computer.computercraft.ComputerConstants;
 import mekanism.common.integration.energy.EnergyCompatUtils;
 import mekanism.common.inventory.container.MekanismContainer;
 import mekanism.common.inventory.container.sync.SyncableBoolean;
@@ -91,10 +86,14 @@ import mekanism.common.util.WorldUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder.Reference;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
@@ -113,7 +112,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.redstone.Redstone;
 import net.neoforged.neoforge.capabilities.BlockCapability;
+import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -129,11 +130,11 @@ public class TileEntityDigitalMiner extends TileEntityMekanism implements IChunk
     public ThreadMinerSearch searcher = new ThreadMinerSearch(this);
 
     @Nullable
-    private LegacyCapabilityCache<IItemHandler> pullInventory;
+    private BlockCapabilityCache<IItemHandler, @Nullable Direction> pullInventory;
     @Nullable
-    private LegacyCapabilityCache<IItemHandler> selfEjectInventory;
+    private BlockCapabilityCache<IItemHandler, @Nullable Direction> selfEjectInventory;
     @Nullable
-    private LegacyCapabilityCache<IItemHandler> ejectInventory;
+    private BlockCapabilityCache<IItemHandler, @Nullable Direction> ejectInventory;
 
     private int radius;
     private boolean inverse;
@@ -409,7 +410,7 @@ public class TileEntityDigitalMiner extends TileEntityMekanism implements IChunk
 
     public void setMinYFromPacket(int newMinY) {
         if (level != null) {
-            setMinY(Mth.clamp(newMinY, level.getMinY(), getMaxY()));
+            setMinY(Mth.clamp(newMinY, level.getMinBuildHeight(), getMaxY()));
             //Send a packet to update the visual renderer
             //TODO: Only do this if the renderer is actually active
             sendUpdatePacket();
@@ -428,7 +429,7 @@ public class TileEntityDigitalMiner extends TileEntityMekanism implements IChunk
 
     public void setMaxYFromPacket(int newMaxY) {
         if (level != null) {
-            setMaxY(Mth.clamp(newMaxY, getMinY(), level.getMaxY()));
+            setMaxY(Mth.clamp(newMaxY, getMinY(), level.getMaxBuildHeight() - 1));
             //Send a packet to update the visual renderer
             //TODO: Only do this if the renderer is actually active
             sendUpdatePacket();
@@ -448,7 +449,7 @@ public class TileEntityDigitalMiner extends TileEntityMekanism implements IChunk
     private void tryMineBlock() {
         BlockPos startingPos = getStartingPos();
         int diameter = getDiameter();
-        long target = targetChunk == null ? ChunkPos.INVALID_CHUNK_POS : targetChunk.pack();
+        long target = targetChunk == null ? ChunkPos.INVALID_CHUNK_POS : targetChunk.toLong();
         for (ObjectIterator<Long2ObjectMap.Entry<BitSet>> iterator = Long2ObjectMaps.fastIterator(oresToMine); iterator.hasNext(); ) {
             Long2ObjectMap.Entry<BitSet> entry = iterator.next();
             long chunk = entry.getLongKey();
@@ -476,7 +477,7 @@ public class TileEntityDigitalMiner extends TileEntityMekanism implements IChunk
                 } else if (currentChunk == null) {
                     //Lazy init the current chunk so that if it is empty, and we are just going to remove it
                     // we don't need to try and load it
-                    updateTargetChunk(currentChunk = ChunkPos.unpack(chunk));
+                    updateTargetChunk(currentChunk = new ChunkPos(chunk));
                     target = chunk;
                 }
                 BlockPos pos = getOffsetForIndex(startingPos, diameter, index);
@@ -524,13 +525,13 @@ public class TileEntityDigitalMiner extends TileEntityMekanism implements IChunk
                             //Exit out. We either mined the block or don't have room so there is no reason to continue checking
                             return;
                         } else if (MekanismAPI.debug) {
-                            Mekanism.logger.error("Filter failed or can't mine: {} @ {} {}", state, getWorldNN().dimension().identifier(), pos);
+                            Mekanism.logger.error("Filter failed or can't mine: {} @ {} {}", state, getWorldNN().dimension().location(), pos);
                         }
                     } else if (MekanismAPI.debug) {
-                        Mekanism.logger.error("State was air or was blacklisted (mismatch between search and runtime): {} @ {} {}", state, getWorldNN().dimension().identifier(), pos);
+                        Mekanism.logger.error("State was air or was blacklisted (mismatch between search and runtime): {} @ {} {}", state, getWorldNN().dimension().location(), pos);
                     }
                 } else if (MekanismAPI.debug) {
-                    Mekanism.logger.debug("Block was not loaded {} {}", getWorldNN().dimension().identifier(), pos);
+                    Mekanism.logger.debug("Block was not loaded {} {}", getWorldNN().dimension().location(), pos);
                 }
                 //If we failed to mine the block, because it isn't loaded, is air, or we shouldn't mine it
                 // remove the block from our list of blocks to mine, and reduce the number of blocks we have to mine
@@ -590,9 +591,9 @@ public class TileEntityDigitalMiner extends TileEntityMekanism implements IChunk
     private boolean canMine(BlockState state, BlockPos pos) {
         MekFakePlayer dummy = MekFakePlayer.setupFakePlayer((ServerLevel) level, this.worldPosition.getX(), this.worldPosition.getY(), this.worldPosition.getZ());
         dummy.setEmulatingUUID(getOwnerUUID());//pretend to be the owner
-        boolean canMine = !NeoForge.EVENT_BUS.post(new BreakBlockEvent(level, pos, state, dummy)).isCanceled();
+        boolean canMine = !NeoForge.EVENT_BUS.post(new BlockEvent.BreakEvent(level, pos, state, dummy)).isCanceled();
         if (MekanismAPI.debug && !canMine) {
-            Mekanism.logger.debug("Denied mining block: {} @ {} {}", state, level.dimension().identifier(), pos);
+            Mekanism.logger.debug("Denied mining block: {} @ {} {}", state, level.dimension().location(), pos);
         }
         dummy.cleanupFakePlayer((ServerLevel) level);
         return canMine;
@@ -862,11 +863,11 @@ public class TileEntityDigitalMiner extends TileEntityMekanism implements IChunk
     }
 
     @Override
-    public void loadAdditional(ValueInput nbt) {
-        super.loadAdditional(nbt);
-        running = nbt.getBooleanOr(SerializationConstants.RUNNING, false);
-        delay = nbt.getIntOr(SerializationConstants.DELAY, 0);
-        numPowering = nbt.getIntOr(SerializationConstants.NUM_POWERING, 0);
+    public void loadAdditional(@NotNull CompoundTag nbt, @NotNull HolderLookup.Provider provider) {
+        super.loadAdditional(nbt, provider);
+        running = nbt.getBoolean(SerializationConstants.RUNNING);
+        delay = nbt.getInt(SerializationConstants.DELAY);
+        numPowering = nbt.getInt(SerializationConstants.NUM_POWERING);
         NBTUtils.setEnumIfPresent(nbt, SerializationConstants.STATE, State.BY_ID, s -> {
             if (!initCalc && s == State.SEARCHING) {
                 //If we loaded and haven't started yet, but we were searching when we saved
@@ -884,10 +885,10 @@ public class TileEntityDigitalMiner extends TileEntityMekanism implements IChunk
 
     @Override
     @Deprecated
-    public void removeComponentsFromTag(ValueOutput tag) {
+    public void removeComponentsFromTag(@NotNull CompoundTag tag) {
         super.removeComponentsFromTag(tag);
-        tag.discard(SerializationConstants.NUM_POWERING);
-        tag.discard(SerializationConstants.STATE);
+        tag.remove(SerializationConstants.NUM_POWERING);
+        tag.remove(SerializationConstants.STATE);
     }
 
     @Override
@@ -898,15 +899,20 @@ public class TileEntityDigitalMiner extends TileEntityMekanism implements IChunk
     }
 
     @Override
-    public void saveAdditional(ValueOutput nbtTags) {
-        super.saveAdditional(nbtTags);
+    public void saveAdditional(@NotNull CompoundTag nbtTags, @NotNull HolderLookup.Provider provider) {
+        super.saveAdditional(nbtTags, provider);
         nbtTags.putBoolean(SerializationConstants.RUNNING, running);
         nbtTags.putInt(SerializationConstants.DELAY, delay);
         nbtTags.putInt(SerializationConstants.NUM_POWERING, numPowering);
         NBTUtils.writeEnum(nbtTags, SerializationConstants.STATE, searcher.state);
         if (!overflow.isEmpty()) {
             //Persist any items that are stored as overflow
-            nbtTags.store(SerializationConstants.OVERFLOW, OverflowAware.CODEC, new OverflowAware(overflow));
+            DataResult<Tag> encoded = OverflowAware.CODEC.encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), new OverflowAware(overflow));
+            if (encoded.isSuccess()) {
+                nbtTags.put(SerializationConstants.OVERFLOW, encoded.getOrThrow());
+            } else {
+                encoded.ifError(error -> Mekanism.logger.warn("Failed to encode overflowed items: {}", error.message()));
+            }
         }
     }
 
@@ -1003,8 +1009,8 @@ public class TileEntityDigitalMiner extends TileEntityMekanism implements IChunk
     }
 
     @Override
-    public void writeSustainedData(ValueOutput dataMap) {
-        super.writeSustainedData(dataMap);
+    public void writeSustainedData(HolderLookup.Provider provider, CompoundTag dataMap) {
+        super.writeSustainedData(provider, dataMap);
         dataMap.putInt(SerializationConstants.RADIUS, getRadius());
         dataMap.putInt(SerializationConstants.MIN, getMinY());
         dataMap.putInt(SerializationConstants.MAX, getMaxY());
@@ -1016,23 +1022,23 @@ public class TileEntityDigitalMiner extends TileEntityMekanism implements IChunk
             NBTUtils.writeRegistryEntry(dataMap, SerializationConstants.REPLACE_TARGET, BuiltInRegistries.ITEM, inverseReplaceTarget);
         }
         dataMap.putBoolean(SerializationConstants.INVERSE_REQUIRES_REPLACE, inverseRequiresReplacement);
-        filterManager.writeToNBT(dataMap);
+        filterManager.writeToNBT(provider, dataMap);
     }
 
     @Override
-    public void readSustainedData(ValueInput dataMap) {
-        super.readSustainedData(dataMap);
-        setRadius(Math.min(dataMap.getIntOr(SerializationConstants.RADIUS, 0), MekanismConfig.general.minerMaxRadius.get()));
+    public void readSustainedData(HolderLookup.Provider provider, @NotNull CompoundTag dataMap) {
+        super.readSustainedData(provider, dataMap);
+        setRadius(Math.min(dataMap.getInt(SerializationConstants.RADIUS), MekanismConfig.general.minerMaxRadius.get()));
         NBTUtils.setIntIfPresent(dataMap, SerializationConstants.MIN, newMinY -> {
             if (hasLevel() && !isRemote()) {
-                setMinY(Math.max(newMinY, level.getMinY()));
+                setMinY(Math.max(newMinY, level.getMinBuildHeight()));
             } else {
                 setMinY(newMinY);
             }
         });
         NBTUtils.setIntIfPresent(dataMap, SerializationConstants.MAX, newMaxY -> {
             if (hasLevel() && !isRemote()) {
-                setMaxY(Math.min(newMaxY, level.getMaxY()));
+                setMaxY(Math.min(newMaxY, level.getMaxBuildHeight() - 1));
             } else {
                 setMaxY(newMaxY);
             }
@@ -1043,14 +1049,17 @@ public class TileEntityDigitalMiner extends TileEntityMekanism implements IChunk
         NBTUtils.setBooleanIfPresent(dataMap, SerializationConstants.INVERSE, inverse -> this.inverse = inverse);
         inverseReplaceTarget = NBTUtils.readRegistryEntry(dataMap, SerializationConstants.REPLACE_TARGET, BuiltInRegistries.ITEM, Items.AIR);
         NBTUtils.setBooleanIfPresent(dataMap, SerializationConstants.INVERSE_REQUIRES_REPLACE, requiresReplace -> inverseRequiresReplacement = requiresReplace);
-        filterManager.readFromNBT(dataMap);
+        filterManager.readFromNBT(provider, dataMap);
         //Note: We read the overflow information if it is present in sustained data in order to grab the information from the digital miner item
         // when it is placed or when the BE is loaded from NBT, but the corresponding writing of the data is done in the saveAdditional method
         // as opposed to the writeSustainedData method to ensure that configuration cards do not copy overflow data from one miner to another
-        dataMap.read(SerializationConstants.OVERFLOW, OverflowAware.CODEC).ifPresent(overflowAware -> {
+        NBTUtils.setListIfPresent(dataMap, SerializationConstants.OVERFLOW, Tag.TAG_COMPOUND, overflowTag -> {
             //Clear any existing overflow and read what is the actual overflow from NBT
             overflow.clear();
-            overflow.putAll(overflowAware.overflow());
+            DataResult<Object2IntMap<HashedItem>> decoded = OverflowAware.CODEC.parse(provider.createSerializationContext(NbtOps.INSTANCE), overflowTag)
+                  .map(OverflowAware::overflow);
+            decoded.ifSuccess(overflow::putAll);
+            decoded.ifError(error -> Mekanism.logger.warn("Failed to decode overflowed items: {}", error.message()));
             hasOverflow = !overflow.isEmpty();
             //Note: Marking rechecking if any of the overflow can fit probably isn't strictly necessary here as in theory it already tried
             // to insert anything before when it was saving, but it doesn't really hurt and then if the last tick had it get overflow or
@@ -1075,14 +1084,14 @@ public class TileEntityDigitalMiner extends TileEntityMekanism implements IChunk
     }
 
     @Override
-    protected void applyImplicitComponents(@NotNull DataComponentGetter input) {
+    protected void applyImplicitComponents(@NotNull BlockEntity.DataComponentInput input) {
         super.applyImplicitComponents(input);
         setRadius(Math.min(input.getOrDefault(MekanismDataComponents.RADIUS, radius), MekanismConfig.general.minerMaxRadius.get()));
         int newMinY = input.getOrDefault(MekanismDataComponents.MIN_Y, minY);
         int newMaxY = input.getOrDefault(MekanismDataComponents.MAX_Y, minY);
         if (level != null && !isRemote()) {
-            setMinY(Math.max(newMinY, level.getMinY()));
-            setMaxY(Math.min(newMaxY, level.getMaxY()));
+            setMinY(Math.max(newMinY, level.getMinBuildHeight()));
+            setMaxY(Math.min(newMaxY, level.getMaxBuildHeight() - 1));
         } else {
             setMinY(newMinY);
             setMaxY(newMaxY);
@@ -1191,13 +1200,13 @@ public class TileEntityDigitalMiner extends TileEntityMekanism implements IChunk
 
     @Override
     public Set<ChunkPos> getChunkSet() {
-        ChunkPos minerChunk = ChunkPos.containing(worldPosition);
+        ChunkPos minerChunk = new ChunkPos(worldPosition);
         if (targetChunk != null) {
             //If we have a target check to make sure it is in the radius (most likely it is)
-            if (SectionPos.blockToSectionCoord(worldPosition.getX() - radius) <= targetChunk.x() &&
-                targetChunk.x() <= SectionPos.blockToSectionCoord(worldPosition.getX() + radius) &&
-                SectionPos.blockToSectionCoord(worldPosition.getZ() - radius) <= targetChunk.z() &&
-                targetChunk.z() <= SectionPos.blockToSectionCoord(worldPosition.getZ() + radius)) {
+            if (SectionPos.blockToSectionCoord(worldPosition.getX() - radius) <= targetChunk.x &&
+                targetChunk.x <= SectionPos.blockToSectionCoord(worldPosition.getX() + radius) &&
+                SectionPos.blockToSectionCoord(worldPosition.getZ() - radius) <= targetChunk.z &&
+                targetChunk.z <= SectionPos.blockToSectionCoord(worldPosition.getZ() + radius)) {
                 // if it is, return the chunks we should be loading, provide the chunk the miner is in
                 // and the chunk that the miner is currently mining
                 //TODO: At some point we may want to change the ticket of the chunk the miner is mining to be
@@ -1269,17 +1278,19 @@ public class TileEntityDigitalMiner extends TileEntityMekanism implements IChunk
         filterManager.addContainerTrackers(container);
     }
 
+    @NotNull
     @Override
-    public void writeReducedUpdateTag(ValueOutput updateTag) {
-        super.writeReducedUpdateTag(updateTag);
+    public CompoundTag getReducedUpdateTag(@NotNull HolderLookup.Provider provider) {
+        CompoundTag updateTag = super.getReducedUpdateTag(provider);
         updateTag.putInt(SerializationConstants.RADIUS, getRadius());
         updateTag.putInt(SerializationConstants.MIN, getMinY());
         updateTag.putInt(SerializationConstants.MAX, getMaxY());
+        return updateTag;
     }
 
     @Override
-    public void handleUpdateTag(ValueInput tag) {
-        super.handleUpdateTag(tag);
+    public void handleUpdateTag(@NotNull CompoundTag tag, @NotNull HolderLookup.Provider provider) {
+        super.handleUpdateTag(tag, provider);
         NBTUtils.setIntIfPresent(tag, SerializationConstants.RADIUS, this::setRadius);//the client is allowed to use whatever server sends
         NBTUtils.setIntIfPresent(tag, SerializationConstants.MIN, this::setMinY);
         NBTUtils.setIntIfPresent(tag, SerializationConstants.MAX, this::setMaxY);
@@ -1396,7 +1407,7 @@ public class TileEntityDigitalMiner extends TileEntityMekanism implements IChunk
     void computerSetMinY(int minY) throws ComputerException {
         validateCanChangeConfiguration();
         if (level != null) {
-            int min = level.getMinY();
+            int min = level.getMinBuildHeight();
             if (minY < min || minY > getMaxY()) {
                 //Validate dimensions even though we can clamp
                 throw new ComputerException("Min Y '%d' is out of range must be between %d and %d. (Inclusive)", minY, min, getMaxY());
@@ -1409,7 +1420,7 @@ public class TileEntityDigitalMiner extends TileEntityMekanism implements IChunk
     void computerSetMaxY(int maxY) throws ComputerException {
         validateCanChangeConfiguration();
         if (level != null) {
-            int max = level.getMaxY();
+            int max = level.getMaxBuildHeight() - 1;
             if (maxY < getMinY() || maxY > max) {
                 //Validate dimensions even though we can clamp
                 throw new ComputerException("Max Y '%d' is out of range must be between %d and %d. (Inclusive)", maxY, getMinY(), max);

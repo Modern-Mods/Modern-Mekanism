@@ -4,20 +4,26 @@ import java.util.List;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import mekanism.common.integration.computer.FactoryRegistry;
+import mekanism.common.integration.computer.computercraft.CCCapabilityHelper;
+import mekanism.common.integration.crafttweaker.content.CrTContentUtils;
 import mekanism.common.integration.curios.CuriosIntegration;
 import mekanism.common.integration.energy.EnergyCompatUtils;
 import mekanism.common.integration.framedblocks.FramedBlocksIntegration;
+import mekanism.common.integration.gender.MekanismGenderArmor;
 import mekanism.common.integration.jsonthings.JsonThingsIntegration;
 import mekanism.common.integration.lookingat.theoneprobe.TOPProvider;
 import mekanism.common.integration.projecte.MekanismNormalizedSimpleStacks;
 import mekanism.common.recipe.bin.BinInsertRecipe;
-import net.minecraft.resources.Identifier;
+import mekanism.common.registries.MekanismItems;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.InterModComms;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.event.lifecycle.InterModEnqueueEvent;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.data.loading.DatagenModLoader;
 
 /**
  * Hooks for Mekanism. Use to grab items or blocks out of different mods.
@@ -36,8 +42,8 @@ public final class MekanismHooks {
             InterModComms.sendTo(modid, method, toSend);
         }
 
-        public Identifier rl(String path) {
-            return Identifier.fromNamespaceAndPath(modid, path);
+        public ResourceLocation rl(String path) {
+            return ResourceLocation.fromNamespaceAndPath(modid, path);
         }
 
         public void assertLoaded() {
@@ -67,7 +73,7 @@ public final class MekanismHooks {
 
     //Note: These have to be static for use in CraftTweaker annotations
     public static final String JEITWEAKER_MOD_ID = "jeitweaker";
-    public static final String PROJECTE_MOD_ID = "equivox";//ProjectE is replaced by its Equivox fork
+    public static final String PROJECTE_MOD_ID = "projecte";
 
     public MekanismHooks() {
         ModList modList = ModList.get();
@@ -85,7 +91,7 @@ public final class MekanismHooks {
         jsonThings = new IntegrationInfo("jsonthings", loadedCheck);
         oc2 = new IntegrationInfo("oc2", loadedCheck);
         openComputers = new IntegrationInfo("opencomputers", loadedCheck);
-        projecte = new IntegrationInfo(PROJECTE_MOD_ID, loadedCheck);
+        projecte = new IntegrationInfo("projecte", loadedCheck);
         recipeStages = new IntegrationInfo("recipestages", loadedCheck);
         theOneProbe = new IntegrationInfo("theoneprobe", loadedCheck);
         genderMod = new IntegrationInfo("wildfire_gender", loadedCheck);
@@ -96,7 +102,10 @@ public final class MekanismHooks {
         if (curios.isLoaded()) {
             CuriosIntegration.addListeners(modEventBus);
         }
-        //TODO(port26): Register CrTContentUtils::registerCrTContent (EventPriority.LOWEST) once CraftTweaker has a version
+        if (craftTweaker.isLoaded() && !DatagenModLoader.isRunningDataGen()) {
+            //Register our CrT listener at lowest priority to try and ensure they get later ids than our normal registries
+            modEventBus.addListener(EventPriority.LOWEST, CrTContentUtils::registerCrTContent);
+        }
         if (jsonThings.isLoaded()) {
             JsonThingsIntegration.hook(modEventBus);
         }
@@ -110,13 +119,19 @@ public final class MekanismHooks {
 
     public void hookCapabilityRegistration(RegisterCapabilitiesEvent event) {
         EnergyCompatUtils.initLoadedCache();
-        //TODO(port26): Register the MekanismGenderArmor capabilities once the Female Gender Mod has a version
+        if (genderMod.isLoaded()) {
+            MekanismGenderArmor.HAZMAT.register(event, MekanismItems.HAZMAT_GOWN);
+            MekanismGenderArmor.OPEN_FRONT.register(event, MekanismItems.JETPACK, MekanismItems.SCUBA_TANK);
+            MekanismGenderArmor.HIDES_BREASTS.register(event, MekanismItems.ARMORED_JETPACK, MekanismItems.MEKASUIT_BODYARMOR);
+        }
     }
 
     public void hookCommonSetup() {
         if (computerCompatEnabled()) {
             FactoryRegistry.load();
-            //TODO(port26): CCCapabilityHelper.registerApis() once CC: Tweaked has a version
+            if (computerCraft.isLoaded()) {
+                CCCapabilityHelper.registerApis();
+            }
         }
 
         //TODO - 1.20: Move this out of here and back to always being registered whenever it gets fixed in Neo.

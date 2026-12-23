@@ -5,6 +5,7 @@
     "item": "minecraft:stone"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:cracked_stone_bricks"
   }
 }

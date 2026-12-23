@@ -3,11 +3,17 @@
   "category": "building",
   "key": {
     "#": {
-      "neoforge:ingredient_type": "neoforge:difference",
-      "base": "#mekanismadditions:plastic_blocks/glow",
-      "subtracted": "mekanismadditions:orange_plastic_glow"
+      "type": "neoforge:difference",
+      "base": {
+        "tag": "mekanismadditions:plastic_blocks/glow"
+      },
+      "subtracted": {
+        "item": "mekanismadditions:orange_plastic_glow"
+      }
     },
-    "D": "#c:dyes/orange"
+    "D": {
+      "tag": "c:dyes/orange"
+    }
   },
   "pattern": [
     " # ",

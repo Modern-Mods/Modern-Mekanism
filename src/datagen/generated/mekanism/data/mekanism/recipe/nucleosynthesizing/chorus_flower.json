@@ -10,6 +10,7 @@
     "tag": "minecraft:small_flowers"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:chorus_flower"
   },
   "per_tick_usage": false

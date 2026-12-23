@@ -1,6 +1,5 @@
 package mekanism.client;
 
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -42,12 +41,18 @@ import mekanism.common.registries.MekanismModules;
 import mekanism.common.util.MekanismUtils;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.ArmorStandModel;
+import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.PlayerModel;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -56,7 +61,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent.MouseScrollingEvent;
-import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
+import net.neoforged.neoforge.client.event.RecipesUpdatedEvent;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
@@ -86,12 +91,12 @@ public class ClientTickHandler {
         if (!player.isSpectator() && !jetpack.isEmpty()) {
             JetpackMode mode = ((IJetpackItem) jetpack.getItem()).getJetpackMode(jetpack);
             boolean guiOpen = minecraft.screen != null;
-            boolean ascending = minecraft.player.input.keyPresses.jump();
+            boolean ascending = minecraft.player.input.jumping;
             boolean rising = ascending && !guiOpen;
             if (mode == JetpackMode.NORMAL || mode == JetpackMode.VECTOR) {
                 return rising;
             } else if (mode == JetpackMode.HOVER) {
-                boolean descending = minecraft.player.input.keyPresses.shift();
+                boolean descending = minecraft.player.input.shiftKeyDown;
                 if (!rising || descending) {
                     return !CommonPlayerTickHandler.isOnGroundOrSleeping(player);
                 }
@@ -117,7 +122,7 @@ public class ClientTickHandler {
 
     public static boolean isVisionEnhancementOn(Player player) {
         ItemStack head = player.getItemBySlot(EquipmentSlot.HEAD);
-        if (!player.getCooldowns().isOnCooldown(head)) {
+        if (!player.getCooldowns().isOnCooldown(head.getItem())) {
             IModuleContainer container = IModuleHelper.INSTANCE.getModuleContainer(head);
             if (container != null) {
                 IModule<ModuleVisionEnhancementUnit> module = container.getIfEnabled(MekanismModules.VISION_ENHANCEMENT_UNIT);
@@ -139,7 +144,7 @@ public class ClientTickHandler {
 
     @SubscribeEvent
     public void onStartTracking(EntityJoinLevelEvent event) {
-        if (event.getLevel().isClientSide() && event.getEntity() instanceof Player player && MekanismConfig.client.enablePlayerSounds.get()) {
+        if (event.getLevel().isClientSide && event.getEntity() instanceof Player player && MekanismConfig.client.enablePlayerSounds.get()) {
             SoundHandler.startFlamethrowerSound(player);
         }
     }
@@ -208,10 +213,10 @@ public class ClientTickHandler {
             ItemStack primaryJetpack = IJetpackItem.getPrimaryJetpack(minecraft.player);
             if (!primaryJetpack.isEmpty()) {
                 JetpackMode primaryMode = ((IJetpackItem) primaryJetpack.getItem()).getJetpackMode(primaryJetpack);
-                JetpackMode mode = IJetpackItem.getPlayerJetpackMode(minecraft.player, primaryMode, p -> p.input.keyPresses.jump());
-                MekanismClient.updateKey(minecraft.player.input.keyPresses.jump(), KeySync.ASCEND);
+                JetpackMode mode = IJetpackItem.getPlayerJetpackMode(minecraft.player, primaryMode, p -> p.input.jumping);
+                MekanismClient.updateKey(minecraft.player.input.jumping, KeySync.ASCEND);
                 double jetpackThrust = ((IJetpackItem) primaryJetpack.getItem()).getJetpackThrust(primaryJetpack);
-                if (jetpackInUse && IJetpackItem.handleJetpackMotion(minecraft.player, mode, jetpackThrust, p -> p.input.keyPresses.jump())) {
+                if (jetpackInUse && IJetpackItem.handleJetpackMotion(minecraft.player, mode, jetpackThrust, p -> p.input.jumping)) {
                     minecraft.player.resetFallDistance();
                 }
             }
@@ -308,7 +313,7 @@ public class ClientTickHandler {
 
     @SubscribeEvent
     public void onFog(ViewportEvent.RenderFog event) {
-        if (visionEnhancement && event.getCamera().entity() instanceof Player player) {
+        if (visionEnhancement && event.getCamera().getEntity() instanceof Player player) {
             IModule<ModuleVisionEnhancementUnit> module = IModuleHelper.INSTANCE.getIfEnabled(player, EquipmentSlot.HEAD, MekanismModules.VISION_ENHANCEMENT_UNIT);
             if (module != null) {
                 //This near plane is the same as spectators have set for lava and powdered snow
@@ -328,48 +333,76 @@ public class ClientTickHandler {
                 }
                 //Scale the distance based on the number of installed modules
                 event.scaleFarPlaneDistance(((float) Math.pow(module.getInstalledCount(), 1.25)) / module.getUntypedData().getMaxStackSize());
+                //Cancel the event to ensure our changes are applied
+                event.setCanceled(true);
             }
         }
     }
 
     @SubscribeEvent
-    public void recipesUpdated(RecipesReceivedEvent event) {
+    public void recipesUpdated(RecipesUpdatedEvent event) {
         //Note: Dedicated servers first connection the server sends recipes then tags, and on reload sends tags then recipes.
         // We ignore this fact and only clear the cache in the recipes updated event however, as the cache should already be
         // empty on our initial connection, and even if it isn't the client has no way to query the recipes and cause the
         // caches to be initialized before the tags are then received as we lazily initialize our recipe caches.
         MekanismRecipeType.clearCache();
-        MekanismRecipeType.setClientRecipes(event.getRecipeMap());
     }
 
     @SubscribeEvent
-    public void renderEntityPre(RenderLivingEvent.Pre<?, ?, ?> evt) {
-        //Note: Rendering is deferred, so instead of toggling model parts before and after rendering we adjust the entity's render state
-        if (evt.getRenderState() instanceof AvatarRenderState state) {
-            hideCoveredParts(state);
+    public void renderEntityPre(RenderLivingEvent.Pre<?, ?> evt) {
+        EntityModel<?> model = evt.getRenderer().getModel();
+        if (model instanceof HumanoidModel<?> humanoidModel) {
+            //If the entity has a biped model, then see if it is wearing a meka suit, in which case we want to hide various parts of the model
+            setModelVisibility(evt.getEntity(), humanoidModel, false);
         }
-        //TODO(port26): The base model parts (head, body, arms, legs, and armor stand sticks) of entities wearing a MekaSuit used to be hidden,
-        // but there is no render state flag for them
     }
 
-    private static void hideCoveredParts(AvatarRenderState state) {
-        if (state.headEquipment.getItem() instanceof ItemMekaSuitArmor) {
-            state.showHat = false;
-            state.showExtraEars = false;
+    @SubscribeEvent
+    public void renderEntityPost(RenderLivingEvent.Post<?, ?> evt) {
+        EntityModel<?> model = evt.getRenderer().getModel();
+        if (model instanceof HumanoidModel<?> humanoidModel) {
+            //Undo model visibility changes we made to ensure that other entities of the same type are properly visible
+            setModelVisibility(evt.getEntity(), humanoidModel, true);
         }
-        Item chest = state.chestEquipment.getItem();
-        if (chest instanceof ItemMekaSuitArmor) {
-            state.showCape = false;
-            state.showJacket = false;
-            state.showLeftSleeve = false;
-            state.showRightSleeve = false;
-        } else if (itemHidesCape(chest)) {
+    }
+
+    private static void setModelVisibility(LivingEntity entity, HumanoidModel<?> entityModel, boolean showModel) {
+        if (entity.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof ItemMekaSuitArmor) {
+            entityModel.head.visible = showModel;
+            entityModel.hat.visible = showModel;
+            if (entityModel instanceof PlayerModel<?> playerModel) {
+                playerModel.ear.visible = showModel;
+            }
+        }
+        ItemStack chest = entity.getItemBySlot(EquipmentSlot.CHEST);
+        if (chest.getItem() instanceof ItemMekaSuitArmor) {
+            entityModel.body.visible = showModel;
+            if (!(entity instanceof ArmorStand)) {
+                //Don't adjust arms for armor stands as the model will end up changing them anyway and then we may incorrectly activate them
+                entityModel.leftArm.visible = showModel;
+                entityModel.rightArm.visible = showModel;
+            }
+            if (entityModel instanceof PlayerModel<?> playerModel) {
+                playerModel.cloak.visible = showModel;
+                playerModel.jacket.visible = showModel;
+                playerModel.leftSleeve.visible = showModel;
+                playerModel.rightSleeve.visible = showModel;
+            } else if (entityModel instanceof ArmorStandModel armorStandModel) {
+                armorStandModel.rightBodyStick.visible = showModel;
+                armorStandModel.leftBodyStick.visible = showModel;
+                armorStandModel.shoulderStick.visible = showModel;
+            }
+        } else if (itemHidesCape(chest.getItem()) && entityModel instanceof PlayerModel<?> playerModel) {
             //Hide the player's cape if they have an HDPE elytra as it will be part of the elytra's layer and shouldn't be rendered
-            state.showCape = false;
+            playerModel.cloak.visible = showModel;
         }
-        if (state.legsEquipment.getItem() instanceof ItemMekaSuitArmor) {
-            state.showLeftPants = false;
-            state.showRightPants = false;
+        if (entity.getItemBySlot(EquipmentSlot.LEGS).getItem() instanceof ItemMekaSuitArmor) {
+            entityModel.leftLeg.visible = showModel;
+            entityModel.rightLeg.visible = showModel;
+            if (entityModel instanceof PlayerModel<?> playerModel) {
+                playerModel.leftPants.visible = showModel;
+                playerModel.rightPants.visible = showModel;
+            }
         }
     }
 

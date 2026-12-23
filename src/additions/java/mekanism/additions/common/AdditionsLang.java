@@ -2,7 +2,7 @@ package mekanism.additions.common;
 
 import mekanism.api.annotations.NothingNullByDefault;
 import mekanism.api.text.ILangEntry;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 
 @NothingNullByDefault
 public enum AdditionsLang implements ILangEntry {

@@ -1,6 +1,5 @@
 package mekanism.client.render.tileentity;
 
-import mekanism.client.render.MekanismRenderType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.ArrayList;
@@ -16,9 +15,10 @@ import mekanism.client.render.RenderResizableCuboid.FaceDisplay;
 import mekanism.common.base.ProfilerConstants;
 import mekanism.common.tile.machine.TileEntityDimensionalStabilizer;
 import mekanism.common.util.EnumUtils;
-import net.minecraft.world.phys.Vec3;
-import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.client.Camera;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -89,14 +89,14 @@ public class RenderDimensionalStabilizer extends MekanismTileEntityRenderer<Tile
             }
         }
         Level level = stabilizer.getLevel();
-        int minY = level.getMinY();
-        int height = (level.getMaxY() + 1) - minY;
+        int minY = level.getMinBuildHeight();
+        int height = level.getMaxBuildHeight() - minY;
         BlockPos pos = stabilizer.getBlockPos();
         int chunkX = SectionPos.blockToSectionCoord(pos.getX());
         int chunkZ = SectionPos.blockToSectionCoord(pos.getZ());
         Model3D model = RenderDimensionalStabilizer.model.get();
-        VertexConsumer buffer = renderer.getBuffer(MekanismRenderType.BLOCK_TRANSLUCENT);
-        Vec3 camera = getCamera();
+        VertexConsumer buffer = renderer.getBuffer(Sheets.translucentCullBlockSheet());
+        Camera camera = getCamera();
         for (RenderPiece piece : calculateRenderPieces(allRenderSides)) {
             //Set the visibility of the sides that are going to render for this piece
             model.setSideRender(Direction.NORTH, piece.renderNorth)
@@ -106,7 +106,7 @@ public class RenderDimensionalStabilizer extends MekanismTileEntityRenderer<Tile
             int xChunkOffset = piece.x - TileEntityDimensionalStabilizer.MAX_LOAD_RADIUS;
             int zChunkOffset = piece.z - TileEntityDimensionalStabilizer.MAX_LOAD_RADIUS;
             ChunkPos startChunk = new ChunkPos(chunkX + xChunkOffset, chunkZ + zChunkOffset);
-            ChunkPos endChunk = new ChunkPos(startChunk.x() + piece.xLength - 1, startChunk.z() + piece.zLength - 1);
+            ChunkPos endChunk = new ChunkPos(startChunk.x + piece.xLength - 1, startChunk.z + piece.zLength - 1);
             //Adjust translation and scale ever so slightly so that no z-fighting happens at the edges if there are blocks there
             double xShift = 0.01, zShift = 0.01;
             float xScaleShift = 0.02F, zScaleShift = 0.02F;
@@ -136,7 +136,7 @@ public class RenderDimensionalStabilizer extends MekanismTileEntityRenderer<Tile
             // we want to be able to see all faces easily
             FaceDisplay faceDisplay = isInsideBounds(startChunk.getMinBlockX(), Double.NEGATIVE_INFINITY, startChunk.getMinBlockZ(),
                   endChunk.getMaxBlockX() + 1, Double.POSITIVE_INFINITY, endChunk.getMaxBlockZ() + 1) ? FaceDisplay.BACK : FaceDisplay.BOTH;
-            MekanismRenderer.renderObject(model, matrix.last(), buffer, colors, LightCoordsUtil.FULL_BRIGHT, overlayLight, faceDisplay, camera);
+            MekanismRenderer.renderObject(model, matrix, buffer, colors, LightTexture.FULL_BRIGHT, overlayLight, faceDisplay, camera);
             matrix.popPose();
         }
     }
@@ -147,7 +147,7 @@ public class RenderDimensionalStabilizer extends MekanismTileEntityRenderer<Tile
     }
 
     @Override
-    public boolean shouldRenderOffScreen() {
+    public boolean shouldRenderOffScreen(TileEntityDimensionalStabilizer tile) {
         return true;
     }
 
@@ -172,10 +172,10 @@ public class RenderDimensionalStabilizer extends MekanismTileEntityRenderer<Tile
             );
             return new AABB(
                   minChunk.getMinBlockX(),
-                  level.getMinY(),
+                  level.getMinBuildHeight(),
                   minChunk.getMinBlockZ(),
                   maxChunk.getMaxBlockX() + 1,
-                  (level.getMaxY() + 1),
+                  level.getMaxBuildHeight(),
                   maxChunk.getMaxBlockZ() + 1
             );
         }

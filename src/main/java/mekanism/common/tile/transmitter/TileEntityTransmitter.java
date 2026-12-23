@@ -1,9 +1,5 @@
 package mekanism.common.tile.transmitter;
 
-import mekanism.common.util.NBTUtils;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
@@ -53,8 +49,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.capabilities.ICapabilityProvider;
-import net.neoforged.neoforge.model.data.ModelData;
-import net.neoforged.neoforge.model.data.ModelProperty;
+import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.client.model.data.ModelProperty;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -111,35 +107,31 @@ public abstract class TileEntityTransmitter extends CapabilityTileEntity impleme
         transmitter.onUpdateServer();
     }
 
+    @NotNull
     @Override
-    public void writeReducedUpdateTag(ValueOutput output) {
-        super.writeReducedUpdateTag(output);
-        output.store(getTransmitter().getReducedUpdateTag(getRegistries(), new CompoundTag()));
+    public CompoundTag getReducedUpdateTag(@NotNull HolderLookup.Provider provider) {
+        return getTransmitter().getReducedUpdateTag(provider, super.getReducedUpdateTag(provider));
     }
 
     @Override
-    public void handleUpdateTag(ValueInput tag) {
-        super.handleUpdateTag(tag);
-        if (getTransmitter().handleUpdateTag(NBTUtils.toTag(tag), tag.lookup())) {
+    public void handleUpdateTag(@NotNull CompoundTag tag, @NotNull HolderLookup.Provider provider) {
+        super.handleUpdateTag(tag, provider);
+        if (getTransmitter().handleUpdateTag(tag, provider)) {
             //Only update the model data if something got updated that caused the model data to change
             updateModelData();
         }
     }
 
     @Override
-    public void loadAdditional(ValueInput nbt) {
-        super.loadAdditional(nbt);
-        getTransmitter().read(nbt.lookup(), NBTUtils.toTag(nbt));
+    public void loadAdditional(@NotNull CompoundTag nbt, @NotNull HolderLookup.Provider provider) {
+        super.loadAdditional(nbt, provider);
+        getTransmitter().read(provider, nbt);
     }
 
     @Override
-    public void saveAdditional(ValueOutput nbtTags) {
-        super.saveAdditional(nbtTags);
-        nbtTags.store(getTransmitter().write(getRegistries(), new CompoundTag()));
-    }
-
-    private HolderLookup.Provider getRegistries() {
-        return level == null ? ServerLifecycleHooks.getCurrentServer().registryAccess() : level.registryAccess();
+    public void saveAdditional(@NotNull CompoundTag nbtTags, @NotNull HolderLookup.Provider provider) {
+        super.saveAdditional(nbtTags, provider);
+        getTransmitter().write(provider, nbtTags);
     }
 
     public void onNeighborBlockChange(Direction side) {
@@ -272,7 +264,7 @@ public abstract class TileEntityTransmitter extends CapabilityTileEntity impleme
             getTransmitter().onModeChange(Direction.from3DDataValue(hitSide.ordinal()));
             getTransmitter().refreshConnections();
             getTransmitter().notifyTileChange();
-            player.sendOverlayMessage(MekanismLang.CONNECTION_TYPE.translateColored(EnumColor.GRAY, transmitter.getConnectionTypeRaw(hitSide)));
+            player.displayClientMessage(MekanismLang.CONNECTION_TYPE.translateColored(EnumColor.GRAY, transmitter.getConnectionTypeRaw(hitSide)), true);
             sendUpdatePacket();
         }
         return InteractionResult.SUCCESS;

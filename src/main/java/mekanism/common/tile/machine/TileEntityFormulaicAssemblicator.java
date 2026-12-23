@@ -1,7 +1,5 @@
 package mekanism.common.tile.machine;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import it.unimi.dsi.fastutil.ints.IntArraySet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import it.unimi.dsi.fastutil.objects.Object2IntLinkedOpenHashMap;
@@ -61,7 +59,9 @@ import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.UpgradeUtils;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
@@ -314,7 +314,7 @@ public class TileEntityFormulaicAssemblicator extends TileEntityConfigurableMach
                     CraftingInput input = MekanismUtils.getCraftingInputSlots(3, 3, craftingGridSlots, true).input();
                     isRecipe = recipe.value().matches(input, level);
                     if (isRecipe) {
-                        lastOutputStack = recipe.value().assemble(input);
+                        lastOutputStack = recipe.value().assemble(input, level.registryAccess());
                         lastRemainingItems = recipe.value().getRemainingItems(input);
                     } else {
                         //TODO: Do we need to clear the last remaining items?
@@ -331,7 +331,7 @@ public class TileEntityFormulaicAssemblicator extends TileEntityConfigurableMach
                 if (cachedRecipe == null) {
                     lastOutputStack = ItemStack.EMPTY;
                 } else {
-                    lastOutputStack = cachedRecipe.value().assemble(craftingInput);
+                    lastOutputStack = cachedRecipe.value().assemble(craftingInput, level.registryAccess());
                     //Note: Because we don't currently do any replacement of remaining items, we don't need to keep track of where the recipe
                     // was positioned for purposes of replacing things with the remaining items
                     lastRemainingItems = cachedRecipe.value().getRemainingItems(craftingInput);
@@ -686,17 +686,17 @@ public class TileEntityFormulaicAssemblicator extends TileEntityConfigurableMach
     }
 
     @Override
-    public void loadAdditional(ValueInput nbt) {
-        super.loadAdditional(nbt);
-        autoMode = nbt.getBooleanOr(SerializationConstants.AUTO, false);
-        operatingTicks = nbt.getIntOr(SerializationConstants.PROGRESS, 0);
-        pulseOperations = nbt.getIntOr(SerializationConstants.PULSE, 0);
-        stockControl = nbt.getBooleanOr(SerializationConstants.STOCK_CONTROL, false);
+    public void loadAdditional(@NotNull CompoundTag nbt, @NotNull HolderLookup.Provider provider) {
+        super.loadAdditional(nbt, provider);
+        autoMode = nbt.getBoolean(SerializationConstants.AUTO);
+        operatingTicks = nbt.getInt(SerializationConstants.PROGRESS);
+        pulseOperations = nbt.getInt(SerializationConstants.PULSE);
+        stockControl = nbt.getBoolean(SerializationConstants.STOCK_CONTROL);
     }
 
     @Override
-    public void saveAdditional(ValueOutput nbtTags) {
-        super.saveAdditional(nbtTags);
+    public void saveAdditional(@NotNull CompoundTag nbtTags, @NotNull HolderLookup.Provider provider) {
+        super.saveAdditional(nbtTags, provider);
         nbtTags.putBoolean(SerializationConstants.AUTO, autoMode);
         nbtTags.putInt(SerializationConstants.PROGRESS, operatingTicks);
         nbtTags.putInt(SerializationConstants.PULSE, pulseOperations);

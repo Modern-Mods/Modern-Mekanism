@@ -1,19 +1,27 @@
 package mekanism.client.render.obj;
 
-import mekanism.client.model.MekanismGeometryConfig;
-import net.minecraft.client.resources.model.sprite.Material;
-import net.minecraft.client.resources.model.sprite.TextureSlots;
-import net.minecraft.resources.Identifier;
+import java.util.Collections;
+import java.util.Objects;
 import mekanism.client.model.data.TransmitterModelData;
 import mekanism.client.model.data.TransmitterModelData.Diversion;
 import mekanism.common.config.MekanismConfig;
 import mekanism.common.lib.transmitter.ConnectionType;
+import net.minecraft.client.resources.model.Material;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
+import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public record TransmitterModelConfiguration(TextureSlots textures, String piece, IconStatus iconStatus) implements MekanismGeometryConfig {
+public class TransmitterModelConfiguration extends VisibleModelConfiguration {
+
+    @NotNull
+    private final IconStatus iconStatus;
+
+    public TransmitterModelConfiguration(IGeometryBakingContext internal, String piece, @NotNull IconStatus iconStatus) {
+        super(internal, Collections.singletonList(piece));
+        this.iconStatus = Objects.requireNonNull(iconStatus, "Icon status must be present.");
+    }
 
     @Nullable
     private static Direction directionForPiece(@NotNull String piece) {
@@ -84,15 +92,14 @@ public record TransmitterModelConfiguration(TextureSlots textures, String piece,
     }
 
     @Override
-    public boolean isPartVisible(@NotNull String part) {
-        return piece.equals(part);
+    public boolean hasMaterial(@NotNull String name) {
+        return internal.hasMaterial(adjustTextureName(name));
     }
 
-    @Nullable
+    @NotNull
     @Override
-    public Identifier getTexture(@NotNull String slot) {
-        Material material = textures.getMaterial(adjustTextureName("#" + slot));
-        return material == null ? null : material.sprite();
+    public Material getMaterial(@NotNull String name) {
+        return internal.getMaterial(adjustTextureName(name));
     }
 
     public enum IconStatus {

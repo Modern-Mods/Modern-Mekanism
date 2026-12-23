@@ -33,7 +33,7 @@ import mekanism.common.network.to_server.PacketGuiInteract;
 import mekanism.common.network.to_server.PacketGuiInteract.GuiInteraction;
 import mekanism.common.tile.qio.TileEntityQIOFilterHandler;
 import mekanism.common.util.text.TextUtils;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import org.jetbrains.annotations.NotNull;
@@ -69,9 +69,11 @@ public class GuiQIOFilterHandler<TILE extends TileEntityQIOFilterHandler> extend
     private GuiScrollBar scrollBar;
 
     public GuiQIOFilterHandler(MekanismTileContainer<TILE> container, Inventory inv, Component title) {
-        super(container, inv, title, DEFAULT_IMAGE_WIDTH + 60, DEFAULT_IMAGE_HEIGHT + 74);
+        super(container, inv, title);
         dynamicSlots = true;
+        imageHeight += 74;
         inventoryLabelY = imageHeight - 94;
+        imageWidth += 60;
         inventoryLabelX += 30;
     }
 
@@ -95,12 +97,12 @@ public class GuiQIOFilterHandler<TILE extends TileEntityQIOFilterHandler> extend
         for (int i = 0; i < FILTER_COUNT; i++) {
             addRenderableWidget(new MovableFilterButton(this, 10, 31 + i * 22, 202, 22, i, scrollBar::getCurrentSelection, filterManager, index -> {
                 if (index > 0) {
-                    GuiInteraction interaction = minecraft.hasShiftDown() ? GuiInteraction.MOVE_FILTER_TO_TOP : GuiInteraction.MOVE_FILTER_UP;
+                    GuiInteraction interaction = hasShiftDown() ? GuiInteraction.MOVE_FILTER_TO_TOP : GuiInteraction.MOVE_FILTER_UP;
                     PacketUtils.sendToServer(new PacketGuiInteract(interaction, tile, index));
                 }
             }, index -> {
                 if (index < filterManager.count() - 1) {
-                    GuiInteraction interaction = minecraft.hasShiftDown() ? GuiInteraction.MOVE_FILTER_TO_BOTTOM : GuiInteraction.MOVE_FILTER_DOWN;
+                    GuiInteraction interaction = hasShiftDown() ? GuiInteraction.MOVE_FILTER_TO_BOTTOM : GuiInteraction.MOVE_FILTER_DOWN;
                     PacketUtils.sendToServer(new PacketGuiInteract(interaction, tile, index));
                 }
             }, this::onClick, index -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.TOGGLE_FILTER_STATE, tile, index)), filter -> {
@@ -139,7 +141,7 @@ public class GuiQIOFilterHandler<TILE extends TileEntityQIOFilterHandler> extend
     }
 
     @Override
-    protected void drawForegroundText(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void drawForegroundText(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY) {
         renderTitleText(guiGraphics);
         renderInventoryText(guiGraphics);
         super.drawForegroundText(guiGraphics, mouseX, mouseY);

@@ -17,7 +17,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
@@ -57,7 +57,7 @@ public class GenHandler {
     public static boolean generate(ServerLevel world, ChunkPos chunkPos) {
         boolean generated = false;
         if (!SharedConstants.debugVoidTerrain(chunkPos)) {
-            SectionPos sectionPos = SectionPos.of(chunkPos, world.getMinSectionY());
+            SectionPos sectionPos = SectionPos.of(chunkPos, world.getMinSection());
             BlockPos blockPos = sectionPos.origin();
             ChunkGenerator chunkGenerator = world.getChunkSource().getGenerator();
             WorldgenRandom random = new WorldgenRandom(new XoroshiroRandomSource(RandomSupport.generateUniqueSeed()));
@@ -100,7 +100,7 @@ public class GenHandler {
             return cachedFeatures;
         }
         cachedFeatures = new ArrayList<>();
-        Registry<PlacedFeature> placedFeatures = registryAccess.lookupOrThrow(Registries.PLACED_FEATURE);
+        Registry<PlacedFeature> placedFeatures = registryAccess.registryOrThrow(Registries.PLACED_FEATURE);
         for (OreType type : EnumUtils.ORE_TYPES) {
             for (int vein = 0, features = type.getBaseConfigs().size(); vein < features; vein++) {
                 OreVeinType oreVeinType = new OreVeinType(type, vein);
@@ -120,15 +120,15 @@ public class GenHandler {
     private record MekFeature(Holder<PlacedFeature> feature, Holder<PlacedFeature> retrogen, String retrogenKey) {
 
         @Nullable
-        public static MekFeature create(Registry<PlacedFeature> placedFeatures, Identifier name) {
-            Optional<Reference<PlacedFeature>> placedFeature = placedFeatures.get(ResourceKey.create(Registries.PLACED_FEATURE, name));
+        public static MekFeature create(Registry<PlacedFeature> placedFeatures, ResourceLocation name) {
+            Optional<Reference<PlacedFeature>> placedFeature = placedFeatures.getHolder(ResourceKey.create(Registries.PLACED_FEATURE, name));
             if (placedFeature.isEmpty()) {
                 Mekanism.logger.error("Failed to retrieve placed feature ({}).", name);
                 return null;
             }
-            Identifier retrogenName = name.withSuffix("_retrogen");
+            ResourceLocation retrogenName = name.withSuffix("_retrogen");
             ResourceKey<PlacedFeature> retrogenKey = ResourceKey.create(Registries.PLACED_FEATURE, retrogenName);
-            Optional<Reference<PlacedFeature>> retrogenFeature = placedFeatures.get(retrogenKey);
+            Optional<Reference<PlacedFeature>> retrogenFeature = placedFeatures.getHolder(retrogenKey);
             if (retrogenFeature.isEmpty()) {
                 Mekanism.logger.error("Failed to retrieve retrogen placed feature ({}).", retrogenName);
                 return null;

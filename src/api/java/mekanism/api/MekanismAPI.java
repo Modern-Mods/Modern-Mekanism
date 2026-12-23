@@ -14,7 +14,7 @@ import net.minecraft.core.DefaultedRegistry;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.RegistryBuilder;
@@ -44,8 +44,8 @@ public class MekanismAPI {
      */
     public static final Logger logger = LogUtils.getLogger();
 
-    private static Identifier rl(String path) {
-        return Identifier.fromNamespaceAndPath(MEKANISM_MODID, path);
+    private static ResourceLocation rl(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MEKANISM_MODID, path);
     }
 
     private static <T> ResourceKey<Registry<T>> registryKey(@SuppressWarnings("unused") Class<T> compileTimeTypeValidator, String path) {
@@ -79,7 +79,7 @@ public class MekanismAPI {
      * @deprecated Use {@link #EMPTY_CHEMICAL_KEY} instead
      */
     @Deprecated(forRemoval = true, since = "10.7.11")
-    public static final Identifier EMPTY_CHEMICAL_NAME = EMPTY_CHEMICAL_KEY.identifier();
+    public static final ResourceLocation EMPTY_CHEMICAL_NAME = EMPTY_CHEMICAL_KEY.location();
 
     /**
      * Gets the {@link ResourceKey} representing the name of the Registry for {@link ChemicalIngredient} ingredient type serializers.

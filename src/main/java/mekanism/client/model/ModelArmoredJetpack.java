@@ -10,7 +10,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.client.renderer.LightTexture;
 import org.jetbrains.annotations.NotNull;
 
 public class ModelArmoredJetpack extends ModelJetpack {
@@ -75,12 +75,13 @@ public class ModelArmoredJetpack extends ModelJetpack {
         armoredLights = getRenderableParts(root, RIGHT_LIGHT, LEFT_LIGHT);
     }
 
-    public void renderModel(@NotNull PoseStack poseStack, @NotNull VertexConsumer vertexConsumer, int light, int overlayLight, int color) {
-        super.renderModel(poseStack, vertexConsumer, light, overlayLight, color);
+    @Override
+    public void renderToBuffer(@NotNull PoseStack poseStack, @NotNull VertexConsumer vertexConsumer, int light, int overlayLight, int color) {
+        super.renderToBuffer(poseStack, vertexConsumer, light, overlayLight, color);
         poseStack.pushPose();
         poseStack.translate(0, 0, -0.0625);
         renderPartsToBuffer(armoredParts, poseStack, vertexConsumer, light, overlayLight, color);
-        renderPartsToBuffer(armoredLights, poseStack, vertexConsumer, LightCoordsUtil.FULL_BRIGHT, overlayLight, color);
+        renderPartsToBuffer(armoredLights, poseStack, vertexConsumer, LightTexture.FULL_BRIGHT, overlayLight, color);
         poseStack.popPose();
     }
 }

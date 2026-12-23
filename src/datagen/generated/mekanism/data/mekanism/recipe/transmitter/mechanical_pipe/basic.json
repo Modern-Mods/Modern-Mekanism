@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "minecraft:bucket",
-    "S": "#c:ingots/steel"
+    "#": {
+      "item": "minecraft:bucket"
+    },
+    "S": {
+      "tag": "c:ingots/steel"
+    }
   },
   "pattern": [
     "S#S"

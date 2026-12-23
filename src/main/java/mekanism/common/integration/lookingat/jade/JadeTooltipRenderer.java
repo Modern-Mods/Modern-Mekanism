@@ -1,20 +1,19 @@
 package mekanism.common.integration.lookingat.jade;
 
-import com.mojang.serialization.Codec;
 import java.util.Optional;
 import mekanism.api.SerializationConstants;
 import mekanism.client.render.IFancyFontRenderer.TextAlignment;
 import mekanism.common.integration.lookingat.ILookingAtElement;
 import mekanism.common.integration.lookingat.LookingAtElement;
 import mekanism.common.integration.lookingat.TextElement;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.RegistryOps;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec2;
 import org.jetbrains.annotations.Nullable;
@@ -30,20 +29,20 @@ public class JadeTooltipRenderer<ACCESSOR extends Accessor<?>> implements ICompo
 
 
     @Override
-    public Identifier getUid() {
+    public ResourceLocation getUid() {
         return JadeConstants.TOOLTIP_RENDERER;
     }
 
     @Override
     public void appendTooltip(ITooltip tooltip, ACCESSOR accessor, IPluginConfig config) {
         CompoundTag data = accessor.getServerData();
-        if (data.getList(SerializationConstants.MEK_DATA).isPresent()) {
+        if (data.contains(SerializationConstants.MEK_DATA, Tag.TAG_LIST)) {
             Component lastText = null;
             RegistryOps<Tag> registryOps = accessor.getLevel().registryAccess().createSerializationContext(NbtOps.INSTANCE);
             //Copy the data we need and have from the server and pass it on to the tooltip rendering
-            ListTag list = data.getListOrEmpty(SerializationConstants.MEK_DATA);
+            ListTag list = data.getList(SerializationConstants.MEK_DATA, Tag.TAG_COMPOUND);
             for (int i = 0; i < list.size(); i++) {
-                CompoundTag elementData = list.getCompoundOrEmpty(i);
+                CompoundTag elementData = list.getCompound(i);
                 Optional<ILookingAtElement> lookingAtElement = JadeLookingAtHelper.ELEMENT_CODEC.parse(registryOps, elementData).result();
                 if (lookingAtElement.isEmpty()) {
                     //Error deserializing, skip it
@@ -56,7 +55,7 @@ public class JadeTooltipRenderer<ACCESSOR extends Accessor<?>> implements ICompo
                     }
                     lastText = text;
                 } else {
-                    Identifier name = element.getID();
+                    ResourceLocation name = element.getID();
                     if (config.get(name)) {
                         tooltip.add(new MekElement(lastText, (LookingAtElement) element).tag(name));
                     }
@@ -78,12 +77,10 @@ public class JadeTooltipRenderer<ACCESSOR extends Accessor<?>> implements ICompo
         public MekElement(@Nullable Component text, LookingAtElement element) {
             this.element = element;
             this.text = text;
-            Vec2 size = calculateSize();
-            this.width = Mth.ceil(size.x);
-            this.height = Mth.ceil(size.y);
         }
 
-        private Vec2 calculateSize() {
+        @Override
+        public Vec2 getSize() {
             int width = element.getWidth();
             int height = element.getHeight() + 2;
             if (text != null) {
@@ -94,16 +91,11 @@ public class JadeTooltipRenderer<ACCESSOR extends Accessor<?>> implements ICompo
         }
 
         @Override
-        public Component getNarration() {
-            return text == null ? element.getText() : text;
-        }
-
-        @Override
-        public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-            int x = getX();
-            int y = getY();
+        public void render(GuiGraphics guiGraphics, float rawX, float rawY, float maxX, float maxY) {
+            int x = Mth.floor(rawX);
+            int y = Mth.floor(rawY);
             if (text != null) {
-                element.drawScrollingString(guiGraphics, text, x,y + 3, TextAlignment.LEFT, 0xFFFFFFFF, 4, false);
+                element.drawScrollingString(guiGraphics, text, x,y + 3, TextAlignment.LEFT, 0xFFFFFF, 4, false);
                 y += 13;
             }
             element.render(guiGraphics, x, y + 1);

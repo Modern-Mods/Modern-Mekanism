@@ -18,6 +18,7 @@
     "tag": "c:dusts/fluorite"
   },
   "item_output": {
+    "count": 1,
     "id": "mekanism:pellet_plutonium"
   }
 }

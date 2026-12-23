@@ -1,8 +1,5 @@
 package mekanism.additions.common.entity;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.entity.EntitySpawnReason;
 import java.util.Optional;
 import java.util.UUID;
 import mekanism.additions.common.AdditionsTags;
@@ -18,6 +15,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -36,11 +35,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
 
 public class EntityBalloon extends Entity implements IEntityWithComplexSpawn {
 
@@ -61,6 +62,7 @@ public class EntityBalloon extends Entity implements IEntityWithComplexSpawn {
     public EntityBalloon(EntityType<EntityBalloon> type, Level world) {
         super(type, world);
 
+        noCulling = true;
         blocksBuilding = true;
         setPos(getX() + 0.5F, getY() + 3F, getZ() + 0.5F);
         setDeltaMovement(getDeltaMovement().x(), 0.04, getDeltaMovement().z());
@@ -68,7 +70,7 @@ public class EntityBalloon extends Entity implements IEntityWithComplexSpawn {
 
     @Nullable
     public static EntityBalloon create(Level world, double x, double y, double z, EnumColor c) {
-        EntityBalloon balloon = AdditionsEntityTypes.BALLOON.get().create(world, EntitySpawnReason.SPAWN_ITEM_USE);
+        EntityBalloon balloon = AdditionsEntityTypes.BALLOON.get().create(world);
         if (balloon == null) {
             return null;
         }
@@ -82,7 +84,7 @@ public class EntityBalloon extends Entity implements IEntityWithComplexSpawn {
 
     @Nullable
     public static EntityBalloon create(LivingEntity entity, EnumColor c) {
-        EntityBalloon balloon = AdditionsEntityTypes.BALLOON.get().create(entity.level(), EntitySpawnReason.SPAWN_ITEM_USE);
+        EntityBalloon balloon = AdditionsEntityTypes.BALLOON.get().create(entity.level());
         if (balloon == null) {
             return null;
         }
@@ -102,7 +104,7 @@ public class EntityBalloon extends Entity implements IEntityWithComplexSpawn {
 
     @Nullable
     public static EntityBalloon create(Level world, BlockPos pos, EnumColor c) {
-        EntityBalloon balloon = AdditionsEntityTypes.BALLOON.get().create(world, EntitySpawnReason.SPAWN_ITEM_USE);
+        EntityBalloon balloon = AdditionsEntityTypes.BALLOON.get().create(world);
         if (balloon == null) {
             return null;
         }
@@ -131,12 +133,12 @@ public class EntityBalloon extends Entity implements IEntityWithComplexSpawn {
         yo = getY();
         zo = getZ();
 
-        if (getY() > level().getMaxY()) {
+        if (getY() >= level().getMaxBuildHeight()) {
             pop();
             return;
         }
 
-        if (level().isClientSide()) {
+        if (level().isClientSide) {
             if (entityData.get(IS_LATCHED) == 1) {
                 latched = new BlockPos(entityData.get(LATCHED_X), entityData.get(LATCHED_Y), entityData.get(LATCHED_Z));
             } else {
@@ -175,7 +177,7 @@ public class EntityBalloon extends Entity implements IEntityWithComplexSpawn {
             }
         }
 
-        if (!level().isClientSide()) {
+        if (!level().isClientSide) {
             if (latched != null) {
                 Optional<BlockState> blockState = WorldUtils.getBlockState(level(), latched);
                 if (blockState.isPresent() && blockState.get().isAir()) {
@@ -218,11 +220,11 @@ public class EntityBalloon extends Entity implements IEntityWithComplexSpawn {
                     // Note: We allow for a smaller level of precision than when comparing to if it is above the height
                     // so that we can ensure entities move to above the position for purposes of pushing them over blocks
                     latchedEntity.setDeltaMovement(motion.x(), Math.max(0.04, motion.y() * 1.015), motion.z());
-                    latchedEntity.needsSync = true;
+                    latchedEntity.hasImpulse = true;
                 } else if (latchedEntity.getY() - 0.1 > targetElevation) {
                     //The entity is above the target height, apply negative vertical motion to it
                     latchedEntity.setDeltaMovement(motion.x(), Math.min(-0.04, motion.y() * 1.015), motion.z());
-                    latchedEntity.needsSync = true;
+                    latchedEntity.hasImpulse = true;
                 } else {//The entity is at the target elevation, remove any vertical motion
                     latchedEntity.setDeltaMovement(motion.x(), 0, motion.z());
                 }
@@ -244,7 +246,7 @@ public class EntityBalloon extends Entity implements IEntityWithComplexSpawn {
         BlockPos.MutableBlockPos posi = new BlockPos.MutableBlockPos(pos.getX(), pos.getY(), pos.getZ());
         CollisionContext collisionContext = CollisionContext.of(entity);
         for (; posi.getY() > 0; posi.move(Direction.DOWN)) {
-            if (posi.getY() <= level().getMaxY()) {
+            if (posi.getY() < level().getMaxBuildHeight()) {
                 BlockState state = level().getBlockState(posi);
                 if (!state.isAir()) {
                     double stateOffset = state.getCollisionShape(level(), posi, collisionContext).max(Axis.Y);
@@ -263,8 +265,9 @@ public class EntityBalloon extends Entity implements IEntityWithComplexSpawn {
 
     private void pop() {
         playSound(AdditionsSounds.POP.get(), 1, 1);
-        if (!level().isClientSide()) {
-            DustParticleOptions redstoneParticleData = new DustParticleOptions(color.getPackedColor(), 1.0F);
+        if (!level().isClientSide) {
+            Vector3f col = new Vector3f(color.getColor(0), color.getColor(1), color.getColor(2));
+            DustParticleOptions redstoneParticleData = new DustParticleOptions(col, 1.0F);
             Vec3 center = getBoundingBox().getCenter();
             for (int i = 0; i < 10; i++) {
                 ((ServerLevel) level()).sendParticles(redstoneParticleData, center.x() + 0.6 * random.nextFloat() - 0.3, center.y() + 0.6 * random.nextFloat() - 0.3,
@@ -301,23 +304,23 @@ public class EntityBalloon extends Entity implements IEntityWithComplexSpawn {
     }
 
     @Override
-    protected void readAdditionalSaveData(@NotNull ValueInput input) {
-        NBTUtils.setEnumIfPresent(input, SerializationConstants.COLOR, EnumColor.BY_ID, color -> this.color = color);
-        NBTUtils.setBlockPosIfPresent(input, SerializationConstants.LATCHED, pos -> latched = pos);
-        NBTUtils.setUUIDIfPresent(input, SerializationConstants.OWNER_UUID, uuid -> {
+    protected void readAdditionalSaveData(@NotNull CompoundTag nbtTags) {
+        NBTUtils.setEnumIfPresent(nbtTags, SerializationConstants.COLOR, EnumColor.BY_ID, color -> this.color = color);
+        NBTUtils.setBlockPosIfPresent(nbtTags, SerializationConstants.LATCHED, pos -> latched = pos);
+        NBTUtils.setUUIDIfPresent(nbtTags, SerializationConstants.OWNER_UUID, uuid -> {
             hasCachedEntity = true;
             cachedEntityUUID = uuid;
         });
     }
 
     @Override
-    protected void addAdditionalSaveData(@NotNull ValueOutput output) {
-        NBTUtils.writeEnum(output, SerializationConstants.COLOR, color);
+    protected void addAdditionalSaveData(@NotNull CompoundTag nbtTags) {
+        NBTUtils.writeEnum(nbtTags, SerializationConstants.COLOR, color);
         if (latched != null) {
-            output.store(SerializationConstants.LATCHED, BlockPos.CODEC, latched);
+            nbtTags.put(SerializationConstants.LATCHED, NbtUtils.writeBlockPos(latched));
         }
         if (latchedEntity != null) {
-            NBTUtils.writeUUID(output, SerializationConstants.OWNER_UUID, latchedEntity.getUUID());
+            nbtTags.putUUID(SerializationConstants.OWNER_UUID, latchedEntity.getUUID());
         }
     }
 
@@ -361,7 +364,7 @@ public class EntityBalloon extends Entity implements IEntityWithComplexSpawn {
     public void remove(@NotNull RemovalReason reason) {
         super.remove(reason);
         if (latchedEntity != null) {
-            latchedEntity.needsSync = false;
+            latchedEntity.hasImpulse = false;
         }
     }
 
@@ -376,8 +379,13 @@ public class EntityBalloon extends Entity implements IEntityWithComplexSpawn {
     }
 
     @Override
-    public boolean hurtServer(@NotNull ServerLevel level, @NotNull DamageSource dmgSource, float damage) {
-        if (dmgSource.is(AdditionsTags.DamageTypes.BALLOON_INVULNERABLE) || isInvulnerableToBase(dmgSource)) {
+    public boolean isInvulnerableTo(@NotNull DamageSource source) {
+        return source.is(AdditionsTags.DamageTypes.BALLOON_INVULNERABLE) || super.isInvulnerableTo(source);
+    }
+
+    @Override
+    public boolean hurt(@NotNull DamageSource dmgSource, float damage) {
+        if (isInvulnerableTo(dmgSource)) {
             return false;
         }
         pop();
@@ -388,7 +396,7 @@ public class EntityBalloon extends Entity implements IEntityWithComplexSpawn {
     }
 
     public boolean isLatched() {
-        if (level().isClientSide()) {
+        if (level().isClientSide) {
             return entityData.get(IS_LATCHED) > 0;
         }
         return latched != null || latchedEntity != null;
@@ -400,8 +408,8 @@ public class EntityBalloon extends Entity implements IEntityWithComplexSpawn {
 
     @NotNull
     @Override
-    protected AABB makeBoundingBox(@NotNull Vec3 position) {
-        AABB boundingBox = super.makeBoundingBox(position);
+    protected AABB makeBoundingBox() {
+        AABB boundingBox = super.makeBoundingBox();
         return boundingBox.setMinY(boundingBox.minY - OFFSET)
               .setMaxY(boundingBox.maxY - OFFSET);
     }
@@ -412,7 +420,7 @@ public class EntityBalloon extends Entity implements IEntityWithComplexSpawn {
     }
 
     @Override
-    public ItemStack getPickResult() {
+    public ItemStack getPickedResult(HitResult target) {
         return AdditionsItems.BALLOONS.get(color).asStack();
     }
 }

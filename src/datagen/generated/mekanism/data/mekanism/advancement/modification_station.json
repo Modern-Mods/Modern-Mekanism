@@ -17,6 +17,7 @@
       "translate": "advancements.mekanism.modification_station.description"
     },
     "icon": {
+      "count": 1,
       "id": "mekanism:modification_station"
     },
     "title": {

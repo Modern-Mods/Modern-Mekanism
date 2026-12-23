@@ -79,7 +79,7 @@ public class RenderTurbineRotor extends ModelTileEntityRenderer<TileEntityTurbin
     }
 
     @Override
-    public boolean shouldRenderOffScreen() {
+    public boolean shouldRenderOffScreen(TileEntityTurbineRotor tile) {
         return true;
     }
 

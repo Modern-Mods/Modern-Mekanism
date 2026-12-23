@@ -1,7 +1,5 @@
 package mekanism.common.capabilities.merged;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import java.util.function.BooleanSupplier;
 import mekanism.api.Action;
 import mekanism.api.AutomationType;
@@ -11,6 +9,8 @@ import mekanism.api.chemical.ChemicalStack;
 import mekanism.api.chemical.IChemicalTank;
 import mekanism.api.chemical.attribute.ChemicalAttributeValidator;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 
 /**
  * Helper class for wrapping a chemical tank for use in a multi chemical type. Disallowing interacting with various tanks if other tanks have contents. For example only
@@ -151,12 +151,12 @@ public class ChemicalTankWrapper implements IChemicalTank {
     }
 
     @Override
-    public void serialize(ValueOutput output) {
-        internal.serialize(output);
+    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+        return internal.serializeNBT(provider);
     }
 
     @Override
-    public void deserialize(ValueInput input) {
-        internal.deserialize(input);
+    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+        internal.deserializeNBT(provider, nbt);
     }
 }

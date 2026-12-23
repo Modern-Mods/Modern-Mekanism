@@ -1,18 +1,10 @@
 package mekanism.common.item.gear;
 
-import net.minecraft.util.Unit;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.ItemInstance;
-import java.util.List;
-import java.util.function.Consumer;
-import mekanism.common.item.TooltipList;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.component.TooltipDisplay;
-
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 import mekanism.api.Action;
 import mekanism.api.AutomationType;
@@ -64,6 +56,7 @@ import mekanism.common.util.StorageUtils;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup.RegistryLookup;
+import net.minecraft.network.chat.Component;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -72,14 +65,17 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.Tags;
@@ -98,9 +94,9 @@ public class ItemMekaSuitArmor extends ItemSpecialArmor implements IModuleContai
     private final double laserDissipation;
     private final double laserRefraction;
 
-    public ItemMekaSuitArmor(ArmorType armorType, Properties properties) {
+    public ItemMekaSuitArmor(ArmorItem.Type armorType, Properties properties) {
         super(MekanismArmorMaterials.MEKASUIT, armorType, IModuleHelper.INSTANCE.applyModuleContainerProperties(
-              properties.rarity(Rarity.EPIC).setNoCombineRepair().stacksTo(1)
+              properties.rarity(Rarity.EPIC).setNoRepair().stacksTo(1)
         ));
         switch (armorType) {
             case HELMET -> {
@@ -146,8 +142,7 @@ public class ItemMekaSuitArmor extends ItemSpecialArmor implements IModuleContai
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull Item.TooltipContext context, @NotNull TooltipDisplay display, @NotNull Consumer<Component> tooltipAdder, @NotNull TooltipFlag flag) {
-        List<Component> tooltip = TooltipList.of(tooltipAdder);
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull Item.TooltipContext context, @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
         if (MekKeyHandler.isKeyPressed(MekanismKeyHandler.detailsKey)) {
             addModuleDetails(stack, tooltip);
         } else {
@@ -168,13 +163,13 @@ public class ItemMekaSuitArmor extends ItemSpecialArmor implements IModuleContai
     }
 
     @Override
-    public boolean isGazeDisguise(@NotNull ItemStack stack, @NotNull Player player, @Nullable LivingEntity entity) {
-        return armorType == ArmorType.HELMET && entity instanceof EnderMan;
+    public boolean isEnderMask(@NotNull ItemStack stack, @NotNull Player player, @NotNull EnderMan enderman) {
+        return type == ArmorItem.Type.HELMET;
     }
 
     @Override
     public boolean canWalkOnPowderedSnow(@NotNull ItemStack stack, @NotNull LivingEntity wearer) {
-        return armorType == ArmorType.BOOTS;
+        return type == ArmorItem.Type.BOOTS;
     }
 
     @Override
@@ -199,11 +194,11 @@ public class ItemMekaSuitArmor extends ItemSpecialArmor implements IModuleContai
     }
 
     @Override
-    public int getEnchantmentLevel(ItemInstance instance, Holder<Enchantment> enchantment) {
+    public int getEnchantmentLevel(ItemStack stack, Holder<Enchantment> enchantment) {
         //Enchantments in our data
-        IModuleContainer container = instance instanceof ItemStack stack ? IModuleHelper.INSTANCE.getModuleContainer(stack) : null;
+        IModuleContainer container = IModuleHelper.INSTANCE.getModuleContainer(stack);
         int moduleLevel = container == null ? 0 : container.getModuleEnchantmentLevel(enchantment);
-        return Math.max(moduleLevel, super.getEnchantmentLevel(instance, enchantment));
+        return Math.max(moduleLevel, super.getEnchantmentLevel(stack, enchantment));
     }
 
     @NotNull
@@ -233,37 +228,14 @@ public class ItemMekaSuitArmor extends ItemSpecialArmor implements IModuleContai
     }
 
     @Override
-    public void inventoryTick(@NotNull ItemStack stack, @NotNull ServerLevel level, @NotNull Entity entity, @Nullable EquipmentSlot slot) {
-        super.inventoryTick(stack, level, entity, slot);
-        if (slot != null && slot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR && entity instanceof Player player) {
+    public void inventoryTick(@NotNull ItemStack stack, @NotNull Level level, @NotNull Entity entity, int slotId, boolean isSelected) {
+        super.inventoryTick(stack, level, entity, slotId, isSelected);
+        if (slotId >= Inventory.INVENTORY_SIZE && slotId < Inventory.INVENTORY_SIZE + 4 && entity instanceof Player player) {
             ModuleContainer container = ModuleHelper.get().getModuleContainer(stack);
             if (container != null) {
                 for (Module<?> module : container.modules()) {
                     module.tick(container, stack, player);
                 }
-            }
-            if (armorType == ArmorType.CHESTPLATE && slot == EquipmentSlot.CHEST) {
-                tickElytra(stack, player);
-            }
-        }
-    }
-
-    /**
-     * Gliding is now determined by the presence of the glider data component, so we add and remove it based on whether the elytra unit can currently be used.
-     */
-    private void tickElytra(ItemStack stack, Player player) {
-        boolean canFly = canElytraFly(stack, player);
-        if (canFly != stack.has(DataComponents.GLIDER)) {
-            if (canFly) {
-                stack.set(DataComponents.GLIDER, Unit.INSTANCE);
-            } else {
-                stack.remove(DataComponents.GLIDER);
-            }
-        }
-        if (canFly && player.isFallFlying() && (player.getFallFlyingTicks() + 1) % SharedConstants.TICKS_PER_SECOND == 0) {
-            IModule<ModuleElytraUnit> module = getEnabledModule(stack, MekanismModules.ELYTRA_UNIT);
-            if (module != null) {
-                module.useEnergy(player, stack, MekanismConfig.gear.mekaSuitElytraEnergyUsage.get());
             }
         }
     }
@@ -320,8 +292,9 @@ public class ItemMekaSuitArmor extends ItemSpecialArmor implements IModuleContai
         return slotType == getEquipmentSlot() && getModules(stack).stream().anyMatch(IModule::handlesModeChange);
     }
 
+    @Override
     public boolean canElytraFly(ItemStack stack, LivingEntity entity) {
-        if (getType() == ArmorType.CHESTPLATE && !entity.isShiftKeyDown()) {
+        if (getType() == ArmorItem.Type.CHESTPLATE && !entity.isShiftKeyDown()) {
             //Don't allow elytra flight if the player is sneaking. This lets the player exit elytra flight early
             IModuleContainer container = moduleContainer(stack);
             if (container != null) {
@@ -339,8 +312,27 @@ public class ItemMekaSuitArmor extends ItemSpecialArmor implements IModuleContai
     }
 
     @Override
+    public boolean elytraFlightTick(ItemStack stack, LivingEntity entity, int flightTicks) {
+        //Note: As canElytraFly is checked just before this we don't bother validating ahead of time we have the energy
+        // or that we are the correct slot
+        if (!entity.level().isClientSide) {
+            int nextFlightTicks = flightTicks + 1;
+            if (nextFlightTicks % MekanismUtils.TICKS_PER_HALF_SECOND == 0) {
+                if (nextFlightTicks % SharedConstants.TICKS_PER_SECOND == 0) {
+                    IModule<ModuleElytraUnit> module = getEnabledModule(stack, MekanismModules.ELYTRA_UNIT);
+                    if (module != null) {
+                        module.useEnergy(entity, stack, MekanismConfig.gear.mekaSuitElytraEnergyUsage.get());
+                    }
+                }
+                entity.gameEvent(GameEvent.ELYTRA_GLIDE);
+            }
+        }
+        return true;
+    }
+
+    @Override
     public boolean canUseJetpack(ItemStack stack) {
-        if (armorType == ArmorType.CHESTPLATE) {
+        if (type == ArmorItem.Type.CHESTPLATE) {
             if (isModuleEnabled(stack, MekanismModules.JETPACK_UNIT)) {
                 return ChemicalUtil.hasChemicalOfType(stack, MekanismChemicals.HYDROGEN.get());
             }
@@ -391,12 +383,14 @@ public class ItemMekaSuitArmor extends ItemSpecialArmor implements IModuleContai
         }
     }
 
+    @Override
     public int getDefense() {
-        return getMaterial().defense().getOrDefault(getType(), 0);
+        return getMaterial().value().getDefense(getType());
     }
 
+    @Override
     public float getToughness() {
-        return getMaterial().toughness();
+        return getMaterial().value().toughness();
     }
 
     @Override
@@ -418,11 +412,7 @@ public class ItemMekaSuitArmor extends ItemSpecialArmor implements IModuleContai
         float ratioAbsorbed = 0;
         List<FoundArmorDetails> armorDetails = new ArrayList<>();
         //Start by looping the armor, allowing modules to absorb damage if they can
-        for (EquipmentSlot armorSlot : EquipmentSlot.values()) {
-            if (armorSlot.getType() != EquipmentSlot.Type.HUMANOID_ARMOR) {
-                continue;
-            }
-            ItemStack stack = player.getItemBySlot(armorSlot);
+        for (ItemStack stack : player.getArmorSlots()) {
             if (!stack.isEmpty() && stack.getItem() instanceof ItemMekaSuitArmor armor) {
                 IEnergyContainer energyContainer = StorageUtils.getEnergyContainer(stack, 0);
                 if (energyContainer != null) {

@@ -23,7 +23,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -44,7 +44,7 @@ public abstract class OredictionificatorFilter<TYPE, STACK, FILTER extends Oredi
               baseStreamCodec(constructor), Function.identity(),
               //Realistically the filter location shouldn't be null except when the filter is first being created
               // but handle it being null just in case
-              ByteBufCodecs.optional(Identifier.STREAM_CODEC), filter -> Optional.ofNullable(filter.filterLocation).map(TagKey::location),
+              ByteBufCodecs.optional(ResourceLocation.STREAM_CODEC), filter -> Optional.ofNullable(filter.filterLocation).map(TagKey::location),
               ByteBufCodecs.holderRegistry(registry), filter -> filter.selectedOutput,
               ByteBufCodecs.BOOL, filter -> filter.isValid,
               (filter, filterLocation, selected, valid) -> {
@@ -91,7 +91,7 @@ public abstract class OredictionificatorFilter<TYPE, STACK, FILTER extends Oredi
 
     public void flushCachedTag() {
         //If the filter doesn't exist (because we loaded a tag that is no longer valid), then just set the filter to being empty
-        filterTag = filterLocation == null ? null : getRegistry().get(filterLocation).orElse(null);
+        filterTag = filterLocation == null ? null : getRegistry().getTag(filterLocation).orElse(null);
         if (filterTag == null) {
             setSelectedOutput(getFallbackElement());
         } else if (!filterTag.contains(selectedOutput)) {
@@ -112,7 +112,7 @@ public abstract class OredictionificatorFilter<TYPE, STACK, FILTER extends Oredi
     }
 
     public void checkValidity() {
-        if (filterLocation != null && getRegistry().get(filterLocation).isPresent()) {
+        if (filterLocation != null && getRegistry().getTag(filterLocation).isPresent()) {
             for (String filter : getValidValuesConfig().get().getOrDefault(filterLocation.location().getNamespace(), Collections.emptyList())) {
                 if (filterLocation.location().getPath().startsWith(filter)) {
                     isValid = true;
@@ -131,14 +131,14 @@ public abstract class OredictionificatorFilter<TYPE, STACK, FILTER extends Oredi
     /**
      * This method should only be called if the filter is valid or if it isn't the validity should be rechecked afterwards
      */
-    public final void setFilter(@Nullable Identifier location) {
+    public final void setFilter(@Nullable ResourceLocation location) {
         filterLocation = location == null ? null : TagKey.create(getRegistry().key(), location);
         flushCachedTag();
         isValid = true;
     }
 
     @ComputerMethod(nameOverride = "setFilter")
-    public void computerSetFilter(Identifier tag) throws ComputerException {
+    public void computerSetFilter(ResourceLocation tag) throws ComputerException {
         if (tag == null || !TileEntityOredictionificator.isValidTarget(tag)) {
             throw new ComputerException("Invalid tag");
         }
@@ -154,7 +154,7 @@ public abstract class OredictionificatorFilter<TYPE, STACK, FILTER extends Oredi
         cachedSelectedStack = null;
     }
 
-    public boolean filterMatches(Identifier location) {
+    public boolean filterMatches(ResourceLocation location) {
         return filterLocation != null && filterLocation.location().equals(location);
     }
 
@@ -162,9 +162,9 @@ public abstract class OredictionificatorFilter<TYPE, STACK, FILTER extends Oredi
         setSelectedOutput(getFallbackElement());
     }
 
-    private void setSelectedOrFallback(@NotNull Identifier resourceLocation) {
+    private void setSelectedOrFallback(@NotNull ResourceLocation resourceLocation) {
         Registry<TYPE> registry = getRegistry();
-        registry.get(ResourceKey.create(registry.key(), resourceLocation))
+        registry.getHolder(ResourceKey.create(registry.key(), resourceLocation))
               .ifPresentOrElse(this::setSelectedOutput, this::setToFallback);
     }
 

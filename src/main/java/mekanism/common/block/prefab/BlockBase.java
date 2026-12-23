@@ -1,7 +1,5 @@
 package mekanism.common.block.prefab;
 
-import net.minecraft.world.InteractionResult;
-import mekanism.common.registration.BlockIdContext;
 import java.util.function.UnaryOperator;
 import mekanism.api.text.ILangEntry;
 import mekanism.api.text.TextComponentUtil;
@@ -22,6 +20,7 @@ import mekanism.common.util.WorldUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -44,7 +43,7 @@ public class BlockBase<TYPE extends BlockType> extends BlockMekanism implements 
     protected final TYPE type;
 
     public BlockBase(TYPE type, UnaryOperator<BlockBehaviour.Properties> propertyModifier) {
-        this(type, propertyModifier.apply(BlockIdContext.properties().requiresCorrectToolForDrops()));
+        this(type, propertyModifier.apply(BlockBehaviour.Properties.of().requiresCorrectToolForDrops()));
     }
 
     public BlockBase(TYPE type, BlockBehaviour.Properties properties) {
@@ -132,16 +131,16 @@ public class BlockBase<TYPE extends BlockType> extends BlockMekanism implements 
 
     @NotNull
     @Override
-    protected InteractionResult useItemOn(@NotNull ItemStack stack, @NotNull BlockState state, @NotNull Level world, @NotNull BlockPos pos, @NotNull Player player,
+    protected ItemInteractionResult useItemOn(@NotNull ItemStack stack, @NotNull BlockState state, @NotNull Level world, @NotNull BlockPos pos, @NotNull Player player,
           @NotNull InteractionHand hand, @NotNull BlockHitResult hit) {
         if (player.isShiftKeyDown() && MekanismUtils.canUseAsWrench(stack)) {
             //Note: We don't handle checking if it is radioactive here, as the assumption is it doesn't have a tile so won't have that information
-            if (!world.isClientSide()) {
+            if (!world.isClientSide) {
                 WorldUtils.dismantleBlock(state, world, pos, player, stack);
             }
-            return InteractionResult.SUCCESS;
+            return ItemInteractionResult.SUCCESS;
         }
-        return InteractionResult.TRY_WITH_EMPTY_HAND;
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
     public static class BlockBaseModel<BLOCK extends BlockType> extends BlockBase<BLOCK> implements IStateFluidLoggable {

@@ -2,9 +2,15 @@
   "type": "mekanism:mek_data",
   "category": "misc",
   "key": {
-    "#": "mekanism:ultimate_energy_cube",
-    "E": "mekanism:energy_tablet",
-    "P": "mekanism:elite_induction_cell"
+    "#": {
+      "item": "mekanism:ultimate_energy_cube"
+    },
+    "E": {
+      "item": "mekanism:energy_tablet"
+    },
+    "P": {
+      "item": "mekanism:elite_induction_cell"
+    }
   },
   "pattern": [
     "EPE",
@@ -12,6 +18,7 @@
     "EPE"
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:ultimate_induction_cell"
   }
 }

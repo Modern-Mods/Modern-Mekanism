@@ -9,6 +9,7 @@
     "tag": "c:shards/tin"
   },
   "output": {
+    "count": 1,
     "id": "mekanism:clump_tin"
   },
   "per_tick_usage": true

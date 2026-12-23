@@ -1,8 +1,6 @@
 
 package mekanism.common.attachments.containers.item;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import mekanism.api.Action;
 import mekanism.api.AutomationType;
 import mekanism.api.SerializationConstants;
@@ -15,6 +13,8 @@ import mekanism.common.item.block.ItemBlockBin;
 import mekanism.common.registries.MekanismDataComponents;
 import mekanism.common.tier.BinTier;
 import mekanism.common.util.NBTUtils;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
@@ -101,17 +101,18 @@ public class ComponentBackedBinInventorySlot extends ComponentBackedInventorySlo
     }
 
     @Override
-    public void serialize(ValueOutput output) {
-        super.serialize(output);
+    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+        CompoundTag nbt = super.serializeNBT(provider);
         ItemStack lockStack = getLockStack();
         if (!lockStack.isEmpty()) {
-            output.store(SerializationConstants.LOCK_STACK, ItemStack.OPTIONAL_CODEC, lockStack);
+            nbt.put(SerializationConstants.LOCK_STACK, lockStack.save(provider));
         }
+        return nbt;
     }
 
     @Override
-    public void deserialize(ValueInput input) {
-        NBTUtils.setItemStackOrEmpty(input, SerializationConstants.LOCK_STACK, this::setLockStack);
-        super.deserialize(input);
+    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+        NBTUtils.setItemStackOrEmpty(provider, nbt, SerializationConstants.LOCK_STACK, this::setLockStack);
+        super.deserializeNBT(provider, nbt);
     }
 }

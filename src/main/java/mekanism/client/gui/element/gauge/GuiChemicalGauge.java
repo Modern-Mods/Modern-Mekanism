@@ -1,6 +1,5 @@
 package mekanism.client.gui.element.gauge;
 
-import mekanism.client.gui.GuiUtils;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -15,7 +14,7 @@ import mekanism.common.MekanismLang;
 import mekanism.common.lib.transmitter.TransmissionType;
 import mekanism.common.network.to_server.PacketDropperUse.TankType;
 import mekanism.common.util.text.TextUtils;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
@@ -114,8 +113,8 @@ public class GuiChemicalGauge extends GuiTankGauge<ChemicalStack, IChemicalTank>
     }
 
     @Override
-    protected void applyRenderColor(GuiGraphicsExtractor guiGraphics) {
-        GuiUtils.color(guiGraphics, getStackOrDummy());
+    protected void applyRenderColor(GuiGraphics guiGraphics) {
+        MekanismRenderer.color(guiGraphics, getStackOrDummy());
     }
 
     @Override

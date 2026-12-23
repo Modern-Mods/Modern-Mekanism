@@ -1,8 +1,5 @@
 package mekanism.common.tile.machine;
 
-import mekanism.common.capabilities.LegacyCapabilityCache;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -51,13 +48,15 @@ import mekanism.common.util.UpgradeUtils;
 import mekanism.common.util.WorldUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BucketPickup;
@@ -66,6 +65,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
@@ -103,7 +103,7 @@ public class TileEntityElectricPump extends TileEntityMekanism implements IConfi
      * The nodes that have full sources near them or in them
      */
     private final Set<BlockPos> recurringNodes = new ObjectOpenHashSet<>();
-    private List<LegacyCapabilityCache<IFluidHandler>> fluidHandlerAbove = Collections.emptyList();
+    private List<BlockCapabilityCache<IFluidHandler, @Nullable Direction>> fluidHandlerAbove = Collections.emptyList();
 
     private MachineEnergyContainer<TileEntityElectricPump> energyContainer;
     @WrappingComputerMethod(wrapper = ComputerIInventorySlotWrapper.class, methodNames = "getInputItem", docPlaceholder = "input slot")
@@ -265,10 +265,10 @@ public class TileEntityElectricPump extends TileEntityMekanism implements IConfi
         if (!MekanismConfig.general.pumpInfiniteFluidSources.get()) {
             if (sourceFluid == Fluids.WATER) {
                 //If we don't pump infinite sources, only pump it if water conversion is turned off
-                return !(level instanceof ServerLevel serverLevel && serverLevel.getGameRules().get(GameRules.WATER_SOURCE_CONVERSION));
+                return !level.getGameRules().getBoolean(GameRules.RULE_WATER_SOURCE_CONVERSION);
             } else if (sourceFluid == Fluids.LAVA) {
                 //If we don't pump infinite sources, only pump it if lava conversion is turned off
-                return !(level instanceof ServerLevel serverLevel && serverLevel.getGameRules().get(GameRules.LAVA_SOURCE_CONVERSION));
+                return !level.getGameRules().getBoolean(GameRules.RULE_LAVA_SOURCE_CONVERSION);
             }
         }
         return true;
@@ -311,36 +311,36 @@ public class TileEntityElectricPump extends TileEntityMekanism implements IConfi
     }
 
     @Override
-    public void saveAdditional(ValueOutput nbtTags) {
-        super.saveAdditional(nbtTags);
+    public void saveAdditional(@NotNull CompoundTag nbtTags, @NotNull HolderLookup.Provider provider) {
+        super.saveAdditional(nbtTags, provider);
         nbtTags.putInt(SerializationConstants.PROGRESS, operatingTicks);
         if (!activeType.isEmpty()) {
-            nbtTags.store(SerializationConstants.FLUID, FluidStack.CODEC, activeType);
+            nbtTags.put(SerializationConstants.FLUID, activeType.save(provider));
         }
         if (!recurringNodes.isEmpty()) {
-            NBTUtils.writeBlockPositions(nbtTags, SerializationConstants.RECURRING_NODES, recurringNodes);
+            nbtTags.put(SerializationConstants.RECURRING_NODES, NBTUtils.writeBlockPositions(recurringNodes));
         }
     }
 
     @Override
-    public void loadAdditional(ValueInput nbt) {
-        super.loadAdditional(nbt);
-        operatingTicks = nbt.getIntOr(SerializationConstants.PROGRESS, 0);
-        NBTUtils.setFluidStackIfPresent(nbt, SerializationConstants.FLUID, fluid -> activeType = fluid);
+    public void loadAdditional(@NotNull CompoundTag nbt, @NotNull HolderLookup.Provider provider) {
+        super.loadAdditional(nbt, provider);
+        operatingTicks = nbt.getInt(SerializationConstants.PROGRESS);
+        NBTUtils.setFluidStackIfPresent(provider, nbt, SerializationConstants.FLUID, fluid -> activeType = fluid);
         NBTUtils.readBlockPositions(nbt, SerializationConstants.RECURRING_NODES, recurringNodes);
     }
 
     @Override
     @Deprecated
-    public void removeComponentsFromTag(ValueOutput tag) {
+    public void removeComponentsFromTag(@NotNull CompoundTag tag) {
         super.removeComponentsFromTag(tag);
-        tag.discard(SerializationConstants.RECURRING_NODES);
+        tag.remove(SerializationConstants.RECURRING_NODES);
     }
 
     @Override
     public InteractionResult onSneakRightClick(Player player) {
         reset();
-        player.sendOverlayMessage(MekanismLang.PUMP_RESET.translate());
+        player.displayClientMessage(MekanismLang.PUMP_RESET.translate(), true);
         return InteractionResult.SUCCESS;
     }
 

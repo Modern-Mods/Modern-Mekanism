@@ -1,127 +1,195 @@
 package mekanism.client.model.energycube;
 
-import mekanism.client.model.ModelProbe;
+import com.google.common.cache.CacheBuilder;
+import com.google.common.cache.CacheLoader;
+import com.google.common.cache.LoadingCache;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import mekanism.client.model.QuadListPart;
-import mekanism.client.render.lib.QuadUtils;
+import java.util.Objects;
+import java.util.function.BiPredicate;
 import mekanism.api.RelativeSide;
+import mekanism.client.model.baked.ExtensionBakedModel.QuadsKey;
+import mekanism.client.model.energycube.EnergyCubeGeometry.FaceData;
 import mekanism.client.render.lib.QuadTransformation;
 import mekanism.common.tile.TileEntityEnergyCube;
 import mekanism.common.tile.TileEntityEnergyCube.CubeSideState;
 import mekanism.common.util.EnumUtils;
-import net.minecraft.client.renderer.block.BlockAndTintGetter;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.client.resources.model.geometry.QuadCollection;
-import net.minecraft.core.BlockPos;
+import net.minecraft.Util;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.block.model.ItemOverrides;
+import net.minecraft.client.renderer.block.model.ItemTransforms;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.DelegateBlockStateModel;
+import net.neoforged.neoforge.client.ChunkRenderTypeSet;
+import net.neoforged.neoforge.client.RenderTypeGroup;
+import net.neoforged.neoforge.client.model.IDynamicBakedModel;
+import net.neoforged.neoforge.client.model.data.ModelData;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class EnergyCubeBakedModel extends DelegateBlockStateModel {
+public class EnergyCubeBakedModel implements IDynamicBakedModel {
 
+    private static final CubeSideState[] INACTIVE = Util.make(new CubeSideState[EnumUtils.DIRECTIONS.length], sideStates -> Arrays.fill(sideStates, CubeSideState.INACTIVE));
     private static final QuadTransformation LED_TRANSFORMS = QuadTransformation.list(QuadTransformation.fullbright, QuadTransformation.uvShift(-0.125F, 0));
-    /**
-     * Data of the baked energy cube geometries, keyed by their first quad.
-     */
-    private static final Map<BakedQuad, FaceData> BAKED = new ConcurrentHashMap<>();
+    private static final BiPredicate<CubeSideState[], CubeSideState[]> DATA_EQUALITY_CHECK = Arrays::equals;
 
-    static void capture(QuadCollection frame, FaceData data) {
-        List<BakedQuad> all = frame.getAll();
-        if (!all.isEmpty()) {
-            BAKED.put(all.getFirst(), data);
+    private final LoadingCache<QuadsKey<CubeSideState[]>, List<BakedQuad>> cache = CacheBuilder.newBuilder().build(new CacheLoader<>() {
+        @NotNull
+        @Override
+        public List<BakedQuad> load(@NotNull QuadsKey<CubeSideState[]> key) {
+            return createQuads(key);
+        }
+    });
+
+    private final FaceData frame;
+    private final Map<RelativeSide, FaceData> leds;
+    private final Map<RelativeSide, FaceData> activeLEDs;
+    private final Map<RelativeSide, FaceData> ports;
+    private final Map<RelativeSide, FaceData> activePorts;
+    private final ChunkRenderTypeSet blockRenderTypes;
+    private final List<RenderType> itemRenderTypes;
+    private final List<RenderType> fabulousItemRenderTypes;
+    private final boolean isAmbientOcclusion;
+    private final boolean usesBlockLight;
+    private final boolean isGui3d;
+    private final TextureAtlasSprite particle;
+    private final ItemOverrides overrides;
+    private final ItemTransforms transforms;
+
+    EnergyCubeBakedModel(boolean useAmbientOcclusion, boolean usesBlockLight, boolean isGui3d, ItemTransforms transforms, ItemOverrides overrides,
+          TextureAtlasSprite particle, FaceData frame, Map<RelativeSide, FaceData> leds, Map<RelativeSide, FaceData> ports, RenderTypeGroup renderTypes) {
+        this.isAmbientOcclusion = useAmbientOcclusion;
+        this.usesBlockLight = usesBlockLight;
+        this.isGui3d = isGui3d;
+        this.overrides = overrides;
+        this.transforms = transforms;
+        this.particle = particle;
+        this.frame = frame;
+        this.leds = leds;
+        this.ports = ports;
+        this.activeLEDs = new EnumMap<>(RelativeSide.class);
+        this.activePorts = new EnumMap<>(RelativeSide.class);
+        //Note: We don't bother having any form of lazy transformations take place here as this should only have a memory
+        // impact equivalent to having two models: one with the leds and ports off, and one with all of them active
+        for (Map.Entry<RelativeSide, FaceData> entry : this.leds.entrySet()) {
+            activeLEDs.put(entry.getKey(), entry.getValue().transform(LED_TRANSFORMS));
+        }
+        for (Map.Entry<RelativeSide, FaceData> entry : this.ports.entrySet()) {
+            activePorts.put(entry.getKey(), entry.getValue().transform(QuadTransformation.filtered_fullbright));
+        }
+        if (renderTypes.isEmpty()) {
+            this.blockRenderTypes = null;
+            this.itemRenderTypes = null;
+            this.fabulousItemRenderTypes = null;
+        } else {
+            this.blockRenderTypes = ChunkRenderTypeSet.of(renderTypes.block());
+            this.itemRenderTypes = Collections.singletonList(renderTypes.entity());
+            this.fabulousItemRenderTypes = Collections.singletonList(renderTypes.entityFabulous());
         }
     }
 
-    /**
-     * @return The wrapped model if the given model was baked using the energy cube geometry, otherwise the original model.
-     */
-    public static BlockStateModel wrap(BlockStateModel model) {
-        List<BlockStateModelPart> parts = ModelProbe.collect(model);
-        for (BlockStateModelPart part : parts) {
-            List<BakedQuad> quads = allQuads(part);
-            if (!quads.isEmpty()) {
-                for (BakedQuad quad : quads) {
-                    FaceData data = BAKED.get(quad);
-                    if (data != null) {
-                        return new EnergyCubeBakedModel(model, data, part.useAmbientOcclusion());
-                    }
-                }
-            }
-        }
-        return model;
-    }
-
-    private static List<BakedQuad> allQuads(BlockStateModelPart part) {
-        List<BakedQuad> quads = new ArrayList<>(part.getQuads(null));
-        for (Direction direction : EnumUtils.DIRECTIONS) {
-            quads.addAll(part.getQuads(direction));
-        }
-        return quads;
-    }
-
-    private final Map<List<CubeSideState>, List<BakedQuad>> cache = new ConcurrentHashMap<>();
-    private final FaceData data;
-    private final boolean ambientOcclusion;
-
-    private EnergyCubeBakedModel(BlockStateModel delegate, FaceData data, boolean ambientOcclusion) {
-        super(delegate);
-        this.data = data;
-        this.ambientOcclusion = ambientOcclusion;
-    }
-
+    @NotNull
     @Override
-    public void collectParts(@NotNull BlockAndTintGetter level, @NotNull BlockPos pos, @NotNull BlockState state, @NotNull RandomSource random,
-          @NotNull List<BlockStateModelPart> parts) {
-        CubeSideState[] sideStates = level.getModelData(pos).get(TileEntityEnergyCube.SIDE_STATE_PROPERTY);
-        parts.add(new QuadListPart(getQuads(sideStates), ambientOcclusion, particleMaterial(level, pos, state)));
-    }
-
-    @Nullable
-    @Override
-    public Object createGeometryKey(@NotNull BlockAndTintGetter level, @NotNull BlockPos pos, @NotNull BlockState state, @NotNull RandomSource random) {
-        return null;
-    }
-
-    /**
-     * @param sideStates State of each side, or {@code null} to treat every side as inactive.
-     */
-    public List<BakedQuad> getQuads(@Nullable CubeSideState[] sideStates) {
+    public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, @NotNull RandomSource rand, @NotNull ModelData data,
+          @Nullable RenderType renderType) {
+        CubeSideState[] sideStates = data.get(TileEntityEnergyCube.SIDE_STATE_PROPERTY);
         if (sideStates == null || sideStates.length != EnumUtils.SIDES.length) {
             //If there is no side data then treat everything as inactive
-            sideStates = new CubeSideState[EnumUtils.SIDES.length];
-            Arrays.fill(sideStates, CubeSideState.INACTIVE);
+            sideStates = INACTIVE;
         }
-        return cache.computeIfAbsent(List.of(sideStates), this::createQuads);
+        //Note: We intentionally ignore the state and use null here to minimize cache size as it doesn't actually matter
+        // or get used for energy cube models
+        QuadsKey<CubeSideState[]> key = new QuadsKey<>(null, side, rand, renderType, frame.getFaces(side));
+        key.data(sideStates, Arrays.hashCode(sideStates), DATA_EQUALITY_CHECK);
+        return cache.getUnchecked(key);
     }
 
-    private List<BakedQuad> createQuads(List<CubeSideState> states) {
+    private List<BakedQuad> createQuads(QuadsKey<CubeSideState[]> key) {
+        Direction side = key.getSide();
+        CubeSideState[] data = Objects.requireNonNull(key.getData());
         //Make the list of quads mutable so that we can add the proper extra portions to it
-        List<BakedQuad> quads = new ArrayList<>(data.frame().getAll());
+        List<BakedQuad> quads = new ArrayList<>(key.getQuads());
         for (int i = 0; i < EnumUtils.SIDES.length; i++) {
             RelativeSide dir = EnumUtils.SIDES[i];
-            CubeSideState sideState = states.get(i);
+            CubeSideState sideState = data[i];
             if (sideState == CubeSideState.ACTIVE_LIT) {
-                quads.addAll(QuadUtils.transformBakedQuads(data.leds().get(dir).getAll(), LED_TRANSFORMS));
-                quads.addAll(QuadUtils.transformBakedQuads(data.ports().get(dir).getAll(), QuadTransformation.filtered_fullbright));
+                quads.addAll(activeLEDs.get(dir).getFaces(side));
+                quads.addAll(activePorts.get(dir).getFaces(side));
             } else {
-                quads.addAll(data.leds().get(dir).getAll());
+                quads.addAll(leds.get(dir).getFaces(side));
                 if (sideState == CubeSideState.ACTIVE_UNLIT) {
-                    quads.addAll(data.ports().get(dir).getAll());
+                    quads.addAll(ports.get(dir).getFaces(side));
                 }
             }
         }
         return quads;
     }
 
-    record FaceData(QuadCollection frame, Map<RelativeSide, QuadCollection> leds, Map<RelativeSide, QuadCollection> ports) {
+    @Override
+    public boolean useAmbientOcclusion() {
+        return isAmbientOcclusion;
+    }
+
+    @Override
+    public boolean isGui3d() {
+        return isGui3d;
+    }
+
+    @Override
+    public boolean usesBlockLight() {
+        return usesBlockLight;
+    }
+
+    @Override
+    public boolean isCustomRenderer() {
+        return false;
+    }
+
+    @NotNull
+    @Override
+    @Deprecated
+    public TextureAtlasSprite getParticleIcon() {
+        return particle;
+    }
+
+    @NotNull
+    @Override
+    @Deprecated
+    public ItemOverrides getOverrides() {
+        return overrides;
+    }
+
+    @NotNull
+    @Override
+    @Deprecated
+    public ItemTransforms getTransforms() {
+        return transforms;
+    }
+
+    @NotNull
+    @Override
+    public ChunkRenderTypeSet getRenderTypes(@NotNull BlockState state, @NotNull RandomSource rand, @NotNull ModelData data) {
+        return blockRenderTypes == null ? IDynamicBakedModel.super.getRenderTypes(state, rand, data) : blockRenderTypes;
+    }
+
+    @NotNull
+    @Override
+    public List<RenderType> getRenderTypes(@NotNull ItemStack stack, boolean fabulous) {
+        if (fabulous) {
+            if (fabulousItemRenderTypes != null) {
+                return fabulousItemRenderTypes;
+            }
+        } else if (itemRenderTypes != null) {
+            return itemRenderTypes;
+        }
+        return IDynamicBakedModel.super.getRenderTypes(stack, fabulous);
     }
 }

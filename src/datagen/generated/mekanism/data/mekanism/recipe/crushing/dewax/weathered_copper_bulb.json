@@ -5,6 +5,7 @@
     "item": "minecraft:waxed_weathered_copper_bulb"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:weathered_copper_bulb"
   }
 }

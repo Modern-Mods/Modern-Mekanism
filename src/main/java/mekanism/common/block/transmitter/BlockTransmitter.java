@@ -1,10 +1,5 @@
 package mekanism.common.block.transmitter;
 
-import org.jetbrains.annotations.Nullable;
-import net.minecraft.world.level.redstone.Orientation;
-import mekanism.common.content.network.transmitter.Transmitter;
-import net.minecraft.world.InteractionResult;
-import mekanism.common.registration.BlockIdContext;
 import it.unimi.dsi.fastutil.shorts.Short2ObjectMap;
 import it.unimi.dsi.fastutil.shorts.Short2ObjectMaps;
 import it.unimi.dsi.fastutil.shorts.Short2ObjectOpenHashMap;
@@ -29,6 +24,7 @@ import mekanism.common.util.WorldUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -60,7 +56,7 @@ public abstract class BlockTransmitter<TILE extends TileEntityTransmitter> exten
     }
 
     protected BlockTransmitter(BlockTypeTile<TILE> type, UnaryOperator<BlockBehaviour.Properties> propertiesModifier) {
-        super(type, propertiesModifier.apply(BlockIdContext.properties().strength(1, 6).pushReaction(PushReaction.BLOCK)));
+        super(type, propertiesModifier.apply(BlockBehaviour.Properties.of().strength(1, 6).pushReaction(PushReaction.BLOCK)));
     }
 
     @Override
@@ -69,14 +65,12 @@ public abstract class BlockTransmitter<TILE extends TileEntityTransmitter> exten
     }
 
     @Override
-    protected void neighborChanged(@NotNull BlockState state, @NotNull Level world, @NotNull BlockPos pos, @NotNull Block neighborBlock, @Nullable Orientation orientation,
+    protected void neighborChanged(@NotNull BlockState state, @NotNull Level world, @NotNull BlockPos pos, @NotNull Block neighborBlock, @NotNull BlockPos neighborPos,
           boolean isMoving) {
         TileEntityTransmitter tile = WorldUtils.getTileEntity(TileEntityTransmitter.class, world, pos);
         if (tile != null) {
-            //Note: The neighbor position is no longer provided, so we have to check all sides
-            for (Direction side : EnumUtils.DIRECTIONS) {
-                tile.onNeighborBlockChange(side);
-            }
+            Direction side = Direction.getNearest(neighborPos.getX() - pos.getX(), neighborPos.getY() - pos.getY(), neighborPos.getZ() - pos.getZ());
+            tile.onNeighborBlockChange(side);
         }
     }
 
@@ -112,9 +106,9 @@ public abstract class BlockTransmitter<TILE extends TileEntityTransmitter> exten
 
     @NotNull
     @Override
-    protected VoxelShape getOcclusionShape(@NotNull BlockState state) {
-        //TODO(port26): Occlusion shapes no longer have position information, so we can only use the center shape
-        return getCenter();
+    protected VoxelShape getOcclusionShape(@NotNull BlockState state, @NotNull BlockGetter world, @NotNull BlockPos pos) {
+        //Override this so that we ALWAYS have the full collision box, even if a configurator is being held
+        return getRealShape(world, pos);
     }
 
     @NotNull
@@ -134,7 +128,7 @@ public abstract class BlockTransmitter<TILE extends TileEntityTransmitter> exten
             //If we failed to get the tile, just give the center shape
             return getCenter();
         }
-        Transmitter<?, ?, ?> transmitter = tile.getTransmitter();
+        mekanism.common.content.network.transmitter.Transmitter<?, ?, ?> transmitter = tile.getTransmitter();
         //Created a pack key as follows:
         // first four bits of a short are used to represent size (realistically first three are ignored and fourth represents small or large)
         // last 12 bits are separated into 6 sides each of 2 bits that represent the connection type
@@ -175,12 +169,12 @@ public abstract class BlockTransmitter<TILE extends TileEntityTransmitter> exten
 
     @NotNull
     @Override
-    protected InteractionResult useItemOn(@NotNull ItemStack stack, @NotNull BlockState state, @NotNull Level world, @NotNull BlockPos pos,
+    protected ItemInteractionResult useItemOn(@NotNull ItemStack stack, @NotNull BlockState state, @NotNull Level world, @NotNull BlockPos pos,
           @NotNull Player player, @NotNull InteractionHand hand, @NotNull BlockHitResult hit) {
         if (player.isShiftKeyDown() && MekanismUtils.canUseAsWrench(stack)) {
             BlockEntity tile = WorldUtils.getTileEntity(world, pos);
             if (tile instanceof ITileRadioactive tileRadioactive && tileRadioactive.getRadiationScale() > 0) {
-                return InteractionResult.FAIL;
+                return ItemInteractionResult.FAIL;
             }
         }
         return super.useItemOn(stack, state, world, pos, player, hand, hit);

@@ -3,11 +3,17 @@
   "category": "building",
   "key": {
     "#": {
-      "neoforge:ingredient_type": "neoforge:difference",
-      "base": "#mekanismadditions:plastic_blocks/reinforced",
-      "subtracted": "mekanismadditions:green_reinforced_plastic"
+      "type": "neoforge:difference",
+      "base": {
+        "tag": "mekanismadditions:plastic_blocks/reinforced"
+      },
+      "subtracted": {
+        "item": "mekanismadditions:green_reinforced_plastic"
+      }
     },
-    "D": "#c:dyes/green"
+    "D": {
+      "tag": "c:dyes/green"
+    }
   },
   "pattern": [
     " # ",

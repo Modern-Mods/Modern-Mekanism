@@ -51,6 +51,6 @@ public class MetallurgicInfuserRecipeCategory extends HolderRecipeCategory<ItemS
         }
         initChemical(builder, RecipeIngredientRole.INPUT, infusionBar, scaledChemicals);
         initItem(builder, RecipeIngredientRole.OUTPUT, output, recipe.getOutputDefinition());
-        initItem(builder, RecipeIngredientRole.CRAFTING_STATION, extra, RecipeViewerUtils.getStacksFor(recipe.getChemicalInput(), true));
+        initItem(builder, RecipeIngredientRole.CATALYST, extra, RecipeViewerUtils.getStacksFor(recipe.getChemicalInput(), true));
     }
 }

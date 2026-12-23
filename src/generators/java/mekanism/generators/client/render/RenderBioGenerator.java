@@ -1,7 +1,5 @@
 package mekanism.generators.client.render;
 
-import mekanism.client.render.MekanismRenderType;
-import net.minecraft.util.LightCoordsUtil;
 import com.mojang.blaze3d.vertex.PoseStack;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
@@ -17,7 +15,9 @@ import mekanism.client.render.tileentity.MekanismTileEntityRenderer;
 import mekanism.common.util.EnumUtils;
 import mekanism.generators.common.GeneratorsProfilerConstants;
 import mekanism.generators.common.tile.TileEntityBioGenerator;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -43,8 +43,8 @@ public class RenderBioGenerator extends MekanismTileEntityRenderer<TileEntityBio
         matrix.pushPose();
         FluidStack fluid = tile.bioFuelTank.getFluid();
         float fluidScale = fluid.getAmount() / (float) tile.bioFuelTank.getCapacity();
-        MekanismRenderer.renderObject(getModel(fluid, tile.getDirection(), fluidScale), matrix.last(),
-              renderer.getBuffer(MekanismRenderType.BLOCK_TRANSLUCENT), MekanismRenderer.getColorARGB(fluid, fluidScale), LightCoordsUtil.FULL_BRIGHT, overlayLight,
+        MekanismRenderer.renderObject(getModel(fluid, tile.getDirection(), fluidScale), matrix,
+              renderer.getBuffer(Sheets.translucentCullBlockSheet()), MekanismRenderer.getColorARGB(fluid, fluidScale), LightTexture.FULL_BRIGHT, overlayLight,
               FaceDisplay.FRONT, getCamera(), tile.getBlockPos());
         matrix.popPose();
     }

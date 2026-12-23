@@ -5,17 +5,16 @@ import java.util.function.BiFunction;
 import java.util.function.UnaryOperator;
 import mekanism.common.Mekanism;
 import mekanism.common.base.IChemicalConstant;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.ARGB;
+import net.minecraft.util.FastColor;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.DispensibleContainerItem;
 import net.minecraft.world.item.Item;
@@ -44,10 +43,10 @@ import org.jetbrains.annotations.NotNull;
 
 public class FluidDeferredRegister {
 
-    private static final Identifier OVERLAY = Identifier.withDefaultNamespace("block/water_overlay");
-    private static final Identifier RENDER_OVERLAY = Identifier.withDefaultNamespace("textures/misc/underwater.png");
-    private static final Identifier LIQUID = Mekanism.rl("liquid/liquid");
-    private static final Identifier LIQUID_FLOW = Mekanism.rl("liquid/liquid_flow");
+    private static final ResourceLocation OVERLAY = ResourceLocation.withDefaultNamespace("block/water_overlay");
+    private static final ResourceLocation RENDER_OVERLAY = ResourceLocation.withDefaultNamespace("textures/misc/underwater.png");
+    private static final ResourceLocation LIQUID = Mekanism.rl("liquid/liquid");
+    private static final ResourceLocation LIQUID_FLOW = Mekanism.rl("liquid/liquid_flow");
     //Copy of/based off of vanilla's lava/water bucket dispense behavior
     private static final DispenseItemBehavior BUCKET_DISPENSE_BEHAVIOR = new DefaultDispenseItemBehavior() {
         @NotNull
@@ -119,7 +118,7 @@ public class FluidDeferredRegister {
         });
 
         //TODO: Ideally we wouldn't have to create holders for these suppliers and instead could just somehow use the actual registered ones
-        Identifier baseKey = Identifier.fromNamespaceAndPath(fluidRegister.getNamespace(), name);
+        ResourceLocation baseKey = ResourceLocation.fromNamespaceAndPath(fluidRegister.getNamespace(), name);
         BaseFlowingFluid.Properties fluidProperties = new BaseFlowingFluid.Properties(
               fluidType,
               DeferredHolder.create(Registries.FLUID, baseKey),
@@ -129,11 +128,11 @@ public class FluidDeferredRegister {
 
         DeferredHolder<Fluid, Source> stillFluid = fluidRegister.register(name, () -> new Source(fluidProperties));
         DeferredHolder<Fluid, Flowing> flowingFluid = fluidRegister.register("flowing_" + name, () -> new Flowing(fluidProperties));
-        ItemRegistryObject<BUCKET> bucket = itemRegister.registerItem(name + "_bucket", bucketProperties -> bucketCreator.create(stillFluid.get(), bucketProperties.stacksTo(1).craftRemainder(Items.BUCKET)));
+        ItemRegistryObject<BUCKET> bucket = itemRegister.register(name + "_bucket", () -> bucketCreator.create(stillFluid.get(), new Item.Properties().stacksTo(1).craftRemainder(Items.BUCKET)));
         MapColor color = getClosestColor(renderProperties.color);
         //Note: The block properties used here is a copy of the ones for water
-        DeferredHolder<Block, LiquidBlock> block = blockRegister.register(name, id -> new LiquidBlock(stillFluid.get(), BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, id))
-              .noCollision().strength(100.0F).noLootTable().replaceable().pushReaction(PushReaction.DESTROY).liquid().mapColor(color)));
+        DeferredHolder<Block, LiquidBlock> block = blockRegister.register(name, () -> new LiquidBlock(stillFluid.get(), BlockBehaviour.Properties.of()
+              .noCollission().strength(100.0F).noLootTable().replaceable().pushReaction(PushReaction.DESTROY).liquid().mapColor(color)));
         return new FluidRegistryObject<>(fluidType, stillFluid, flowingFluid, bucket, block);
     }
 
@@ -141,16 +140,16 @@ public class FluidDeferredRegister {
         if (tint == 0xFFFFFFFF) {
             return MapColor.NONE;
         }
-        int red = ARGB.red(tint);
-        int green = ARGB.green(tint);
-        int blue = ARGB.blue(tint);
+        int red = FastColor.ARGB32.red(tint);
+        int green = FastColor.ARGB32.green(tint);
+        int blue = FastColor.ARGB32.blue(tint);
         MapColor color = MapColor.NONE;
         double minDistance = Double.MAX_VALUE;
         for (MapColor toTest : MapColor.MATERIAL_COLORS) {
             if (toTest != null && toTest != MapColor.NONE) {
-                int testRed = ARGB.red(toTest.col);
-                int testGreen = ARGB.green(toTest.col);
-                int testBlue = ARGB.blue(toTest.col);
+                int testRed = FastColor.ARGB32.red(toTest.col);
+                int testGreen = FastColor.ARGB32.green(toTest.col);
+                int testBlue = FastColor.ARGB32.blue(toTest.col);
                 double distanceSquare = perceptualColorDistanceSquared(red, green, blue, testRed, testGreen, testBlue);
                 if (distanceSquare < minDistance) {
                     minDistance = distanceSquare;
@@ -211,11 +210,11 @@ public class FluidDeferredRegister {
 
     public static class FluidTypeRenderProperties {
 
-        private Identifier stillTexture = LIQUID;
-        private Identifier flowingTexture = LIQUID_FLOW;
+        private ResourceLocation stillTexture = LIQUID;
+        private ResourceLocation flowingTexture = LIQUID_FLOW;
         //For now all our fluids use the same "overlay" for being against glass as vanilla water.
-        private Identifier overlayTexture = OVERLAY;
-        private Identifier renderOverlayTexture = RENDER_OVERLAY;
+        private ResourceLocation overlayTexture = OVERLAY;
+        private ResourceLocation renderOverlayTexture = RENDER_OVERLAY;
         private int color = 0xFFFFFFFF;
 
         private FluidTypeRenderProperties() {
@@ -225,20 +224,20 @@ public class FluidDeferredRegister {
             return new FluidTypeRenderProperties();
         }
 
-        public FluidTypeRenderProperties texture(Identifier still, Identifier flowing) {
+        public FluidTypeRenderProperties texture(ResourceLocation still, ResourceLocation flowing) {
             this.stillTexture = still;
             this.flowingTexture = flowing;
             return this;
         }
 
-        public FluidTypeRenderProperties texture(Identifier still, Identifier flowing, Identifier overlay) {
+        public FluidTypeRenderProperties texture(ResourceLocation still, ResourceLocation flowing, ResourceLocation overlay) {
             this.stillTexture = still;
             this.flowingTexture = flowing;
             this.overlayTexture = overlay;
             return this;
         }
 
-        public FluidTypeRenderProperties renderOverlay(Identifier renderOverlay) {
+        public FluidTypeRenderProperties renderOverlay(ResourceLocation renderOverlay) {
             this.renderOverlayTexture = renderOverlay;
             return this;
         }
@@ -251,10 +250,10 @@ public class FluidDeferredRegister {
 
     public static class MekanismFluidType extends FluidType {
 
-        public final Identifier stillTexture;
-        public final Identifier flowingTexture;
-        public final Identifier overlayTexture;
-        public final Identifier renderOverlayTexture;
+        public final ResourceLocation stillTexture;
+        public final ResourceLocation flowingTexture;
+        public final ResourceLocation overlayTexture;
+        public final ResourceLocation renderOverlayTexture;
         public final int color;
 
         public MekanismFluidType(FluidType.Properties properties, FluidTypeRenderProperties renderProperties) {

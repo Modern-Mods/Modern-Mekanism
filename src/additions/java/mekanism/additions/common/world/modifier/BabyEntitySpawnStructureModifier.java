@@ -1,6 +1,5 @@
 package mekanism.additions.common.world.modifier;
 
-import net.minecraft.util.random.Weighted;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import mekanism.additions.common.config.AdditionsConfig;
@@ -9,7 +8,7 @@ import mekanism.additions.common.entity.baby.BabyType;
 import mekanism.additions.common.registries.AdditionsStructureModifierSerializers;
 import mekanism.api.SerializationConstants;
 import mekanism.common.Mekanism;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
@@ -36,13 +35,12 @@ public record BabyEntitySpawnStructureModifier(BabyType babyType, AdditionsConfi
             StructureSpawnOverrideBuilder spawnOverrides = structureSettings.getSpawnOverrides(MobCategory.MONSTER);
             //Fail quick if there are no overrides for this structure, or it is blacklisted
             if (spawnOverrides != null && !structure.is(babyType.structureBlacklist)) {
-                for (Weighted<MobSpawnSettings.SpawnerData> weighted : spawnConfig.getSpawnersToAdd(spawnOverrides.getSpawns())) {
-                    MobSpawnSettings.SpawnerData spawner = weighted.value();
-                    spawnOverrides.addSpawn(weighted);
+                for (MobSpawnSettings.SpawnerData spawner : spawnConfig.getSpawnersToAdd(spawnOverrides.getSpawns())) {
+                    spawnOverrides.addSpawn(spawner);
                     ResourceKey<Structure> structureKey = structure.getKey();
                     Mekanism.logger.debug("Adding spawn rate for '{}' in structure '{}', with weight: {}, minSize: {}, maxSize: {}",
-                          Util.getRegisteredName(BuiltInRegistries.ENTITY_TYPE, spawner.type()), structureKey == null ? null : structureKey.identifier(), weighted.weight(),
-                          spawner.minCount(), spawner.maxCount());
+                          Util.getRegisteredName(BuiltInRegistries.ENTITY_TYPE, spawner.type), structureKey == null ? null : structureKey.location(), spawner.getWeight(),
+                          spawner.minCount, spawner.maxCount);
                 }
             }
         }

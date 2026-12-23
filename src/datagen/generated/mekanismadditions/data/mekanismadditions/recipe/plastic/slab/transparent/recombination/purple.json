@@ -2,13 +2,16 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "#": "mekanismadditions:purple_plastic_transparent_slab"
+    "#": {
+      "item": "mekanismadditions:purple_plastic_transparent_slab"
+    }
   },
   "pattern": [
     "#",
     "#"
   ],
   "result": {
+    "count": 1,
     "id": "mekanismadditions:purple_plastic_transparent"
   }
 }

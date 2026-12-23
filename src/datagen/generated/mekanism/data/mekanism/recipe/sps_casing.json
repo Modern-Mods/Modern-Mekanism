@@ -2,9 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "#c:pellets/plutonium",
-    "A": "#c:pellets/polonium",
-    "P": "mekanism:hdpe_sheet"
+    "#": {
+      "tag": "c:pellets/plutonium"
+    },
+    "A": {
+      "tag": "c:pellets/polonium"
+    },
+    "P": {
+      "item": "mekanism:hdpe_sheet"
+    }
   },
   "pattern": [
     "PAP",
@@ -12,6 +18,7 @@
     "PAP"
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:sps_casing"
   }
 }

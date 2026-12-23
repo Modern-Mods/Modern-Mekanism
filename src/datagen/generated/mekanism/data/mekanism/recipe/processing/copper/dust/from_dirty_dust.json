@@ -5,6 +5,7 @@
     "tag": "c:dirty_dusts/copper"
   },
   "output": {
+    "count": 1,
     "id": "mekanism:dust_copper"
   }
 }

@@ -1,6 +1,19 @@
-
-plugins {
-    id('org.gradle.toolchains.foojay-resolver-convention') version('1.0.0')
+pluginManagement {
+    repositories {
+        mavenLocal()
+        gradlePluginPortal()
+        // Cambio 1: MinecraftForge -> NeoForged
+        maven {
+            name = 'NeoForged'
+            url = 'https://maven.neoforged.net/releases'
+        }
+    }
 }
 
+
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+// Mekanism es multi-modulo por source sets; solo el procesador de anotaciones es un subproyecto
 include('annotation-processor')

@@ -16,7 +16,7 @@ public record LockData(ItemStack lock) {
     public static final LockData EMPTY = new LockData(ItemStack.EMPTY);
 
     public static final Codec<LockData> CODEC = RecordCodecBuilder.<LockData>create(instance -> instance.group(
-          ItemStack.CODEC.xmap(stack -> stack.copyWithCount(1), stack -> stack).fieldOf(SerializationConstants.OUTPUT).forGetter(LockData::lock)
+          ItemStack.SINGLE_ITEM_CODEC.fieldOf(SerializationConstants.OUTPUT).forGetter(LockData::lock)
     ).apply(instance, LockData::new)).orElse(
           (Consumer<String>) error -> Mekanism.logger.error("Failed to load stored lock data: {}", error),
           EMPTY

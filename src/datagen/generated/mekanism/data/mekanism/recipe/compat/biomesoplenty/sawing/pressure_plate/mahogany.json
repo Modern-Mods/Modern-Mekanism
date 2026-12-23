@@ -11,6 +11,7 @@
     "item": "biomesoplenty:mahogany_pressure_plate"
   },
   "main_output": {
+    "count": 1,
     "id": "biomesoplenty:mahogany_planks"
   },
   "secondary_chance": 0.25,

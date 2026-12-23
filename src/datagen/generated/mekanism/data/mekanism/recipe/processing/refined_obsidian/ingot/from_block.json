@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "mekanism:block_refined_obsidian"
+    {
+      "item": "mekanism:block_refined_obsidian"
+    }
   ],
   "result": {
     "count": 9,

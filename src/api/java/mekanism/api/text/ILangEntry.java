@@ -1,5 +1,6 @@
 package mekanism.api.text;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TextColor;
@@ -7,6 +8,7 @@ import net.minecraft.network.chat.TextColor;
 /**
  * Helper interface for creating formatted translations in our lang enums
  */
+@MethodsReturnNonnullByDefault
 public interface ILangEntry extends IHasTranslationKey {
 
     /**

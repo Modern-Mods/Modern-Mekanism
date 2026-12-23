@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "#": "mekanismadditions:aqua_plastic"
+    "#": {
+      "item": "mekanismadditions:aqua_plastic"
+    }
   },
   "pattern": [
     "###"

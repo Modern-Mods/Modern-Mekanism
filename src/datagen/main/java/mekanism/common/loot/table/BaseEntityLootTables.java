@@ -22,7 +22,7 @@ public abstract class BaseEntityLootTables extends EntityLootSubProvider {
     @Override
     protected void add(@NotNull EntityType<?> type, @NotNull LootTable.Builder table) {
         //Overwrite the core register method to add to our list of known entity types
-        //Note: This isn't the actual core method as that one takes a Identifier, but all our things wil pass through this one
+        //Note: This isn't the actual core method as that one takes a ResourceLocation, but all our things wil pass through this one
         super.add(type, table);
         knownEntityTypes.add(type);
     }

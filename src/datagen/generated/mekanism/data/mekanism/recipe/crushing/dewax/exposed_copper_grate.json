@@ -5,6 +5,7 @@
     "item": "minecraft:waxed_exposed_copper_grate"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:exposed_copper_grate"
   }
 }

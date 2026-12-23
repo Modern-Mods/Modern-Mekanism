@@ -1,14 +1,15 @@
 package mekanism.client.gui.element;
 
-import mekanism.client.gui.GuiUtils;
 import java.util.function.BooleanSupplier;
 
-import mekanism.client.gui.GuiPipelines;
+import com.mojang.blaze3d.platform.GlStateManager.DestFactor;
+import com.mojang.blaze3d.platform.GlStateManager.SourceFactor;
+import com.mojang.blaze3d.systems.RenderSystem;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.common.inventory.warning.ISupportsWarning;
 import mekanism.common.inventory.warning.WarningTracker.WarningType;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -18,12 +19,12 @@ public abstract class GuiInsetElement<DATA_SOURCE> extends GuiSideHolder impleme
     protected final int innerWidth;
     protected final int innerHeight;
     protected final DATA_SOURCE dataSource;
-    protected final Identifier overlay;
+    protected final ResourceLocation overlay;
 
     @Nullable
     protected BooleanSupplier warningSupplier;
 
-    public GuiInsetElement(Identifier overlay, IGuiWrapper gui, DATA_SOURCE dataSource, int x, int y, int height, int innerSize, boolean left) {
+    public GuiInsetElement(ResourceLocation overlay, IGuiWrapper gui, DATA_SOURCE dataSource, int x, int y, int height, int innerSize, boolean left) {
         super(gui, x, y, height, left, false);
         this.overlay = overlay;
         this.dataSource = dataSource;
@@ -67,24 +68,27 @@ public abstract class GuiInsetElement<DATA_SOURCE> extends GuiSideHolder impleme
         return innerHeight;
     }
 
-    protected Identifier getOverlay() {
+    protected ResourceLocation getOverlay() {
         return overlay;
     }
 
     @Override
-    protected void draw(@NotNull GuiGraphicsExtractor guiGraphics) {
+    protected void draw(@NotNull GuiGraphics guiGraphics) {
         boolean warning = warningSupplier != null && warningSupplier.getAsBoolean();
         if (warning) {
             drawUncolored(guiGraphics);
             //Draw the warning overlay (multiply-blended)
-            guiGraphics.blit(GuiPipelines.MULTIPLY_TEXTURED, WARNING_TEXTURE, relativeX, relativeY, 0, 0, width, height, 256, 256);
+            RenderSystem.enableBlend();
+            RenderSystem.blendFunc(SourceFactor.DST_COLOR, DestFactor.ZERO);
+            guiGraphics.blit(WARNING_TEXTURE, relativeX, relativeY, 0, 0, width, height, 256, 256);
+            RenderSystem.disableBlend();
         } else {
             super.draw(guiGraphics);
         }
     }
 
     @Override
-    public void drawBackground(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void drawBackground(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
         super.drawBackground(guiGraphics, mouseX, mouseY, partialTicks);
         //Draw the button background
         if (buttonBackground != ButtonBackground.NONE) {
@@ -94,7 +98,7 @@ public abstract class GuiInsetElement<DATA_SOURCE> extends GuiSideHolder impleme
         drawBackgroundOverlay(guiGraphics);
     }
 
-    protected void drawBackgroundOverlay(@NotNull GuiGraphicsExtractor guiGraphics) {
-        GuiUtils.blit(guiGraphics, getOverlay(), getButtonX(), getButtonY(), 0, 0, innerWidth, innerHeight, innerWidth, innerHeight);
+    protected void drawBackgroundOverlay(@NotNull GuiGraphics guiGraphics) {
+        guiGraphics.blit(getOverlay(), getButtonX(), getButtonY(), 0, 0, innerWidth, innerHeight, innerWidth, innerHeight);
     }
 }

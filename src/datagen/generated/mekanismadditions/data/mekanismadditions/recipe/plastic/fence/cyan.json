@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "mekanismadditions:cyan_plastic",
-    "R": "#c:rods/plastic"
+    "#": {
+      "item": "mekanismadditions:cyan_plastic"
+    },
+    "R": {
+      "tag": "c:rods/plastic"
+    }
   },
   "pattern": [
     "#R#",

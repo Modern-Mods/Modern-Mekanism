@@ -6,46 +6,39 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import mekanism.common.util.EnumUtils;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.client.model.IQuadTransformer;
+import net.neoforged.neoforge.client.model.data.ModelData;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Math;
 import org.joml.Vector3f;
-import org.joml.Vector3fc;
 
 public class Outlines {
 
-    public static List<Line> extract(List<BakedQuad> quads) {
+    public static List<Line> extract(BakedModel model, @Nullable BlockState state, RandomSource rand, ModelData modelData, @Nullable RenderType renderType) {
         Set<Line> lines = new HashSet<>();
         VertexExtractor consumer = new VertexExtractor(lines);
-        for (BakedQuad quad : quads) {
+        for (Direction direction : EnumUtils.DIRECTIONS) {
+            for (BakedQuad quad : model.getQuads(state, direction, rand, modelData, renderType)) {
+                consumer.unpack(quad);
+            }
+        }
+
+        for (BakedQuad quad : model.getQuads(state, null, rand, modelData, renderType)) {
             consumer.unpack(quad);
         }
         return new ArrayList<>(lines);
     }
 
-    public static List<Line> extract(BlockStateModel model, RandomSource rand) {
-        Set<Line> lines = new HashSet<>();
-        VertexExtractor consumer = new VertexExtractor(lines);
-        List<BlockStateModelPart> parts = new ArrayList<>();
-        model.collectParts(rand, parts);
-        for (BlockStateModelPart part : parts) {
-            for (Direction direction : EnumUtils.DIRECTIONS) {
-                for (BakedQuad quad : part.getQuads(direction)) {
-                    consumer.unpack(quad);
-                }
-            }
-            for (BakedQuad quad : part.getQuads(null)) {
-                consumer.unpack(quad);
-            }
-        }
-        return new ArrayList<>(lines);
-    }
-
     //modified version of VertexConsumer
+    @MethodsReturnNonnullByDefault
     private static class VertexExtractor {
 
         final Set<Line> lines;
@@ -70,9 +63,13 @@ public class Outlines {
 
         //Based on how QuadTransformers#applying extracts the vertex positions
         public void unpack(BakedQuad pQuad) {
+            int[] quadVertices = pQuad.getVertices();
             for (int i = 0; i < 4; i++) {
-                Vector3fc position = pQuad.position(i);
-                this.vertex(position.x(), position.y(), position.z());
+                int offset = i * IQuadTransformer.STRIDE + IQuadTransformer.POSITION;
+                float x = Float.intBitsToFloat(quadVertices[offset]);
+                float y = Float.intBitsToFloat(quadVertices[offset + 1]);
+                float z = Float.intBitsToFloat(quadVertices[offset + 2]);
+                this.vertex(x, y, z);
             }
         }
     }

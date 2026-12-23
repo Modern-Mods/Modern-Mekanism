@@ -9,6 +9,7 @@
     "item": "minecraft:dirt"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:mud"
   },
   "per_tick_usage": true

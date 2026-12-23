@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "I": "#c:ingots/bronze"
+    "I": {
+      "tag": "c:ingots/bronze"
+    }
   },
   "pattern": [
     "I I",
@@ -10,6 +12,7 @@
     "III"
   ],
   "result": {
+    "count": 1,
     "id": "mekanismtools:bronze_chestplate"
   }
 }

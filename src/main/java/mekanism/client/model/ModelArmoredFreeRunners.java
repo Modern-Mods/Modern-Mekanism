@@ -10,7 +10,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.client.renderer.LightTexture;
 import org.jetbrains.annotations.NotNull;
 
 public class ModelArmoredFreeRunners extends ModelFreeRunners {
@@ -92,9 +92,9 @@ public class ModelArmoredFreeRunners extends ModelFreeRunners {
     protected void renderLeg(@NotNull PoseStack poseStack, @NotNull VertexConsumer vertexConsumer, int light, int overlayLight, int color, boolean left) {
         super.renderLeg(poseStack, vertexConsumer, light, overlayLight, color, left);
         if (left) {
-            renderPartsToBuffer(litLeftParts, poseStack, vertexConsumer, LightCoordsUtil.FULL_BRIGHT, overlayLight, color);
+            renderPartsToBuffer(litLeftParts, poseStack, vertexConsumer, LightTexture.FULL_BRIGHT, overlayLight, color);
         } else {
-            renderPartsToBuffer(litRightParts, poseStack, vertexConsumer, LightCoordsUtil.FULL_BRIGHT, overlayLight, color);
+            renderPartsToBuffer(litRightParts, poseStack, vertexConsumer, LightTexture.FULL_BRIGHT, overlayLight, color);
         }
     }
 }

@@ -1,6 +1,5 @@
 package mekanism.client.gui.element.tab.window;
 
-import net.minecraft.client.input.MouseButtonEvent;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -8,7 +7,7 @@ import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiInsetElement;
 import mekanism.client.gui.element.window.GuiWindow;
 import mekanism.common.inventory.container.SelectedWindowData;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 public abstract class GuiWindowCreatorTab<DATA_SOURCE, ELEMENT extends GuiWindowCreatorTab<DATA_SOURCE, ELEMENT>> extends GuiInsetElement<DATA_SOURCE> {
@@ -16,17 +15,14 @@ public abstract class GuiWindowCreatorTab<DATA_SOURCE, ELEMENT extends GuiWindow
     @NotNull
     private final Supplier<ELEMENT> elementSupplier;
 
-    public GuiWindowCreatorTab(Identifier overlay, IGuiWrapper gui, DATA_SOURCE dataSource, int x, int y, int height, int innerSize, boolean left,
+    public GuiWindowCreatorTab(ResourceLocation overlay, IGuiWrapper gui, DATA_SOURCE dataSource, int x, int y, int height, int innerSize, boolean left,
           @NotNull Supplier<ELEMENT> elementSupplier) {
         super(overlay, gui, dataSource, x, y, height, innerSize, left);
         this.elementSupplier = elementSupplier;
     }
 
     @Override
-    public void onClick(MouseButtonEvent event, boolean doubleClick) {
-        double mouseX = event.x();
-        double mouseY = event.y();
-        int button = event.button();
+    public void onClick(double mouseX, double mouseY, int button) {
         openWindow(getNextWindowData());
     }
 

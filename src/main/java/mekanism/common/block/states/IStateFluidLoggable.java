@@ -1,12 +1,10 @@
 package mekanism.common.block.states;
 
-import net.minecraft.world.level.ScheduledTickAccess;
-import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.entity.LivingEntity;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
@@ -69,16 +67,16 @@ public interface IStateFluidLoggable extends BucketPickup, LiquidBlockContainer 
         return 0;
     }
 
-    default void updateFluids(@NotNull BlockState state, @NotNull LevelReader world, @NotNull ScheduledTickAccess ticks, @NotNull BlockPos currentPos) {
+    default void updateFluids(@NotNull BlockState state, @NotNull LevelAccessor world, @NotNull BlockPos currentPos) {
         IFluidLogType fluidLogged = state.getValue(getFluidLoggedProperty());
         if (!fluidLogged.isEmpty()) {
             Fluid fluid = fluidLogged.getFluid();
-            ticks.scheduleTick(currentPos, fluid, fluid.getTickDelay(world));
+            world.scheduleTick(currentPos, fluid, fluid.getTickDelay(world));
         }
     }
 
     @Override
-    default boolean canPlaceLiquid(@Nullable LivingEntity user, @NotNull BlockGetter world, @NotNull BlockPos pos, @NotNull BlockState state, @NotNull Fluid fluid) {
+    default boolean canPlaceLiquid(@Nullable Player player, @NotNull BlockGetter world, @NotNull BlockPos pos, @NotNull BlockState state, @NotNull Fluid fluid) {
         return state.getValue(getFluidLoggedProperty()).isEmpty() && isValidFluid(fluid);
     }
 
@@ -113,7 +111,7 @@ public interface IStateFluidLoggable extends BucketPickup, LiquidBlockContainer 
 
     @NotNull
     @Override
-    default ItemStack pickupBlock(@Nullable LivingEntity user, @NotNull LevelAccessor world, @NotNull BlockPos pos, @NotNull BlockState state) {
+    default ItemStack pickupBlock(@Nullable Player player, @NotNull LevelAccessor world, @NotNull BlockPos pos, @NotNull BlockState state) {
         IFluidLogType fluidLogged = state.getValue(getFluidLoggedProperty());
         if (!fluidLogged.isEmpty()) {
             Fluid fluid = fluidLogged.getFluid();

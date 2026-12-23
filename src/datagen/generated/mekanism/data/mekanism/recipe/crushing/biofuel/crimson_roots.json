@@ -5,6 +5,7 @@
     "item": "minecraft:crimson_roots"
   },
   "output": {
+    "count": 1,
     "id": "mekanism:bio_fuel"
   }
 }

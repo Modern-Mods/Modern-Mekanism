@@ -1,52 +1,35 @@
 package mekanism.common.tile.component;
 
-import net.minecraft.world.level.storage.TagValueOutput;
-import net.minecraft.world.level.storage.TagValueInput;
-import net.minecraft.util.ProblemReporter;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.core.HolderLookup;
 import java.util.List;
 import mekanism.common.inventory.container.MekanismContainer;
-import net.minecraft.core.component.DataComponentGetter;
+import mekanism.common.util.NBTUtils;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentType;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.common.util.ValueIOSerializable;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.NotNull;
 
-public interface ITileComponent extends ValueIOSerializable {
+public interface ITileComponent {
 
     String getComponentKey();
 
-    static CompoundTag saveToTag(HolderLookup.Provider provider, Iterable<? extends ITileComponent> components) {
-        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, provider);
-        for (ITileComponent component : components) {
-            component.write(output);
-        }
-        return output.buildResult();
+    default void read(CompoundTag nbtTags, HolderLookup.Provider provider) {
+        NBTUtils.setCompoundIfPresent(nbtTags, getComponentKey(), tag -> deserialize(tag, provider));
     }
 
-    static void loadFromTag(HolderLookup.Provider provider, CompoundTag tag, Iterable<? extends ITileComponent> components) {
-        ValueInput input = TagValueInput.create(ProblemReporter.DISCARDING, provider, tag);
-        for (ITileComponent component : components) {
-            component.read(input);
+    default void write(CompoundTag nbtTags, HolderLookup.Provider provider) {
+        CompoundTag componentTag = serialize(provider);
+        if (!componentTag.isEmpty()) {
+            nbtTags.put(getComponentKey(), componentTag);
         }
     }
 
-    default void read(ValueInput input) {
-        input.child(getComponentKey()).ifPresent(this::deserialize);
-    }
+    void deserialize(CompoundTag componentTag, HolderLookup.Provider provider);
 
-    default void write(ValueOutput output) {
-        ValueOutput componentOutput = output.child(getComponentKey());
-        serialize(componentOutput);
-        if (componentOutput.isEmpty()) {
-            output.discard(getComponentKey());
-        }
-    }
+    CompoundTag serialize(HolderLookup.Provider provider);
 
-    default void applyImplicitComponents(@NotNull DataComponentGetter input) {
+    default void applyImplicitComponents(@NotNull BlockEntity.DataComponentInput input) {
     }
 
     default void collectImplicitComponents(DataComponentMap.Builder builder) {
@@ -70,9 +53,9 @@ public interface ITileComponent extends ValueIOSerializable {
     default void trackForMainContainer(MekanismContainer container) {
     }
 
-    default void addToUpdateTag(ValueOutput updateTag) {
+    default void addToUpdateTag(CompoundTag updateTag) {
     }
 
-    default void readFromUpdateTag(ValueInput updateTag) {
+    default void readFromUpdateTag(CompoundTag updateTag) {
     }
 }

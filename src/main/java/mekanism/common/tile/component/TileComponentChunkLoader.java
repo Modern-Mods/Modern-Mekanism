@@ -1,9 +1,5 @@
 package mekanism.common.tile.component;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import java.util.stream.LongStream;
-import com.mojang.serialization.Codec;
-import net.minecraft.world.level.storage.ValueInput;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -20,7 +16,9 @@ import mekanism.common.config.MekanismConfig;
 import mekanism.common.lib.chunkloading.IChunkLoader;
 import mekanism.common.tile.base.TileEntityMekanism;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.Identifier;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -66,7 +64,7 @@ public class TileComponentChunkLoader<T extends TileEntityMekanism & IChunkLoade
 
     private void releaseChunkTickets(@NotNull ServerLevel world, @NotNull BlockPos pos) {
         int tickets = chunkSet.size();
-        LOGGER.debug("Attempting to remove {} chunk tickets. Pos: {} World: {}", tickets, pos, world.dimension().identifier());
+        LOGGER.debug("Attempting to remove {} chunk tickets. Pos: {} World: {}", tickets, pos, world.dimension().location());
         if (tickets > 0) {
             for (long chunkPos : chunkSet) {
                 boolean success = TICKET_CONTROLLER.forceChunk(world, pos, ChunkPos.getX(chunkPos), ChunkPos.getZ(chunkPos), false, forceTicks);
@@ -86,11 +84,11 @@ public class TileComponentChunkLoader<T extends TileEntityMekanism & IChunkLoade
         prevWorld = world;
         Set<ChunkPos> chunks = tile.getChunkSet();
         int tickets = chunks.size();
-        LOGGER.debug("Attempting to add {} chunk tickets. Pos: {} World: {}", tickets, prevPos, world.dimension().identifier());
+        LOGGER.debug("Attempting to add {} chunk tickets. Pos: {} World: {}", tickets, prevPos, world.dimension().location());
         if (tickets > 0) {
             for (ChunkPos chunkPos : chunks) {
-                boolean success = TICKET_CONTROLLER.forceChunk(world, prevPos, chunkPos.x(), chunkPos.z(), true, forceTicks);
-                chunkSet.add(chunkPos.pack());
+                boolean success = TICKET_CONTROLLER.forceChunk(world, prevPos, chunkPos.x, chunkPos.z, true, forceTicks);
+                chunkSet.add(chunkPos.toLong());
                 if (!success) {
                     LOGGER.error("Failed to force chunk during registration {}", chunkPos);
                 }
@@ -182,10 +180,10 @@ public class TileComponentChunkLoader<T extends TileEntityMekanism & IChunkLoade
                             markDirty();
                         }
                         LOGGER.debug("refreshChunkTickets(): Removed {} no longer valid chunk tickets, and added {} newly valid chunk tickets. Pos: {} World: {}", removed, added, pos,
-                              world.dimension().identifier());
+                              world.dimension().location());
                         if (MekanismAPI.debug) {
                             LOGGER.debug("Current set: {}", chunkSet);
-                            LOGGER.debug("Tile chunk: {}", ChunkPos.pack(tile.getBlockPos()));
+                            LOGGER.debug("Tile chunk: {}", ChunkPos.asLong(tile.getBlockPos()));
                             LOGGER.debug("Tile requested: {}", newChunks);
                         }
                     }
@@ -212,15 +210,16 @@ public class TileComponentChunkLoader<T extends TileEntityMekanism & IChunkLoade
     }
 
     @Override
-    public void deserialize(ValueInput componentTag) {
+    public void deserialize(CompoundTag componentTag, HolderLookup.Provider provider) {
     }
 
     @Override
-    public void serialize(ValueOutput output) {
+    public CompoundTag serialize(HolderLookup.Provider provider) {
+        return new CompoundTag();
     }
 
     @Override
-    public void read(ValueInput input) {
+    public void read(CompoundTag nbtTags, HolderLookup.Provider provider) {
         if (!chunkSet.isEmpty()) {
             //If we currently have any chunks loaded, remove their tickets and clear them
             if (tile.hasLevel() && !tile.isRemote() && hasRegistered && prevWorld != null && prevPos != null) {
@@ -232,13 +231,15 @@ public class TileComponentChunkLoader<T extends TileEntityMekanism & IChunkLoade
                 chunkSet.clear();
             }
         }
-        input.read(SerializationConstants.CHUNK_SET, Codec.LONG_STREAM).ifPresent(chunks -> chunks.forEach(chunkSet::add));
+        for (long chunk : nbtTags.getLongArray(SerializationConstants.CHUNK_SET)) {
+            chunkSet.add(chunk);
+        }
     }
 
     @Override
-    public void write(ValueOutput output) {
+    public void write(CompoundTag nbtTags, HolderLookup.Provider provider) {
         if (!chunkSet.isEmpty()) {
-            output.store(SerializationConstants.CHUNK_SET, Codec.LONG_STREAM, LongStream.of(chunkSet.toLongArray()));
+            nbtTags.putLongArray(SerializationConstants.CHUNK_SET, chunkSet.toLongArray());
         }
     }
 
@@ -263,7 +264,7 @@ public class TileComponentChunkLoader<T extends TileEntityMekanism & IChunkLoade
         }
         LongSet chunksAsLongs = new LongOpenHashSet(chunks.size());
         for (ChunkPos chunkPos : chunks) {
-            chunksAsLongs.add(chunkPos.pack());
+            chunksAsLongs.add(chunkPos.toLong());
         }
         return chunksAsLongs;
     }
@@ -277,14 +278,14 @@ public class TileComponentChunkLoader<T extends TileEntityMekanism & IChunkLoade
 
         @Override
         public void validateTickets(@NotNull ServerLevel world, @NotNull TicketHelper ticketHelper) {
-            Identifier worldName = world.dimension().identifier();
+            ResourceLocation worldName = world.dimension().location();
             LOGGER.debug("Validating tickets for: {}. Blocks: {}, Entities: {}", worldName, ticketHelper.getBlockTickets().size(),
                   ticketHelper.getEntityTickets().size());
             for (Map.Entry<BlockPos, TicketSet> entry : ticketHelper.getBlockTickets().entrySet()) {
                 //Only bother looking at non ticking chunks as we don't register any "fully" ticking chunks
                 BlockPos pos = entry.getKey();
-                LongSet forcedChunks = entry.getValue().normal();
-                LongSet tickingForcedChunks = entry.getValue().naturalSpawning();
+                LongSet forcedChunks = entry.getValue().nonTicking();
+                LongSet tickingForcedChunks = entry.getValue().ticking();
                 LOGGER.debug("Validating tickets for: {}, BlockPos: {}, Forced chunks: {}, Ticking forced chunks: {}", worldName, pos, forcedChunks.size(),
                       tickingForcedChunks.size());
                 validateTickets(world, worldName, pos, ticketHelper, forcedChunks, false);
@@ -292,7 +293,7 @@ public class TileComponentChunkLoader<T extends TileEntityMekanism & IChunkLoade
             }
         }
 
-        private void validateTickets(ServerLevel world, Identifier worldName, BlockPos pos, TicketHelper ticketHelper, LongSet forcedChunks, boolean ticking) {
+        private void validateTickets(ServerLevel world, ResourceLocation worldName, BlockPos pos, TicketHelper ticketHelper, LongSet forcedChunks, boolean ticking) {
             int ticketCount = forcedChunks.size();
             if (ticketCount > 0) {
                 //We expect this always be the case but just in case it is empty don't bother looking up the tile

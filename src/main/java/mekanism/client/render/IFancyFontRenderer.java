@@ -1,19 +1,19 @@
 package mekanism.client.render;
 
-import org.joml.Matrix3x2fStack;
+import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Collections;
 import java.util.List;
 import mekanism.client.SpecialColors;
-import mekanism.client.gui.GuiUtils;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix4f;
 
 //TODO - 1.21: Document this class
 public interface IFancyFontRenderer {
@@ -57,41 +57,41 @@ public interface IFancyFontRenderer {
         return SpecialColors.TEXT_INACTIVE_BUTTON.argb();
     }
 
-    default void drawTitleText(GuiGraphicsExtractor graphics, Component text, int y) {
+    default void drawTitleText(GuiGraphics graphics, Component text, int y) {
         drawScrollingString(graphics, text, 0, y, TextAlignment.CENTER, titleTextColor(), 4, false);
     }
 
-    default void drawTitleTextTextWithOffset(GuiGraphicsExtractor graphics, Component text, int x, int y, int end) {
+    default void drawTitleTextTextWithOffset(GuiGraphics graphics, Component text, int x, int y, int end) {
         drawTitleTextTextWithOffset(graphics, text, x, y, end, 4, TextAlignment.CENTER);
     }
 
-    default void drawTitleTextTextWithOffset(GuiGraphicsExtractor graphics, Component text, int x, int y, int end, int maxLengthPad, TextAlignment alignment) {
+    default void drawTitleTextTextWithOffset(GuiGraphics graphics, Component text, int x, int y, int end, int maxLengthPad, TextAlignment alignment) {
         drawScrollingString(graphics, text, x, y, alignment, titleTextColor(), end - x, maxLengthPad, false);
     }
 
-    default void drawScrollingString(GuiGraphicsExtractor graphics, Component text, int x, int y, TextAlignment alignment, int color, int maxLengthPad, boolean shadow) {
+    default void drawScrollingString(GuiGraphics graphics, Component text, int x, int y, TextAlignment alignment, int color, int maxLengthPad, boolean shadow) {
         drawScrollingString(graphics, text, x, y, alignment, color, maxLengthPad, shadow, getTimeOpened());
     }
 
-    default void drawScrollingString(GuiGraphicsExtractor graphics, Component text, int x, int y, TextAlignment alignment, int color, int maxLengthPad, boolean shadow, long msVisible) {
+    default void drawScrollingString(GuiGraphics graphics, Component text, int x, int y, TextAlignment alignment, int color, int maxLengthPad, boolean shadow, long msVisible) {
         drawScrollingString(graphics, text, x, y, alignment, color, getXSize(), maxLengthPad, shadow, msVisible);
     }
 
-    default void drawScrollingString(GuiGraphicsExtractor graphics, Component text, int x, int y, TextAlignment alignment, int color, int width, int maxLengthPad, boolean shadow) {
+    default void drawScrollingString(GuiGraphics graphics, Component text, int x, int y, TextAlignment alignment, int color, int width, int maxLengthPad, boolean shadow) {
         drawScrollingString(graphics, text, x, y, alignment, color, width, maxLengthPad, shadow, getTimeOpened());
     }
 
-    default void drawScrollingString(GuiGraphicsExtractor graphics, Component text, int x, int y, TextAlignment alignment, int color, int width, int maxLengthPad, boolean shadow,
+    default void drawScrollingString(GuiGraphics graphics, Component text, int x, int y, TextAlignment alignment, int color, int width, int maxLengthPad, boolean shadow,
           long msVisible) {
         drawScrollingString(graphics, text, x, y, alignment, color, width, font().lineHeight, maxLengthPad, shadow, msVisible);
     }
 
-    default void drawScrollingString(GuiGraphicsExtractor graphics, Component text, int x, int y, TextAlignment alignment, int color, int width, int height, int maxLengthPad,
+    default void drawScrollingString(GuiGraphics graphics, Component text, int x, int y, TextAlignment alignment, int color, int width, int height, int maxLengthPad,
           boolean shadow, long msVisible) {
         drawScrollingString(graphics, text, x + maxLengthPad, y, x + width - maxLengthPad, y + height, alignment, color, shadow, msVisible);
     }
 
-    default void drawScrollingString(GuiGraphicsExtractor graphics, Component text, int minX, int minY, int maxX, int maxY, TextAlignment alignment, int color, boolean shadow,
+    default void drawScrollingString(GuiGraphics graphics, Component text, int minX, int minY, int maxX, int maxY, TextAlignment alignment, int color, boolean shadow,
           long msVisible) {
         Font font = font();
         int textWidth = font.width(text);
@@ -106,38 +106,38 @@ public interface IFancyFontRenderer {
         } else {
             targetX = alignment.getTarget(font, minX, maxX, textWidth);
         }
-        drawFloatText(graphics, font, text.getVisualOrderText(), targetX, targetY, color, shadow);
+        graphics.drawString(font, text.getVisualOrderText(), targetX, targetY, color, shadow);
         if (isScrolling) {
             graphics.disableScissor();
         }
     }
 
-    default void drawScaledScrollingString(GuiGraphicsExtractor graphics, Component text, int x, int y, TextAlignment alignment, int color, int maxLengthPad, boolean shadow,
+    default void drawScaledScrollingString(GuiGraphics graphics, Component text, int x, int y, TextAlignment alignment, int color, int maxLengthPad, boolean shadow,
           float scale) {
         drawScaledScrollingString(graphics, text, x, y, alignment, color, maxLengthPad, shadow, scale, getTimeOpened());
     }
 
-    default void drawScaledScrollingString(GuiGraphicsExtractor graphics, Component text, int x, int y, TextAlignment alignment, int color, int maxLengthPad, boolean shadow,
+    default void drawScaledScrollingString(GuiGraphics graphics, Component text, int x, int y, TextAlignment alignment, int color, int maxLengthPad, boolean shadow,
           float scale, long msVisible) {
         drawScaledScrollingString(graphics, text, x, y, alignment, color, getXSize(), maxLengthPad, shadow, scale, msVisible);
     }
 
-    default void drawScaledScrollingString(GuiGraphicsExtractor graphics, Component text, int x, int y, TextAlignment alignment, int color, int width, int maxLengthPad,
+    default void drawScaledScrollingString(GuiGraphics graphics, Component text, int x, int y, TextAlignment alignment, int color, int width, int maxLengthPad,
           boolean shadow, float scale) {
         drawScaledScrollingString(graphics, text, x, y, alignment, color, width, maxLengthPad, shadow, scale, getTimeOpened());
     }
 
-    default void drawScaledScrollingString(GuiGraphicsExtractor graphics, Component text, int x, int y, TextAlignment alignment, int color, int width, int maxLengthPad,
+    default void drawScaledScrollingString(GuiGraphics graphics, Component text, int x, int y, TextAlignment alignment, int color, int width, int maxLengthPad,
           boolean shadow, float scale, long msVisible) {
         drawScaledScrollingString(graphics, text, x, y, alignment, color, width, font().lineHeight, maxLengthPad, shadow, scale, msVisible);
     }
 
-    default void drawScaledScrollingString(GuiGraphicsExtractor graphics, Component text, int x, int y, TextAlignment alignment, int color, int width, int height, int maxLengthPad,
+    default void drawScaledScrollingString(GuiGraphics graphics, Component text, int x, int y, TextAlignment alignment, int color, int width, int height, int maxLengthPad,
           boolean shadow, float scale, long msVisible) {
         drawScaledScrollingString(graphics, text, x + maxLengthPad, y, x + width - maxLengthPad, y + height, alignment, color, shadow, scale, msVisible);
     }
 
-    default void drawScaledScrollingString(GuiGraphicsExtractor graphics, Component text, int minX, int minY, int maxX, int maxY, TextAlignment alignment, int color, boolean shadow,
+    default void drawScaledScrollingString(GuiGraphics graphics, Component text, int minX, int minY, int maxX, int maxY, TextAlignment alignment, int color, boolean shadow,
           float scale, long msVisible) {
         if (scale == 1.0F) {
             drawScrollingString(graphics, text, minX, minY, maxX, maxY, alignment, color, shadow, msVisible);
@@ -156,9 +156,9 @@ public interface IFancyFontRenderer {
         } else {
             targetX = alignment.getTarget(font, minX, maxX, textWidth);
         }
-        Matrix3x2fStack pose = prepTextScale(graphics, font, targetX, targetY, scale);
-        graphics.text(font, text, 0, 0, GuiUtils.withAlpha(color), shadow);
-        pose.popMatrix();
+        PoseStack pose = prepTextScale(graphics, font, targetX, targetY, scale);
+        graphics.drawString(font, text, 0, 0, color, shadow);
+        pose.popPose();
         if (isScrolling) {
             graphics.disableScissor();
         }
@@ -166,15 +166,20 @@ public interface IFancyFontRenderer {
 
     /**
      * Based off the logic for calculating the scissor area and draw target that vanilla does in
-     * {@link AbstractWidget#renderScrollingString(GuiGraphicsExtractor, Font, Component, int, int, int, int, int, int)}
+     * {@link AbstractWidget#renderScrollingString(GuiGraphics, Font, Component, int, int, int, int, int, int)}
      *
      * @param visibleDuration Time in ms that this string has been visible for.
      *
-     * @apiNote Call {@link GuiGraphicsExtractor#disableScissor()} after using this method
+     * @apiNote Call {@link GuiGraphics#disableScissor()} after using this method
      */
-    private static float prepScrollingString(GuiGraphicsExtractor graphics, Font font, double textWidth, int areaWidth, int minX, int minY, int maxX, int maxY, long visibleDuration) {
-        //Note: GuiGraphicsExtractor#enableScissor applies the current pose itself, so relative coordinates are what it expects
-        graphics.enableScissor(minX, minY, maxX, maxY);
+    private static float prepScrollingString(GuiGraphics graphics, Font font, double textWidth, int areaWidth, int minX, int minY, int maxX, int maxY, long visibleDuration) {
+        //Note: We are drawing in relative coordinates, but GuiGraphics#enableScissor, is expecting absolute coordinates,
+        // so we need to get the translations from our pose stack
+        //Note: This is equivalent to what Matrix4f#getTranslation(Vector3f) would do, without all the extra allocations.
+        Matrix4f matrix4f = graphics.pose().last().pose();
+        int left = (int) matrix4f.m30();
+        int top = (int) matrix4f.m31();
+        graphics.enableScissor(left + minX, top + minY, left + maxX, top + maxY);
         //TODO: Re-evaluate this, as for text (especially scaled text) when moving very slowly near the edges, it makes the text a bit blurry
         // Though maybe it is better to just make it not move so insanely slowly near the edges
         //Note: Vanilla casts overflowedBy to an int, as it only bothers drawing based on int pixels.
@@ -185,7 +190,7 @@ public interface IFancyFontRenderer {
     private static double getOverflowedBy(Font font, double overflowWidth, long visibleDuration) {
         //Seconds since the gui was opened
         double seconds = visibleDuration / 1_000D;
-        double scrollPeriod = Math.max(overflowWidth * PERIOD_PER_SCROLLED_PIXEL, MIN_SCROLL_PERIOD);
+        double scrollPeriod = Math.max(overflowWidth * AbstractWidget.PERIOD_PER_SCROLLED_PIXEL, AbstractWidget.MIN_SCROLL_PERIOD);
         //Controls the speed at which we go between the start of the scroll and the end
         double scrollSpeedModifier = Math.cos((2 * Math.PI) * seconds / scrollPeriod);
         if (!font.isBidirectional()) {
@@ -205,26 +210,14 @@ public interface IFancyFontRenderer {
     }
 
     //Note: As translate will implicitly cast x and y to being floats, we might as well pass these in as floats to reduce duplicate code
-    private static Matrix3x2fStack prepTextScale(GuiGraphicsExtractor graphics, Font font, float x, float y, float scale) {
-        Matrix3x2fStack pose = graphics.pose();
-        pose.pushMatrix();
+    private static PoseStack prepTextScale(GuiGraphics graphics, Font font, float x, float y, float scale) {
+        PoseStack pose = graphics.pose();
+        pose.pushPose();
         float halfLineHeight = font.lineHeight / 2F;
         float yAdd = halfLineHeight - halfLineHeight * scale;
-        pose.translate(x, y + yAdd);
-        pose.scale(scale, scale);
+        pose.translate(x, y + yAdd, 0);
+        pose.scale(scale, scale, scale);
         return pose;
-    }
-
-    //Matches the values vanilla uses for scrolling widget text
-    double PERIOD_PER_SCROLLED_PIXEL = 0.5;
-    double MIN_SCROLL_PERIOD = 3.0;
-
-    private static void drawFloatText(GuiGraphicsExtractor graphics, Font font, FormattedCharSequence text, float x, float y, int color, boolean shadow) {
-        Matrix3x2fStack pose = graphics.pose();
-        pose.pushMatrix();
-        pose.translate(x, y);
-        graphics.text(font, text, 0, 0, GuiUtils.withAlpha(color), shadow);
-        pose.popMatrix();
     }
 
     enum TextAlignment {
@@ -261,24 +254,24 @@ public interface IFancyFontRenderer {
             this.text = text;
         }
 
-        public void render(GuiGraphicsExtractor graphics, int x, int y, int maxLength, TextAlignment alignment, int color) {
+        public void render(GuiGraphics graphics, int x, int y, int maxLength, TextAlignment alignment, int color) {
             render(graphics, x, y, maxLength, alignment, color, 1);
         }
 
-        public int renderWithScale(GuiGraphicsExtractor graphics, int x, int y, TextAlignment alignment, int color, int maxLength, float scale) {
-            Matrix3x2fStack pose = prepTextScale(graphics, fontRenderer.font(), x, y, scale);
+        public int renderWithScale(GuiGraphics graphics, int x, int y, TextAlignment alignment, int color, int maxLength, float scale) {
+            PoseStack pose = prepTextScale(graphics, fontRenderer.font(), x, y, scale);
             render(graphics, 0, 0, maxLength, alignment, color, scale);
-            pose.popMatrix();
+            pose.popPose();
             return linesToDraw.size();
         }
 
-        private void render(GuiGraphicsExtractor graphics, int x, int startY, int maxLength, TextAlignment alignment, int color, float scale) {
+        private void render(GuiGraphics graphics, int x, int startY, int maxLength, TextAlignment alignment, int color, float scale) {
             Font font = fontRenderer.font();
             //Divide by scale for calculating actual max length so that when the text is scaled it has the proper total space available
             calculateLines(font, scale == 1 ? maxLength : Mth.floor(maxLength / scale));
             int maxX = x + maxLength;
             for (FormattedCharSequence line : linesToDraw) {
-                drawFloatText(graphics, font, line, alignment.getTarget(font, x, maxX, scale * font.width(line)), startY, color, false);
+                graphics.drawString(font, line, alignment.getTarget(font, x, maxX, scale * font.width(line)), startY, color, false);
                 startY += font.lineHeight;
             }
         }

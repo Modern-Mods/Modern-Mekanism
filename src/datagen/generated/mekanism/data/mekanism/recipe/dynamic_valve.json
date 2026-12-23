@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "mekanism:dynamic_tank",
-    "C": "#c:circuits/basic"
+    "#": {
+      "item": "mekanism:dynamic_tank"
+    },
+    "C": {
+      "tag": "c:circuits/basic"
+    }
   },
   "pattern": [
     " # ",

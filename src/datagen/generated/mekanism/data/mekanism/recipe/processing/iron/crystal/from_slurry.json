@@ -5,6 +5,7 @@
     "chemical": "mekanism:clean_iron"
   },
   "output": {
+    "count": 1,
     "id": "mekanism:crystal_iron"
   }
 }

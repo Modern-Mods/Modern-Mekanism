@@ -1,7 +1,5 @@
 package mekanism.common.content.transporter;
 
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.world.level.storage.ValueInput;
 import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongList;
@@ -33,6 +31,7 @@ import net.minecraft.util.ByIdMap;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -40,7 +39,7 @@ import org.jetbrains.annotations.Nullable;
 public class TransporterStack {
 
     //Make sure to call updateForPos before calling this method
-    public static StreamCodec<RegistryFriendlyByteBuf, TransporterStack> STREAM_CODEC = StreamCodec.composite(
+    public static StreamCodec<RegistryFriendlyByteBuf, TransporterStack> STREAM_CODEC = NeoForgeStreamCodecs.composite(
           EnumColor.OPTIONAL_STREAM_CODEC, stack -> Optional.ofNullable(stack.color),
           ByteBufCodecs.VAR_INT, stack -> stack.progress,
           ByteBufCodecs.VAR_LONG, stack -> stack.originalLocation,
@@ -116,7 +115,7 @@ public class TransporterStack {
 
     public void readFromUpdateTag(HolderLookup.Provider provider, CompoundTag updateTag) {
         this.color = NBTUtils.getEnum(updateTag, SerializationConstants.COLOR, EnumColor.BY_ID);
-        progress = updateTag.getIntOr(SerializationConstants.PROGRESS, 0);
+        progress = updateTag.getInt(SerializationConstants.PROGRESS);
         NBTUtils.setLongIfPresent(updateTag, SerializationConstants.ORIGINAL_LOCATION, coord -> originalLocation = coord);
         NBTUtils.setEnumIfPresent(updateTag, SerializationConstants.PATH_TYPE, Path.BY_ID, type -> pathType = type);
 
@@ -158,7 +157,7 @@ public class TransporterStack {
 
     public void read(HolderLookup.Provider provider, CompoundTag nbtTags) {
         this.color = NBTUtils.getEnum(nbtTags, SerializationConstants.COLOR, EnumColor.BY_ID);
-        progress = nbtTags.getIntOr(SerializationConstants.PROGRESS, 0);
+        progress = nbtTags.getInt(SerializationConstants.PROGRESS);
         NBTUtils.setBlockPosIfPresent(nbtTags, SerializationConstants.ORIGINAL_LOCATION, coord -> originalLocation = coord.asLong());//TODO - 1.22 remove backcompat
         NBTUtils.setLongIfPresent(nbtTags, SerializationConstants.ORIGINAL_LOCATION, coord -> originalLocation = coord);
         NBTUtils.setEnumIfPresent(nbtTags, SerializationConstants.IDLE_DIR, Direction::from3DDataValue, dir -> idleDir = dir);
@@ -168,15 +167,11 @@ public class TransporterStack {
         Tag oversizedTag = nbtTags.get(SerializationConstants.ITEM_OVERSIZED);
         if (oversizedTag != null) {
             itemStack = SerializerHelper.parseOversized(provider, oversizedTag).orElse(ItemStack.EMPTY);
-        } else if (nbtTags.getCompound(SerializationConstants.ITEM).isPresent()) {//TODO - 1.22: Remove this legacy way of loading data
-            itemStack = parseLegacyItem(provider, nbtTags.getCompoundOrEmpty(SerializationConstants.ITEM));
+        } else if (nbtTags.contains(SerializationConstants.ITEM, Tag.TAG_COMPOUND)) {//TODO - 1.22: Remove this legacy way of loading data
+            itemStack = ItemStack.parseOptional(provider, nbtTags.getCompound(SerializationConstants.ITEM));
         } else {//TODO - 1.22: Remove this legacy way of loading data
-            itemStack = parseLegacyItem(provider, nbtTags);
+            itemStack = ItemStack.parseOptional(provider, nbtTags);
         }
-    }
-
-    private static ItemStack parseLegacyItem(HolderLookup.Provider provider, CompoundTag tag) {
-        return ItemStack.OPTIONAL_CODEC.parse(provider.createSerializationContext(NbtOps.INSTANCE), tag).result().orElse(ItemStack.EMPTY);
     }
 
     private void setPath(Level world, @NotNull LongList path, @NotNull Path type, boolean updateFlowing) {

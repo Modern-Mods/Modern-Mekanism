@@ -1,6 +1,5 @@
 package mekanism.common.lib.multiblock;
 
-import mekanism.common.util.NBTUtils;
 import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -16,6 +15,7 @@ import mekanism.common.lib.MekanismSavedData;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -198,14 +198,17 @@ public class MultiblockManager<T extends MultiblockData> {
 
         @Override
         public void load(@NotNull CompoundTag nbt, @NotNull HolderLookup.Provider provider) {
-            ListTag cachesNbt = nbt.getListOrEmpty(SerializationConstants.CACHE);
-            for (int i = 0; i < cachesNbt.size(); i++) {
-                CompoundTag cacheTags = cachesNbt.getCompoundOrEmpty(i);
-                NBTUtils.setUUIDIfPresent(cacheTags, SerializationConstants.INVENTORY_ID, id -> {
-                    MultiblockCache<T> cachedData = cacheSupplier.get();
-                    cachedData.load(provider, cacheTags);
-                    caches.put(id, cachedData);
-                });
+            if (nbt.contains(SerializationConstants.CACHE, Tag.TAG_LIST)) {
+                ListTag cachesNbt = nbt.getList(SerializationConstants.CACHE, Tag.TAG_COMPOUND);
+                for (int i = 0; i < cachesNbt.size(); i++) {
+                    CompoundTag cacheTags = cachesNbt.getCompound(i);
+                    if (cacheTags.hasUUID(SerializationConstants.INVENTORY_ID)) {
+                        UUID id = cacheTags.getUUID(SerializationConstants.INVENTORY_ID);
+                        MultiblockCache<T> cachedData = cacheSupplier.get();
+                        cachedData.load(provider, cacheTags);
+                        caches.put(id, cachedData);
+                    }
+                }
             }
         }
 
@@ -217,7 +220,7 @@ public class MultiblockManager<T extends MultiblockData> {
                 CompoundTag cacheTags = new CompoundTag();
                 //Note: We can just store the inventory id in the same compound tag as the rest of the cache data
                 // as none of the caches save anything to this tag
-                NBTUtils.writeUUID(cacheTags, SerializationConstants.INVENTORY_ID, entry.getKey());
+                cacheTags.putUUID(SerializationConstants.INVENTORY_ID, entry.getKey());
                 entry.getValue().save(provider, cacheTags);
                 cachesNbt.add(cacheTags);
             }

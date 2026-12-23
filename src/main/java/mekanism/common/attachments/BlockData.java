@@ -1,10 +1,5 @@
 package mekanism.common.attachments;
 
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.entity.DecoratedPotBlockEntity;
-import net.minecraft.util.ProblemReporter;
-import net.minecraft.world.level.storage.TagValueInput;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
@@ -22,6 +17,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -94,7 +90,7 @@ public record BlockData(BlockState blockState, @Nullable CompoundTag blockEntity
             //And get the block entity and load it from the data
             BlockEntity tile = WorldUtils.getTileEntity(level, pos);
             if (tile != null) {
-                tile.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), blockEntityTag));
+                tile.loadWithComponents(blockEntityTag, level.registryAccess());
             }
         }
         if (tryPickup != null) {
@@ -116,22 +112,21 @@ public record BlockData(BlockState blockState, @Nullable CompoundTag blockEntity
             ));
             if (block instanceof SpawnerBlock || block instanceof TrialSpawnerBlock) {
                 String key = block instanceof SpawnerBlock ? SerializationConstants.SPAWN_DATA_LEGACY : SerializationConstants.SPAWN_DATA;
-                CompoundTag spawnData = blockEntityTag.getCompoundOrEmpty(key);
-                Optional<CompoundTag> spawnEntity = spawnData.getCompound(SerializationConstants.ENTITY);
-                if (spawnEntity.isPresent()) {
+                CompoundTag spawnData = blockEntityTag.getCompound(key);
+                if (spawnData.contains(SerializationConstants.ENTITY, Tag.TAG_COMPOUND)) {
                     consumer.accept(MekanismLang.BLOCK_ENTITY_SPAWN_TYPE.translateColored(EnumColor.INDIGO, EnumColor.GRAY,
-                          RegistryUtils.getHolderById(spawnEntity.get(), BuiltInRegistries.ENTITY_TYPE)
+                          RegistryUtils.getHolderById(spawnData.getCompound(SerializationConstants.ENTITY), BuiltInRegistries.ENTITY_TYPE)
                                 .map(holder -> holder.value().getDescription())
                                 .orElse(UNKNOWN)
                     ));
                 }
             } else if (block instanceof DecoratedPotBlock) {
-                PotDecorations decorations = blockEntityTag.read(DecoratedPotBlockEntity.TAG_SHERDS, PotDecorations.CODEC).orElse(PotDecorations.EMPTY);
+                PotDecorations decorations = PotDecorations.load(blockEntityTag);
                 //Copy from DecoratedPotBlock#appendHoverText
                 if (!decorations.equals(PotDecorations.EMPTY)) {
                     consumer.accept(MekanismLang.BLOCK_ENTITY_DECORATION.translateColored(EnumColor.INDIGO));
                     Stream.of(decorations.front(), decorations.left(), decorations.right(), decorations.back())
-                          .map(decoration -> MekanismLang.GENERIC_LIST.translateColored(EnumColor.INDIGO, EnumColor.GRAY, new ItemStack(decoration.orElse(Items.BRICK)).getHoverName()))
+                          .map(decoration -> MekanismLang.GENERIC_LIST.translateColored(EnumColor.INDIGO, EnumColor.GRAY, decoration))
                           .forEach(consumer);
                 }
             }

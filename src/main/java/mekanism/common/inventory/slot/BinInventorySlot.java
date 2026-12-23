@@ -1,7 +1,5 @@
 package mekanism.common.inventory.slot;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Predicate;
@@ -19,6 +17,8 @@ import mekanism.common.inventory.container.slot.InventoryContainerSlot;
 import mekanism.common.item.block.ItemBlockBin;
 import mekanism.common.tier.BinTier;
 import mekanism.common.util.NBTUtils;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -154,18 +154,19 @@ public class BinInventorySlot extends BasicInventorySlot {
     }
 
     @Override
-    public void serialize(ValueOutput output) {
+    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
         //Note: While we are able to store this extra data for saving and stuff, when converting to an item we need to have
         // the tile copy the lock stack as a component
-        super.serialize(output);
+        CompoundTag nbt = super.serializeNBT(provider);
         if (isLocked()) {
-            output.store(SerializationConstants.LOCK_STACK, ItemStack.OPTIONAL_CODEC, lockStack);
+            nbt.put(SerializationConstants.LOCK_STACK, lockStack.save(provider));
         }
+        return nbt;
     }
 
     @Override
-    public void deserialize(ValueInput input) {
-        NBTUtils.setItemStackOrEmpty(input, SerializationConstants.LOCK_STACK, s -> this.lockStack = s);
-        super.deserialize(input);
+    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+        NBTUtils.setItemStackOrEmpty(provider, nbt, SerializationConstants.LOCK_STACK, s -> this.lockStack = s);
+        super.deserializeNBT(provider, nbt);
     }
 }

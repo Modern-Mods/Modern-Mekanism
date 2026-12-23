@@ -8,16 +8,16 @@ import mekanism.common.network.to_server.PacketGuiInteract.GuiInteraction;
 import mekanism.common.tile.TileEntityChemicalTank.GasMode;
 import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.MekanismUtils.ResourceType;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public class GuiGasMode extends MekanismImageButton {
 
-    private static final Identifier IDLE = MekanismUtils.getResource(ResourceType.GUI, "gas_mode_idle.png");
-    private static final Identifier EXCESS = MekanismUtils.getResource(ResourceType.GUI, "gas_mode_excess.png");
-    private static final Identifier DUMP = MekanismUtils.getResource(ResourceType.GUI, "gas_mode_dump.png");
+    private static final ResourceLocation IDLE = MekanismUtils.getResource(ResourceType.GUI, "gas_mode_idle.png");
+    private static final ResourceLocation EXCESS = MekanismUtils.getResource(ResourceType.GUI, "gas_mode_excess.png");
+    private static final ResourceLocation DUMP = MekanismUtils.getResource(ResourceType.GUI, "gas_mode_dump.png");
 
     private final Tooltip dumpExcess;
     private final Tooltip dump;
@@ -37,7 +37,7 @@ public class GuiGasMode extends MekanismImageButton {
     }
 
     @Override
-    protected Identifier getResource() {
+    protected ResourceLocation getResource() {
         return switch (gasModeSupplier.get()) {
             case DUMPING_EXCESS -> EXCESS;
             case DUMPING -> DUMP;
@@ -46,7 +46,7 @@ public class GuiGasMode extends MekanismImageButton {
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    public void renderForeground(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         //Draw the text next to the button
         int start = textSide == TextAlignment.RIGHT ? -69 : getWidth();
         drawScrollingString(guiGraphics, gasModeSupplier.get().getTextComponent(), start, 1, textSide, titleTextColor(), 69, 2, false);

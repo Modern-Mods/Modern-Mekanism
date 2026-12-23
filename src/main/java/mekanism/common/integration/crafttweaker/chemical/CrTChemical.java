@@ -12,7 +12,7 @@ import mekanism.api.chemical.ChemicalStack;
 import mekanism.api.chemical.attribute.ChemicalAttribute;
 import mekanism.common.integration.crafttweaker.CrTConstants;
 import mekanism.common.integration.crafttweaker.CrTUtils;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.openzen.zencode.java.ZenCodeType;
 
 @ZenRegister
@@ -43,7 +43,7 @@ public class CrTChemical {
      */
     @ZenCodeType.Method
     @ZenCodeType.Getter("registryName")
-    public static Identifier getRegistryName(Chemical _this) {
+    public static ResourceLocation getRegistryName(Chemical _this) {
         return MekanismAPI.CHEMICAL_REGISTRY.getKey(_this);
     }
 

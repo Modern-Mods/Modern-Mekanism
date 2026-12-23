@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "mekanism:block_raw_tin"
+    {
+      "item": "mekanism:block_raw_tin"
+    }
   ],
   "result": {
     "count": 9,

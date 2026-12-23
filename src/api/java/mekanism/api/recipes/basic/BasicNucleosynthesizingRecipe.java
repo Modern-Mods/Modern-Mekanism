@@ -1,6 +1,5 @@
 package mekanism.api.recipes.basic;
 
-import net.minecraft.world.item.ItemStackTemplate;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -21,7 +20,7 @@ public class BasicNucleosynthesizingRecipe extends NucleosynthesizingRecipe impl
 
     protected final ItemStackIngredient itemInput;
     protected final ChemicalStackIngredient chemicalInput;
-    protected final ItemStackTemplate output;
+    protected final ItemStack output;
     private final int duration;
     private final boolean perTickUsage;
 
@@ -33,21 +32,13 @@ public class BasicNucleosynthesizingRecipe extends NucleosynthesizingRecipe impl
      * @param perTickUsage  Should the recipe consume the chemical input each tick it is processing.
      */
     public BasicNucleosynthesizingRecipe(ItemStackIngredient itemInput, ChemicalStackIngredient chemicalInput, ItemStack output, int duration, boolean perTickUsage) {
-        this(itemInput, chemicalInput, RecipeTemplates.require(output, "Output"), duration, perTickUsage);
-    }
-
-    /**
-     * @param itemInput     Item input.
-     * @param chemicalInput Chemical input.
-     * @param output        Output.
-     * @param duration      Duration in ticks that it takes the recipe to complete. Must be greater than zero.
-     * @param perTickUsage  Should the recipe consume the chemical input each tick it is processing.
-     */
-    public BasicNucleosynthesizingRecipe(ItemStackIngredient itemInput, ChemicalStackIngredient chemicalInput, ItemStackTemplate output, int duration, boolean perTickUsage) {
         this.itemInput = Objects.requireNonNull(itemInput, "Item input cannot be null.");
         this.chemicalInput = Objects.requireNonNull(chemicalInput, "Chemical input cannot be null.");
         Objects.requireNonNull(output, "Output cannot be null.");
-        this.output = output;
+        if (output.isEmpty()) {
+            throw new IllegalArgumentException("Output cannot be empty.");
+        }
+        this.output = output.copy();
         if (duration <= 0) {
             throw new IllegalArgumentException("Duration must be a number greater than zero.");
         }
@@ -78,13 +69,13 @@ public class BasicNucleosynthesizingRecipe extends NucleosynthesizingRecipe impl
     @Override
     @Contract(value = "_, _ -> new", pure = true)
     public ItemStack getOutput(ItemStack inputItem, ChemicalStack inputChemical) {
-        return output.create();
+        return output.copy();
     }
 
     @NotNull
     @Override
     public ItemStack getResultItem(@NotNull HolderLookup.Provider provider) {
-        return output.create();
+        return output.copy();
     }
 
     @Override
@@ -94,18 +85,11 @@ public class BasicNucleosynthesizingRecipe extends NucleosynthesizingRecipe impl
 
     @Override
     public List<@NotNull ItemStack> getOutputDefinition() {
-        return Collections.singletonList(output.create());
+        return Collections.singletonList(output);
     }
 
     @Override
     public ItemStack getOutputRaw() {
-        return output.create();
-    }
-
-    /**
-     * For Serializer use.
-     */
-    public ItemStackTemplate getOutputTemplate() {
         return output;
     }
 
@@ -123,7 +107,7 @@ public class BasicNucleosynthesizingRecipe extends NucleosynthesizingRecipe impl
         }
         BasicNucleosynthesizingRecipe other = (BasicNucleosynthesizingRecipe) o;
         return duration == other.duration && perTickUsage == other.perTickUsage && itemInput.equals(other.itemInput) && chemicalInput.equals(other.chemicalInput) &&
-               output.equals(other.output);
+               ItemStack.matches(output, other.output);
     }
 
     @Override
@@ -132,7 +116,8 @@ public class BasicNucleosynthesizingRecipe extends NucleosynthesizingRecipe impl
         result = 31 * result + chemicalInput.hashCode();
         result = 31 * result + duration;
         result = 31 * result + Boolean.hashCode(perTickUsage);
-        result = 31 * result + output.hashCode();
+        result = 31 * result + ItemStack.hashItemAndComponents(output);
+        result = 31 * result + output.getCount();
         return result;
     }
 }

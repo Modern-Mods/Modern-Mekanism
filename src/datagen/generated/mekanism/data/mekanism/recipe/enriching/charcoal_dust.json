@@ -5,6 +5,7 @@
     "tag": "c:dusts/wood"
   },
   "output": {
+    "count": 1,
     "id": "mekanism:dust_charcoal"
   }
 }

@@ -1,9 +1,5 @@
 package mekanism.common.block;
 
-import net.minecraft.world.level.Level;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.ScheduledTickAccess;
-import mekanism.common.registration.BlockIdContext;
 import mekanism.common.block.attribute.Attribute;
 import mekanism.common.block.prefab.BlockTile.BlockTileModel;
 import mekanism.common.content.blocktype.BlockTypeTile;
@@ -14,6 +10,7 @@ import mekanism.common.util.VoxelShapeUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -33,17 +30,17 @@ public class BlockIndustrialAlarm extends BlockTileModel<TileEntityIndustrialAla
     }
 
     public BlockIndustrialAlarm() {
-        super(MekanismBlockTypes.INDUSTRIAL_ALARM, BlockIdContext.properties().strength(2, 2.4F).mapColor(MapColor.COLOR_RED));
+        super(MekanismBlockTypes.INDUSTRIAL_ALARM, BlockBehaviour.Properties.of().strength(2, 2.4F).mapColor(MapColor.COLOR_RED));
     }
 
     @NotNull
     @Override
-    protected BlockState updateShape(BlockState state, @NotNull LevelReader world, @NotNull ScheduledTickAccess ticks, @NotNull BlockPos currentPos, @NotNull Direction facing,
-          @NotNull BlockPos facingPos, @NotNull BlockState facingState, @NotNull RandomSource random) {
+    protected BlockState updateShape(BlockState state, @NotNull Direction facing, @NotNull BlockState facingState, @NotNull LevelAccessor world,
+          @NotNull BlockPos currentPos, @NotNull BlockPos facingPos) {
         if (facing.getOpposite() == Attribute.getFacing(state) && !state.canSurvive(world, currentPos)) {
             return Blocks.AIR.defaultBlockState();
         }
-        return super.updateShape(state, world, ticks, currentPos, facing, facingPos, facingState, random);
+        return super.updateShape(state, facing, facingState, world, currentPos, facingPos);
     }
 
     @Override

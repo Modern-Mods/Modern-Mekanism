@@ -1,6 +1,6 @@
 package mekanism.client.recipe_viewer.jei;
 
-import org.joml.Matrix3x2fStack;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -40,11 +40,11 @@ import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.SharedConstants;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
@@ -57,7 +57,7 @@ public abstract class BaseRecipeCategory<RECIPE> extends AbstractContainerEventH
     protected static IDrawable createIcon(IGuiHelper helper, IRecipeViewerRecipeType<?> recipeType) {
         ItemStack stack = recipeType.iconStack();
         if (stack.isEmpty()) {
-            Identifier icon = recipeType.icon();
+            ResourceLocation icon = recipeType.icon();
             if (icon == null) {
                 throw new IllegalStateException("Expected recipe type to have either an icon stack or an icon location");
             }
@@ -178,19 +178,19 @@ public abstract class BaseRecipeCategory<RECIPE> extends AbstractContainerEventH
     }
 
     @Override
-    public void draw(RECIPE recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
+    public void draw(RECIPE recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics guiGraphics, double mouseX, double mouseY) {
         //Translate back by our offset so that we are effectively rendering the foreground starting at 0, 0
         // This is needed to make sure that we render things like crystallizer text in the correct spot
         // If this ends up causing issues elsewhere we will need to look into it further
-        Matrix3x2fStack pose = guiGraphics.pose();
-        pose.pushMatrix();
-        pose.translate(getGuiLeft(), getGuiTop());
+        PoseStack pose = guiGraphics.pose();
+        pose.pushPose();
+        pose.translate(getGuiLeft(), getGuiTop(), 0);
         renderElements(recipe, recipeSlotsView, guiGraphics, (int) mouseX, (int) mouseY);
-        pose.popMatrix();
+        pose.popPose();
     }
 
-    protected void renderElements(RECIPE recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor guiGraphics, int x, int y) {
-        Matrix3x2fStack pose = guiGraphics.pose();
+    protected void renderElements(RECIPE recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics guiGraphics, int x, int y) {
+        PoseStack pose = guiGraphics.pose();
         for (GuiElement guiElement : guiElements) {
             guiElement.renderShifted(guiGraphics, x, y, 0);
         }
@@ -203,9 +203,9 @@ public abstract class BaseRecipeCategory<RECIPE> extends AbstractContainerEventH
         // When using 200 the crystallizer screen's ore type slot ends up rendering in front of JEI's item rendering, so for now we are just setting this to zero
         int zOffset = 0;//200;
         for (GuiElement element : guiElements) {
-            pose.pushMatrix();
+            pose.pushPose();
             element.onRenderForeground(guiGraphics, x, y, zOffset, zOffset);
-            pose.popMatrix();
+            pose.popPose();
         }
     }
 
@@ -216,7 +216,7 @@ public abstract class BaseRecipeCategory<RECIPE> extends AbstractContainerEventH
 
     @Nullable
     @Override
-    public abstract Identifier getRegistryName(RECIPE recipe);
+    public abstract ResourceLocation getRegistryName(RECIPE recipe);
 
     @Override
     public abstract Codec<RECIPE> getCodec(ICodecHelper codecHelper, IRecipeManager recipeManager);

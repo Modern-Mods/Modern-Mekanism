@@ -2,13 +2,16 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "#": "mekanismadditions:pink_plastic_glow_slab"
+    "#": {
+      "item": "mekanismadditions:pink_plastic_glow_slab"
+    }
   },
   "pattern": [
     "#",
     "#"
   ],
   "result": {
+    "count": 1,
     "id": "mekanismadditions:pink_plastic_glow"
   }
 }

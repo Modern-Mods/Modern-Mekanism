@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "I": "#c:ingots/refined_obsidian"
+    "I": {
+      "tag": "c:ingots/refined_obsidian"
+    }
   },
   "pattern": [
     "III",
@@ -10,6 +12,7 @@
     "I I"
   ],
   "result": {
+    "count": 1,
     "id": "mekanismtools:refined_obsidian_leggings"
   }
 }

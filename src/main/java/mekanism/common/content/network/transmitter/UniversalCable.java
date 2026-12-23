@@ -126,7 +126,7 @@ public class UniversalCable extends BufferedTransmitter<IStrictEnergyHandler, En
     @Override
     public void read(HolderLookup.Provider provider, @NotNull CompoundTag nbtTags) {
         super.read(provider, nbtTags);
-        lastWrite = nbtTags.getLongOr(SerializationConstants.ENERGY, 0L);
+        lastWrite = nbtTags.getLong(SerializationConstants.ENERGY);
         buffer.setEnergy(lastWrite);
     }
 

@@ -5,6 +5,7 @@
     "tag": "c:dusts/sulfur"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:gunpowder"
   }
 }

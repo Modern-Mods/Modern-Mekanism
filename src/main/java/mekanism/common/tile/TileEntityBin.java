@@ -1,10 +1,5 @@
 package mekanism.common.tile;
 
-import mekanism.common.capabilities.adapter.LegacyAdapters;
-import mekanism.common.capabilities.LegacyCapabilityCache;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.core.component.DataComponentGetter;
 import mekanism.api.Action;
 import mekanism.api.IConfigurable;
 import mekanism.api.IContentsListener;
@@ -35,6 +30,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -45,6 +41,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -52,7 +49,7 @@ import org.jetbrains.annotations.Nullable;
 public class TileEntityBin extends TileEntityMekanism implements IConfigurable {
 
     @Nullable
-    private LegacyCapabilityCache<IItemHandler> targetInventory;
+    private BlockCapabilityCache<IItemHandler, @Nullable Direction> targetInventory;
     public int addTicks = 0;
     public int removeTicks = 0;
     private int delayTicks;
@@ -99,7 +96,7 @@ public class TileEntityBin extends TileEntityMekanism implements IConfigurable {
             if (getActive()) {
                 //Note: We can't just pass "this" and have to instead look up the capability to make sure we respect any sidedness
                 // we short circuit looking it up from the world though, and just query the provider we add to the tile directly
-                IItemHandler capability = LegacyAdapters.items(ITEM_HANDLER_PROVIDER.getCapability(this, Direction.DOWN));
+                IItemHandler capability = ITEM_HANDLER_PROVIDER.getCapability(this, Direction.DOWN);
                 HandlerTransitRequest request = new HandlerTransitRequest(capability);
                 request.addItem(binSlot.getBottomStack(), 0);
                 if (targetInventory == null) {
@@ -178,16 +175,18 @@ public class TileEntityBin extends TileEntityMekanism implements IConfigurable {
         }
     }
 
+    @NotNull
     @Override
-    public void writeReducedUpdateTag(ValueOutput updateTag) {
-        super.writeReducedUpdateTag(updateTag);
-        binSlot.serialize(updateTag.child(SerializationConstants.ITEM));
+    public CompoundTag getReducedUpdateTag(@NotNull HolderLookup.Provider provider) {
+        CompoundTag updateTag = super.getReducedUpdateTag(provider);
+        updateTag.put(SerializationConstants.ITEM, binSlot.serializeNBT(provider));
+        return updateTag;
     }
 
     @Override
-    public void handleUpdateTag(ValueInput tag) {
-        super.handleUpdateTag(tag);
-        tag.child(SerializationConstants.ITEM).ifPresent(binSlot::deserialize);
+    public void handleUpdateTag(@NotNull CompoundTag tag, @NotNull HolderLookup.Provider provider) {
+        super.handleUpdateTag(tag, provider);
+        NBTUtils.setCompoundIfPresent(tag, SerializationConstants.ITEM, nbt -> binSlot.deserializeNBT(provider, nbt));
     }
 
     @Override
@@ -199,7 +198,7 @@ public class TileEntityBin extends TileEntityMekanism implements IConfigurable {
     }
 
     @Override
-    protected void applyImplicitComponents(@NotNull DataComponentGetter input) {
+    protected void applyImplicitComponents(@NotNull BlockEntity.DataComponentInput input) {
         //Apply the lock before processing the stored data
         binSlot.setLockStack(input.getOrDefault(MekanismDataComponents.LOCK, LockData.EMPTY).lock());
         super.applyImplicitComponents(input);

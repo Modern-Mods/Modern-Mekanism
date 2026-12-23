@@ -13,16 +13,15 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 
 public class ModelWindGenerator extends MekanismJavaModel {
 
     public static final ModelLayerLocation GENERATOR_LAYER = new ModelLayerLocation(MekanismGenerators.rl("wind_generator"), "main");
-    private static final Identifier GENERATOR_TEXTURE = MekanismGenerators.rl("render/wind_generator.png");
+    private static final ResourceLocation GENERATOR_TEXTURE = MekanismGenerators.rl("render/wind_generator.png");
 
     private static final ModelPartData HEAD = new ModelPartData("head", CubeListBuilder.create()
           .texOffs(20, 0)
@@ -122,11 +121,8 @@ public class ModelWindGenerator extends MekanismJavaModel {
     private final ModelPart bladeCenter;
 
     public ModelWindGenerator(EntityModelSet entityModelSet) {
-        this(entityModelSet.bakeLayer(GENERATOR_LAYER));
-    }
-
-    private ModelWindGenerator(ModelPart root) {
-        super(root, RenderTypes::entitySolid);
+        super(RenderType::entitySolid);
+        ModelPart root = entityModelSet.bakeLayer(GENERATOR_LAYER);
         parts = getRenderableParts(root, HEAD, PLATE_CONNECTOR_2, PLATE_CONNECTOR, PLATE, BASE_RIM, BASE, WIRE, REAR_PLATE_1, REAR_PLATE_2, POST_1A, POST_1B,
               POST_1C, POST_1D, BLADE_1A, BLADE_2A, BLADE_3A, BLADE_1B, BLADE_2B, BLADE_3B, BLADE_CAP, BLADE_CENTER);
         blade1a = BLADE_1A.getFromRoot(root);
@@ -155,10 +151,11 @@ public class ModelWindGenerator extends MekanismJavaModel {
         setRotation(bladeCap, 0F, 0F, baseRotation);
         setRotation(bladeCenter, 0F, 0F, baseRotation);
 
-        renderModel(matrix, getVertexConsumer(renderer, RENDER_TYPE, hasEffect), light, overlayLight, 0xFFFFFFFF);
+        renderToBuffer(matrix, getVertexConsumer(renderer, RENDER_TYPE, hasEffect), light, overlayLight, 0xFFFFFFFF);
     }
 
-    public void renderModel(@NotNull PoseStack poseStack, @NotNull VertexConsumer vertexConsumer, int light, int overlayLight, int color) {
+    @Override
+    public void renderToBuffer(@NotNull PoseStack poseStack, @NotNull VertexConsumer vertexConsumer, int light, int overlayLight, int color) {
         renderPartsToBuffer(parts, poseStack, vertexConsumer, light, overlayLight, color);
     }
 

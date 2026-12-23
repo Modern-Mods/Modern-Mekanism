@@ -21,7 +21,7 @@ import mezz.jei.api.ingredients.IIngredientType;
 import mezz.jei.api.ingredients.subtypes.UidContext;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet.Named;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidType;
@@ -42,13 +42,20 @@ public class ChemicalStackHelper implements IIngredientHelper<ChemicalStack> {
     }
 
     @Override
+    @SuppressWarnings("removal")
+    @Deprecated(forRemoval = true, since = "JEI version 19.9.0")
+    public String getUniqueId(ChemicalStack ingredient, UidContext context) {
+        return "chemical:" + ingredient.getChemical();
+    }
+
+    @Override
     public Object getUid(ChemicalStack ingredient, UidContext context) {
         //Note: We just return the registry element itself as we have no component data
         return ingredient.getChemical();
     }
 
     @Override
-    public Identifier getIdentifier(ChemicalStack ingredient) {
+    public ResourceLocation getResourceLocation(ChemicalStack ingredient) {
         return RegistryUtils.getName(ingredient.getChemicalHolder(), MekanismAPI.CHEMICAL_REGISTRY);
     }
 
@@ -86,7 +93,7 @@ public class ChemicalStackHelper implements IIngredientHelper<ChemicalStack> {
     }
 
     @Override
-    public Stream<Identifier> getTagStream(ChemicalStack ingredient) {
+    public Stream<ResourceLocation> getTagStream(ChemicalStack ingredient) {
         return ingredient.getTags().map(TagKey::location);
     }
 
@@ -110,7 +117,7 @@ public class ChemicalStackHelper implements IIngredientHelper<ChemicalStack> {
             return Optional.empty();
         }
         for (TagKey<Chemical> tagKey : values.getFirst().tags().toList()) {
-            Optional<Named<Chemical>> optionalTag = MekanismAPI.CHEMICAL_REGISTRY.get(tagKey);
+            Optional<Named<Chemical>> optionalTag = MekanismAPI.CHEMICAL_REGISTRY.getTag(tagKey);
             if (optionalTag.isPresent()) {
                 Named<Chemical> tag = optionalTag.get();
                 if (tag.size() == expected && values.stream().allMatch(tag::contains)) {

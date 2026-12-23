@@ -5,6 +5,7 @@
     "tag": "c:seeds"
   },
   "output": {
+    "count": 1,
     "id": "mekanism:bio_fuel"
   }
 }

@@ -1,7 +1,7 @@
 package mekanism.common.recipe.impl;
 
 import mekanism.api.datagen.recipe.builder.ElectrolysisRecipeBuilder;
-import mekanism.common.recipe.DataGenIngredients;
+import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess;
 import mekanism.common.Mekanism;
 import mekanism.common.recipe.ISubRecipeProvider;
 import mekanism.common.registries.MekanismChemicals;
@@ -17,13 +17,13 @@ class SeparatingRecipeProvider implements ISubRecipeProvider {
         String basePath = "separator/";
         //Brine
         ElectrolysisRecipeBuilder.separating(
-              DataGenIngredients.fluid().from(MekanismTags.Fluids.BRINE, 10),
+              IngredientCreatorAccess.fluid().from(MekanismTags.Fluids.BRINE, 10),
               MekanismChemicals.SODIUM.asStack(1),
               MekanismChemicals.CHLORINE.asStack(1)
         ).build(consumer, Mekanism.rl(basePath + "brine"));
         //Water
         ElectrolysisRecipeBuilder.separating(
-              DataGenIngredients.fluid().from(FluidTags.WATER, 2),
+              IngredientCreatorAccess.fluid().from(FluidTags.WATER, 2),
               MekanismChemicals.HYDROGEN.asStack(2),
               MekanismChemicals.OXYGEN.asStack(1)
         ).build(consumer, Mekanism.rl(basePath + "water"));

@@ -18,6 +18,7 @@
       "translate": "advancements.mekanism.qio_redstone_adapter.description"
     },
     "icon": {
+      "count": 1,
       "id": "mekanism:qio_redstone_adapter"
     },
     "title": {

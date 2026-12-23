@@ -3,7 +3,7 @@ package mekanism.common.recipe.impl;
 import mekanism.api.chemical.ChemicalStack;
 import mekanism.api.datagen.recipe.builder.ItemStackToChemicalRecipeBuilder;
 import mekanism.api.recipes.ingredients.ItemStackIngredient;
-import mekanism.common.recipe.DataGenIngredients;
+import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess;
 import mekanism.common.Mekanism;
 import mekanism.common.recipe.BaseRecipeProvider;
 import mekanism.common.recipe.ISubRecipeProvider;
@@ -38,42 +38,42 @@ class InfusionConversionRecipeProvider implements ISubRecipeProvider {
 
     private void addInfusionConversionBioRecipes(RecipeOutput consumer, String basePath) {
         //Bio fuel
-        infusionConversion(consumer, DataGenIngredients.item().from(MekanismTags.Items.FUELS_BIO), MekanismChemicals.BIO.asStack(5), basePath, "from_bio_fuel");
+        infusionConversion(consumer, IngredientCreatorAccess.item().from(MekanismTags.Items.FUELS_BIO), MekanismChemicals.BIO.asStack(5), basePath, "from_bio_fuel");
         //Bio fuel block
-        infusionConversion(consumer, DataGenIngredients.item().from(MekanismTags.Items.FUELS_BLOCK_BIO), MekanismChemicals.BIO.asStack(5 * 9), basePath, "from_bio_fuel_block");
+        infusionConversion(consumer, IngredientCreatorAccess.item().from(MekanismTags.Items.FUELS_BLOCK_BIO), MekanismChemicals.BIO.asStack(5 * 9), basePath, "from_bio_fuel_block");
     }
 
     private void addInfusionConversionCarbonRecipes(RecipeOutput consumer, String basePath) {
         //Charcoal Block
-        infusionConversion(consumer, DataGenIngredients.item().from(MekanismTags.Items.STORAGE_BLOCKS_CHARCOAL), MekanismChemicals.CARBON.asStack(180), basePath, "from_charcoal_block");
+        infusionConversion(consumer, IngredientCreatorAccess.item().from(MekanismTags.Items.STORAGE_BLOCKS_CHARCOAL), MekanismChemicals.CARBON.asStack(180), basePath, "from_charcoal_block");
         //Charcoal
-        infusionConversion(consumer, DataGenIngredients.item().from(BaseRecipeProvider.createIngredient(
+        infusionConversion(consumer, IngredientCreatorAccess.item().from(BaseRecipeProvider.createIngredient(
               MekanismTags.Items.DUSTS_CHARCOAL,
               Items.CHARCOAL
         )), MekanismChemicals.CARBON.asStack(20), basePath, "from_charcoal");
 
         //Coal Block
-        infusionConversion(consumer, DataGenIngredients.item().from(Tags.Items.STORAGE_BLOCKS_COAL), MekanismChemicals.CARBON.asStack(90), basePath, "from_coal_block");
+        infusionConversion(consumer, IngredientCreatorAccess.item().from(Tags.Items.STORAGE_BLOCKS_COAL), MekanismChemicals.CARBON.asStack(90), basePath, "from_coal_block");
         //Coal
-        infusionConversion(consumer, DataGenIngredients.item().from(BaseRecipeProvider.createIngredient(
+        infusionConversion(consumer, IngredientCreatorAccess.item().from(BaseRecipeProvider.createIngredient(
               MekanismTags.Items.DUSTS_COAL,
               Items.COAL
         )), MekanismChemicals.CARBON.asStack(10), basePath, "from_coal");
 
         //Enriched
-        infusionConversion(consumer, DataGenIngredients.item().from(MekanismTags.Items.ENRICHED_CARBON), MekanismChemicals.CARBON.asStack(80), basePath, "from_enriched");
+        infusionConversion(consumer, IngredientCreatorAccess.item().from(MekanismTags.Items.ENRICHED_CARBON), MekanismChemicals.CARBON.asStack(80), basePath, "from_enriched");
     }
 
     private void addInfusionConversionDiamondRecipes(RecipeOutput consumer, String basePath) {
         //Dust
-        infusionConversion(consumer, DataGenIngredients.item().from(MekanismTags.Items.DUSTS_DIAMOND), MekanismChemicals.DIAMOND.asStack(10), basePath, "from_dust");
+        infusionConversion(consumer, IngredientCreatorAccess.item().from(MekanismTags.Items.DUSTS_DIAMOND), MekanismChemicals.DIAMOND.asStack(10), basePath, "from_dust");
         //Enriched
-        infusionConversion(consumer, DataGenIngredients.item().from(MekanismTags.Items.ENRICHED_DIAMOND), MekanismChemicals.DIAMOND.asStack(80), basePath, "from_enriched");
+        infusionConversion(consumer, IngredientCreatorAccess.item().from(MekanismTags.Items.ENRICHED_DIAMOND), MekanismChemicals.DIAMOND.asStack(80), basePath, "from_enriched");
     }
 
     private void addInfusionConversionFungiRecipes(RecipeOutput consumer, String basePath) {
         //Mushrooms
-        infusionConversion(consumer, DataGenIngredients.item().from(BaseRecipeProvider.createIngredient(
+        infusionConversion(consumer, IngredientCreatorAccess.item().from(BaseRecipeProvider.createIngredient(
               Tags.Items.MUSHROOMS,
               //TODO: If these get added to the mushroom tag then we can remove them from here
               Items.WARPED_FUNGUS,
@@ -83,31 +83,31 @@ class InfusionConversionRecipeProvider implements ISubRecipeProvider {
 
     private void addInfusionConversionRedstoneRecipes(RecipeOutput consumer, String basePath) {
         //Block
-        infusionConversion(consumer, DataGenIngredients.item().from(Tags.Items.STORAGE_BLOCKS_REDSTONE), MekanismChemicals.REDSTONE.asStack(90), basePath, "from_block");
+        infusionConversion(consumer, IngredientCreatorAccess.item().from(Tags.Items.STORAGE_BLOCKS_REDSTONE), MekanismChemicals.REDSTONE.asStack(90), basePath, "from_block");
         //Dust
-        infusionConversion(consumer, DataGenIngredients.item().from(Tags.Items.DUSTS_REDSTONE), MekanismChemicals.REDSTONE.asStack(10), basePath, "from_dust");
+        infusionConversion(consumer, IngredientCreatorAccess.item().from(Tags.Items.DUSTS_REDSTONE), MekanismChemicals.REDSTONE.asStack(10), basePath, "from_dust");
         //Enriched
-        infusionConversion(consumer, DataGenIngredients.item().from(MekanismTags.Items.ENRICHED_REDSTONE), MekanismChemicals.REDSTONE.asStack(80), basePath, "from_enriched");
+        infusionConversion(consumer, IngredientCreatorAccess.item().from(MekanismTags.Items.ENRICHED_REDSTONE), MekanismChemicals.REDSTONE.asStack(80), basePath, "from_enriched");
     }
 
     private void addInfusionConversionRefinedObsidianRecipes(RecipeOutput consumer, String basePath) {
         //Dust
-        infusionConversion(consumer, DataGenIngredients.item().from(MekanismTags.Items.DUSTS_REFINED_OBSIDIAN), MekanismChemicals.REFINED_OBSIDIAN.asStack(10), basePath, "from_dust");
+        infusionConversion(consumer, IngredientCreatorAccess.item().from(MekanismTags.Items.DUSTS_REFINED_OBSIDIAN), MekanismChemicals.REFINED_OBSIDIAN.asStack(10), basePath, "from_dust");
         //Enriched
-        infusionConversion(consumer, DataGenIngredients.item().from(MekanismTags.Items.ENRICHED_OBSIDIAN), MekanismChemicals.REFINED_OBSIDIAN.asStack(80), basePath, "from_enriched");
+        infusionConversion(consumer, IngredientCreatorAccess.item().from(MekanismTags.Items.ENRICHED_OBSIDIAN), MekanismChemicals.REFINED_OBSIDIAN.asStack(80), basePath, "from_enriched");
     }
 
     private void addInfusionConversionGoldRecipes(RecipeOutput consumer, String basePath) {
         //Dust
-        infusionConversion(consumer, DataGenIngredients.item().from(MekanismTags.Items.PROCESSED_RESOURCES.get(ResourceType.DUST, PrimaryResource.GOLD)), MekanismChemicals.GOLD.asStack(10), basePath, "from_dust");
+        infusionConversion(consumer, IngredientCreatorAccess.item().from(MekanismTags.Items.PROCESSED_RESOURCES.get(ResourceType.DUST, PrimaryResource.GOLD)), MekanismChemicals.GOLD.asStack(10), basePath, "from_dust");
         //Enriched
-        infusionConversion(consumer, DataGenIngredients.item().from(MekanismTags.Items.ENRICHED_GOLD), MekanismChemicals.GOLD.asStack(80), basePath, "from_enriched");
+        infusionConversion(consumer, IngredientCreatorAccess.item().from(MekanismTags.Items.ENRICHED_GOLD), MekanismChemicals.GOLD.asStack(80), basePath, "from_enriched");
     }
 
     private void addInfusionConversionTinRecipes(RecipeOutput consumer, String basePath) {
         //Dust
-        infusionConversion(consumer, DataGenIngredients.item().from(MekanismTags.Items.PROCESSED_RESOURCES.get(ResourceType.DUST, PrimaryResource.TIN)), MekanismChemicals.TIN.asStack(10), basePath, "from_dust");
+        infusionConversion(consumer, IngredientCreatorAccess.item().from(MekanismTags.Items.PROCESSED_RESOURCES.get(ResourceType.DUST, PrimaryResource.TIN)), MekanismChemicals.TIN.asStack(10), basePath, "from_dust");
         //Enriched
-        infusionConversion(consumer, DataGenIngredients.item().from(MekanismTags.Items.ENRICHED_TIN), MekanismChemicals.TIN.asStack(80), basePath, "from_enriched");
+        infusionConversion(consumer, IngredientCreatorAccess.item().from(MekanismTags.Items.ENRICHED_TIN), MekanismChemicals.TIN.asStack(80), basePath, "from_enriched");
     }
 }

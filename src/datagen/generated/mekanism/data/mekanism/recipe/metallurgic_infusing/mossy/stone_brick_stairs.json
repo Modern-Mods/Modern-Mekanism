@@ -9,6 +9,7 @@
     "item": "minecraft:stone_brick_stairs"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:mossy_stone_brick_stairs"
   },
   "per_tick_usage": false

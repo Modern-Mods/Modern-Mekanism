@@ -3,35 +3,30 @@ package mekanism.client;
 import java.util.Collections;
 import java.util.List;
 import mekanism.common.Mekanism;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.sprite.AtlasManager.AtlasConfig;
-import net.minecraft.resources.Identifier;
-import net.neoforged.neoforge.client.event.RegisterTextureAtlasesEvent;
+import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.client.resources.TextureAtlasHolder;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-/**
- * Holder of the robit skin atlas. The atlas itself is loaded by vanilla's atlas manager.
- */
-public class RobitSpriteUploader {
+public class RobitSpriteUploader extends TextureAtlasHolder {
 
-    public static final Identifier ATLAS_LOCATION = Mekanism.rl("textures/atlas/robit.png");
-    private static final Identifier ATLAS_DEFINITION = Mekanism.rl("entity/robit");
-    public static final RenderType RENDER_TYPE = RenderTypes.entityCutout(ATLAS_LOCATION);
+    public static final ResourceLocation ATLAS_LOCATION = Mekanism.rl("textures/atlas/robit.png");
+    public static final RenderType RENDER_TYPE = RenderType.entityCutoutNoCull(ATLAS_LOCATION);
     public static final List<RenderType> RENDER_TYPES = Collections.singletonList(RENDER_TYPE);
-    public static final RobitSpriteUploader UPLOADER = new RobitSpriteUploader();
+    @Nullable
+    public static RobitSpriteUploader UPLOADER;
 
-    private RobitSpriteUploader() {
-    }
-
-    public static void registerAtlas(RegisterTextureAtlasesEvent event) {
-        event.register(new AtlasConfig(ATLAS_LOCATION, ATLAS_DEFINITION, false));
+    public RobitSpriteUploader(TextureManager textureManager) {
+        super(textureManager, ATLAS_LOCATION, Mekanism.rl("entity/robit"));
+        UPLOADER = this;
     }
 
     @NotNull
-    public TextureAtlasSprite getSprite(@NotNull Identifier location) {
-        return Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(ATLAS_DEFINITION).getSprite(location);
+    @Override
+    public TextureAtlasSprite getSprite(@NotNull ResourceLocation location) {
+        return super.getSprite(location);
     }
 }

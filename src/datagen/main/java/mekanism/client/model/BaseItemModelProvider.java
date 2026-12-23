@@ -1,85 +1,47 @@
 package mekanism.client.model;
 
-import java.util.List;
-import java.util.stream.Stream;
 import mekanism.common.item.ItemModule;
+import mekanism.common.registration.impl.FluidDeferredRegister;
 import mekanism.common.registration.impl.ItemDeferredRegister;
 import mekanism.common.util.RegistryUtils;
-import net.minecraft.client.data.models.BlockModelGenerators;
-import net.minecraft.client.data.models.ItemModelGenerators;
-import net.minecraft.client.data.models.ModelProvider;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.Identifier;
-import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.data.models.ItemModelGenerators;
+import net.minecraft.data.models.ItemModelGenerators.TrimModelData;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.equipment.ArmorType;
-import net.minecraft.world.level.block.Block;
+import net.neoforged.neoforge.client.model.generators.ItemModelBuilder;
+import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
+import net.neoforged.neoforge.client.model.generators.loaders.DynamicFluidContainerModelBuilder;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.neoforged.neoforge.internal.versions.neoforge.NeoForgeVersion;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Only generates models, the client item definitions (items/*.json) are written by hand.
- */
-public abstract class BaseItemModelProvider extends ModelProvider {
+public abstract class BaseItemModelProvider extends ItemModelProvider {
 
-    private static final List<String> TRIM_MATERIALS = List.of("quartz", "iron", "netherite", "redstone", "copper", "gold", "emerald", "diamond", "lapis", "amethyst");
-
-    private final ResourceManager resourceManager;
-    private ModelWriter writer;
-
-    protected BaseItemModelProvider(PackOutput output, String modid, ResourceManager resourceManager) {
-        super(output, modid);
-        this.resourceManager = resourceManager;
+    protected BaseItemModelProvider(PackOutput output, String modid, ExistingFileHelper existingFileHelper) {
+        super(output, modid, existingFileHelper);
     }
 
     @NotNull
     @Override
     public String getName() {
-        return "Item model provider: " + modId;
+        return "Item model provider: " + modid;
     }
 
-    @NotNull
-    @Override
-    protected Stream<? extends Holder<Block>> getKnownBlocks() {
-        return Stream.empty();
+    public boolean textureExists(ResourceLocation texture) {
+        return existingFileHelper.exists(texture, PackType.CLIENT_RESOURCES, ".png", "textures");
     }
-
-    @NotNull
-    @Override
-    protected Stream<? extends Holder<Item>> getKnownItems() {
-        return Stream.empty();
-    }
-
-    @Override
-    protected void registerModels(@NotNull BlockModelGenerators blockModels, @NotNull ItemModelGenerators itemModels) {
-        writer = new ModelWriter(modId, itemModels.modelOutput, resourceManager);
-        registerModels();
-    }
-
-    protected abstract void registerModels();
-
-    protected Identifier modLoc(String path) {
-        return writer.modLoc(path);
-    }
-
-    protected Identifier mcLoc(String path) {
-        return writer.mcLoc(path);
-    }
-
-    public boolean textureExists(Identifier texture) {
-        return writer.textureExists(texture);
-    }
-
-    protected Identifier model(String name, Identifier parent, Object... textures) {
-        return writer.model("item/" + name, parent, textures);
-    }
-
+    
     protected String getPath(Holder<Item> holder) {
         return RegistryUtils.getName(holder, BuiltInRegistries.ITEM).getPath();
     }
 
-    protected Identifier itemTexture(Holder<Item> item) {
+    protected ResourceLocation itemTexture(Holder<Item> item) {
         return modLoc("item/" + getPath(item));
     }
 
@@ -98,48 +60,66 @@ public abstract class BaseItemModelProvider extends ModelProvider {
         }
     }
 
-    protected void generated(Holder<Item> item) {
-        generated(item, itemTexture(item));
+    protected void registerBuckets(FluidDeferredRegister register) {
+        for (Holder<Item> holder : register.getBucketEntries()) {
+            //Note: We expect this to always be the case
+            if (holder.value() instanceof BucketItem bucket) {
+                withExistingParent(getPath(holder), ResourceLocation.fromNamespaceAndPath(NeoForgeVersion.MOD_ID, "item/bucket"))
+                      .customLoader(DynamicFluidContainerModelBuilder::begin)
+                      .fluid(bucket.content);
+            }
+        }
     }
 
-    protected void generated(Holder<Item> item, Identifier texture) {
-        model(getPath(item), mcLoc("item/generated"), "layer0", texture);
+    protected ItemModelBuilder generated(Holder<Item> item) {
+        return generated(item, itemTexture(item));
     }
 
-    protected void resource(Holder<Item> item, String type) {
+    protected ItemModelBuilder generated(Holder<Item> item, ResourceLocation texture) {
+        return withExistingParent(getPath(item), "item/generated").texture("layer0", texture);
+    }
+
+    protected ItemModelBuilder resource(Holder<Item> item, String type) {
         //TODO: Try to come up with a better solution to this. Currently we have an empty texture for layer zero so that we can set
         // the tint only on layer one so that we only end up having the tint show for this fallback texture
-        Identifier overlay = modLoc("item/" + type + "_overlay");
+        ItemModelBuilder modelBuilder = generated(item, modLoc("item/empty")).texture("layer1", modLoc("item/" + type));
+        ResourceLocation overlay = modLoc("item/" + type + "_overlay");
         if (textureExists(overlay)) {
             //If we have an overlay type for that resource type then add that as another layer
-            model(getPath(item), mcLoc("item/generated"), "layer0", modLoc("item/empty"), "layer1", modLoc("item/" + type), "layer2", overlay);
-        } else {
-            model(getPath(item), mcLoc("item/generated"), "layer0", modLoc("item/empty"), "layer1", modLoc("item/" + type));
+            modelBuilder = modelBuilder.texture("layer2", overlay);
+        }
+        return modelBuilder;
+    }
+
+    @SafeVarargs
+    protected final void registerHandheld(Holder<Item>... items) {
+        for (Holder<Item> item : items) {
+            handheld(item);
         }
     }
 
-    protected void handheld(Holder<Item> item, Identifier texture) {
-        model(getPath(item), mcLoc("item/handheld"), "layer0", texture);
+    protected ItemModelBuilder handheld(Holder<Item> item) {
+        return handheld(item, itemTexture(item));
     }
 
-    protected void armorOrHandheld(Holder<Item> holder, Identifier texture) {
-        //Note: The default item components are not available during datagen, so the armor type is determined by the name of the item
-        String path = getPath(holder);
-        ArmorType armorType = null;
-        for (ArmorType type : ArmorType.values()) {
-            if (type != ArmorType.BODY && path.endsWith("_" + type.getName())) {
-                armorType = type;
-                break;
+    protected ItemModelBuilder handheld(Holder<Item> item, ResourceLocation texture) {
+        return withExistingParent(getPath(item), "item/handheld").texture("layer0", texture);
+    }
+
+    protected ItemModelBuilder armorOrHandheld(Holder<Item> holder, ResourceLocation texture) {
+        if (holder.value() instanceof ArmorItem armorItem) {
+            ItemModelBuilder builder = generated(holder, texture);
+            for (TrimModelData trimModelData : ItemModelGenerators.GENERATED_TRIM_MODELS) {
+                String trimId = trimModelData.name(armorItem.getMaterial());
+                ItemModelBuilder override = withExistingParent(builder.getLocation().withSuffix("_" + trimId + "_trim").getPath(), "item/generated")
+                      .texture("layer0", texture)
+                      .texture("layer1", ResourceLocation.withDefaultNamespace("trims/items/" + armorItem.getType().getName() + "_trim_" + trimId));
+                builder.override()
+                      .predicate(ItemModelGenerators.TRIM_TYPE_PREDICATE_ID, trimModelData.itemModelIndex())
+                      .model(override);
             }
+            return builder;
         }
-        if (armorType != null) {
-            generated(holder, texture);
-            for (String trim : TRIM_MATERIALS) {
-                model(getPath(holder) + "_" + trim + "_trim", mcLoc("item/generated"), "layer0", texture,
-                      "layer1", mcLoc("trims/items/" + armorType.getName() + "_trim_" + trim));
-            }
-        } else {
-            handheld(holder, texture);
-        }
+        return handheld(holder, texture);
     }
 }

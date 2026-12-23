@@ -1,7 +1,5 @@
 package mekanism.common.attachments.containers.item;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import mekanism.api.Action;
@@ -12,6 +10,9 @@ import mekanism.api.annotations.NothingNullByDefault;
 import mekanism.api.inventory.IInventorySlot;
 import mekanism.common.attachments.containers.ComponentBackedContainer;
 import mekanism.common.attachments.containers.ContainerType;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderLookup.Provider;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -192,18 +193,20 @@ public class ComponentBackedInventorySlot extends ComponentBackedContainer<ItemS
     }
 
     @Override
-    public void serialize(ValueOutput output) {
+    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
         //TODO - 1.21: This is a copy of BasicInventorySlot#serializeNBT. We might need to also grab the specific overrides of
         // that method as special component backed inventory slots, that then access and put that other data as a different component?
         // Also make sure to override things like TileEntityMekanism#applyInventorySlots and TileEntityMekanism#collectInventorySlots
+        CompoundTag nbt = new CompoundTag();
         ItemStack current = getStack();
         if (!current.isEmpty()) {
-            output.store(SerializationConstants.ITEM, SerializerHelper.OVERSIZED_ITEM_CODEC, current);
+            nbt.put(SerializationConstants.ITEM, SerializerHelper.saveOversized(provider, current));
         }
+        return nbt;
     }
 
     @Override
-    public void deserialize(ValueInput input) {
-        setStack(input.read(SerializationConstants.ITEM, SerializerHelper.LENIENT_OVERSIZED_ITEM_OPTIONAL_CODEC).orElse(ItemStack.EMPTY));
+    public void deserializeNBT(Provider provider, CompoundTag nbt) {
+        setStack(SerializerHelper.parseOversizedOptional(provider, nbt.getCompound(SerializationConstants.ITEM)));
     }
 }

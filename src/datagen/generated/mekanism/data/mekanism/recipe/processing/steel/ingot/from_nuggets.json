@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "#c:nuggets/steel",
-    "P": "mekanism:nugget_steel"
+    "#": {
+      "tag": "c:nuggets/steel"
+    },
+    "P": {
+      "item": "mekanism:nugget_steel"
+    }
   },
   "pattern": [
     "###",
@@ -11,6 +15,7 @@
     "###"
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:ingot_steel"
   }
 }

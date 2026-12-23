@@ -16,7 +16,7 @@ import mekanism.common.util.text.OwnerDisplay;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -69,25 +69,25 @@ public class ItemSecurityUtils implements IItemSecurityUtils {
         }
     }
 
-    public InteractionResult claimOrOpenGui(Level level, Player player, InteractionHand hand, TriConsumer<ServerPlayer, InteractionHand, ItemStack> openGui) {
+    public InteractionResultHolder<ItemStack> claimOrOpenGui(Level level, Player player, InteractionHand hand, TriConsumer<ServerPlayer, InteractionHand, ItemStack> openGui) {
         ItemStack stack = player.getItemInHand(hand);
         if (!tryClaimItem(level, player, stack)) {
             if (!INSTANCE.canAccessOrDisplayError(player, stack)) {
-                return InteractionResult.FAIL;
+                return InteractionResultHolder.fail(stack);
             } else if (stack.getCount() > 1) {
                 //If the item is currently stacked, don't allow opening the GUI
-                return InteractionResult.PASS;
-            } else if (!level.isClientSide()) {
+                return InteractionResultHolder.pass(stack);
+            } else if (!level.isClientSide) {
                 openGui.accept((ServerPlayer) player, hand, stack);
             }
         }
-        return InteractionResult.SUCCESS;
+        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }
 
     public boolean tryClaimItem(Level level, Player player, ItemStack stack) {
         IOwnerObject ownerObject = ownerCapability(stack);
         if (ownerObject != null && ownerObject.getOwnerUUID() == null) {
-            if (!level.isClientSide()) {
+            if (!level.isClientSide) {
                 ownerObject.setOwnerUUID(player.getUUID());
                 PacketDistributor.sendToAllPlayers(new PacketSyncSecurity(player.getUUID()));
                 player.sendSystemMessage(MekanismUtils.logFormat(MekanismLang.NOW_OWN));

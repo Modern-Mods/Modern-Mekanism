@@ -1,8 +1,5 @@
 package mekanism.common.tile.qio;
 
-import mekanism.common.util.NBTUtils;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -22,14 +19,16 @@ import mekanism.common.inventory.slot.QIODriveSlot;
 import mekanism.common.registries.MekanismBlocks;
 import mekanism.common.util.MekanismUtils;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.model.data.ModelData;
-import net.neoforged.neoforge.model.data.ModelProperty;
+import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.client.model.data.ModelProperty;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -99,13 +98,13 @@ public class TileEntityQIODriveArray extends TileEntityQIOComponent implements I
     }
 
     @Override
-    public void saveAdditional(ValueOutput nbtTags) {
+    public void saveAdditional(@NotNull CompoundTag nbtTags, @NotNull HolderLookup.Provider provider) {
         QIOFrequency freq = getQIOFrequency();
         if (freq != null) {
             // save all item data before we save
             freq.saveAll();
         }
-        super.saveAdditional(nbtTags);
+        super.saveAdditional(nbtTags, provider);
     }
 
     @NotNull
@@ -114,16 +113,18 @@ public class TileEntityQIODriveArray extends TileEntityQIOComponent implements I
         return ModelData.of(DRIVE_STATUS_PROPERTY, driveStatus);
     }
 
+    @NotNull
     @Override
-    public void writeReducedUpdateTag(ValueOutput updateTag) {
-        super.writeReducedUpdateTag(updateTag);
-        NBTUtils.writeByteArray(updateTag, SerializationConstants.DRIVES, Arrays.copyOf(driveStatus, driveStatus.length));
+    public CompoundTag getReducedUpdateTag(@NotNull HolderLookup.Provider provider) {
+        CompoundTag updateTag = super.getReducedUpdateTag(provider);
+        updateTag.putByteArray(SerializationConstants.DRIVES, Arrays.copyOf(driveStatus, driveStatus.length));
+        return updateTag;
     }
 
     @Override
-    public void handleUpdateTag(ValueInput tag) {
-        super.handleUpdateTag(tag);
-        byte[] status = NBTUtils.getByteArray(tag, SerializationConstants.DRIVES);
+    public void handleUpdateTag(@NotNull CompoundTag tag, @NotNull HolderLookup.Provider provider) {
+        super.handleUpdateTag(tag, provider);
+        byte[] status = tag.getByteArray(SerializationConstants.DRIVES);
         if (!Arrays.equals(status, driveStatus)) {
             driveStatus = status;
             updateModelData();
@@ -208,9 +209,9 @@ public class TileEntityQIODriveArray extends TileEntityQIOComponent implements I
         public static final IntFunction<DriveStatus> BY_ID = ByIdMap.continuous(DriveStatus::ordinal, values(), ByIdMap.OutOfBoundsStrategy.WRAP);
         public static final StreamCodec<ByteBuf, DriveStatus> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, DriveStatus::ordinal);
 
-        private final Identifier model;
+        private final ResourceLocation model;
 
-        DriveStatus(Identifier model) {
+        DriveStatus(ResourceLocation model) {
             this.model = model;
         }
 
@@ -218,7 +219,7 @@ public class TileEntityQIODriveArray extends TileEntityQIOComponent implements I
             return ordinal() - READY.ordinal();
         }
 
-        public Identifier getModel() {
+        public ResourceLocation getModel() {
             return model;
         }
 

@@ -1,6 +1,5 @@
 package mekanism.additions.common;
 
-import net.minecraft.core.registries.BuiltInRegistries;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
@@ -14,22 +13,23 @@ import mekanism.common.advancements.BaseAdvancementProvider;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementType;
 import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.criterion.DamagePredicate;
-import net.minecraft.advancements.criterion.EntityHurtPlayerTrigger;
-import net.minecraft.advancements.criterion.EntityPredicate;
-import net.minecraft.advancements.criterion.KilledTrigger;
-import net.minecraft.advancements.criterion.KilledTrigger.TriggerInstance;
+import net.minecraft.advancements.critereon.DamagePredicate;
+import net.minecraft.advancements.critereon.EntityHurtPlayerTrigger;
+import net.minecraft.advancements.critereon.EntityPredicate;
+import net.minecraft.advancements.critereon.KilledTrigger;
+import net.minecraft.advancements.critereon.KilledTrigger.TriggerInstance;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import org.jetbrains.annotations.NotNull;
 
 public class AdditionsAdvancementProvider extends BaseAdvancementProvider {
 
-    public AdditionsAdvancementProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> provider) {
-        super(output, provider, MekanismAdditions.MODID);
+    public AdditionsAdvancementProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> provider, ExistingFileHelper existingFileHelper) {
+        super(output, provider, existingFileHelper, MekanismAdditions.MODID);
     }
 
     @Override
@@ -52,10 +52,17 @@ public class AdditionsAdvancementProvider extends BaseAdvancementProvider {
                     damagedCriterion(AdditionsEntityTypes.BABY_BOGGED),
                     damagedCriterion(AdditionsEntityTypes.BABY_CREEPER),
                     damagedCriterion(AdditionsEntityTypes.BABY_ENDERMAN),
-                    damagedCriterion(AdditionsEntityTypes.BABY_PARCHED),
                     damagedCriterion(AdditionsEntityTypes.BABY_SKELETON),
                     damagedCriterion(AdditionsEntityTypes.BABY_STRAY),
-                    damagedCriterion(AdditionsEntityTypes.BABY_WITHER_SKELETON)
+                    damagedCriterion(AdditionsEntityTypes.BABY_WITHER_SKELETON),
+                    damagedCriterion(AdditionsEntityTypes.BABY_BLAZE),
+                    damagedCriterion(AdditionsEntityTypes.BABY_BREEZE),
+                    damagedCriterion(AdditionsEntityTypes.BABY_EVOKER),
+                    damagedCriterion(AdditionsEntityTypes.BABY_ILLUSIONER),
+                    damagedCriterion(AdditionsEntityTypes.BABY_PILLAGER),
+                    damagedCriterion(AdditionsEntityTypes.BABY_RAVAGER),
+                    damagedCriterion(AdditionsEntityTypes.BABY_VINDICATOR),
+                    damagedCriterion(AdditionsEntityTypes.BABY_WITCH)
               ).save(consumer);
         advancement(AdditionsAdvancements.NOT_THE_BABIES)
               .display(Items.WITHER_SKELETON_SKULL, AdvancementType.GOAL, false)
@@ -63,10 +70,17 @@ public class AdditionsAdvancementProvider extends BaseAdvancementProvider {
                     killCriterion(AdditionsEntityTypes.BABY_BOGGED),
                     killCriterion(AdditionsEntityTypes.BABY_CREEPER),
                     killCriterion(AdditionsEntityTypes.BABY_ENDERMAN),
-                    killCriterion(AdditionsEntityTypes.BABY_PARCHED),
                     killCriterion(AdditionsEntityTypes.BABY_SKELETON),
                     killCriterion(AdditionsEntityTypes.BABY_STRAY),
-                    killCriterion(AdditionsEntityTypes.BABY_WITHER_SKELETON)
+                    killCriterion(AdditionsEntityTypes.BABY_WITHER_SKELETON),
+                    killCriterion(AdditionsEntityTypes.BABY_BLAZE),
+                    killCriterion(AdditionsEntityTypes.BABY_BREEZE),
+                    killCriterion(AdditionsEntityTypes.BABY_EVOKER),
+                    killCriterion(AdditionsEntityTypes.BABY_ILLUSIONER),
+                    killCriterion(AdditionsEntityTypes.BABY_PILLAGER),
+                    killCriterion(AdditionsEntityTypes.BABY_RAVAGER),
+                    killCriterion(AdditionsEntityTypes.BABY_VINDICATOR),
+                    killCriterion(AdditionsEntityTypes.BABY_WITCH)
               ).save(consumer);
     }
 
@@ -75,7 +89,7 @@ public class AdditionsAdvancementProvider extends BaseAdvancementProvider {
     }
 
     private Criterion<TriggerInstance> kill(Holder<EntityType<?>> type) {
-        return KilledTrigger.TriggerInstance.playerKilledEntity(EntityPredicate.Builder.entity().of(BuiltInRegistries.ENTITY_TYPE, type.value()));
+        return KilledTrigger.TriggerInstance.playerKilledEntity(EntityPredicate.Builder.entity().of(type.value()));
     }
 
     private RecipeCriterion damagedCriterion(Holder<EntityType<?>> type) {
@@ -83,13 +97,13 @@ public class AdditionsAdvancementProvider extends BaseAdvancementProvider {
     }
 
     private String getName(Holder<?> holder) {
-        return Objects.requireNonNull(holder.getKey()).identifier().getPath();
+        return Objects.requireNonNull(holder.getKey()).location().getPath();
     }
 
     private Criterion<EntityHurtPlayerTrigger.TriggerInstance> damaged(Holder<EntityType<?>> type) {
         //Damaged by entity and not blocked
         return EntityHurtPlayerTrigger.TriggerInstance.entityHurtPlayer(DamagePredicate.Builder.damageInstance()
-              .sourceEntity(EntityPredicate.Builder.entity().of(BuiltInRegistries.ENTITY_TYPE, type.value()).build())
+              .sourceEntity(EntityPredicate.Builder.entity().of(type.value()).build())
               .blocked(false)
         );
     }

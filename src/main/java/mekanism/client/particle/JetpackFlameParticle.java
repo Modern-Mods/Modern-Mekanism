@@ -1,5 +1,6 @@
 package mekanism.client.particle;
 
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -7,27 +8,24 @@ import net.minecraft.client.particle.FlameParticle;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SpriteSet;
-import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.util.RandomSource;
 import org.jetbrains.annotations.NotNull;
 
 public class JetpackFlameParticle extends FlameParticle {
 
-    private JetpackFlameParticle(ClientLevel world, double posX, double posY, double posZ, double velX, double velY, double velZ, TextureAtlasSprite sprite) {
-        super(world, posX, posY, posZ, velX, velY, velZ, sprite);
+    private JetpackFlameParticle(ClientLevel world, double posX, double posY, double posZ, double velX, double velY, double velZ) {
+        super(world, posX, posY, posZ, velX, velY, velZ);
     }
 
     @Override
-    public int getLightCoords(float partialTick) {
+    public int getLightColor(float partialTick) {
         return 190 + (int) (20F * (1.0F - Minecraft.getInstance().options.gamma().get().floatValue()));
     }
 
     @Override
-    public void extract(@NotNull QuadParticleRenderState renderState, @NotNull Camera camera, float partialTicks) {
+    public void render(@NotNull VertexConsumer vertexBuilder, @NotNull Camera renderInfo, float partialTicks) {
         if (age > 0) {
-            super.extract(renderState, camera, partialTicks);
+            super.render(vertexBuilder, renderInfo, partialTicks);
         }
     }
 
@@ -40,9 +38,10 @@ public class JetpackFlameParticle extends FlameParticle {
         }
 
         @Override
-        public Particle createParticle(@NotNull SimpleParticleType type, @NotNull ClientLevel world, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed,
-              @NotNull RandomSource random) {
-            return new JetpackFlameParticle(world, x, y, z, xSpeed, ySpeed, zSpeed, this.spriteSet.get(random));
+        public Particle createParticle(@NotNull SimpleParticleType type, @NotNull ClientLevel world, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+            JetpackFlameParticle particle = new JetpackFlameParticle(world, x, y, z, xSpeed, ySpeed, zSpeed);
+            particle.pickSprite(this.spriteSet);
+            return particle;
         }
     }
 }

@@ -3,7 +3,7 @@ package mekanism.common.network.to_client;
 import mekanism.common.Mekanism;
 import mekanism.common.network.IMekanismPacket;
 import mekanism.common.network.PacketUtils;
-import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -26,8 +26,6 @@ public record PacketHitBlockEffect(BlockHitResult result) implements IMekanismPa
 
     @Override
     public void handle(IPayloadContext context) {
-        if (context.player().level() instanceof ClientLevel level) {
-            level.addBreakingBlockEffect(result.getBlockPos(), result.getDirection(), result);
-        }
+        Minecraft.getInstance().particleEngine.addBlockHitEffects(result.getBlockPos(), result);
     }
 }

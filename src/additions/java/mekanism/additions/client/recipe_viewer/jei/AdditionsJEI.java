@@ -6,7 +6,7 @@ import mekanism.client.recipe_viewer.jei.JEIAliasHelper;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.registration.IIngredientAliasRegistration;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 @JeiPlugin
@@ -14,10 +14,10 @@ public class AdditionsJEI implements IModPlugin {
 
     @NotNull
     @Override
-    public Identifier getPluginUid() {
+    public ResourceLocation getPluginUid() {
         //Note: Can't use MekanismTools.rl, as JEI needs this in the constructor and the class may not be loaded yet.
         // we can still reference the modid though because of constant inlining
-        return Identifier.fromNamespaceAndPath(MekanismAdditions.MODID, "jei_plugin");
+        return ResourceLocation.fromNamespaceAndPath(MekanismAdditions.MODID, "jei_plugin");
     }
 
     @Override

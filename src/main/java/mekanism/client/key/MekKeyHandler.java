@@ -1,7 +1,6 @@
 package mekanism.client.key;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.neoforged.neoforge.client.settings.IKeyConflictContext;
@@ -30,12 +29,12 @@ public class MekKeyHandler {
         InputConstants.Key key = keyBinding.getKey();
         int keyCode = key.getValue();
         if (keyCode != InputConstants.UNKNOWN.getValue()) {
-            Window window = Minecraft.getInstance().getWindow();
+            long windowHandle = Minecraft.getInstance().getWindow().getWindow();
             try {
                 if (key.getType() == InputConstants.Type.KEYSYM) {
-                    return InputConstants.isKeyDown(window, keyCode);
+                    return InputConstants.isKeyDown(windowHandle, keyCode);
                 } else if (key.getType() == InputConstants.Type.MOUSE) {
-                    return GLFW.glfwGetMouseButton(window.handle(), keyCode) == GLFW.GLFW_PRESS;
+                    return GLFW.glfwGetMouseButton(windowHandle, keyCode) == GLFW.GLFW_PRESS;
                 }
             } catch (Exception ignored) {
             }

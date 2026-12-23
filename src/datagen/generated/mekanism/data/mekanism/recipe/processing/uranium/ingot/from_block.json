@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "mekanism:block_uranium"
+    {
+      "item": "mekanism:block_uranium"
+    }
   ],
   "result": {
     "count": 9,

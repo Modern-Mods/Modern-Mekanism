@@ -9,6 +9,7 @@
     "tag": "c:dusts/gold"
   },
   "output": {
+    "count": 1,
     "id": "mekanismgenerators:hohlraum"
   },
   "per_tick_usage": false

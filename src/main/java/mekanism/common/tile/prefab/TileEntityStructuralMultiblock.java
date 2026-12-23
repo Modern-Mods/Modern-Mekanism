@@ -1,7 +1,5 @@
 package mekanism.common.tile.prefab;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap;
 import java.util.Map;
 import mekanism.api.IConfigurable;
@@ -15,12 +13,16 @@ import mekanism.common.lib.multiblock.Structure;
 import mekanism.common.tile.base.TileEntityMekanism;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public abstract class TileEntityStructuralMultiblock extends TileEntityMekanism implements IStructuralMultiblock, IConfigurable {
@@ -134,10 +136,10 @@ public abstract class TileEntityStructuralMultiblock extends TileEntityMekanism 
     }
 
     @Override
-    public InteractionResult onActivate(Player player, InteractionHand hand, ItemStack stack) {
+    public ItemInteractionResult onActivate(Player player, InteractionHand hand, ItemStack stack) {
         if (!structuralGuiAccessAllowed()) {
             //If we don't have any structures that allow gui access, just short circuit and pass
-            return InteractionResult.TRY_WITH_EMPTY_HAND;
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         for (Structure structure : structures.values()) {
             //If we already have an interaction that has been handled with one of our multiblocks just pass
@@ -148,15 +150,15 @@ public abstract class TileEntityStructuralMultiblock extends TileEntityMekanism 
                 if (data != null && data.isFormed() && data.allowsStructuralGuiAccess(this)) {
                     // make sure this block is on the structure first
                     if (data.getBounds().getRelativeLocation(getBlockPos()).isWall()) {
-                        InteractionResult result = master.onActivate(player, hand, stack);
-                        if (result != InteractionResult.PASS && result != InteractionResult.TRY_WITH_EMPTY_HAND) {
+                        ItemInteractionResult result = master.onActivate(player, hand, stack);
+                        if (result.result() != InteractionResult.PASS) {
                             return result;
                         }
                     }
                 }
             }
         }
-        return InteractionResult.TRY_WITH_EMPTY_HAND;
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
     @Override
@@ -194,7 +196,7 @@ public abstract class TileEntityStructuralMultiblock extends TileEntityMekanism 
                     FormationResult result = structure.runUpdate(this);
                     if (!result.isFormed() && result.getResultText() != null) {
                         player.sendSystemMessage(result.getResultText());
-                        return InteractionResult.SUCCESS;
+                        return InteractionResult.sidedSuccess(isRemote());
                     }
                 }
             }
@@ -207,18 +209,20 @@ public abstract class TileEntityStructuralMultiblock extends TileEntityMekanism 
         return InteractionResult.PASS;
     }
 
+    @NotNull
     @Override
-    public void writeReducedUpdateTag(ValueOutput updateTag) {
-        super.writeReducedUpdateTag(updateTag);
+    public CompoundTag getReducedUpdateTag(@NotNull HolderLookup.Provider provider) {
+        CompoundTag updateTag = super.getReducedUpdateTag(provider);
         updateTag.putBoolean(SerializationConstants.FORMED, hasFormedMultiblock);
         updateTag.putBoolean(SerializationConstants.GUI, canAccessGui);
+        return updateTag;
     }
 
     @Override
-    public void handleUpdateTag(ValueInput tag) {
-        super.handleUpdateTag(tag);
-        hasFormedMultiblock = tag.getBooleanOr(SerializationConstants.FORMED, false);
-        canAccessGui = tag.getBooleanOr(SerializationConstants.GUI, false);
+    public void handleUpdateTag(@NotNull CompoundTag tag, @NotNull HolderLookup.Provider provider) {
+        super.handleUpdateTag(tag, provider);
+        hasFormedMultiblock = tag.getBoolean(SerializationConstants.FORMED);
+        canAccessGui = tag.getBoolean(SerializationConstants.GUI);
     }
 
     @Override

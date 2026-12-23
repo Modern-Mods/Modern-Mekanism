@@ -2,13 +2,16 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "#c:dusts/salt"
+    "#": {
+      "tag": "c:dusts/salt"
+    }
   },
   "pattern": [
     "##",
     "##"
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:block_salt"
   }
 }

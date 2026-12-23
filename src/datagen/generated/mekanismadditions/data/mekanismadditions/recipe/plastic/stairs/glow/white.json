@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "#": "mekanismadditions:white_plastic_glow"
+    "#": {
+      "item": "mekanismadditions:white_plastic_glow"
+    }
   },
   "pattern": [
     "#  ",

@@ -14,8 +14,6 @@ import mekanism.api.radiation.capability.IRadiationShielding;
 import mekanism.api.security.IBlockSecurityUtils;
 import mekanism.api.security.IEntitySecurityUtils;
 import mekanism.common.Mekanism;
-import mekanism.common.capabilities.adapter.ForeignFluidHandlerItem;
-import mekanism.common.capabilities.adapter.LegacyAdapters;
 import mekanism.common.entity.EntityRobit;
 import mekanism.common.integration.computer.ComputerCapabilityHelper;
 import mekanism.common.integration.energy.EnergyCompatUtils;
@@ -24,13 +22,13 @@ import mekanism.common.registries.MekanismEntityTypes;
 import mekanism.common.tile.TileEntityBoundingBlock;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.capabilities.BlockCapability;
-import net.neoforged.neoforge.capabilities.Capabilities.Energy;
-import net.neoforged.neoforge.capabilities.Capabilities.Fluid;
-import net.neoforged.neoforge.capabilities.Capabilities.Item;
+import net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage;
+import net.neoforged.neoforge.capabilities.Capabilities.FluidHandler;
+import net.neoforged.neoforge.capabilities.Capabilities.ItemHandler;
 import net.neoforged.neoforge.capabilities.EntityCapability;
 import net.neoforged.neoforge.capabilities.ICapabilityProvider;
 import net.neoforged.neoforge.capabilities.ItemCapability;
@@ -39,11 +37,6 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.access.ItemAccess;
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
-import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jetbrains.annotations.Nullable;
 
 public class Capabilities {
@@ -53,13 +46,15 @@ public class Capabilities {
 
     public static final ICapabilityProvider<?, ?, ?> SIMPLE_PROVIDER = (obj, context) -> obj;
 
-    public static final BridgedCapability<EnergyHandler, IEnergyStorage, IEnergyStorage> ENERGY = new BridgedCapability<>(Energy.BLOCK, Energy.ITEM, Energy.ENTITY,
-          LegacyAdapters::energy, (stack, capability) -> LegacyAdapters.energy(ItemAccess.forStack(stack).getCapability(capability)));
-    public static final BridgedCapability<ResourceHandler<FluidResource>, IFluidHandler, IFluidHandlerItem> FLUID = new BridgedCapability<>(Fluid.BLOCK, Fluid.ITEM,
-          Fluid.ENTITY, LegacyAdapters::fluids, ForeignFluidHandlerItem::create);
+    private record FluidCapability(BlockCapability<IFluidHandler, @Nullable Direction> block,
+                                   ItemCapability<IFluidHandlerItem, Void> item,
+                                   EntityCapability<IFluidHandler, @Nullable Direction> entity) implements IMultiTypeCapability<IFluidHandler, IFluidHandlerItem> {
+    }
+
+    public static final MultiTypeCapability<IEnergyStorage> ENERGY = new MultiTypeCapability<>(EnergyStorage.BLOCK, EnergyStorage.ITEM, EnergyStorage.ENTITY);
+    public static final IMultiTypeCapability<IFluidHandler, IFluidHandlerItem> FLUID = new FluidCapability(FluidHandler.BLOCK, FluidHandler.ITEM, FluidHandler.ENTITY);
     //Note: We intentionally don't use the entity automation capability, as we want to be able to target player inventories and the like
-    public static final BridgedCapability<ResourceHandler<ItemResource>, IItemHandler, IItemHandler> ITEM = new BridgedCapability<>(Item.BLOCK, Item.ITEM,
-          Item.ENTITY, LegacyAdapters::items, (stack, capability) -> LegacyAdapters.items(ItemAccess.forStack(stack).getCapability(capability)));
+    public static final MultiTypeCapability<IItemHandler> ITEM = new MultiTypeCapability<>(ItemHandler.BLOCK, ItemHandler.ITEM, ItemHandler.ENTITY);
 
     public static final MultiTypeCapability<IChemicalHandler> CHEMICAL = new MultiTypeCapability<>(Mekanism.rl("chemical_handler"), IChemicalHandler.class);
 
@@ -83,8 +78,8 @@ public class Capabilities {
 
     public static final EntityCapability<IRadiationEntity, Void> RADIATION_ENTITY = EntityCapability.createVoid(Mekanism.rl("radiation"), IRadiationEntity.class);
 
-    public static final Identifier OWNER_OBJECT_NAME = Mekanism.rl("owner_object");
-    public static final Identifier SECURITY_OBJECT_NAME = Mekanism.rl("security_object");
+    public static final ResourceLocation OWNER_OBJECT_NAME = Mekanism.rl("owner_object");
+    public static final ResourceLocation SECURITY_OBJECT_NAME = Mekanism.rl("security_object");
 
     public static void registerProxyableCapabilities(RegisterCapabilitiesEvent event) {
         event.setProxyable(CHEMICAL.block());
@@ -115,7 +110,7 @@ public class Capabilities {
             TileEntityBoundingBlock.proxyCapability(event, capability);
         }
         //Note: Common caps we may eventually want to proxy but currently have no use for doing so
-        TileEntityBoundingBlock.proxyCapability(event, Fluid.BLOCK);
+        TileEntityBoundingBlock.proxyCapability(event, FluidHandler.BLOCK);
         TileEntityBoundingBlock.proxyCapability(event, CHEMICAL.block());
         TileEntityBoundingBlock.proxyCapability(event, HEAT);
     }

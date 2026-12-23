@@ -5,6 +5,7 @@
     "item": "minecraft:soul_sand"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:soul_soil"
   }
 }

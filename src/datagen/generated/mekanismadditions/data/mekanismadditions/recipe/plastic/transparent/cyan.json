@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "#": "mekanism:hdpe_sheet",
-    "D": "#c:dyes/cyan"
+    "#": {
+      "item": "mekanism:hdpe_sheet"
+    },
+    "D": {
+      "tag": "c:dyes/cyan"
+    }
   },
   "pattern": [
     "###",

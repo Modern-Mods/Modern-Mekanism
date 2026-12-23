@@ -1,9 +1,5 @@
 package mekanism.client.render.transmitter;
 
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
-import mekanism.client.render.MekanismRenderType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.util.ArrayList;
@@ -31,15 +27,16 @@ import mekanism.common.util.EnumUtils;
 import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.TransporterUtils;
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -67,14 +64,14 @@ public class RenderLogisticalTransporter extends RenderTransmitterBase<TileEntit
 
     public RenderLogisticalTransporter(BlockEntityRendererProvider.Context context) {
         super(context);
-        modelBox = new ModelTransporterBox(context.entityModelSet());
+        modelBox = new ModelTransporterBox(context.getModelSet());
     }
 
     public static void onStitch(TextureAtlas map) {
         cachedOverlays.clear();
-        gunpowderIcon = map.getSprite(Identifier.withDefaultNamespace("item/gunpowder"));
-        torchOffIcon = map.getSprite(Identifier.withDefaultNamespace("block/redstone_torch_off"));
-        torchOnIcon = map.getSprite(Identifier.withDefaultNamespace("block/redstone_torch"));
+        gunpowderIcon = map.getSprite(ResourceLocation.withDefaultNamespace("item/gunpowder"));
+        torchOffIcon = map.getSprite(ResourceLocation.withDefaultNamespace("block/redstone_torch_off"));
+        torchOnIcon = map.getSprite(ResourceLocation.withDefaultNamespace("block/redstone_torch"));
     }
 
     @Override
@@ -95,7 +92,7 @@ public class RenderLogisticalTransporter extends RenderTransmitterBase<TileEntit
                     matrix.pushPose();
                     matrix.translate(stackPos[0], stackPos[1], stackPos[2]);
                     matrix.scale(0.75F, 0.75F, 0.75F);
-                    itemRenderer.renderAsStack(matrix, collector, cameraState, stack.itemStack, light);
+                    itemRenderer.renderAsStack(matrix, renderer, stack.itemStack, light);
                     matrix.popPose();
                     if (stack.color != null) {
                         modelBox.render(matrix, renderer, overlayLight, stackPos[0], stackPos[1], stackPos[2], stack.color);
@@ -115,7 +112,7 @@ public class RenderLogisticalTransporter extends RenderTransmitterBase<TileEntit
                     matrix.pushPose();
                     matrix.scale(0.5F, 0.5F, 0.5F);
                     matrix.translate(0.5, 0.5, 0.5);
-                    RenderResizableCuboid.renderCube(getOverlayModel(diversionTransporter, side), matrix.last(), renderer.getBuffer(MekanismRenderType.BLOCK_TRANSLUCENT), DIVERSION_OVERLAY_ARGB, LightCoordsUtil.FULL_BRIGHT, overlayLight, FaceDisplay.FRONT, getCamera(), null);
+                    RenderResizableCuboid.renderCube(getOverlayModel(diversionTransporter, side), matrix, renderer.getBuffer(Sheets.translucentCullBlockSheet()), DIVERSION_OVERLAY_ARGB, LightTexture.FULL_BRIGHT, overlayLight, FaceDisplay.FRONT, getCamera(), null);
                     matrix.popPose();
                 }
             }
@@ -204,7 +201,7 @@ public class RenderLogisticalTransporter extends RenderTransmitterBase<TileEntit
         @Nullable
         private ItemEntity entityItem;
         @Nullable
-        private EntityRenderer<? super ItemEntity, ?> renderer;
+        private EntityRenderer<? super ItemEntity> renderer;
 
         public void init(Level world, BlockPos pos) {
             if (entityItem == null) {
@@ -217,20 +214,13 @@ public class RenderLogisticalTransporter extends RenderTransmitterBase<TileEntit
             entityItem.age = 0;
         }
 
-        private <STATE extends EntityRenderState> void submit(EntityRenderer<? super ItemEntity, STATE> entityRenderer, PoseStack matrix, SubmitNodeCollector collector,
-              CameraRenderState camera, int light) {
-            STATE state = entityRenderer.createRenderState(entityItem, 0);
-            state.lightCoords = light;
-            entityRenderer.submit(state, matrix, collector, camera);
-        }
-
-        private void renderAsStack(PoseStack matrix, SubmitNodeCollector collector, CameraRenderState camera, ItemStack stack, int light) {
+        private void renderAsStack(PoseStack matrix, MultiBufferSource buffer, ItemStack stack, int light) {
             if (entityItem != null) {
                 if (renderer == null) {
                     renderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(entityItem);
                 }
                 entityItem.setItem(stack);
-                submit(renderer, matrix, collector, camera, light);
+                renderer.render(entityItem, 0, 0, matrix, buffer, light);
             }
         }
     }

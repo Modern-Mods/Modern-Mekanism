@@ -9,6 +9,7 @@
     "item": "minecraft:weathered_cut_copper_stairs"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:waxed_weathered_cut_copper_stairs"
   }
 }

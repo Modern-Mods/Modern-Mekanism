@@ -1,8 +1,12 @@
 package mekanism.client.gui;
 
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
-import org.joml.Matrix3x2fStack;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -23,25 +27,24 @@ import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.MekanismUtils.ResourceType;
 import mekanism.common.util.StatUtils;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.util.ARGB;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix4f;
 
 //TODO: Do we Automatically want to go through nested things if there is only one option and potentially not even allow opening it?
 // For now no as it might be confusing to people what the menu is relating to especially on the Meka-Tool but it is worth thinking more about
 public class GuiRadialSelector extends Screen {
 
-    private static final Identifier BACK_BUTTON = MekanismUtils.getResource(ResourceType.GUI_RADIAL, "back.png");
+    private static final ResourceLocation BACK_BUTTON = MekanismUtils.getResource(ResourceType.GUI_RADIAL, "back.png");
     private static final float DRAWS = 300;
 
     private static final float INNER = 40, OUTER = 100;
@@ -67,14 +70,14 @@ public class GuiRadialSelector extends Screen {
     }
 
     @Override
-    public void extractRenderState(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void render(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         // center of screen
         float centerX = guiGraphics.guiWidth() / 2F;
         float centerY = guiGraphics.guiHeight() / 2F;
         render(guiGraphics, mouseX, mouseY, centerX, centerY, radialData);
     }
 
-    private <MODE extends IRadialMode> void render(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float centerX, float centerY, RadialData<MODE> radialData) {
+    private <MODE extends IRadialMode> void render(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float centerX, float centerY, RadialData<MODE> radialData) {
         // Calculate number of available modes to switch between
         List<MODE> modes = radialData.getModes();
         int activeModes = modes.size();
@@ -90,9 +93,11 @@ public class GuiRadialSelector extends Screen {
         }
         float angleSize = 360F / activeModes;
 
-        Matrix3x2fStack pose = guiGraphics.pose();
-        pose.pushMatrix();
-        pose.translate(centerX, centerY);
+        PoseStack pose = guiGraphics.pose();
+        pose.pushPose();
+        pose.translate(centerX, centerY, 0);
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
 
         // draw base
         // Note: While there might be slightly better performance only drawing part of the Torus given
@@ -152,7 +157,7 @@ public class GuiRadialSelector extends Screen {
                 drawTorus(guiGraphics, 0, 360, 0, SELECT_RADIUS_WITH_PARENT, 0.3F, 0.3F, 0.3F, 0.5F);
             }
             // draw icon
-            GuiUtils.blit(guiGraphics, BACK_BUTTON, -12, -18, 24, 24, 0, 0, 18, 18, 18, 18);
+            guiGraphics.blit(BACK_BUTTON, -12, -18, 24, 24, 0, 0, 18, 18, 18, 18);
             textToDraw.add(new PositionedText(0, 0, MekanismLang.BACK.translate()));
         } else {
             overBackButton = false;
@@ -166,7 +171,7 @@ public class GuiRadialSelector extends Screen {
             float x = Mth.cos(angle) * MIDDLE_DISTANCE;
             float y = Mth.sin(angle) * MIDDLE_DISTANCE;
             // draw icon
-            GuiUtils.blit(guiGraphics, mode.icon(), Math.round(x - 12), Math.round(y - 20), 24, 24, 0, 0, 18, 18, 18, 18);
+            guiGraphics.blit(mode.icon(), Math.round(x - 12), Math.round(y - 20), 24, 24, 0, 0, 18, 18, 18, 18);
             // queue label
             textToDraw.add(new PositionedText(x, y, mode.sliceName()));
         }
@@ -175,19 +180,21 @@ public class GuiRadialSelector extends Screen {
             // Labels (has to be separate from icons or the icons occasionally will get extra artifacts for some reason and also then we can't batch them)
             boolean whiteRadialText = MekanismConfig.client.whiteRadialText.get();
             for (PositionedText toDraw : textToDraw) {
-                pose.pushMatrix();
-                pose.translate(toDraw.x, toDraw.y);
-                pose.scale(0.6F, 0.6F);
+                pose.pushPose();
+                pose.translate(toDraw.x, toDraw.y, 0);
+                pose.scale(0.6F, 0.6F, 0.6F);
                 Component text = toDraw.text;
                 if (whiteRadialText) {
                     text = text.copy().withStyle(ChatFormatting.RESET);
                 }
                 GuiUtils.drawStringNoFlush(guiGraphics, font, text, -font.width(text) / 2F, 8, 0xCCFFFFFF, true);
-                pose.popMatrix();
+                pose.popPose();
             }
+            //Flush and actually render out the labels
+            guiGraphics.flush();
         }
 
-        pose.popMatrix();
+        pose.popPose();
     }
 
     @Override
@@ -199,10 +206,7 @@ public class GuiRadialSelector extends Screen {
     }
 
     @Override
-    public boolean keyPressed(KeyEvent event) {
-        int keyCode = event.key();
-        int scanCode = event.scancode();
-        int modifiers = event.modifiers();
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         // handle & ignore all key events
         return true;
     }
@@ -231,10 +235,7 @@ public class GuiRadialSelector extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        double mouseX = event.x();
-        double mouseY = event.y();
-        int button = event.button();
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
         updateSelection(radialData);
         return true;
     }
@@ -244,49 +245,27 @@ public class GuiRadialSelector extends Screen {
         return false;
     }
 
-    private void drawTorus(GuiGraphicsExtractor guiGraphics, float startAngle, float sizeAngle, float red, float green, float blue, float alpha) {
+    private void drawTorus(GuiGraphics guiGraphics, float startAngle, float sizeAngle, float red, float green, float blue, float alpha) {
         drawTorus(guiGraphics, startAngle, sizeAngle, INNER, OUTER, red, green, blue, alpha);
     }
 
-    private void drawTorus(GuiGraphicsExtractor guiGraphics, float startAngle, float sizeAngle, float inner, float outer, float red, float green, float blue, float alpha) {
-        //Note: The 1.21.1 code drew a triangle strip with the tesselator, which we now build as one quad per segment (outer/inner of this step and the next one)
-        int color = ARGB.colorFromFloat(alpha, red, green, blue);
+    private void drawTorus(GuiGraphics guiGraphics, float startAngle, float sizeAngle, float inner, float outer, float red, float green, float blue, float alpha) {
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        //Note: We still use the tesselator as that is what GuiGraphics#innerBlit does, and we also need to be able to use a custom vertex mode
+        BufferBuilder vertexBuffer = Tesselator.getInstance().begin(Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
+        Matrix4f matrix4f = guiGraphics.pose().last().pose();
         float draws = DRAWS * (sizeAngle / 360F);
-        int segments = Mth.floor(draws);
-        if (segments < 1) {
-            return;
-        }
-        float[] x = new float[segments * 4];
-        float[] y = new float[segments * 4];
-        int[] colors = new int[segments * 4];
-        float prevOuterX = 0, prevOuterY = 0, prevInnerX = 0, prevInnerY = 0;
-        for (int i = 0; i <= segments; i++) {
+        for (int i = 0; i <= draws; i++) {
             float degrees = startAngle + (i / DRAWS) * 360;
             float angle = Mth.DEG_TO_RAD * degrees;
             float cos = Mth.cos(angle);
             float sin = Mth.sin(angle);
-            float outerX = outer * cos, outerY = outer * sin, innerX = inner * cos, innerY = inner * sin;
-            if (i > 0) {
-                int index = (i - 1) * 4;
-                x[index] = prevOuterX;
-                y[index] = prevOuterY;
-                x[index + 1] = prevInnerX;
-                y[index + 1] = prevInnerY;
-                x[index + 2] = innerX;
-                y[index + 2] = innerY;
-                x[index + 3] = outerX;
-                y[index + 3] = outerY;
-                colors[index] = color;
-                colors[index + 1] = color;
-                colors[index + 2] = color;
-                colors[index + 3] = color;
-            }
-            prevOuterX = outerX;
-            prevOuterY = outerY;
-            prevInnerX = innerX;
-            prevInnerY = innerY;
+            vertexBuffer.addVertex(matrix4f, outer * cos, outer * sin, 0)
+                  .setColor(red, green, blue, alpha);
+            vertexBuffer.addVertex(matrix4f, inner * cos, inner * sin, 0)
+                  .setColor(red, green, blue, alpha);
         }
-        GuiVertexRenderState.submit(guiGraphics, RenderPipelines.GUI, TextureSetup.noTexture(), x, y, null, null, colors);
+        BufferUploader.drawWithShader(vertexBuffer.buildOrThrow());
     }
 
     @Nullable
@@ -312,7 +291,7 @@ public class GuiRadialSelector extends Screen {
                 selection = null;
             } else if (!selection.equals(getCurrent(radialData))) {
                 //Only bother syncing if we don't already have that mode selected
-                List<Identifier> path = new ArrayList<>(parents.size());
+                List<ResourceLocation> path = new ArrayList<>(parents.size());
                 RadialData<?> previousParent = null;
                 for (RadialData<?> parent : parents) {
                     if (previousParent != null) {

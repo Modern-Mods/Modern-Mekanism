@@ -9,6 +9,7 @@
     "tag": "c:raw_materials/gold"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:deepslate_gold_ore"
   }
 }

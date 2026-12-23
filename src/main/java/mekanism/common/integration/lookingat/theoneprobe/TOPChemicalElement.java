@@ -5,7 +5,7 @@ import mcjty.theoneprobe.api.IElementFactory;
 import mekanism.common.integration.lookingat.ChemicalElement;
 import mekanism.common.integration.lookingat.LookingAtUtils;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public class TOPChemicalElement extends ChemicalElement implements IElement {
 
@@ -26,7 +26,7 @@ public class TOPChemicalElement extends ChemicalElement implements IElement {
         }
 
         @Override
-        public Identifier getId() {
+        public ResourceLocation getId() {
             return LookingAtUtils.CHEMICAL;
         }
     }

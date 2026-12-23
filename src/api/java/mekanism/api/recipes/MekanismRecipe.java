@@ -3,11 +3,7 @@ package mekanism.api.recipes;
 import mekanism.api.MekanismAPI;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.PlacementInfo;
 import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.RecipeBookCategories;
-import net.minecraft.world.item.crafting.RecipeBookCategory;
 import net.minecraft.world.item.crafting.RecipeInput;
 import org.jetbrains.annotations.NotNull;
 
@@ -24,47 +20,8 @@ public abstract class MekanismRecipe<INPUT extends RecipeInput> implements Recip
         return true;
     }
 
+    //Force implementation of this method as our ingredients is always empty so the super implementation would have all ours as incomplete
     @Override
-    public boolean showNotification() {
-        return false;
-    }
-
-    @NotNull
-    @Override
-    public String group() {
-        return getGroup();
-    }
-
-    /**
-     * Note: No longer part of vanilla's {@link Recipe} (replaced by {@link #group()}) but kept so that implementations can keep overriding it.
-     */
-    @NotNull
-    public String getGroup() {
-        return "";
-    }
-
-    /**
-     * Note: No longer part of vanilla's {@link Recipe} but kept so that implementations can keep overriding it.
-     */
-    @NotNull
-    public ItemStack getToastSymbol() {
-        return new ItemStack(Items.CRAFTING_TABLE);
-    }
-
-    @NotNull
-    @Override
-    public PlacementInfo placementInfo() {
-        return PlacementInfo.NOT_PLACEABLE;
-    }
-
-    @NotNull
-    @Override
-    public RecipeBookCategory recipeBookCategory() {
-        //Never shown as we are special and have no placement info or display
-        return RecipeBookCategories.CRAFTING_MISC;
-    }
-
-    //Force implementation of this method as our ingredients is always empty so the default would have all ours as incomplete
     public abstract boolean isIncomplete();
 
     //todo 1.21.5 or 1.22: make this abstract
@@ -74,22 +31,18 @@ public abstract class MekanismRecipe<INPUT extends RecipeInput> implements Recip
 
     @NotNull
     @Override
-    public ItemStack assemble(@NotNull INPUT input) {
+    public ItemStack assemble(@NotNull INPUT input, @NotNull HolderLookup.Provider provider) {
         return ItemStack.EMPTY;
     }
 
-    /**
-     * Note: No longer part of vanilla's {@link Recipe} but kept so that the result of recipes with a single item output can still be easily looked up.
-     */
-    @NotNull
-    public ItemStack getResultItem(@NotNull HolderLookup.Provider provider) {
-        return ItemStack.EMPTY;
-    }
-
-    /**
-     * Note: No longer part of vanilla's {@link Recipe} but kept for backwards compatibility.
-     */
+    @Override
     public boolean canCraftInDimensions(int width, int height) {
         return true;
+    }
+
+    @NotNull
+    @Override
+    public ItemStack getResultItem(@NotNull HolderLookup.Provider provider) {
+        return ItemStack.EMPTY;
     }
 }

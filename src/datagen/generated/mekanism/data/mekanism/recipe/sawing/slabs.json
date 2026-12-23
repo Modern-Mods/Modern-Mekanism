@@ -10,6 +10,7 @@
   },
   "secondary_chance": 0.125,
   "secondary_output": {
+    "count": 1,
     "id": "mekanism:sawdust"
   }
 }

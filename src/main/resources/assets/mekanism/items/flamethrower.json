@@ -1,9 +1,0 @@
-{
-  "model" : {
-    "base" : "mekanism:item/flamethrower",
-    "model" : {
-      "type" : "mekanism:flamethrower"
-    },
-    "type" : "minecraft:special"
-  }
-}

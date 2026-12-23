@@ -6,12 +6,10 @@ import java.util.Optional;
 import mekanism.api.SerializationConstants;
 import mekanism.common.advancements.MekanismCriteriaTriggers;
 import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.criterion.ContextAwarePredicate;
-import net.minecraft.advancements.criterion.EntityPredicate;
-import net.minecraft.advancements.criterion.EntityTypePredicate;
-import net.minecraft.advancements.criterion.SimpleCriterionTrigger;
-import net.minecraft.core.HolderGetter;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.advancements.critereon.ContextAwarePredicate;
+import net.minecraft.advancements.critereon.EntityPredicate;
+import net.minecraft.advancements.critereon.EntityTypePredicate;
+import net.minecraft.advancements.critereon.SimpleCriterionTrigger;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
@@ -26,7 +24,7 @@ public class SPSExperimentTrigger extends SimpleCriterionTrigger<SPSExperimentTr
     }
 
     public void trigger(ServerPlayer player, EntityType<?> experimentedUpon) {
-        this.trigger(player, instance -> instance.entityType.matches(experimentedUpon.builtInRegistryHolder()));
+        this.trigger(player, instance -> instance.entityType.matches(experimentedUpon));
     }
 
     public record TriggerInstance(Optional<ContextAwarePredicate> player, EntityTypePredicate entityType) implements SimpleInstance {
@@ -38,16 +36,11 @@ public class SPSExperimentTrigger extends SimpleCriterionTrigger<SPSExperimentTr
         );
 
         public static Criterion<TriggerInstance> create(EntityType<?> entityType) {
-            return MekanismCriteriaTriggers.SPS_EXPERIMENT.createCriterion(new TriggerInstance(Optional.empty(), EntityTypePredicate.of(BuiltInRegistries.ENTITY_TYPE, entityType)));
+            return MekanismCriteriaTriggers.SPS_EXPERIMENT.createCriterion(new TriggerInstance(Optional.empty(), EntityTypePredicate.of(entityType)));
         }
 
         public static Criterion<TriggerInstance> create(TagKey<EntityType<?>> entityType) {
-            return MekanismCriteriaTriggers.SPS_EXPERIMENT.createCriterion(new TriggerInstance(Optional.empty(), EntityTypePredicate.of(BuiltInRegistries.ENTITY_TYPE, entityType)));
-        }
-
-        //Used by datagen, as tags are only available through the datagen lookup there
-        public static Criterion<TriggerInstance> create(HolderGetter<EntityType<?>> entityTypes, TagKey<EntityType<?>> entityType) {
-            return MekanismCriteriaTriggers.SPS_EXPERIMENT.createCriterion(new TriggerInstance(Optional.empty(), EntityTypePredicate.of(entityTypes, entityType)));
+            return MekanismCriteriaTriggers.SPS_EXPERIMENT.createCriterion(new TriggerInstance(Optional.empty(), EntityTypePredicate.of(entityType)));
         }
     }
 }

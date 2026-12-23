@@ -3,13 +3,20 @@
   "category": "misc",
   "ingredients": [
     {
-      "neoforge:ingredient_type": "neoforge:difference",
-      "base": "#mekanismadditions:balloons",
-      "subtracted": "mekanismadditions:white_balloon"
+      "type": "neoforge:difference",
+      "base": {
+        "tag": "mekanismadditions:balloons"
+      },
+      "subtracted": {
+        "item": "mekanismadditions:white_balloon"
+      }
     },
-    "#c:dyes/white"
+    {
+      "tag": "c:dyes/white"
+    }
   ],
   "result": {
+    "count": 1,
     "id": "mekanismadditions:white_balloon"
   }
 }

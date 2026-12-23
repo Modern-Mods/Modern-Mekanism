@@ -81,7 +81,7 @@ public class TileEntityTypeDeferredRegister extends MekanismDeferredRegister<Blo
             //Note: All entries should be of this type
             if (entry instanceof TileEntityTypeRegistryObject<?> tileRO) {
                 tileRO.registerCapabilityProviders(event);
-            } else if (!FMLEnvironment.isProduction()) {
+            } else if (!FMLEnvironment.production) {
                 throw new IllegalStateException("Expected entry to be a TileEntityTypeRegistryObject");
             }
         }
@@ -172,7 +172,7 @@ public class TileEntityTypeDeferredRegister extends MekanismDeferredRegister<Blo
         @SuppressWarnings("ConstantConditions")
         public TileEntityTypeRegistryObject<BE> build() {
             //Note: There is no data fixer type as forge does not currently have a way exposing data fixers to mods yet
-            TileEntityTypeRegistryObject<BE> holder = registerMek(block.getId().getPath(), () -> new BlockEntityType<BE>(factory, block.value()));
+            TileEntityTypeRegistryObject<BE> holder = registerMek(block.getId().getPath(), () -> BlockEntityType.Builder.<BE>of(factory, block.value()).build(null));
             holder.tickers(clientTicker, serverTicker);
             holder.capabilities(capabilityProviders.isEmpty() ? null : capabilityProviders);
             return holder;

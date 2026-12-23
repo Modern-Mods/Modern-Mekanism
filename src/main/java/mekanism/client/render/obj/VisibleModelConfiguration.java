@@ -1,22 +1,20 @@
 package mekanism.client.render.obj;
 
 import java.util.Collection;
-import mekanism.client.model.MekanismGeometryConfig;
-import net.minecraft.resources.Identifier;
-import org.jetbrains.annotations.NotNull;
+import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
 
-/**
- * Only bakes the given groups, using a single texture for all of them.
- */
-public record VisibleModelConfiguration(Collection<String> visibleGroups, Identifier texture) implements MekanismGeometryConfig {
+public class VisibleModelConfiguration extends WrapperModelConfiguration {
 
-    @Override
-    public boolean isPartVisible(@NotNull String part) {
-        return visibleGroups.contains(part);
+    private final Collection<String> visibleGroups;
+
+    public VisibleModelConfiguration(IGeometryBakingContext internal, Collection<String> visibleGroups) {
+        super(internal);
+        this.visibleGroups = visibleGroups;
     }
 
     @Override
-    public Identifier getTexture(@NotNull String slot) {
-        return texture;
+    public boolean isComponentVisible(String component, boolean fallback) {
+        //Ignore fallback as we always have a true or false answer
+        return visibleGroups.contains(component);
     }
 }

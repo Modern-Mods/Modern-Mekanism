@@ -9,6 +9,7 @@
     "tag": "c:dusts/quartz"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:nether_quartz_ore"
   }
 }

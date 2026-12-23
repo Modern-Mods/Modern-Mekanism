@@ -26,17 +26,27 @@ public class ScubaMaskArmor implements ICustomArmor, ResourceManagerReloadListen
     }
 
     @Override
-    public void render(HumanoidModel<?> baseModel, @NotNull PoseStack matrix, @NotNull MultiBufferSource renderer,
+    public void render(HumanoidModel<? extends LivingEntity> baseModel, @NotNull PoseStack matrix, @NotNull MultiBufferSource renderer,
           int light, int overlayLight, float partialTicks, boolean hasEffect, LivingEntity entity, ItemStack stack) {
         if (!baseModel.head.visible) {
             //If the head model shouldn't show don't bother displaying it
             return;
         }
-        //TODO(port26): baby armor models are separate models now, so the baby scaling is not applied
-        renderMask(baseModel, matrix, renderer, light, overlayLight, hasEffect);
+        if (baseModel.young) {
+            matrix.pushPose();
+            if (baseModel.scaleHead) {
+                float f = 1.5F / baseModel.babyHeadScale;
+                matrix.scale(f, f, f);
+            }
+            matrix.translate(0.0D, baseModel.babyYHeadOffset / 16.0F, baseModel.babyZHeadOffset / 16.0F);
+            renderMask(baseModel, matrix, renderer, light, overlayLight, hasEffect);
+            matrix.popPose();
+        } else {
+            renderMask(baseModel, matrix, renderer, light, overlayLight, hasEffect);
+        }
     }
 
-    private void renderMask(HumanoidModel<?> baseModel, @NotNull PoseStack matrix, @NotNull MultiBufferSource renderer, int light,
+    private void renderMask(HumanoidModel<? extends LivingEntity> baseModel, @NotNull PoseStack matrix, @NotNull MultiBufferSource renderer, int light,
           int overlayLight, boolean hasEffect) {
         matrix.pushPose();
         baseModel.head.translateAndRotate(matrix);

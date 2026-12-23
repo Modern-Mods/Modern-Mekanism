@@ -6,10 +6,10 @@ import java.util.Objects;
 import java.util.function.Predicate;
 import mekanism.common.lib.Color;
 import mekanism.common.lib.math.Quaternion;
-import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
@@ -25,7 +25,7 @@ public interface QuadTransformation {
 
     QuadTransformation identity = q -> false;
 
-    QuadTransformation fullbright = packedLight(LightCoordsUtil.FULL_BRIGHT);
+    QuadTransformation fullbright = packedLight(LightTexture.FULL_BRIGHT);
     QuadTransformation filtered_fullbright = TextureFilteredTransformation.of(fullbright, rl -> rl.getPath().contains("led"));
 
     static QuadTransformation color(Color color) {
@@ -37,7 +37,7 @@ public interface QuadTransformation {
     }
 
     static QuadTransformation packedLight(int light) {
-        return new LightTransformation(LightCoordsUtil.block(light), LightCoordsUtil.sky(light));
+        return new LightTransformation(LightTexture.block(light), LightTexture.sky(light));
     }
 
     static QuadTransformation ambientShade(boolean ambientOcclusion, boolean shade) {
@@ -381,14 +381,14 @@ public interface QuadTransformation {
     class TextureFilteredTransformation implements QuadTransformation {
 
         private final QuadTransformation original;
-        private final Predicate<Identifier> verifier;
+        private final Predicate<ResourceLocation> verifier;
 
-        protected TextureFilteredTransformation(QuadTransformation original, Predicate<Identifier> verifier) {
+        protected TextureFilteredTransformation(QuadTransformation original, Predicate<ResourceLocation> verifier) {
             this.original = original;
             this.verifier = verifier;
         }
 
-        public static TextureFilteredTransformation of(QuadTransformation original, Predicate<Identifier> verifier) {
+        public static TextureFilteredTransformation of(QuadTransformation original, Predicate<ResourceLocation> verifier) {
             return new TextureFilteredTransformation(original, verifier);
         }
 

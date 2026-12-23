@@ -1,9 +1,5 @@
 package mekanism.additions.common.block.plastic;
 
-import mekanism.common.registration.BlockIdContext;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.ScheduledTickAccess;
-import net.minecraft.world.level.LevelReader;
 import mekanism.api.text.EnumColor;
 import mekanism.common.block.interfaces.IColoredBlock;
 import mekanism.common.block.states.BlockStateHelper;
@@ -26,7 +22,7 @@ public class BlockPlasticFenceGate extends FenceGateBlock implements IColoredBlo
     private final EnumColor color;
 
     public BlockPlasticFenceGate(EnumColor color) {
-        super(BlockStateHelper.applyLightLevelAdjustments(BlockIdContext.properties().mapColor(color.getMapColor()).strength(5, 6)),
+        super(BlockStateHelper.applyLightLevelAdjustments(BlockBehaviour.Properties.of().mapColor(color.getMapColor()).strength(5, 6)),
               SoundEvents.FENCE_GATE_CLOSE, SoundEvents.FENCE_GATE_OPEN);
         this.color = color;
         //Uses getDefaultState as starting state to take into account the stuff from super
@@ -51,10 +47,10 @@ public class BlockPlasticFenceGate extends FenceGateBlock implements IColoredBlo
 
     @NotNull
     @Override
-    protected BlockState updateShape(@NotNull BlockState state, @NotNull LevelReader world, @NotNull ScheduledTickAccess ticks, @NotNull BlockPos currentPos,
-          @NotNull Direction facing, @NotNull BlockPos facingPos, @NotNull BlockState facingState, @NotNull RandomSource random) {
-        updateFluids(state, world, ticks, currentPos);
-        return super.updateShape(state, world, ticks, currentPos, facing, facingPos, facingState, random);
+    protected BlockState updateShape(@NotNull BlockState state, @NotNull Direction facing, @NotNull BlockState facingState, @NotNull LevelAccessor world,
+          @NotNull BlockPos currentPos, @NotNull BlockPos facingPos) {
+        updateFluids(state, world, currentPos);
+        return super.updateShape(state, facing, facingState, world, currentPos, facingPos);
     }
 
     @Override

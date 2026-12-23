@@ -1,7 +1,5 @@
 package mekanism.common.capabilities.heat;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import java.util.function.DoubleSupplier;
 import mekanism.api.IContentsListener;
 import mekanism.api.SerializationConstants;
@@ -9,6 +7,8 @@ import mekanism.api.annotations.NothingNullByDefault;
 import mekanism.api.heat.HeatAPI;
 import mekanism.api.heat.IHeatCapacitor;
 import mekanism.common.util.NBTUtils;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
@@ -113,15 +113,16 @@ public class BasicHeatCapacitor implements IHeatCapacitor {
     }
 
     @Override
-    public void deserialize(ValueInput input) {
-        NBTUtils.setDoubleIfPresent(input, SerializationConstants.STORED, heat -> storedHeat = heat);
-        NBTUtils.setDoubleIfPresent(input, SerializationConstants.HEAT_CAPACITY, capacity -> setHeatCapacity(capacity, false));
+    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+        NBTUtils.setDoubleIfPresent(nbt, SerializationConstants.STORED, heat -> storedHeat = heat);
+        NBTUtils.setDoubleIfPresent(nbt, SerializationConstants.HEAT_CAPACITY, capacity -> setHeatCapacity(capacity, false));
     }
 
     @Override
-    public void serialize(ValueOutput output) {
-        IHeatCapacitor.super.serialize(output);
-        output.putDouble(SerializationConstants.HEAT_CAPACITY, getHeatCapacity());
+    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+        CompoundTag nbt = IHeatCapacitor.super.serializeNBT(provider);
+        nbt.putDouble(SerializationConstants.HEAT_CAPACITY, getHeatCapacity());
+        return nbt;
     }
 
     @Override

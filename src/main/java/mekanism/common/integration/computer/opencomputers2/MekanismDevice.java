@@ -16,10 +16,12 @@ import mekanism.common.integration.computer.BoundMethodHolder;
 import mekanism.common.integration.computer.ComputerEnergyHelper;
 import mekanism.common.integration.computer.FactoryRegistry;
 import mekanism.common.integration.computer.IComputerTile;
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.common.util.Lazy;
 import org.jetbrains.annotations.Nullable;
 
+@MethodsReturnNonnullByDefault
 @ParametersAreNotNullByDefault//TODO: reimplement RPCDevice if OC updates to NF
 public class MekanismDevice<TILE extends BlockEntity & IComputerTile> extends BoundMethodHolder /*implements RPCDevice*/ {
 

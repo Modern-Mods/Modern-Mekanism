@@ -2,13 +2,18 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": "#mekanism:alloys/infused",
-    "C": "#c:circuits/basic"
+    "A": {
+      "tag": "mekanism:alloys/infused"
+    },
+    "C": {
+      "tag": "c:circuits/basic"
+    }
   },
   "pattern": [
     "ACA"
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:advanced_control_circuit"
   }
 }

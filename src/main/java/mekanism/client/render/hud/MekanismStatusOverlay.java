@@ -1,7 +1,6 @@
 package mekanism.client.render.hud;
 
-import org.joml.Matrix3x2fStack;
-import net.neoforged.neoforge.client.gui.GuiLayer;
+import com.mojang.blaze3d.vertex.PoseStack;
 import mekanism.client.gui.GuiUtils;
 import mekanism.common.item.interfaces.IModeItem;
 import mekanism.common.lib.Color;
@@ -9,14 +8,15 @@ import net.minecraft.SharedConstants;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.LayeredDraw;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import org.jetbrains.annotations.NotNull;
 
-public class MekanismStatusOverlay implements GuiLayer {
+public class MekanismStatusOverlay implements LayeredDraw.Layer {
 
     public static final MekanismStatusOverlay INSTANCE = new MekanismStatusOverlay();
     private static final int BASE_TIMER = 5 * SharedConstants.TICKS_PER_SECOND;
@@ -32,7 +32,7 @@ public class MekanismStatusOverlay implements GuiLayer {
     }
 
     @Override
-    public void render(@NotNull GuiGraphicsExtractor graphics, @NotNull DeltaTracker delta) {
+    public void render(@NotNull GuiGraphics graphics, @NotNull DeltaTracker delta) {
         Minecraft minecraft = Minecraft.getInstance();
         if (modeSwitchTimer > 1 && minecraft.player != null && minecraft.gameMode.getPlayerMode() != GameType.SPECTATOR && !minecraft.options.hideGui) {
             ItemStack stack = minecraft.player.getMainHandItem();
@@ -53,12 +53,12 @@ public class MekanismStatusOverlay implements GuiLayer {
                     }
                     //Shift the rendering to be above the previous line
                     targetShift += 13;
-                    Matrix3x2fStack pose = graphics.pose();
-                    pose.pushMatrix();
-                    pose.translate((graphics.guiWidth() - componentWidth) / 2F, graphics.guiHeight() - targetShift);
+                    PoseStack pose = graphics.pose();
+                    pose.pushPose();
+                    pose.translate((graphics.guiWidth() - componentWidth) / 2F, graphics.guiHeight() - targetShift, 0);
                     GuiUtils.drawBackdrop(graphics, minecraft, 0, 0, componentWidth, color.a());
-                    graphics.text(font, scrollTextComponent, 0, 0, color.argb(), true);
-                    pose.popMatrix();
+                    graphics.drawString(font, scrollTextComponent, 0, 0, color.argb());
+                    pose.popPose();
                 }
             }
             //Only decrement the switch timer once a tick

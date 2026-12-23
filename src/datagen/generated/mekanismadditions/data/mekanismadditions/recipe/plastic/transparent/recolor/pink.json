@@ -3,11 +3,17 @@
   "category": "building",
   "key": {
     "#": {
-      "neoforge:ingredient_type": "neoforge:difference",
-      "base": "#mekanismadditions:plastic_blocks/transparent",
-      "subtracted": "mekanismadditions:pink_plastic_transparent"
+      "type": "neoforge:difference",
+      "base": {
+        "tag": "mekanismadditions:plastic_blocks/transparent"
+      },
+      "subtracted": {
+        "item": "mekanismadditions:pink_plastic_transparent"
+      }
     },
-    "D": "#c:dyes/pink"
+    "D": {
+      "tag": "c:dyes/pink"
+    }
   },
   "pattern": [
     "###",

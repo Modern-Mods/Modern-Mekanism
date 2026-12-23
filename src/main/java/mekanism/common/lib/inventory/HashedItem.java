@@ -1,8 +1,5 @@
 package mekanism.common.lib.inventory;
 
-import mekanism.api.SerializerHelper;
-import com.mojang.serialization.DataResult;
-import net.minecraft.nbt.NbtOps;
 import com.mojang.serialization.Codec;
 import java.util.UUID;
 import mekanism.api.annotations.NothingNullByDefault;
@@ -27,8 +24,7 @@ public class HashedItem implements IHashedItem {
     /**
      * @implNote This codec does not copy any uuid information if the hashed item is a {@link UUIDAwareHashedItem}
      */
-    public static final Codec<ItemStack> SINGLE_ITEM_CODEC = SerializerHelper.OPTIONAL_SINGLE_ITEM_CODEC.validate(stack -> stack.isEmpty() ? DataResult.error(() -> "Item must not be empty") : DataResult.success(stack));
-    public static final Codec<HashedItem> CODEC = SINGLE_ITEM_CODEC.xmap(HashedItem::raw, HashedItem::getInternalStack);
+    public static final Codec<HashedItem> CODEC = ItemStack.SINGLE_ITEM_CODEC.xmap(HashedItem::raw, HashedItem::getInternalStack);
     /**
      * @implNote This codec does not copy any uuid information if the hashed item is a {@link UUIDAwareHashedItem}
      */
@@ -88,7 +84,7 @@ public class HashedItem implements IHashedItem {
      */
     @NotNull
     public Tag internalToNBT(HolderLookup.Provider provider) {
-        return ItemStack.CODEC.encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), itemStack).getOrThrow();
+        return itemStack.save(provider);
     }
 
     public boolean isSameItemSameComponents(ItemStack other) {

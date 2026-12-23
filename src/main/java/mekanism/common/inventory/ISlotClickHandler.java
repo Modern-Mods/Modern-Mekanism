@@ -8,7 +8,7 @@ import mekanism.common.lib.inventory.HashedItem.UUIDAwareHashedItem;
 import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.RegistryUtils;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Range;
@@ -43,7 +43,7 @@ public interface ISlotClickHandler {
             return item().getInternalStack();
         }
 
-        default Identifier getRegistryName() {
+        default ResourceLocation getRegistryName() {
             return RegistryUtils.getName(item().getItemHolder(), BuiltInRegistries.ITEM);
         }
     }

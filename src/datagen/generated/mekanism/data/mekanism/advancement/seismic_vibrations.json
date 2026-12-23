@@ -31,6 +31,7 @@
       "translate": "advancements.mekanism.seismic_vibrations.description"
     },
     "icon": {
+      "count": 1,
       "id": "mekanism:seismic_vibrator"
     },
     "title": {

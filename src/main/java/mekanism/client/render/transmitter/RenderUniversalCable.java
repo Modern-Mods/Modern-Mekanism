@@ -1,6 +1,5 @@
 package mekanism.client.render.transmitter;
 
-import mekanism.client.render.MekanismRenderType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import mekanism.api.annotations.NothingNullByDefault;
 import mekanism.client.render.MekanismRenderer;
@@ -8,8 +7,9 @@ import mekanism.common.base.ProfilerConstants;
 import mekanism.common.content.network.EnergyNetwork;
 import mekanism.common.content.network.transmitter.UniversalCable;
 import mekanism.common.tile.transmitter.TileEntityUniversalCable;
-import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.phys.Vec3;
@@ -30,7 +30,7 @@ public class RenderUniversalCable extends RenderTransmitterBase<TileEntityUniver
         }
         matrix.pushPose();
         matrix.translate(0.5, 0.5, 0.5);
-        renderModel(tile, matrix, renderer.getBuffer(MekanismRenderType.BLOCK_TRANSLUCENT), 0xFFFFFF, network.currentScale, LightCoordsUtil.FULL_BRIGHT,
+        renderModel(tile, matrix, renderer.getBuffer(Sheets.translucentCullBlockSheet()), 0xFFFFFF, network.currentScale, LightTexture.FULL_BRIGHT,
               overlayLight, MekanismRenderer.energyIcon);
         matrix.popPose();
     }

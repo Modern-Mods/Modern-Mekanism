@@ -82,8 +82,8 @@
       "methodName": "createOredictionificatorItemFilter",
       "params": [
         {
-          "type": "String (Identifier)",
-          "java_type": "net.minecraft.resources.Identifier",
+          "type": "String (ResourceLocation)",
+          "java_type": "net.minecraft.resources.ResourceLocation",
           "name": "filterTag"
         }
       ],
@@ -97,8 +97,8 @@
       "methodName": "createOredictionificatorItemFilter",
       "params": [
         {
-          "type": "String (Identifier)",
-          "java_type": "net.minecraft.resources.Identifier",
+          "type": "String (ResourceLocation)",
+          "java_type": "net.minecraft.resources.ResourceLocation",
           "name": "filterTag"
         },
         {
@@ -2530,8 +2530,8 @@
       "methodName": "setFilter",
       "params": [
         {
-          "type": "String (Identifier)",
-          "java_type": "net.minecraft.resources.Identifier",
+          "type": "String (ResourceLocation)",
+          "java_type": "net.minecraft.resources.ResourceLocation",
           "name": "tag"
         }
       ]
@@ -5811,8 +5811,8 @@
       "methodName": "setTargetItem",
       "params": [
         {
-          "type": "String (Identifier)",
-          "java_type": "net.minecraft.resources.Identifier",
+          "type": "String (ResourceLocation)",
+          "java_type": "net.minecraft.resources.ResourceLocation",
           "name": "itemName"
         }
       ],

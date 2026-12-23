@@ -1,9 +1,5 @@
 package mekanism.common.lib.frequency;
 
-import java.util.Optional;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.core.component.DataComponentGetter;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import java.util.ArrayList;
@@ -34,6 +30,7 @@ import mekanism.common.tile.base.TileEntityMekanism;
 import mekanism.common.tile.component.ITileComponent;
 import mekanism.common.util.WorldUtils;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.nbt.CompoundTag;
@@ -260,7 +257,7 @@ public class TileComponentFrequency implements ITileComponent {
     }
 
     @Override
-    public void applyImplicitComponents(@NotNull DataComponentGetter input) {
+    public void applyImplicitComponents(@NotNull BlockEntity.DataComponentInput input) {
         if (!tile.isRemote()) {
             for (FrequencyType<?> key : nonSecurityFrequencies.keySet()) {
                 setFrequencyFromComponent(input, key);
@@ -268,7 +265,7 @@ public class TileComponentFrequency implements ITileComponent {
         }
     }
 
-    private <FREQ extends Frequency> void setFrequencyFromComponent(DataComponentGetter input, FrequencyType<FREQ> type) {
+    private <FREQ extends Frequency> void setFrequencyFromComponent(BlockEntity.DataComponentInput input, FrequencyType<FREQ> type) {
         DataComponentType<FrequencyAware<FREQ>> frequencyComponent = MekanismDataComponents.getFrequencyComponent(type);
         if (frequencyComponent != null) {
             FrequencyAware<?> frequencyAware = input.get(frequencyComponent);
@@ -316,24 +313,25 @@ public class TileComponentFrequency implements ITileComponent {
     }
 
     @Override
-    public void deserialize(ValueInput frequencyNBT) {
+    public void deserialize(CompoundTag frequencyNBT, HolderLookup.Provider provider) {
         if (securityFrequency != null) {
-            deserializeFrequency(frequencyNBT, FrequencyType.SECURITY, securityFrequency);
+            deserializeFrequency(provider, frequencyNBT, FrequencyType.SECURITY, securityFrequency);
         }
         for (Map.Entry<FrequencyType<?>, FrequencyData> entry : nonSecurityFrequencies.entrySet()) {
             FrequencyType<?> type = entry.getKey();
-            deserializeFrequency(frequencyNBT, type, entry.getValue());
+            deserializeFrequency(provider, frequencyNBT, type, entry.getValue());
         }
     }
 
-    private static void deserializeFrequency(ValueInput frequencyNBT, FrequencyType<?> type, FrequencyData frequencyData) {
-        frequencyNBT.read(type.getName(), CompoundTag.CODEC).ifPresent(tag -> frequencyData.setFrequency(type.create(frequencyNBT.lookup(), tag)));
+    private static void deserializeFrequency(HolderLookup.Provider provider, CompoundTag frequencyNBT, FrequencyType<?> type, FrequencyData frequencyData) {
+        if (frequencyNBT.contains(type.getName(), Tag.TAG_COMPOUND)) {
+            frequencyData.setFrequency(type.create(provider, frequencyNBT.getCompound(type.getName())));
+        }
     }
 
     @Override
-    public void serialize(ValueOutput output) {
-        //Note: Frequency identities don't reference any registries so we don't need a registry aware ops
-        DynamicOps<Tag> ops = NbtOps.INSTANCE;
+    public CompoundTag serialize(HolderLookup.Provider provider) {
+        DynamicOps<Tag> ops = provider.createSerializationContext(NbtOps.INSTANCE);
         CompoundTag frequencyNBT = new CompoundTag();
         if (securityFrequency != null) {
             serializeFrequency(ops, FrequencyType.SECURITY, securityFrequency, frequencyNBT);
@@ -341,7 +339,7 @@ public class TileComponentFrequency implements ITileComponent {
         for (Entry<FrequencyType<?>, FrequencyData> entry : nonSecurityFrequencies.entrySet()) {
             serializeFrequency(ops, entry.getKey(), entry.getValue(), frequencyNBT);
         }
-        output.store(frequencyNBT);
+        return frequencyNBT;
     }
 
     private static void serializeFrequency(DynamicOps<Tag> ops, FrequencyType<?> type, FrequencyData frequencyData, CompoundTag frequencyNBT) {
@@ -359,20 +357,18 @@ public class TileComponentFrequency implements ITileComponent {
         }
     }
 
-    public void readConfiguredFrequencies(Player player, ValueInput data) {
-        Optional<CompoundTag> stored = data.read(getComponentKey(), CompoundTag.CODEC);
-        if (hasCustomFrequencies() && stored.isPresent()) {
-            RegistryOps<Tag> registryOps = data.lookup().createSerializationContext(NbtOps.INSTANCE);
-            CompoundTag frequencyNBT = stored.get();
+    public void readConfiguredFrequencies(HolderLookup.Provider provider, Player player, CompoundTag data) {
+        if (hasCustomFrequencies() && data.contains(getComponentKey(), Tag.TAG_COMPOUND)) {
+            RegistryOps<Tag> registryOps = provider.createSerializationContext(NbtOps.INSTANCE);
+            CompoundTag frequencyNBT = data.getCompound(getComponentKey());
             for (Map.Entry<FrequencyType<?>, FrequencyData> entry : nonSecurityFrequencies.entrySet()) {
                 FrequencyType<?> type = entry.getKey();
                 //Don't allow transferring security data via config cards
                 if (type == FrequencyType.SECURITY) {
                     continue; // should no longer happen
                 }
-                Optional<CompoundTag> storedFrequency = frequencyNBT.getCompound(type.getName());
-                if (storedFrequency.isPresent()) {
-                    CompoundTag frequencyData = storedFrequency.get();
+                if (frequencyNBT.contains(type.getName(), Tag.TAG_COMPOUND)) {
+                    CompoundTag frequencyData = frequencyNBT.getCompound(type.getName());
                     DataResult<FrequencyIdentity> decodedIdentity = type.getIdentitySerializer().codec().parse(registryOps, frequencyData);
                     if (decodedIdentity.isSuccess()) {
                         FrequencyIdentity identity = decodedIdentity.getOrThrow();
@@ -393,8 +389,8 @@ public class TileComponentFrequency implements ITileComponent {
         }
     }
 
-    public void writeConfiguredFrequencies(ValueOutput data) {
-        DynamicOps<Tag> registryOps = NbtOps.INSTANCE;
+    public void writeConfiguredFrequencies(HolderLookup.Provider provider, CompoundTag data) {
+        RegistryOps<Tag> registryOps = provider.createSerializationContext(NbtOps.INSTANCE);
         CompoundTag frequencyNBT = new CompoundTag();
         for (Map.Entry<FrequencyType<?>, FrequencyData> entry : nonSecurityFrequencies.entrySet()) {
             FrequencyType<?> type = entry.getKey();
@@ -410,7 +406,7 @@ public class TileComponentFrequency implements ITileComponent {
             }
         }
         if (!frequencyNBT.isEmpty()) {
-            data.store(getComponentKey(), CompoundTag.CODEC, frequencyNBT);
+            data.put(getComponentKey(), frequencyNBT);
         }
     }
 

@@ -1,10 +1,6 @@
 package mekanism.common.item;
 
 import java.util.List;
-import java.util.function.Consumer;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.component.TooltipDisplay;
-
 import java.util.Set;
 import java.util.function.Supplier;
 import mekanism.api.gear.IModuleHelper;
@@ -16,6 +12,7 @@ import mekanism.client.key.MekanismKeyHandler;
 import mekanism.common.MekanismLang;
 import mekanism.common.content.gear.IModuleItem;
 import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -36,8 +33,7 @@ public class ItemModule extends Item implements IModuleItem {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull Item.TooltipContext context, @NotNull TooltipDisplay display, @NotNull Consumer<Component> tooltipAdder, @NotNull TooltipFlag flag) {
-        List<Component> tooltip = TooltipList.of(tooltipAdder);
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull Item.TooltipContext context, @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
         Holder<ModuleData<?>> moduleData = getModuleData();
         if (MekKeyHandler.isKeyPressed(MekanismKeyHandler.detailsKey)) {
             tooltip.add(MekanismLang.MODULE_SUPPORTED.translateColored(EnumColor.BRIGHT_GREEN));
@@ -61,7 +57,7 @@ public class ItemModule extends Item implements IModuleItem {
 
     @NotNull
     @Override
-    public Component getName(@NotNull ItemStack stack) {
-        return Component.translatable(getModuleData().value().getTranslationKey());
+    public String getDescriptionId() {
+        return getModuleData().value().getTranslationKey();
     }
 }

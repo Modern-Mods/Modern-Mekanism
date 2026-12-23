@@ -1,8 +1,5 @@
 package mekanism.common.advancements;
 
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.advancements.criterion.DataComponentMatchers;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
@@ -38,22 +35,23 @@ import mekanism.common.tier.FactoryTier;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementType;
 import net.minecraft.advancements.CriteriaTriggers;
-import net.minecraft.advancements.criterion.EntityPredicate;
-import net.minecraft.advancements.criterion.ItemPredicate;
-import net.minecraft.advancements.criterion.PlayerTrigger;
-import net.minecraft.advancements.criterion.SummonedEntityTrigger;
-import net.minecraft.advancements.criterion.UsingItemTrigger;
+import net.minecraft.advancements.critereon.EntityPredicate;
+import net.minecraft.advancements.critereon.ItemPredicate;
+import net.minecraft.advancements.critereon.PlayerTrigger;
+import net.minecraft.advancements.critereon.SummonedEntityTrigger;
+import net.minecraft.advancements.critereon.UsingItemTrigger;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import org.jetbrains.annotations.NotNull;
 
 public class MekanismAdvancementProvider extends BaseAdvancementProvider {
 
-    public MekanismAdvancementProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> provider) {
-        super(output, provider, Mekanism.MODID);
+    public MekanismAdvancementProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> provider, ExistingFileHelper existingFileHelper) {
+        super(output, provider, existingFileHelper, Mekanism.MODID);
     }
 
     //TODO - 1.19: xp rewards for any of these?
@@ -295,7 +293,7 @@ public class MekanismAdvancementProvider extends BaseAdvancementProvider {
 
         advancement(MekanismAdvancements.ROBIT)
               .display(MekanismItems.ROBIT, AdvancementType.GOAL, true)
-              .addCriterion("summon", SummonedEntityTrigger.TriggerInstance.summonedEntity(EntityPredicate.Builder.entity().of(BuiltInRegistries.ENTITY_TYPE, MekanismEntityTypes.ROBIT.value())))
+              .addCriterion("summon", SummonedEntityTrigger.TriggerInstance.summonedEntity(EntityPredicate.Builder.entity().of(MekanismEntityTypes.ROBIT.value())))
               .save(consumer);
         ItemStack skinnedRobit = MekanismItems.ROBIT.asStack();
         skinnedRobit.set(MekanismDataComponents.ROBIT_SKIN, MekanismRobitSkins.PRIDE_SKINS.get(RobitPrideSkinData.TRANS));
@@ -337,8 +335,8 @@ public class MekanismAdvancementProvider extends BaseAdvancementProvider {
                                 MekanismItems.MEKASUIT_PANTS,
                                 MekanismItems.MEKASUIT_BOOTS,
                                 MekanismItems.MEKA_TOOL
-                          ).map(item -> ItemPredicate.Builder.item().withComponents(DataComponentMatchers.Builder.components().partial(MekanismItemPredicates.MAXED_MODULE_CONTAINER_ITEM.value(),
-                                new MaxedModuleContainerItemPredicate(item)).build()).build())
+                          ).map(item -> ItemPredicate.Builder.item().withSubPredicate(MekanismItemPredicates.MAXED_MODULE_CONTAINER_ITEM.value(),
+                                new MaxedModuleContainerItemPredicate(item)).build())
                           .toArray(ItemPredicate[]::new)
               )).save(consumer);
 
@@ -425,15 +423,14 @@ public class MekanismAdvancementProvider extends BaseAdvancementProvider {
               .save(consumer);
         advancement(MekanismAdvancements.FULL_CANTEEN)
               .display(MekanismItems.CANTEEN, null, AdvancementType.GOAL, true, true, true)
-              .addCriterion("full_canteen", hasItems(ItemPredicate.Builder.item().withComponents(DataComponentMatchers.Builder.components()
-                    .partial(MekanismItemPredicates.FULL_CANTEEN.value(), FullCanteenItemPredicate.INSTANCE).build()).build()))
+              .addCriterion("full_canteen", hasItems(ItemPredicate.Builder.item().withSubPredicate(MekanismItemPredicates.FULL_CANTEEN.value(), FullCanteenItemPredicate.INSTANCE).build()))
               .save(consumer);
     }
 
     private void addExperiments(@NotNull Consumer<AdvancementHolder> consumer) {
         advancement(MekanismAdvancements.SPS_EXPERIMENT_CREEPER)
               .display(Items.CREEPER_HEAD, null, AdvancementType.CHALLENGE, true, true, true)
-              .addCriterion("experiment", SPSExperimentTrigger.TriggerInstance.create(lookup.lookupOrThrow(Registries.ENTITY_TYPE), MekanismTags.Entities.CREEPERS))
+              .addCriterion("experiment", SPSExperimentTrigger.TriggerInstance.create(MekanismTags.Entities.CREEPERS))
               .save(consumer);
         advancement(MekanismAdvancements.SPS_EXPERIMENT_MOOSHROOM)
               .display(Items.MOOSHROOM_SPAWN_EGG, null, AdvancementType.CHALLENGE, true, true, true)

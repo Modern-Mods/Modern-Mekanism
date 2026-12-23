@@ -21,7 +21,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -69,7 +69,7 @@ public class PortableQIODashboardContainer extends QIOItemViewerContainer {
     @Nullable
     @Override
     public QIOFrequency getFrequency() {
-        if (craftingWindowHolder instanceof PortableQIODashboardInventory inventory && inventory.getLevel() != null && inventory.getLevel().isClientSide()) {
+        if (craftingWindowHolder instanceof PortableQIODashboardInventory inventory && inventory.getLevel() != null && inventory.getLevel().isClientSide) {
             //If we are on the client side, use our local stored frequency
             return freq;
         }
@@ -101,7 +101,7 @@ public class PortableQIODashboardContainer extends QIOItemViewerContainer {
     @Override
     protected HotBarSlot createHotBarSlot(@NotNull Inventory inv, int index, int x, int y) {
         // special handling to prevent removing the dashboard from the player's inventory slot
-        if (index == inv.getSelectedSlot() && hand == InteractionHand.MAIN_HAND) {
+        if (index == inv.selected && hand == InteractionHand.MAIN_HAND) {
             return new HotBarSlot(inv, index, x, y) {
                 @Override
                 public boolean mayPickup(@NotNull Player player) {
@@ -122,8 +122,8 @@ public class PortableQIODashboardContainer extends QIOItemViewerContainer {
     }
 
     @Override
-    public void clicked(int slotId, int dragType, @NotNull ContainerInput clickType, @NotNull Player player) {
-        if (clickType == ContainerInput.SWAP) {
+    public void clicked(int slotId, int dragType, @NotNull ClickType clickType, @NotNull Player player) {
+        if (clickType == ClickType.SWAP) {
             if (hand == InteractionHand.OFF_HAND && dragType == 40) {
                 //Block pressing f to swap it when it is in the offhand
                 return;

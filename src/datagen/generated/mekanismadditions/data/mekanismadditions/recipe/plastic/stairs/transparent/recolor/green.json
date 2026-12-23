@@ -3,11 +3,17 @@
   "category": "building",
   "key": {
     "#": {
-      "neoforge:ingredient_type": "neoforge:difference",
-      "base": "#mekanismadditions:plastic_stairs/transparent",
-      "subtracted": "mekanismadditions:green_plastic_transparent_stairs"
+      "type": "neoforge:difference",
+      "base": {
+        "tag": "mekanismadditions:plastic_stairs/transparent"
+      },
+      "subtracted": {
+        "item": "mekanismadditions:green_plastic_transparent_stairs"
+      }
     },
-    "D": "#c:dyes/green"
+    "D": {
+      "tag": "c:dyes/green"
+    }
   },
   "pattern": [
     "###",

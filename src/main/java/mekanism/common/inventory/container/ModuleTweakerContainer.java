@@ -21,7 +21,7 @@ public class ModuleTweakerContainer extends MekanismContainer {
 
     @Override
     protected void addInventorySlots(@NotNull Inventory inv) {
-        int armorInventorySize = EnumUtils.ARMOR_SLOTS.length;
+        int armorInventorySize = inv.armor.size();
         for (int index = 0; index < armorInventorySize; index++) {
             EquipmentSlot slotType = EnumUtils.EQUIPMENT_SLOT_TYPES[2 + armorInventorySize - index - 1];
             addSlot(new ArmorSlot(inv, 36 + slotType.ordinal() - 2, 8, 8 + index * 18, slotType) {
@@ -68,16 +68,12 @@ public class ModuleTweakerContainer extends MekanismContainer {
 
     public static boolean hasTweakableItem(Player player) {
         for (int slot = 0; slot < Inventory.getSelectionSize(); slot++) {
-            if (isTweakableItem(player.getInventory().getNonEquipmentItems().get(slot))) {
+            if (isTweakableItem(player.getInventory().items.get(slot))) {
                 return true;
             }
         }
-        for (EquipmentSlot slot : EnumUtils.ARMOR_SLOTS) {
-            if (isTweakableItem(player.getItemBySlot(slot))) {
-                return true;
-            }
-        }
-        return isTweakableItem(player.getOffhandItem());
+        return player.getInventory().armor.stream().anyMatch(ModuleTweakerContainer::isTweakableItem) ||
+               player.getInventory().offhand.stream().anyMatch(ModuleTweakerContainer::isTweakableItem);
     }
 
     @Override

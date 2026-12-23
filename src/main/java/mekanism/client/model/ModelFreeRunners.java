@@ -1,6 +1,5 @@
 package mekanism.client.model;
 
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.List;
@@ -14,14 +13,14 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 public class ModelFreeRunners extends MekanismJavaModel {
 
     public static final ModelLayerLocation FREE_RUNNER_LAYER = new ModelLayerLocation(Mekanism.rl("free_runners"), "main");
-    private static final Identifier FREE_RUNNER_TEXTURE = MekanismUtils.getResource(ResourceType.RENDER, "free_runners.png");
+    private static final ResourceLocation FREE_RUNNER_TEXTURE = MekanismUtils.getResource(ResourceType.RENDER, "free_runners.png");
 
     protected static final ModelPartData SPRING_L = new ModelPartData("SpringL", CubeListBuilder.create()
           .texOffs(8, 0)
@@ -57,16 +56,17 @@ public class ModelFreeRunners extends MekanismJavaModel {
     }
 
     protected ModelFreeRunners(ModelPart root) {
-        super(root, RenderTypes::entitySolid);
+        super(RenderType::entitySolid);
         leftParts = getRenderableParts(root, SPRING_L, BRACE_L, SUPPORT_L);
         rightParts = getRenderableParts(root, SPRING_R, BRACE_R, SUPPORT_R);
     }
 
     public void render(@NotNull PoseStack matrix, @NotNull MultiBufferSource renderer, int light, int overlayLight, boolean hasEffect) {
-        renderModel(matrix, getVertexConsumer(renderer, RENDER_TYPE, hasEffect), light, overlayLight, 0xFFFFFFFF);
+        renderToBuffer(matrix, getVertexConsumer(renderer, RENDER_TYPE, hasEffect), light, overlayLight, 0xFFFFFFFF);
     }
 
-    public void renderModel(@NotNull PoseStack poseStack, @NotNull VertexConsumer vertexConsumer, int light, int overlayLight, int color) {
+    @Override
+    public void renderToBuffer(@NotNull PoseStack poseStack, @NotNull VertexConsumer vertexConsumer, int light, int overlayLight, int color) {
         renderLeg(poseStack, vertexConsumer, light, overlayLight, color, true);
         renderLeg(poseStack, vertexConsumer, light, overlayLight, color, false);
     }

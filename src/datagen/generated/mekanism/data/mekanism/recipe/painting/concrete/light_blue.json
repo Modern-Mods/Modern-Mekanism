@@ -15,6 +15,7 @@
     }
   },
   "output": {
+    "count": 1,
     "id": "minecraft:light_blue_concrete"
   },
   "per_tick_usage": false

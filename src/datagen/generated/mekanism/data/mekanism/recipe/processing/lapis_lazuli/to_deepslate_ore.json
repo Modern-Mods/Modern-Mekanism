@@ -9,6 +9,7 @@
     "tag": "c:dusts/lapis"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:deepslate_lapis_ore"
   }
 }

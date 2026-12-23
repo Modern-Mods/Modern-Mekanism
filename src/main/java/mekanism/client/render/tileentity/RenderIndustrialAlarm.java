@@ -9,10 +9,10 @@ import mekanism.client.render.RenderTickHandler;
 import mekanism.client.render.RenderTickHandler.LazyRender;
 import mekanism.common.base.ProfilerConstants;
 import mekanism.common.tile.TileEntityIndustrialAlarm;
-import net.minecraft.world.phys.Vec3;
-import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.client.Camera;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.phys.Vec3;
@@ -32,11 +32,11 @@ public class RenderIndustrialAlarm extends ModelTileEntityRenderer<TileEntityInd
           ProfilerFiller profiler) {
         RenderTickHandler.addTransparentRenderer(new LazyRender() {
             @Override
-            public void render(Vec3 camera, VertexConsumer buffer, PoseStack poseStack, int renderTick, float partialTick, ProfilerFiller profiler) {
+            public void render(Camera camera, VertexConsumer buffer, PoseStack poseStack, int renderTick, float partialTick, ProfilerFiller profiler) {
                 float rot = (renderTick + partialTick) * ROTATE_SPEED % 360;
                 Vec3 renderPos = Vec3.atBottomCenterOf(tile.getBlockPos());
                 poseStack.pushPose();
-                Vec3 offset = renderPos.subtract(camera);
+                Vec3 offset = renderPos.subtract(camera.getPosition());
                 poseStack.translate(offset.x, offset.y, offset.z);
                 switch (tile.getDirection()) {
                     case DOWN -> {
@@ -60,7 +60,7 @@ public class RenderIndustrialAlarm extends ModelTileEntityRenderer<TileEntityInd
                         poseStack.mulPose(Axis.ZP.rotationDegrees(90));
                     }
                 }
-                model.render(poseStack, buffer, LightCoordsUtil.FULL_BRIGHT, overlayLight, 0xFFFFFFFF, rot);
+                model.render(poseStack, buffer, LightTexture.FULL_BRIGHT, overlayLight, 0xFFFFFFFF, rot);
                 poseStack.popPose();
             }
 

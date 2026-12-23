@@ -5,6 +5,7 @@
     "tag": "c:dusts/gold"
   },
   "output": {
+    "count": 1,
     "id": "mekanism:enriched_gold"
   }
 }

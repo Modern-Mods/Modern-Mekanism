@@ -1,6 +1,5 @@
 package mekanism.api.recipes.basic;
 
-import net.minecraft.world.item.ItemStackTemplate;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -19,7 +18,7 @@ public class BasicCombinerRecipe extends CombinerRecipe {
 
     protected final ItemStackIngredient mainInput;
     protected final ItemStackIngredient extraInput;
-    protected final ItemStackTemplate output;
+    protected final ItemStack output;
 
     /**
      * @param mainInput  Main input.
@@ -27,19 +26,13 @@ public class BasicCombinerRecipe extends CombinerRecipe {
      * @param output     Output.
      */
     public BasicCombinerRecipe(ItemStackIngredient mainInput, ItemStackIngredient extraInput, ItemStack output) {
-        this(mainInput, extraInput, RecipeTemplates.require(output, "Output"));
-    }
-
-    /**
-     * @param mainInput  Main input.
-     * @param extraInput Secondary/extra input.
-     * @param output     Output.
-     */
-    public BasicCombinerRecipe(ItemStackIngredient mainInput, ItemStackIngredient extraInput, ItemStackTemplate output) {
         this.mainInput = Objects.requireNonNull(mainInput, "Main input cannot be null.");
         this.extraInput = Objects.requireNonNull(extraInput, "Secondary/Extra input cannot be null.");
         Objects.requireNonNull(output, "Output cannot be null.");
-        this.output = output;
+        if (output.isEmpty()) {
+            throw new IllegalArgumentException("Output cannot be empty.");
+        }
+        this.output = output.copy();
     }
 
     @Override
@@ -60,28 +53,21 @@ public class BasicCombinerRecipe extends CombinerRecipe {
     @Override
     @Contract(value = "_, _ -> new", pure = true)
     public ItemStack getOutput(@NotNull ItemStack input, @NotNull ItemStack extra) {
-        return output.create();
+        return output.copy();
     }
 
     @NotNull
     @Override
     public ItemStack getResultItem(@NotNull HolderLookup.Provider provider) {
-        return output.create();
+        return output.copy();
     }
 
     @Override
     public List<ItemStack> getOutputDefinition() {
-        return Collections.singletonList(output.create());
+        return Collections.singletonList(output);
     }
 
     public ItemStack getOutputRaw() {
-        return output.create();
-    }
-
-    /**
-     * For Serializer use.
-     */
-    public ItemStackTemplate getOutputTemplate() {
         return output;
     }
 
@@ -98,14 +84,15 @@ public class BasicCombinerRecipe extends CombinerRecipe {
             return false;
         }
         BasicCombinerRecipe other = (BasicCombinerRecipe) o;
-        return mainInput.equals(other.mainInput) && extraInput.equals(other.extraInput) && output.equals(other.output);
+        return mainInput.equals(other.mainInput) && extraInput.equals(other.extraInput) && ItemStack.matches(output, other.output);
     }
 
     @Override
     public int hashCode() {
         int hash = mainInput.hashCode();
         hash = 31 * hash + extraInput.hashCode();
-        hash = 31 * hash + output.hashCode();
+        hash = 31 * hash + ItemStack.hashItemAndComponents(output);
+        hash = 31 * hash + output.getCount();
         return hash;
     }
 }

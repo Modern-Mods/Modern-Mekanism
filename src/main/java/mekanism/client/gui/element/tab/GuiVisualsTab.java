@@ -1,7 +1,5 @@
 package mekanism.client.gui.element.tab;
 
-import net.minecraft.client.input.MouseButtonEvent;
-import mekanism.client.gui.GuiUtils;
 import mekanism.api.text.EnumColor;
 import mekanism.client.SpecialColors;
 import mekanism.client.gui.IGuiWrapper;
@@ -13,7 +11,7 @@ import mekanism.common.tile.interfaces.IHasVisualization;
 import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.MekanismUtils.ResourceType;
 import mekanism.common.util.text.BooleanStateDisplay.OnOff;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 
@@ -41,15 +39,12 @@ public class GuiVisualsTab extends GuiInsetElement<IHasVisualization> {
     }
 
     @Override
-    protected void colorTab(GuiGraphicsExtractor guiGraphics) {
-        GuiUtils.color(guiGraphics, SpecialColors.TAB_VISUALS);
+    protected void colorTab(GuiGraphics guiGraphics) {
+        MekanismRenderer.color(guiGraphics, SpecialColors.TAB_VISUALS);
     }
 
     @Override
-    public void onClick(MouseButtonEvent event, boolean doubleClick) {
-        double mouseX = event.x();
-        double mouseY = event.y();
-        int button = event.button();
+    public void onClick(double mouseX, double mouseY, int button) {
         dataSource.toggleClientRendering();
     }
 }

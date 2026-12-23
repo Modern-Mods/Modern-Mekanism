@@ -2,7 +2,6 @@ package mekanism.common.recipe.impl;
 
 import mekanism.api.datagen.recipe.builder.NucleosynthesizingRecipeBuilder;
 import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess;
-import mekanism.common.recipe.DataGenIngredients;
 import mekanism.common.Mekanism;
 import mekanism.common.recipe.ISubRecipeProvider;
 import mekanism.common.registries.MekanismChemicals;
@@ -22,14 +21,14 @@ class NucleosynthesizingRecipeProvider implements ISubRecipeProvider {
     public void addRecipes(RecipeOutput consumer, HolderLookup.Provider registries) {
         String basePath = "nucleosynthesizing/";
         NucleosynthesizingRecipeBuilder.nucleosynthesizing(
-              DataGenIngredients.item().from(Items.SKELETON_SKULL),
+              IngredientCreatorAccess.item().from(Items.SKELETON_SKULL),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.ANTIMATTER, 5),
               new ItemStack(Items.WITHER_SKELETON_SKULL),
               1_250,
               false
         ).build(consumer, Mekanism.rl(basePath + "wither_skeleton_skull"));
         NucleosynthesizingRecipeBuilder.nucleosynthesizing(
-              DataGenIngredients.item().from(Tags.Items.NETHER_STARS),
+              IngredientCreatorAccess.item().from(Tags.Items.NETHER_STARS),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.ANTIMATTER, 5),
               new ItemStack(Items.HEART_OF_THE_SEA),
               1_250,
@@ -37,21 +36,21 @@ class NucleosynthesizingRecipeProvider implements ISubRecipeProvider {
         ).build(consumer, Mekanism.rl(basePath + "heart_of_the_sea"));
 
         NucleosynthesizingRecipeBuilder.nucleosynthesizing(
-              DataGenIngredients.item().from(Items.COAL),
+              IngredientCreatorAccess.item().from(Items.COAL),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.ANTIMATTER, 4),
               new ItemStack(Items.DIAMOND),
               1_000,
               false
         ).build(consumer, Mekanism.rl(basePath + "diamond"));
         NucleosynthesizingRecipeBuilder.nucleosynthesizing(
-              DataGenIngredients.item().from(Items.DIAMOND),
+              IngredientCreatorAccess.item().from(Items.DIAMOND),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.ANTIMATTER, 4),
               new ItemStack(Items.EMERALD),
               1_000,
               false
         ).build(consumer, Mekanism.rl(basePath + "emerald"));
         NucleosynthesizingRecipeBuilder.nucleosynthesizing(
-              DataGenIngredients.item().from(Items.EGG),
+              IngredientCreatorAccess.item().from(Items.EGG),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.ANTIMATTER, 4),
               new ItemStack(Items.DRAGON_EGG),
               1_000,
@@ -60,7 +59,7 @@ class NucleosynthesizingRecipeProvider implements ISubRecipeProvider {
         //Note: This is intentionally a diamond sword and not a netherite sword, as the diamond sword
         // is a lot closer in color scheme to a trident, so it makes a bit more sense
         NucleosynthesizingRecipeBuilder.nucleosynthesizing(
-              DataGenIngredients.item().from(Items.DIAMOND_SWORD),
+              IngredientCreatorAccess.item().from(Items.DIAMOND_SWORD),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.ANTIMATTER, 4),
               new ItemStack(Items.TRIDENT),
               1_000,
@@ -68,35 +67,35 @@ class NucleosynthesizingRecipeProvider implements ISubRecipeProvider {
         ).build(consumer, Mekanism.rl(basePath + "trident"));
 
         NucleosynthesizingRecipeBuilder.nucleosynthesizing(
-              DataGenIngredients.item().from(Items.BEACON),
+              IngredientCreatorAccess.item().from(Items.BEACON),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.ANTIMATTER, 3),
               new ItemStack(Items.END_CRYSTAL),
               750,
               false
         ).build(consumer, Mekanism.rl(basePath + "end_crystal"));
         NucleosynthesizingRecipeBuilder.nucleosynthesizing(
-              DataGenIngredients.item().from(ItemTags.BEDS),
+              IngredientCreatorAccess.item().from(ItemTags.BEDS),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.ANTIMATTER, 3),
               new ItemStack(Items.RESPAWN_ANCHOR),
               750,
               false
         ).build(consumer, Mekanism.rl(basePath + "respawn_anchor"));
         NucleosynthesizingRecipeBuilder.nucleosynthesizing(
-              DataGenIngredients.item().from(Items.FLOWER_POT),
+              IngredientCreatorAccess.item().from(Items.FLOWER_POT),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.ANTIMATTER, 3),
               new ItemStack(Items.NAUTILUS_SHELL),
               750,
               false
         ).build(consumer, Mekanism.rl(basePath + "nautilus_shell"));
         NucleosynthesizingRecipeBuilder.nucleosynthesizing(
-              DataGenIngredients.item().from(Items.GOLDEN_APPLE),
+              IngredientCreatorAccess.item().from(Items.GOLDEN_APPLE),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.ANTIMATTER, 3),
               new ItemStack(Items.ENCHANTED_GOLDEN_APPLE),
               750,
               false
         ).build(consumer, Mekanism.rl(basePath + "enchanted_golden_apple"));
         NucleosynthesizingRecipeBuilder.nucleosynthesizing(
-              DataGenIngredients.item().from(Tags.Items.LEATHERS),
+              IngredientCreatorAccess.item().from(Tags.Items.LEATHERS),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.ANTIMATTER, 3),
               new ItemStack(Items.PHANTOM_MEMBRANE),
               750,
@@ -104,49 +103,49 @@ class NucleosynthesizingRecipeProvider implements ISubRecipeProvider {
         ).build(consumer, Mekanism.rl(basePath + "phantom_membrane"));
 
         NucleosynthesizingRecipeBuilder.nucleosynthesizing(
-              DataGenIngredients.item().from(Items.RED_WOOL),
+              IngredientCreatorAccess.item().from(Items.RED_WOOL),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.ANTIMATTER, 2),
               new ItemStack(Items.REDSTONE_BLOCK),
               500,
               false
         ).build(consumer, Mekanism.rl(basePath + "redstone_block"));
         NucleosynthesizingRecipeBuilder.nucleosynthesizing(
-              DataGenIngredients.item().from(Items.YELLOW_WOOL),
+              IngredientCreatorAccess.item().from(Items.YELLOW_WOOL),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.ANTIMATTER, 2),
               new ItemStack(Items.GLOWSTONE),
               500,
               false
         ).build(consumer, Mekanism.rl(basePath + "glowstone_block"));
         NucleosynthesizingRecipeBuilder.nucleosynthesizing(
-              DataGenIngredients.item().from(Items.BLUE_WOOL),
+              IngredientCreatorAccess.item().from(Items.BLUE_WOOL),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.ANTIMATTER, 2),
               new ItemStack(Items.LAPIS_BLOCK),
               500,
               false
         ).build(consumer, Mekanism.rl(basePath + "lapis_block"));
         NucleosynthesizingRecipeBuilder.nucleosynthesizing(
-              DataGenIngredients.item().from(Items.LIGHT_GRAY_WOOL),
+              IngredientCreatorAccess.item().from(Items.LIGHT_GRAY_WOOL),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.ANTIMATTER, 2),
               new ItemStack(Items.QUARTZ_BLOCK),
               500,
               false
         ).build(consumer, Mekanism.rl(basePath + "quartz_block"));
         NucleosynthesizingRecipeBuilder.nucleosynthesizing(
-              DataGenIngredients.item().from(ItemTags.SMALL_FLOWERS),
+              IngredientCreatorAccess.item().from(ItemTags.SMALL_FLOWERS),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.ANTIMATTER, 2),
               new ItemStack(Items.CHORUS_FLOWER),
               500,
               false
         ).build(consumer, Mekanism.rl(basePath + "chorus_flower"));
         NucleosynthesizingRecipeBuilder.nucleosynthesizing(
-              DataGenIngredients.item().from(Tags.Items.CHESTS_WOODEN),
+              IngredientCreatorAccess.item().from(Tags.Items.CHESTS_WOODEN),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.ANTIMATTER, 2),
               new ItemStack(Items.ENDER_CHEST),
               500,
               false
         ).build(consumer, Mekanism.rl(basePath + "ender_chest"));
         NucleosynthesizingRecipeBuilder.nucleosynthesizing(
-              DataGenIngredients.item().from(Tags.Items.GEMS_AMETHYST),
+              IngredientCreatorAccess.item().from(Tags.Items.GEMS_AMETHYST),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.ANTIMATTER, 2),
               new ItemStack(Items.ECHO_SHARD),
               500,
@@ -154,21 +153,21 @@ class NucleosynthesizingRecipeProvider implements ISubRecipeProvider {
         ).build(consumer, Mekanism.rl(basePath + "echo_shard"));
 
         NucleosynthesizingRecipeBuilder.nucleosynthesizing(
-              DataGenIngredients.item().from(MekanismTags.Items.PROCESSED_RESOURCES.get(ResourceType.INGOT, PrimaryResource.TIN)),
+              IngredientCreatorAccess.item().from(MekanismTags.Items.PROCESSED_RESOURCES.get(ResourceType.INGOT, PrimaryResource.TIN)),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.ANTIMATTER, 1),
               new ItemStack(Items.IRON_INGOT),
               200,
               false
         ).build(consumer, Mekanism.rl(basePath + "iron"));
         NucleosynthesizingRecipeBuilder.nucleosynthesizing(
-              DataGenIngredients.item().from(Tags.Items.OBSIDIANS_NORMAL),
+              IngredientCreatorAccess.item().from(Tags.Items.OBSIDIANS_NORMAL),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.ANTIMATTER, 1),
               new ItemStack(Items.CRYING_OBSIDIAN),
               200,
               false
         ).build(consumer, Mekanism.rl(basePath + "crying_obsidian"));
         NucleosynthesizingRecipeBuilder.nucleosynthesizing(
-              DataGenIngredients.item().from(Items.BOW),
+              IngredientCreatorAccess.item().from(Items.BOW),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.ANTIMATTER, 1),
               new ItemStack(Items.CROSSBOW),
               200,

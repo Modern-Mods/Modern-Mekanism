@@ -15,6 +15,7 @@
       "components": {
         "mekanism:robit_skin": "mekanism:trans"
       },
+      "count": 1,
       "id": "mekanism:robit"
     },
     "title": {

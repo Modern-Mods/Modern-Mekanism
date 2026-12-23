@@ -42,6 +42,9 @@ public class MachineUpgradeData implements IUpgradeData {
         this.inputSlots = inputSlots;
         this.outputSlots = outputSlots;
         this.sorting = sorting;
-        this.components = ITileComponent.saveToTag(provider, components);
+        this.components = new CompoundTag();
+        for (ITileComponent component : components) {
+            component.write(this.components, provider);
+        }
     }
 }

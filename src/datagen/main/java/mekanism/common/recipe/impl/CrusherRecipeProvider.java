@@ -4,7 +4,7 @@ import java.util.Arrays;
 import java.util.Map;
 import mekanism.api.datagen.recipe.builder.ItemStackToItemStackRecipeBuilder;
 import mekanism.api.recipes.ingredients.ItemStackIngredient;
-import mekanism.common.recipe.DataGenIngredients;
+import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess;
 import mekanism.common.Mekanism;
 import mekanism.common.recipe.ISubRecipeProvider;
 import mekanism.common.recipe.RecipeProviderUtil;
@@ -41,73 +41,73 @@ class CrusherRecipeProvider implements ISubRecipeProvider {
         addCrusherPrismarineRecipes(consumer, basePath + "prismarine/");
         //Dripstone Block -> Pointed Dripstone
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.DRIPSTONE_BLOCK),
+              IngredientCreatorAccess.item().from(Items.DRIPSTONE_BLOCK),
               new ItemStack(Items.POINTED_DRIPSTONE, 4)
         ).build(consumer, Mekanism.rl(basePath + "pointed_dripstone_from_block"));
         //Honecomb Block -> Honeycomb
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.HONEYCOMB_BLOCK),
+              IngredientCreatorAccess.item().from(Items.HONEYCOMB_BLOCK),
               new ItemStack(Items.HONEYCOMB, 4)
         ).build(consumer, Mekanism.rl(basePath + "honeycomb_from_block"));
         //Purpur Block -> Purpur Pillar
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.PURPUR_PILLAR),
+              IngredientCreatorAccess.item().from(Items.PURPUR_PILLAR),
               new ItemStack(Items.PURPUR_BLOCK)
         ).build(consumer, Mekanism.rl(basePath + "purpur_block_from_pillar"));
         //Charcoal -> Charcoal Dust
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.CHARCOAL),
+              IngredientCreatorAccess.item().from(Items.CHARCOAL),
               MekanismItems.CHARCOAL_DUST.asStack()
         ).build(consumer, Mekanism.rl(basePath + "charcoal_dust"));
         //Cobblestone -> Gravel
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Tags.Items.COBBLESTONES_NORMAL),
+              IngredientCreatorAccess.item().from(Tags.Items.COBBLESTONES_NORMAL),
               new ItemStack(Items.GRAVEL)
         ).build(consumer, Mekanism.rl(basePath + "cobblestone_to_gravel"));
         //Flint -> Gunpowder
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.FLINT),
+              IngredientCreatorAccess.item().from(Items.FLINT),
               new ItemStack(Items.GUNPOWDER)
         ).build(consumer, Mekanism.rl(basePath + "flint_to_gunpowder"));
         //Gravel -> Sand
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Tags.Items.GRAVELS),
+              IngredientCreatorAccess.item().from(Tags.Items.GRAVELS),
               new ItemStack(Items.SAND)
         ).build(consumer, Mekanism.rl(basePath + "gravel_to_sand"));
         //Mud bricks -> packed mud
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.MUD_BRICKS),
+              IngredientCreatorAccess.item().from(Items.MUD_BRICKS),
               new ItemStack(Items.PACKED_MUD)
         ).build(consumer, Mekanism.rl(basePath + "mud_bricks_to_packed"));
         //Break music disc 5
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.MUSIC_DISC_5),
+              IngredientCreatorAccess.item().from(Items.MUSIC_DISC_5),
               new ItemStack(Items.DISC_FRAGMENT_5, 9)
         ).build(consumer, Mekanism.rl(basePath + "break_disc_5"));
         //Obsidian -> obsidian dust
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Tags.Items.OBSIDIANS_NORMAL),
+              IngredientCreatorAccess.item().from(Tags.Items.OBSIDIANS_NORMAL),
               MekanismItems.OBSIDIAN_DUST.asStack(4)
         ).build(consumer, Mekanism.rl(basePath + "obsidian_to_dust"));
         //Blaze Rod -> blaze powder
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Tags.Items.RODS_BLAZE),
+              IngredientCreatorAccess.item().from(Tags.Items.RODS_BLAZE),
               new ItemStack(Items.BLAZE_POWDER, 4)
         ).build(consumer, Mekanism.rl(basePath + "blaze_rod"));
         //Breeze Rod -> wind charge
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Tags.Items.RODS_BREEZE),
+              IngredientCreatorAccess.item().from(Tags.Items.RODS_BREEZE),
               new ItemStack(Items.WIND_CHARGE, 6)
         ).build(consumer, Mekanism.rl(basePath + "breeze_rod"));
         //Bone -> bone meal
         final int BONEMEAL_FROM_BONE = 6;
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.BONE),
+              IngredientCreatorAccess.item().from(Items.BONE),
               new ItemStack(Items.BONE_MEAL, BONEMEAL_FROM_BONE)
         ).build(consumer, Mekanism.rl(basePath + "bone"));
         //Bone block -> bone meal
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.BONE_BLOCK),
+              IngredientCreatorAccess.item().from(Items.BONE_BLOCK),
               new ItemStack(Items.BONE_MEAL, 9)//must be the same as vanilla needs to make a block
         ).build(consumer, Mekanism.rl(basePath + "bone_block"));
         //Red Sandstone -> Sand
@@ -116,17 +116,17 @@ class CrusherRecipeProvider implements ISubRecipeProvider {
         RecipeProviderUtil.addSandStoneToSandRecipe(consumer, basePath + "sandstone_to_sand", null, Items.SAND, Tags.Items.SANDSTONE_UNCOLORED_BLOCKS);
         //Wool -> String
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(ItemTags.WOOL),
+              IngredientCreatorAccess.item().from(ItemTags.WOOL),
               new ItemStack(Items.STRING, 4)
         ).build(consumer, Mekanism.rl(basePath + "wool_to_string"));
         //Soul Soil -> Soul Sand
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.SOUL_SOIL),
+              IngredientCreatorAccess.item().from(Items.SOUL_SOIL),
               new ItemStack(Items.SOUL_SAND)
         ).build(consumer, Mekanism.rl(basePath + "soul_soil_to_soul_sand"));
         //Polished or Smooth Basalt -> Basalt
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(
+              IngredientCreatorAccess.item().from(
                     Items.POLISHED_BASALT,
                     Items.SMOOTH_BASALT
               ),
@@ -134,12 +134,12 @@ class CrusherRecipeProvider implements ISubRecipeProvider {
         ).build(consumer, Mekanism.rl(basePath + "polished_or_smooth_basalt_to_basalt"));
         //Chiseled Nether Bricks -> Nether Bricks
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.CHISELED_NETHER_BRICKS),
+              IngredientCreatorAccess.item().from(Items.CHISELED_NETHER_BRICKS),
               new ItemStack(Items.NETHER_BRICKS)
         ).build(consumer, Mekanism.rl(basePath + "chiseled_nether_bricks_to_nether_bricks"));
         //Nether Bricks -> Cracked Nether Bricks
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.NETHER_BRICKS),
+              IngredientCreatorAccess.item().from(Items.NETHER_BRICKS),
               new ItemStack(Items.CRACKED_NETHER_BRICKS)
         ).build(consumer, Mekanism.rl(basePath + "nether_bricks_to_cracked_nether_bricks"));
     }
@@ -147,32 +147,32 @@ class CrusherRecipeProvider implements ISubRecipeProvider {
     private void addCrusherStoneRecipes(RecipeOutput consumer, String basePath) {
         //Stone -> Cobblestone
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.STONE),
+              IngredientCreatorAccess.item().from(Items.STONE),
               new ItemStack(Items.COBBLESTONE)
         ).build(consumer, Mekanism.rl(basePath + "to_cobblestone"));
         //Stone Stairs -> Cobblestone Stairs
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.STONE_STAIRS),
+              IngredientCreatorAccess.item().from(Items.STONE_STAIRS),
               new ItemStack(Items.COBBLESTONE_STAIRS)
         ).build(consumer, Mekanism.rl(basePath + "stairs_to_cobblestone_stairs"));
         //Stone Slabs -> Cobblestone Slabs
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.STONE_SLAB),
+              IngredientCreatorAccess.item().from(Items.STONE_SLAB),
               new ItemStack(Items.COBBLESTONE_SLAB)
         ).build(consumer, Mekanism.rl(basePath + "slabs_to_cobblestone_slabs"));
         //Chiseled Stone Bricks -> Stone Bricks
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.CHISELED_STONE_BRICKS),
+              IngredientCreatorAccess.item().from(Items.CHISELED_STONE_BRICKS),
               new ItemStack(Items.STONE_BRICKS)
         ).build(consumer, Mekanism.rl(basePath + "chiseled_bricks_to_bricks"));
         //Stone Bricks -> Cracked Stone Bricks
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.STONE_BRICKS),
+              IngredientCreatorAccess.item().from(Items.STONE_BRICKS),
               new ItemStack(Items.CRACKED_STONE_BRICKS)
         ).build(consumer, Mekanism.rl(basePath + "bricks_to_cracked_bricks"));
         //Cracked Stone Bricks -> Stone
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.CRACKED_STONE_BRICKS),
+              IngredientCreatorAccess.item().from(Items.CRACKED_STONE_BRICKS),
               new ItemStack(Items.STONE)
         ).build(consumer, Mekanism.rl(basePath + "from_cracked_bricks"));
     }
@@ -180,70 +180,70 @@ class CrusherRecipeProvider implements ISubRecipeProvider {
     private void addCrusherTuffRecipes(RecipeOutput consumer, String basePath) {
         //Polished Tuff -> Tuff
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.POLISHED_TUFF),
+              IngredientCreatorAccess.item().from(Items.POLISHED_TUFF),
               new ItemStack(Items.TUFF)
         ).build(consumer, Mekanism.rl(basePath + "from_polished"));
         //Polished Tuff Stairs -> Tuff Stairs
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.POLISHED_TUFF_STAIRS),
+              IngredientCreatorAccess.item().from(Items.POLISHED_TUFF_STAIRS),
               new ItemStack(Items.TUFF_STAIRS)
         ).build(consumer, Mekanism.rl(basePath + "stairs_from_polished"));
         //Polished Tuff Slabs -> Tuff Slabs
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.POLISHED_TUFF_SLAB),
+              IngredientCreatorAccess.item().from(Items.POLISHED_TUFF_SLAB),
               new ItemStack(Items.TUFF_SLAB)
         ).build(consumer, Mekanism.rl(basePath + "slabs_from_polished"));
         //Polished Tuff Walls -> Tuff Walls
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.POLISHED_TUFF_WALL),
+              IngredientCreatorAccess.item().from(Items.POLISHED_TUFF_WALL),
               new ItemStack(Items.TUFF_WALL)
         ).build(consumer, Mekanism.rl(basePath + "wall_from_polished"));
 
         //Tuff Bricks -> Polished Tuff
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.TUFF_BRICKS),
+              IngredientCreatorAccess.item().from(Items.TUFF_BRICKS),
               new ItemStack(Items.POLISHED_TUFF)
         ).build(consumer, Mekanism.rl(basePath + "bricks_to_polished"));
         //Tuff Brick Stairs -> Polished Tuff Stairs
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.TUFF_BRICK_STAIRS),
+              IngredientCreatorAccess.item().from(Items.TUFF_BRICK_STAIRS),
               new ItemStack(Items.POLISHED_TUFF_STAIRS)
         ).build(consumer, Mekanism.rl(basePath + "brick_stairs_to_polished"));
         //Tuff Brick Slabs -> Polished Tuff Slabs
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.TUFF_BRICK_SLAB),
+              IngredientCreatorAccess.item().from(Items.TUFF_BRICK_SLAB),
               new ItemStack(Items.POLISHED_TUFF_SLAB)
         ).build(consumer, Mekanism.rl(basePath + "brick_slabs_to_polished"));
         //Tuff Brick Walls -> Polished Tuff Walls
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.TUFF_BRICK_WALL),
+              IngredientCreatorAccess.item().from(Items.TUFF_BRICK_WALL),
               new ItemStack(Items.POLISHED_TUFF_WALL)
         ).build(consumer, Mekanism.rl(basePath + "brick_wall_to_polished"));
 
         //Chiseled Tuff -> Tuff Bricks
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.CHISELED_TUFF),
+              IngredientCreatorAccess.item().from(Items.CHISELED_TUFF),
               new ItemStack(Items.TUFF_BRICKS)
         ).build(consumer, Mekanism.rl(basePath + "chiseled_to_brick"));
 
         //Tuff -> Chiseled Tuff
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.TUFF),
+              IngredientCreatorAccess.item().from(Items.TUFF),
               new ItemStack(Items.CHISELED_TUFF)
         ).build(consumer, Mekanism.rl(basePath + "to_chiseled"));
         //Tuff Stairs -> Tuff Brick Stairs
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.TUFF_STAIRS),
+              IngredientCreatorAccess.item().from(Items.TUFF_STAIRS),
               new ItemStack(Items.TUFF_BRICK_STAIRS)
         ).build(consumer, Mekanism.rl(basePath + "stairs_to_brick"));
         //Tuff Slabs -> Tuff Brick Slabs
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.TUFF_SLAB),
+              IngredientCreatorAccess.item().from(Items.TUFF_SLAB),
               new ItemStack(Items.TUFF_BRICK_SLAB)
         ).build(consumer, Mekanism.rl(basePath + "slab_to_brick"));
         //Tuff Walls -> Tuff Brick Walls
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.TUFF_WALL),
+              IngredientCreatorAccess.item().from(Items.TUFF_WALL),
               new ItemStack(Items.TUFF_BRICK_WALL)
         ).build(consumer, Mekanism.rl(basePath + "wall_to_brick"));
     }
@@ -251,88 +251,88 @@ class CrusherRecipeProvider implements ISubRecipeProvider {
     private void addCrusherDeepslateRecipes(RecipeOutput consumer, String basePath) {
         //Deepslate -> Cobbled Deepslate
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.DEEPSLATE),
+              IngredientCreatorAccess.item().from(Items.DEEPSLATE),
               new ItemStack(Items.COBBLED_DEEPSLATE)
         ).build(consumer, Mekanism.rl(basePath + "to_cobbled"));
 
         //Polished Deepslate -> Deepslate Bricks
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.POLISHED_DEEPSLATE),
+              IngredientCreatorAccess.item().from(Items.POLISHED_DEEPSLATE),
               new ItemStack(Items.DEEPSLATE_BRICKS)
         ).build(consumer, Mekanism.rl(basePath + "polished_to_bricks"));
         //Polished Deepslate Stairs -> Deepslate Brick Stairs
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.POLISHED_DEEPSLATE_STAIRS),
+              IngredientCreatorAccess.item().from(Items.POLISHED_DEEPSLATE_STAIRS),
               new ItemStack(Items.DEEPSLATE_BRICK_STAIRS)
         ).build(consumer, Mekanism.rl(basePath + "polished_stairs_to_brick"));
         //Polished Deepslate Slabs -> Deepslate Brick Slabs
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.POLISHED_DEEPSLATE_SLAB),
+              IngredientCreatorAccess.item().from(Items.POLISHED_DEEPSLATE_SLAB),
               new ItemStack(Items.DEEPSLATE_BRICK_SLAB)
         ).build(consumer, Mekanism.rl(basePath + "polished_slabs_to_brick"));
         //Polished Deepslate Wall -> Deepslate Brick Wall
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.POLISHED_DEEPSLATE_WALL),
+              IngredientCreatorAccess.item().from(Items.POLISHED_DEEPSLATE_WALL),
               new ItemStack(Items.DEEPSLATE_BRICK_WALL)
         ).build(consumer, Mekanism.rl(basePath + "polished_wall_to_brick"));
 
         //Deepslate Bricks -> Cracked Deepslate Bricks
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.DEEPSLATE_BRICKS),
+              IngredientCreatorAccess.item().from(Items.DEEPSLATE_BRICKS),
               new ItemStack(Items.CRACKED_DEEPSLATE_BRICKS)
         ).build(consumer, Mekanism.rl(basePath + "bricks_to_cracked_bricks"));
         //Cracked Deepslate Bricks -> Deepslate Tiles
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.CRACKED_DEEPSLATE_BRICKS),
+              IngredientCreatorAccess.item().from(Items.CRACKED_DEEPSLATE_BRICKS),
               new ItemStack(Items.DEEPSLATE_TILES)
         ).build(consumer, Mekanism.rl(basePath + "cracked_bricks_to_tile"));
 
         //Deepslate Brick Stairs -> Deepslate Tile Stairs
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.DEEPSLATE_BRICK_STAIRS),
+              IngredientCreatorAccess.item().from(Items.DEEPSLATE_BRICK_STAIRS),
               new ItemStack(Items.DEEPSLATE_TILE_STAIRS)
         ).build(consumer, Mekanism.rl(basePath + "brick_stairs_to_tile"));
         //Deepslate Brick Slabs -> Deepslate Tile Slabs
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.DEEPSLATE_BRICK_SLAB),
+              IngredientCreatorAccess.item().from(Items.DEEPSLATE_BRICK_SLAB),
               new ItemStack(Items.DEEPSLATE_TILE_SLAB)
         ).build(consumer, Mekanism.rl(basePath + "brick_slabs_to_tile"));
         //Deepslate Brick Wall -> Deepslate Tile Wall
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.DEEPSLATE_BRICK_WALL),
+              IngredientCreatorAccess.item().from(Items.DEEPSLATE_BRICK_WALL),
               new ItemStack(Items.DEEPSLATE_TILE_WALL)
         ).build(consumer, Mekanism.rl(basePath + "brick_wall_to_tile"));
 
         //Deepslate Tiles -> Cracked Deepslate Tiles
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.DEEPSLATE_TILES),
+              IngredientCreatorAccess.item().from(Items.DEEPSLATE_TILES),
               new ItemStack(Items.CRACKED_DEEPSLATE_TILES)
         ).build(consumer, Mekanism.rl(basePath + "tile_to_cracked_tile"));
         //Cracked Deepslate Tiles -> Chiseled Deepslate
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.CRACKED_DEEPSLATE_TILES),
+              IngredientCreatorAccess.item().from(Items.CRACKED_DEEPSLATE_TILES),
               new ItemStack(Items.CHISELED_DEEPSLATE)
         ).build(consumer, Mekanism.rl(basePath + "cracked_tile_to_chiseled"));
 
         //Deepslate Tile Stairs -> Cobbled Deepslate Stairs
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.DEEPSLATE_TILE_STAIRS),
+              IngredientCreatorAccess.item().from(Items.DEEPSLATE_TILE_STAIRS),
               new ItemStack(Items.COBBLED_DEEPSLATE_STAIRS)
         ).build(consumer, Mekanism.rl(basePath + "tile_stairs_to_cobbled"));
         //Deepslate Tile Slabs -> Cobbled Deepslate Slabs
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.DEEPSLATE_TILE_SLAB),
+              IngredientCreatorAccess.item().from(Items.DEEPSLATE_TILE_SLAB),
               new ItemStack(Items.COBBLED_DEEPSLATE_SLAB)
         ).build(consumer, Mekanism.rl(basePath + "tile_slabs_to_cobbled"));
         //Deepslate Tile Wall -> Cobbled Deepslate Wall
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.DEEPSLATE_TILE_WALL),
+              IngredientCreatorAccess.item().from(Items.DEEPSLATE_TILE_WALL),
               new ItemStack(Items.COBBLED_DEEPSLATE_WALL)
         ).build(consumer, Mekanism.rl(basePath + "tile_wall_to_cobbled"));
 
         //Chiseled Deepslate -> Deepslate
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.CHISELED_DEEPSLATE),
+              IngredientCreatorAccess.item().from(Items.CHISELED_DEEPSLATE),
               new ItemStack(Items.DEEPSLATE)
         ).build(consumer, Mekanism.rl(basePath + "from_chiseled"));
     }
@@ -340,37 +340,37 @@ class CrusherRecipeProvider implements ISubRecipeProvider {
     private void addCrusherBlackstoneRecipes(RecipeOutput consumer, String basePath) {
         //Polished Blackstone -> Blackstone
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.POLISHED_BLACKSTONE),
+              IngredientCreatorAccess.item().from(Items.POLISHED_BLACKSTONE),
               new ItemStack(Items.BLACKSTONE)
         ).build(consumer, Mekanism.rl(basePath + "from_polished"));
         //Polished Blackstone Wall -> Blackstone Wall
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.POLISHED_BLACKSTONE_WALL),
+              IngredientCreatorAccess.item().from(Items.POLISHED_BLACKSTONE_WALL),
               new ItemStack(Items.BLACKSTONE_WALL)
         ).build(consumer, Mekanism.rl(basePath + "polished_wall_to_wall"));
         //Polished Blackstone Stairs -> Blackstone Stairs
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.POLISHED_BLACKSTONE_STAIRS),
+              IngredientCreatorAccess.item().from(Items.POLISHED_BLACKSTONE_STAIRS),
               new ItemStack(Items.BLACKSTONE_STAIRS)
         ).build(consumer, Mekanism.rl(basePath + "polished_stairs_to_stairs"));
         //Polished Blackstone Slabs -> Blackstone Slabs
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.POLISHED_BLACKSTONE_SLAB),
+              IngredientCreatorAccess.item().from(Items.POLISHED_BLACKSTONE_SLAB),
               new ItemStack(Items.BLACKSTONE_SLAB)
         ).build(consumer, Mekanism.rl(basePath + "polished_slabs_to_slabs"));
         //Chiseled Polished Blackstone Bricks -> Polished Blackstone Bricks
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.CHISELED_POLISHED_BLACKSTONE),
+              IngredientCreatorAccess.item().from(Items.CHISELED_POLISHED_BLACKSTONE),
               new ItemStack(Items.POLISHED_BLACKSTONE_BRICKS)
         ).build(consumer, Mekanism.rl(basePath + "chiseled_bricks_to_bricks"));
         //Polished Blackstone Bricks -> Cracked Polished Blackstone Bricks
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.POLISHED_BLACKSTONE_BRICKS),
+              IngredientCreatorAccess.item().from(Items.POLISHED_BLACKSTONE_BRICKS),
               new ItemStack(Items.CRACKED_POLISHED_BLACKSTONE_BRICKS)
         ).build(consumer, Mekanism.rl(basePath + "bricks_to_cracked_bricks"));
         //Cracked Polished Blackstone Bricks -> Polished Blackstone
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.CRACKED_POLISHED_BLACKSTONE_BRICKS),
+              IngredientCreatorAccess.item().from(Items.CRACKED_POLISHED_BLACKSTONE_BRICKS),
               new ItemStack(Items.POLISHED_BLACKSTONE)
         ).build(consumer, Mekanism.rl(basePath + "from_cracked_bricks"));
     }
@@ -378,37 +378,37 @@ class CrusherRecipeProvider implements ISubRecipeProvider {
     private void addCrusherQuartzRecipes(RecipeOutput consumer, String basePath) {
         //Quartz Block -> Smooth Quartz Block
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.QUARTZ_BLOCK),
+              IngredientCreatorAccess.item().from(Items.QUARTZ_BLOCK),
               new ItemStack(Items.SMOOTH_QUARTZ)
         ).build(consumer, Mekanism.rl(basePath + "to_smooth_quartz"));
         //Quartz Slab -> Smooth Quartz Slab
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.QUARTZ_SLAB),
+              IngredientCreatorAccess.item().from(Items.QUARTZ_SLAB),
               new ItemStack(Items.SMOOTH_QUARTZ_SLAB)
         ).build(consumer, Mekanism.rl(basePath + "slab_to_smooth_slab"));
         //Quartz Stairs -> Smooth Quartz Stairs
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.QUARTZ_STAIRS),
+              IngredientCreatorAccess.item().from(Items.QUARTZ_STAIRS),
               new ItemStack(Items.SMOOTH_QUARTZ_STAIRS)
         ).build(consumer, Mekanism.rl(basePath + "stairs_to_smooth_stairs"));
         //Smooth Quartz Block -> Quartz Bricks
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.SMOOTH_QUARTZ),
+              IngredientCreatorAccess.item().from(Items.SMOOTH_QUARTZ),
               new ItemStack(Items.QUARTZ_BRICKS)
         ).build(consumer, Mekanism.rl(basePath + "smooth_to_bricks"));
         //Quartz Bricks -> Chiseled Quartz Block
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.QUARTZ_BRICKS),
+              IngredientCreatorAccess.item().from(Items.QUARTZ_BRICKS),
               new ItemStack(Items.CHISELED_QUARTZ_BLOCK)
         ).build(consumer, Mekanism.rl(basePath + "bricks_to_chiseled"));
         //Chiseled Quartz Block -> Quartz Pillar
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.CHISELED_QUARTZ_BLOCK),
+              IngredientCreatorAccess.item().from(Items.CHISELED_QUARTZ_BLOCK),
               new ItemStack(Items.QUARTZ_PILLAR)
         ).build(consumer, Mekanism.rl(basePath + "chiseled_to_pillar"));
         //Quartz Pillar -> Quartz Block
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.QUARTZ_PILLAR),
+              IngredientCreatorAccess.item().from(Items.QUARTZ_PILLAR),
               new ItemStack(Items.QUARTZ_BLOCK)
         ).build(consumer, Mekanism.rl(basePath + "from_pillar"));
     }
@@ -416,17 +416,17 @@ class CrusherRecipeProvider implements ISubRecipeProvider {
     private void addCrusherGraniteRecipes(RecipeOutput consumer, String basePath) {
         //Polished Granite -> Granite
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.POLISHED_GRANITE),
+              IngredientCreatorAccess.item().from(Items.POLISHED_GRANITE),
               new ItemStack(Items.GRANITE)
         ).build(consumer, Mekanism.rl(basePath + "from_polished"));
         //Polished Granite Stairs -> Granite Stairs
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.POLISHED_GRANITE_STAIRS),
+              IngredientCreatorAccess.item().from(Items.POLISHED_GRANITE_STAIRS),
               new ItemStack(Items.GRANITE_STAIRS)
         ).build(consumer, Mekanism.rl(basePath + "stairs_from_polished_stairs"));
         //Polished Granite Slab -> Granite Slab
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.POLISHED_GRANITE_SLAB),
+              IngredientCreatorAccess.item().from(Items.POLISHED_GRANITE_SLAB),
               new ItemStack(Items.GRANITE_SLAB)
         ).build(consumer, Mekanism.rl(basePath + "slab_from_polished_slab"));
     }
@@ -434,17 +434,17 @@ class CrusherRecipeProvider implements ISubRecipeProvider {
     private void addCrusherDioriteRecipes(RecipeOutput consumer, String basePath) {
         //Polished Diorite -> Diorite
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.POLISHED_DIORITE),
+              IngredientCreatorAccess.item().from(Items.POLISHED_DIORITE),
               new ItemStack(Items.DIORITE)
         ).build(consumer, Mekanism.rl(basePath + "from_polished"));
         //Polished Diorite Stairs -> Granite Diorite
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.POLISHED_DIORITE_STAIRS),
+              IngredientCreatorAccess.item().from(Items.POLISHED_DIORITE_STAIRS),
               new ItemStack(Items.DIORITE_STAIRS)
         ).build(consumer, Mekanism.rl(basePath + "stairs_from_polished_stairs"));
         //Polished Diorite Slab -> Diorite Slab
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.POLISHED_DIORITE_SLAB),
+              IngredientCreatorAccess.item().from(Items.POLISHED_DIORITE_SLAB),
               new ItemStack(Items.DIORITE_SLAB)
         ).build(consumer, Mekanism.rl(basePath + "slab_from_polished_slab"));
     }
@@ -452,17 +452,17 @@ class CrusherRecipeProvider implements ISubRecipeProvider {
     private void addCrusherAndesiteRecipes(RecipeOutput consumer, String basePath) {
         //Polished Andesite -> Andesite
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.POLISHED_ANDESITE),
+              IngredientCreatorAccess.item().from(Items.POLISHED_ANDESITE),
               new ItemStack(Items.ANDESITE)
         ).build(consumer, Mekanism.rl(basePath + "from_polished"));
         //Polished Andesite Stairs -> Andesite Stairs
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.POLISHED_ANDESITE_STAIRS),
+              IngredientCreatorAccess.item().from(Items.POLISHED_ANDESITE_STAIRS),
               new ItemStack(Items.ANDESITE_STAIRS)
         ).build(consumer, Mekanism.rl(basePath + "stairs_from_polished_stairs"));
         //Polished Andesite Slab -> Andesite Slab
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.POLISHED_ANDESITE_SLAB),
+              IngredientCreatorAccess.item().from(Items.POLISHED_ANDESITE_SLAB),
               new ItemStack(Items.ANDESITE_SLAB)
         ).build(consumer, Mekanism.rl(basePath + "slab_from_polished_slab"));
     }
@@ -470,39 +470,39 @@ class CrusherRecipeProvider implements ISubRecipeProvider {
     private void addCrusherPrismarineRecipes(RecipeOutput consumer, String basePath) {
         //Prismarine -> Prismarine Shards
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.PRISMARINE),
+              IngredientCreatorAccess.item().from(Items.PRISMARINE),
               new ItemStack(Items.PRISMARINE_SHARD, 4)
         ).build(consumer, Mekanism.rl(basePath + "shard_from_block"));
         //Prismarine Slabs -> Prismarine Shards
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.PRISMARINE_SLAB),
+              IngredientCreatorAccess.item().from(Items.PRISMARINE_SLAB),
               new ItemStack(Items.PRISMARINE_SHARD, 2)
         ).build(consumer, Mekanism.rl(basePath + "shard_from_slabs"));
         //Prismarine Stairs -> Prismarine Shards
         // Note: Uses 1 -> 4 as he stone cutter allows for one prismarine block to one step
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.PRISMARINE_STAIRS),
+              IngredientCreatorAccess.item().from(Items.PRISMARINE_STAIRS),
               new ItemStack(Items.PRISMARINE_SHARD, 4)
         ).build(consumer, Mekanism.rl(basePath + "shard_from_stairs"));
         //Prismarine Wall -> Prismarine Shards
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.PRISMARINE_WALL),
+              IngredientCreatorAccess.item().from(Items.PRISMARINE_WALL),
               new ItemStack(Items.PRISMARINE_SHARD, 4)
         ).build(consumer, Mekanism.rl(basePath + "shard_from_wall"));
         //Prismarine Brick -> Prismarine Shards
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.PRISMARINE_BRICKS),
+              IngredientCreatorAccess.item().from(Items.PRISMARINE_BRICKS),
               new ItemStack(Items.PRISMARINE_SHARD, 9)
         ).build(consumer, Mekanism.rl(basePath + "shard_from_brick"));
         //Prismarine Brick Slabs -> Prismarine Shards
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.PRISMARINE_BRICK_SLAB, 2),
+              IngredientCreatorAccess.item().from(Items.PRISMARINE_BRICK_SLAB, 2),
               new ItemStack(Items.PRISMARINE_SHARD, 9)
         ).build(consumer, Mekanism.rl(basePath + "shard_from_brick_slabs"));
         //Prismarine Brick Stairs -> Prismarine Shards
         // Note: Uses 1 -> 9 as the stone cutter allows for one brick to one step
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.PRISMARINE_BRICK_STAIRS),
+              IngredientCreatorAccess.item().from(Items.PRISMARINE_BRICK_STAIRS),
               new ItemStack(Items.PRISMARINE_SHARD, 9)
         ).build(consumer, Mekanism.rl(basePath + "shard_from_brick_stairs"));
     }
@@ -512,7 +512,7 @@ class CrusherRecipeProvider implements ISubRecipeProvider {
         for (Map.Entry<Block, Block> entry : HoneycombItem.WAX_OFF_BY_BLOCK.get().entrySet()) {
             Block result = entry.getValue();
             ItemStackToItemStackRecipeBuilder.crushing(
-                  DataGenIngredients.item().from(entry.getKey()),
+                  IngredientCreatorAccess.item().from(entry.getKey()),
                   new ItemStack(result)
             ).build(consumer, Mekanism.rl(basePath + RegistryUtils.getPath(result)));
         }
@@ -567,7 +567,7 @@ class CrusherRecipeProvider implements ISubRecipeProvider {
         biofuel(consumer, basePath, "pink_petals", 1, 1, Items.PINK_PETALS);//not in small_flowers tag
         biofuel(consumer, basePath, "spore_blossom", 2, 1, Items.SPORE_BLOSSOM);
         biofuel(consumer, basePath, "sugar_cane", 1, 1, Tags.Items.CROPS_SUGAR_CANE);
-        biofuel(consumer, basePath, "tall_flowers", 2, 1, Tags.Items.FLOWERS_TALL);
+        biofuel(consumer, basePath, "tall_flowers", 2, 1, ItemTags.TALL_FLOWERS);
         biofuel(consumer, basePath, "tall_grass", 2, 1, Items.TALL_GRASS);
         biofuel(consumer, basePath, "vines", 1, 1, Items.VINE, Items.TWISTING_VINES, Items.WEEPING_VINES);
         biofuel(consumer, basePath, "warped_roots", 1, 1, Items.WARPED_ROOTS);
@@ -583,7 +583,7 @@ class CrusherRecipeProvider implements ISubRecipeProvider {
     }
 
     private static void biofuel(RecipeOutput consumer, String basePath, String filename, Holder<Item> bioFuelType, int countOutput, int countInput, Item... items) {
-        biofuel(consumer, basePath, filename, bioFuelType, countOutput, DataGenIngredients.item().from(countInput, items));
+        biofuel(consumer, basePath, filename, bioFuelType, countOutput, IngredientCreatorAccess.item().from(countInput, items));
     }
 
     @SafeVarargs
@@ -598,7 +598,7 @@ class CrusherRecipeProvider implements ISubRecipeProvider {
 
     @SafeVarargs
     private static void biofuel(RecipeOutput consumer, String basePath, String filename, Holder<Item> bioFuelType, int countOutput, int countInput, TagKey<Item>... tags) {
-        biofuel(consumer, basePath, filename, bioFuelType, countOutput, DataGenIngredients.item().from(countInput, Arrays.asList(tags)));
+        biofuel(consumer, basePath, filename, bioFuelType, countOutput, IngredientCreatorAccess.item().from(countInput, Arrays.asList(tags)));
     }
 
     private static void biofuel(RecipeOutput consumer, String basePath, String filename, Holder<Item> bioFuelType, int countOutput, ItemStackIngredient input) {

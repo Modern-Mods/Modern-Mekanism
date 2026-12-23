@@ -9,7 +9,6 @@ import mekanism.additions.common.registries.AdditionsBlocks;
 import mekanism.api.datagen.recipe.builder.ItemStackChemicalToItemStackRecipeBuilder;
 import mekanism.api.datagen.recipe.builder.ItemStackToItemStackRecipeBuilder;
 import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess;
-import mekanism.common.recipe.DataGenIngredients;
 import mekanism.api.text.EnumColor;
 import mekanism.common.recipe.BaseRecipeProvider;
 import mekanism.common.recipe.ISubRecipeProvider;
@@ -176,12 +175,12 @@ public class PlasticBlockRecipeProvider implements ISubRecipeProvider {
         ExtendedShapedRecipeBuilder.shapedRecipe(result, 4)
               .pattern(SLICK_PLASTIC)
               .key(Pattern.CONSTANT, plastic)
-              .key(AdditionsRecipeProvider.SLIME_CHAR, Tags.Items.SLIME_BALLS)
+              .key(AdditionsRecipeProvider.SLIME_CHAR, Tags.Items.SLIMEBALLS)
               .category(RecipeCategory.BUILDING_BLOCKS)
               .build(consumer, MekanismAdditions.rl(basePath + colorString));
         //Enriching recipes
         ItemStackToItemStackRecipeBuilder.enriching(
-              DataGenIngredients.item().fromHolder(plastic),
+              IngredientCreatorAccess.item().fromHolder(plastic),
               new ItemStack(result)
         ).build(consumer, MekanismAdditions.rl(basePath + "enriching/" + colorString));
         //Recolor recipes
@@ -201,7 +200,7 @@ public class PlasticBlockRecipeProvider implements ISubRecipeProvider {
                   .build(consumer, MekanismAdditions.rl(basePath + "recolor/" + colorString));
         }
         ItemStackChemicalToItemStackRecipeBuilder.painting(
-              DataGenIngredients.item().from(recolorInput),
+              IngredientCreatorAccess.item().from(recolorInput),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.PIGMENT_COLOR_LOOKUP.get(color), PigmentExtractingRecipeProvider.DYE_RATE / 4),
               new ItemStack(result.value()),
               false
@@ -221,7 +220,7 @@ public class PlasticBlockRecipeProvider implements ISubRecipeProvider {
                   .build(consumer, MekanismAdditions.rl(basePath + "recolor/" + colorString));
         }
         ItemStackChemicalToItemStackRecipeBuilder.painting(
-              DataGenIngredients.item().from(recolorInput),
+              IngredientCreatorAccess.item().from(recolorInput),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.PIGMENT_COLOR_LOOKUP.get(color), PigmentExtractingRecipeProvider.DYE_RATE / 8),
               new ItemStack(result.value()),
               false

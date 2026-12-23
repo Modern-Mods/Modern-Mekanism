@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "#": "mekanismadditions:dark_red_plastic",
-    "O": "#c:dusts/osmium"
+    "#": {
+      "item": "mekanismadditions:dark_red_plastic"
+    },
+    "O": {
+      "tag": "c:dusts/osmium"
+    }
   },
   "pattern": [
     " # ",

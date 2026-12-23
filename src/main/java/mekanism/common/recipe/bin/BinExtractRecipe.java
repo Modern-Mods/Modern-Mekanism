@@ -6,8 +6,10 @@ import mekanism.common.attachments.containers.item.ComponentBackedBinInventorySl
 import mekanism.common.item.block.ItemBlockBin;
 import mekanism.common.registries.MekanismRecipeSerializersInternal;
 import mekanism.common.util.MekanismUtils;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
@@ -15,8 +17,8 @@ import net.minecraft.world.level.Level;
 @NothingNullByDefault
 public class BinExtractRecipe extends BinRecipe {
 
-    public BinExtractRecipe() {
-        super();
+    public BinExtractRecipe(CraftingBookCategory category) {
+        super(category);
     }
 
     @Override
@@ -31,7 +33,7 @@ public class BinExtractRecipe extends BinRecipe {
     }
 
     @Override
-    public ItemStack assemble(CraftingInput inv) {
+    public ItemStack assemble(CraftingInput inv, HolderLookup.Provider provider) {
         ItemStack binStack = findBinStack(inv);
         if (binStack.isEmpty()) {
             //If we didn't find a singular bin our recipe can't possibly match
@@ -84,7 +86,12 @@ public class BinExtractRecipe extends BinRecipe {
     }
 
     @Override
-    public RecipeSerializer<BinExtractRecipe> getSerializer() {
+    public boolean canCraftInDimensions(int width, int height) {
+        return width * height >= 1;
+    }
+
+    @Override
+    public RecipeSerializer<?> getSerializer() {
         return MekanismRecipeSerializersInternal.BIN_EXTRACT.get();
     }
 }

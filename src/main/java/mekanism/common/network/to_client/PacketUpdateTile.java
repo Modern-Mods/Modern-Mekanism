@@ -1,7 +1,5 @@
 package mekanism.common.network.to_client;
 
-import net.minecraft.util.ProblemReporter;
-import net.minecraft.world.level.storage.TagValueInput;
 import io.netty.buffer.ByteBuf;
 import mekanism.common.Mekanism;
 import mekanism.common.network.IMekanismPacket;
@@ -43,9 +41,9 @@ public record PacketUpdateTile(BlockPos pos, CompoundTag updateTag) implements I
             TileEntityUpdateable tile = WorldUtils.getTileEntity(TileEntityUpdateable.class, world, pos, true);
             if (tile == null) {
                 Mekanism.logger.warn("Update tile packet received for position: {} in world: {}, but no valid tile was found.", pos,
-                      world.dimension().identifier());
+                      world.dimension().location());
             } else {
-                tile.handleUpdateTag(TagValueInput.create(ProblemReporter.DISCARDING, world.registryAccess(), updateTag));
+                tile.handleUpdateTag(updateTag, world.registryAccess());
             }
         }
     }

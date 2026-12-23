@@ -15,6 +15,7 @@
     }
   },
   "output": {
+    "count": 1,
     "id": "mekanismadditions:light_gray_plastic_transparent"
   },
   "per_tick_usage": false

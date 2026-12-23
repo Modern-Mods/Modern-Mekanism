@@ -2,7 +2,7 @@ package mekanism.tools.client;
 
 import mekanism.tools.common.MekanismTools;
 import net.minecraft.client.renderer.Sheets;
-import net.minecraft.client.resources.model.sprite.SpriteId;
+import net.minecraft.client.resources.model.Material;
 
 public enum ShieldTextures {
     BRONZE("bronze"),
@@ -12,13 +12,13 @@ public enum ShieldTextures {
     REFINED_OBSIDIAN("refined_obsidian"),
     STEEL("steel");
 
-    private final SpriteId base;
+    private final Material base;
 
     ShieldTextures(String name) {
-        base = Sheets.SHIELD_MAPPER.apply(MekanismTools.rl(name));
+        base = new Material(Sheets.SHIELD_SHEET, MekanismTools.rl("entity/shield/" + name));
     }
 
-    public SpriteId getBase() {
+    public Material getBase() {
         return base;
     }
 }

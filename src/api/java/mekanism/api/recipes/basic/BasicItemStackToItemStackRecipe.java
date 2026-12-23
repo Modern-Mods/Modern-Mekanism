@@ -1,6 +1,5 @@
 package mekanism.api.recipes.basic;
 
-import net.minecraft.world.item.ItemStackTemplate;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -17,25 +16,20 @@ import org.jetbrains.annotations.NotNull;
 public abstract class BasicItemStackToItemStackRecipe extends ItemStackToItemStackRecipe {
 
     protected final ItemStackIngredient input;
-    protected final ItemStackTemplate output;
+    protected final ItemStack output;
 
     /**
      * @param input  Input.
      * @param output Output.
      */
     public BasicItemStackToItemStackRecipe(ItemStackIngredient input, ItemStack output, RecipeType<ItemStackToItemStackRecipe> recipeType) {
-        this(input, RecipeTemplates.require(output, "Output"), recipeType);
-    }
-
-    /**
-     * @param input  Input.
-     * @param output Output.
-     */
-    public BasicItemStackToItemStackRecipe(ItemStackIngredient input, ItemStackTemplate output, RecipeType<ItemStackToItemStackRecipe> recipeType) {
         super(recipeType);
         this.input = Objects.requireNonNull(input, "Input cannot be null.");
         Objects.requireNonNull(output, "Output cannot be null.");
-        this.output = output;
+        if (output.isEmpty()) {
+            throw new IllegalArgumentException("Output cannot be empty.");
+        }
+        this.output = output.copy();
     }
 
     @Override
@@ -51,28 +45,21 @@ public abstract class BasicItemStackToItemStackRecipe extends ItemStackToItemSta
     @Override
     @Contract(value = "_ -> new", pure = true)
     public ItemStack getOutput(ItemStack input) {
-        return output.create();
+        return output.copy();
     }
 
     @NotNull
     @Override
     public ItemStack getResultItem(@NotNull HolderLookup.Provider provider) {
-        return output.create();
+        return output.copy();
     }
 
     @Override
     public List<ItemStack> getOutputDefinition() {
-        return Collections.singletonList(output.create());
+        return Collections.singletonList(output);
     }
 
     public ItemStack getOutputRaw() {
-        return output.create();
-    }
-
-    /**
-     * For Serializer use.
-     */
-    public ItemStackTemplate getOutputTemplate() {
         return output;
     }
 
@@ -84,13 +71,14 @@ public abstract class BasicItemStackToItemStackRecipe extends ItemStackToItemSta
             return false;
         }
         BasicItemStackToItemStackRecipe other = (BasicItemStackToItemStackRecipe) o;
-        return input.equals(other.input) && output.equals(other.output);
+        return input.equals(other.input) && ItemStack.matches(output, other.output);
     }
 
     @Override
     public int hashCode() {
         int hash = input.hashCode();
-        hash = 31 * hash + output.hashCode();
+        hash = 31 * hash + ItemStack.hashItemAndComponents(output);
+        hash = 31 * hash + output.getCount();
         return hash;
     }
 }

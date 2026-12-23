@@ -3,7 +3,6 @@ package mekanism.common.recipe.impl;
 import java.util.List;
 import mekanism.api.datagen.recipe.builder.PressurizedReactionRecipeBuilder;
 import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess;
-import mekanism.common.recipe.DataGenIngredients;
 import mekanism.common.Mekanism;
 import mekanism.common.recipe.BaseRecipeProvider;
 import mekanism.common.recipe.ISubRecipeProvider;
@@ -30,11 +29,11 @@ class PressurizedReactionRecipeProvider implements ISubRecipeProvider {
     private void addCoalGasificationRecipes(RecipeOutput consumer, String basePath) {
         //Blocks
         PressurizedReactionRecipeBuilder.reaction(
-              DataGenIngredients.item().from(1, List.of(
+              IngredientCreatorAccess.item().from(1, List.of(
                     Tags.Items.STORAGE_BLOCKS_COAL,
                     MekanismTags.Items.STORAGE_BLOCKS_CHARCOAL
               )),
-              DataGenIngredients.fluid().from(FluidTags.WATER, 1_000),
+              IngredientCreatorAccess.fluid().from(FluidTags.WATER, 1_000),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.OXYGEN, 1_000),
               900,
               MekanismItems.SULFUR_DUST.asStack(9),
@@ -42,8 +41,8 @@ class PressurizedReactionRecipeProvider implements ISubRecipeProvider {
         ).build(consumer, Mekanism.rl(basePath + "blocks_coals"));
         //Coals
         PressurizedReactionRecipeBuilder.reaction(
-              DataGenIngredients.item().from(ItemTags.COALS),
-              DataGenIngredients.fluid().from(FluidTags.WATER, 100),
+              IngredientCreatorAccess.item().from(ItemTags.COALS),
+              IngredientCreatorAccess.fluid().from(FluidTags.WATER, 100),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.OXYGEN, 100),
               100,
               MekanismItems.SULFUR_DUST.asStack(),
@@ -51,11 +50,11 @@ class PressurizedReactionRecipeProvider implements ISubRecipeProvider {
         ).build(consumer, Mekanism.rl(basePath + "coals"));
         //Dusts
         PressurizedReactionRecipeBuilder.reaction(
-              DataGenIngredients.item().from(1, List.of(
+              IngredientCreatorAccess.item().from(1, List.of(
                     MekanismTags.Items.DUSTS_COAL,
                     MekanismTags.Items.DUSTS_CHARCOAL
               )),
-              DataGenIngredients.fluid().from(FluidTags.WATER, 100),
+              IngredientCreatorAccess.fluid().from(FluidTags.WATER, 100),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.OXYGEN, 100),
               100,
               MekanismItems.SULFUR_DUST.asStack(),
@@ -69,16 +68,16 @@ class PressurizedReactionRecipeProvider implements ISubRecipeProvider {
         // but doe snot have one for the other types of wood
         //Dusts, each worth a 32th of a log.
         PressurizedReactionRecipeBuilder.reaction(
-              DataGenIngredients.item().from(MekanismTags.Items.DUSTS_WOOD, 8),
-              DataGenIngredients.fluid().from(FluidTags.WATER, 25),
+              IngredientCreatorAccess.item().from(MekanismTags.Items.DUSTS_WOOD, 8),
+              IngredientCreatorAccess.fluid().from(FluidTags.WATER, 25),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.OXYGEN, 25),
               37,
               MekanismChemicals.HYDROGEN.asStack(25)
         ).build(consumer, Mekanism.rl(basePath + "dusts_wood"));
         //Logs, each worth one log.
         PressurizedReactionRecipeBuilder.reaction(
-              DataGenIngredients.item().from(ItemTags.LOGS, 4),
-              DataGenIngredients.fluid().from(FluidTags.WATER, 400),
+              IngredientCreatorAccess.item().from(ItemTags.LOGS, 4),
+              IngredientCreatorAccess.fluid().from(FluidTags.WATER, 400),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.OXYGEN, 400),
               600,
               MekanismItems.CHARCOAL_DUST.asStack(),
@@ -86,12 +85,12 @@ class PressurizedReactionRecipeProvider implements ISubRecipeProvider {
         ).build(consumer, Mekanism.rl(basePath + "logs"));
         //Planks, each worth a 5th of a log.
         PressurizedReactionRecipeBuilder.reaction(
-              DataGenIngredients.item().from(BaseRecipeProvider.createIngredient(
+              IngredientCreatorAccess.item().from(BaseRecipeProvider.createIngredient(
                     ItemTags.PLANKS,
                     //Allow mosaic as it can be smelted, so it makes sense it can be used in wood gasification
                     Items.BAMBOO_MOSAIC
               ), 20),
-              DataGenIngredients.fluid().from(FluidTags.WATER, 400),
+              IngredientCreatorAccess.fluid().from(FluidTags.WATER, 400),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.OXYGEN, 400),
               600,
               MekanismItems.CHARCOAL_DUST.asStack(),
@@ -99,32 +98,32 @@ class PressurizedReactionRecipeProvider implements ISubRecipeProvider {
         ).build(consumer, Mekanism.rl(basePath + "planks"));
         //Rods, each worth a 30th of a log.
         PressurizedReactionRecipeBuilder.reaction(
-              DataGenIngredients.item().from(Tags.Items.RODS_WOODEN, 3),
-              DataGenIngredients.fluid().from(FluidTags.WATER, 10),
+              IngredientCreatorAccess.item().from(Tags.Items.RODS_WOODEN, 3),
+              IngredientCreatorAccess.fluid().from(FluidTags.WATER, 10),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.OXYGEN, 10),
               15,
               MekanismChemicals.HYDROGEN.asStack(10)
         ).build(consumer, Mekanism.rl(basePath + "rods_wooden"));
         //Slabs, each worth a 10th of a log.
         PressurizedReactionRecipeBuilder.reaction(
-              DataGenIngredients.item().from(BaseRecipeProvider.createIngredient(
+              IngredientCreatorAccess.item().from(BaseRecipeProvider.createIngredient(
                     ItemTags.WOODEN_SLABS,
                     //Allow mosaic as it can be smelted, so it makes sense it can be used in wood gasification
                     Items.BAMBOO_MOSAIC_SLAB
               )),
-              DataGenIngredients.fluid().from(FluidTags.WATER, 10),
+              IngredientCreatorAccess.fluid().from(FluidTags.WATER, 10),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.OXYGEN, 10),
               15,
               MekanismChemicals.HYDROGEN.asStack(10)
         ).build(consumer, Mekanism.rl(basePath + "wooden_slabs"));
         //Stairs, each worth a 6⅔th of a log.
         PressurizedReactionRecipeBuilder.reaction(
-              DataGenIngredients.item().from(BaseRecipeProvider.createIngredient(
+              IngredientCreatorAccess.item().from(BaseRecipeProvider.createIngredient(
                     ItemTags.WOODEN_STAIRS,
                     //Allow mosaic as it can be smelted, so it makes sense it can be used in wood gasification
                     Items.BAMBOO_MOSAIC_STAIRS
               )),
-              DataGenIngredients.fluid().from(FluidTags.WATER, 15),
+              IngredientCreatorAccess.fluid().from(FluidTags.WATER, 15),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.OXYGEN, 15),
               22,
               MekanismChemicals.HYDROGEN.asStack(15)
@@ -134,8 +133,8 @@ class PressurizedReactionRecipeProvider implements ISubRecipeProvider {
     private void addSubstrateRecipes(RecipeOutput consumer, String basePath) {
         //Ethene + oxygen
         PressurizedReactionRecipeBuilder.reaction(
-                    DataGenIngredients.item().from(MekanismItems.SUBSTRATE),
-                    DataGenIngredients.fluid().from(MekanismTags.Fluids.ETHENE, 50),
+                    IngredientCreatorAccess.item().from(MekanismItems.SUBSTRATE),
+                    IngredientCreatorAccess.fluid().from(MekanismTags.Fluids.ETHENE, 50),
                     IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.OXYGEN, 10),
                     60,
                     MekanismItems.HDPE_PELLET.asStack()
@@ -143,8 +142,8 @@ class PressurizedReactionRecipeProvider implements ISubRecipeProvider {
               .build(consumer, Mekanism.rl(basePath + "ethene_oxygen"));
         //Water + ethene
         PressurizedReactionRecipeBuilder.reaction(
-                    DataGenIngredients.item().from(MekanismItems.SUBSTRATE),
-                    DataGenIngredients.fluid().from(FluidTags.WATER, 200),
+                    IngredientCreatorAccess.item().from(MekanismItems.SUBSTRATE),
+                    IngredientCreatorAccess.fluid().from(FluidTags.WATER, 200),
                     IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.ETHENE, 100),
                     400,
                     MekanismItems.SUBSTRATE.asStack(8),
@@ -153,8 +152,8 @@ class PressurizedReactionRecipeProvider implements ISubRecipeProvider {
               .build(consumer, Mekanism.rl(basePath + "water_ethene"));
         //Water + hydrogen
         PressurizedReactionRecipeBuilder.reaction(
-              DataGenIngredients.item().from(MekanismTags.Items.FUELS_BIO, 2),
-              DataGenIngredients.fluid().from(FluidTags.WATER, 10),
+              IngredientCreatorAccess.item().from(MekanismTags.Items.FUELS_BIO, 2),
+              IngredientCreatorAccess.fluid().from(FluidTags.WATER, 10),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.HYDROGEN, 100),
               100,
               MekanismItems.SUBSTRATE.asStack(),

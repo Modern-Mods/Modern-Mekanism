@@ -22,7 +22,7 @@ public class ChunkUtils {
         int i = 0;
 
         do {
-            positions[i++] = ChunkPos.pack(posX, posZ);
+            positions[i++] = ChunkPos.asLong(posX, posZ);
             int prevX = posX;
             int prevZ = posZ;
             if (prevX == endX) {
@@ -49,6 +49,6 @@ public class ChunkUtils {
      * @return a packed Chunk pos
      */
     public static long packedBlockToChunk(long packedBlock) {
-        return ChunkPos.pack(SectionPos.blockToSectionCoord(BlockPos.getX(packedBlock)), SectionPos.blockToSectionCoord(BlockPos.getZ(packedBlock)));
+        return ChunkPos.asLong(SectionPos.blockToSectionCoord(BlockPos.getX(packedBlock)), SectionPos.blockToSectionCoord(BlockPos.getZ(packedBlock)));
     }
 }

@@ -12,7 +12,7 @@ import mekanism.common.lib.frequency.FrequencyType;
 import mekanism.common.network.PacketUtils;
 import mekanism.common.network.to_server.button.PacketItemButtonPress;
 import mekanism.common.network.to_server.button.PacketItemButtonPress.ClickedItemButton;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import org.jetbrains.annotations.NotNull;
@@ -21,7 +21,8 @@ public class GuiQIOItemFrequencySelect extends GuiMekanism<QIOFrequencySelectIte
       IItemGuiFrequencySelector<QIOFrequency, QIOFrequencySelectItemContainer> {
 
     public GuiQIOItemFrequencySelect(QIOFrequencySelectItemContainer container, Inventory inv, Component title) {
-        super(container, inv, title, DEFAULT_IMAGE_WIDTH, DEFAULT_IMAGE_HEIGHT - 11);
+        super(container, inv, title);
+        imageHeight -= 11;
         titleLabelY = 5;
     }
 
@@ -35,7 +36,7 @@ public class GuiQIOItemFrequencySelect extends GuiMekanism<QIOFrequencySelectIte
     }
 
     @Override
-    protected void drawForegroundText(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void drawForegroundText(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY) {
         renderTitleTextWithOffset(guiGraphics, 17);//Adjust spacing for back button
         super.drawForegroundText(guiGraphics, mouseX, mouseY);
     }

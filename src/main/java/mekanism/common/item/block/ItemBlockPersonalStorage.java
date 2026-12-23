@@ -12,10 +12,11 @@ import mekanism.common.lib.inventory.personalstorage.PersonalStorageManager;
 import mekanism.common.lib.security.ItemSecurityUtils;
 import mekanism.common.registration.impl.ContainerTypeRegistryObject;
 import mekanism.common.registries.MekanismContainerTypes;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -29,18 +30,18 @@ import org.jetbrains.annotations.NotNull;
 
 public class ItemBlockPersonalStorage<BLOCK extends BlockPersonalStorage<?, ?>> extends ItemBlockTooltip<BLOCK> implements IDroppableContents, IGuiItem {
 
-    private final Identifier openStat;
+    private final ResourceLocation openStat;
 
-    public ItemBlockPersonalStorage(BLOCK block, Item.Properties properties, Identifier openStat) {
+    public ItemBlockPersonalStorage(BLOCK block, Item.Properties properties, ResourceLocation openStat) {
         super(block, true, properties);
         this.openStat = openStat;
     }
 
     @NotNull
     @Override
-    public InteractionResult use(@NotNull Level world, @NotNull Player player, @NotNull InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(@NotNull Level world, @NotNull Player player, @NotNull InteractionHand hand) {
         return ItemSecurityUtils.get().claimOrOpenGui(world, player, hand, (p, h, s) -> {
-            if (!world.isClientSide()) {
+            if (!world.isClientSide) {
                 PersonalStorageManager.getInventoryFor(s);
             }
             getContainerType().tryOpenGui(p, h, s);
@@ -56,7 +57,7 @@ public class ItemBlockPersonalStorage<BLOCK extends BlockPersonalStorage<?, ?>> 
         // GUI if we didn't interact with a block that caused something to happen like opening a GUI.
         InteractionResult result = place(new BlockPlaceContext(context));
         Player player = context.getPlayer();
-        return result.consumesAction() || player == null ? result : use(context.getLevel(), player, context.getHand());
+        return result.consumesAction() || player == null ? result : use(context.getLevel(), player, context.getHand()).getResult();
     }
 
     @Override
@@ -74,7 +75,7 @@ public class ItemBlockPersonalStorage<BLOCK extends BlockPersonalStorage<?, ?>> 
     @Override
     public void onDestroyed(@NotNull ItemEntity item, @NotNull DamageSource damageSource) {
         super.onDestroyed(item, damageSource);
-        if (!item.level().isClientSide()) {
+        if (!item.level().isClientSide) {
             ItemStack stack = item.getItem();
             AbstractPersonalStorageItemInventory inventory = PersonalStorageManager.getInventoryIfPresent(stack).orElse(null);
             if (inventory != null && inventory.isInventoryEmpty()) {

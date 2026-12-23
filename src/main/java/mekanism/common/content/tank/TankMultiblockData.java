@@ -1,8 +1,5 @@
 package mekanism.common.content.tank;
 
-import net.minecraft.world.level.storage.TagValueOutput;
-import net.minecraft.world.level.storage.TagValueInput;
-import net.minecraft.util.ProblemReporter;
 import com.mojang.datafixers.util.Either;
 import java.util.ArrayList;
 import java.util.List;
@@ -99,7 +96,7 @@ public class TankMultiblockData extends MultiblockData implements IValveHandler 
     public void readUpdateTag(CompoundTag tag, HolderLookup.Provider provider) {
         super.readUpdateTag(tag, provider);
         NBTUtils.setFloatIfPresent(tag, SerializationConstants.SCALE, scale -> prevScale = scale);
-        mergedTank.readFromUpdateTag(TagValueInput.create(ProblemReporter.DISCARDING, provider, tag));
+        mergedTank.readFromUpdateTag(provider, tag);
         readValves(tag);
     }
 
@@ -107,9 +104,7 @@ public class TankMultiblockData extends MultiblockData implements IValveHandler 
     public void writeUpdateTag(CompoundTag tag, HolderLookup.Provider provider) {
         super.writeUpdateTag(tag, provider);
         tag.putFloat(SerializationConstants.SCALE, prevScale);
-        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, provider);
-        mergedTank.addToUpdateTag(output);
-        tag.merge(output.buildResult());
+        mergedTank.addToUpdateTag(provider, tag);
         writeValves(tag);
     }
 

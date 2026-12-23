@@ -2,7 +2,7 @@ package mekanism.common.recipe.compat;
 
 import mekanism.api.annotations.NothingNullByDefault;
 import mekanism.api.datagen.recipe.builder.SawmillRecipeBuilder;
-import mekanism.common.recipe.DataGenIngredients;
+import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess;
 import mekanism.common.Mekanism;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -25,37 +25,37 @@ public class FarmersDelightRecipeProvider extends CompatRecipeProvider {
     private void addPrecisionSawmillRecipes(RecipeOutput consumer, String basePath) {
         //Beef
         SawmillRecipeBuilder.sawing(
-                    DataGenIngredients.item().from(Items.BEEF),
+                    IngredientCreatorAccess.item().from(Items.BEEF),
                     new ItemStack(ModItems.MINCED_BEEF.get(), 2)
               ).addCondition(modLoaded)
               .build(consumer, Mekanism.rl(basePath + "minced_beef"));
         //Pork
         SawmillRecipeBuilder.sawing(
-                    DataGenIngredients.item().from(Items.PORKCHOP),
+                    IngredientCreatorAccess.item().from(Items.PORKCHOP),
                     new ItemStack(ModItems.BACON.get(), 2)
               ).addCondition(modLoaded)
               .build(consumer, Mekanism.rl(basePath + "raw_bacon"));
         //Mutton
         SawmillRecipeBuilder.sawing(
-                    DataGenIngredients.item().from(Items.MUTTON),
+                    IngredientCreatorAccess.item().from(Items.MUTTON),
                     new ItemStack(ModItems.MUTTON_CHOPS.get(), 2)
               ).addCondition(modLoaded)
               .build(consumer, Mekanism.rl(basePath + "raw_mutton_chops"));
         SawmillRecipeBuilder.sawing(
-                    DataGenIngredients.item().from(Items.COOKED_MUTTON),
+                    IngredientCreatorAccess.item().from(Items.COOKED_MUTTON),
                     new ItemStack(ModItems.COOKED_MUTTON_CHOPS.get(), 2)
               ).addCondition(modLoaded)
               .build(consumer, Mekanism.rl(basePath + "mutton_chops"));
         //Ham
         SawmillRecipeBuilder.sawing(
-                    DataGenIngredients.item().from(ModItems.HAM.get()),
+                    IngredientCreatorAccess.item().from(ModItems.HAM.get()),
                     new ItemStack(Items.PORKCHOP, 2),
                     new ItemStack(Items.BONE),
                     1
               ).addCondition(modLoaded)
               .build(consumer, Mekanism.rl(basePath + "ham_processing"));
         SawmillRecipeBuilder.sawing(
-                    DataGenIngredients.item().from(ModItems.SMOKED_HAM.get()),
+                    IngredientCreatorAccess.item().from(ModItems.SMOKED_HAM.get()),
                     new ItemStack(Items.COOKED_PORKCHOP, 2),
                     new ItemStack(Items.BONE),
                     1
@@ -63,14 +63,14 @@ public class FarmersDelightRecipeProvider extends CompatRecipeProvider {
               .build(consumer, Mekanism.rl(basePath + "smoked_ham_processing"));
         //Chicken
         SawmillRecipeBuilder.sawing(
-                    DataGenIngredients.item().from(Items.CHICKEN),
+                    IngredientCreatorAccess.item().from(Items.CHICKEN),
                     new ItemStack(ModItems.CHICKEN_CUTS.get(), 2),
                     new ItemStack(Items.BONE_MEAL),
                     1
               ).addCondition(modLoaded)
               .build(consumer, Mekanism.rl(basePath + "raw_chicken_cuts"));
         SawmillRecipeBuilder.sawing(
-                    DataGenIngredients.item().from(Items.COOKED_CHICKEN),
+                    IngredientCreatorAccess.item().from(Items.COOKED_CHICKEN),
                     new ItemStack(ModItems.COOKED_CHICKEN_CUTS.get(), 2),
                     new ItemStack(Items.BONE_MEAL),
                     1
@@ -78,14 +78,14 @@ public class FarmersDelightRecipeProvider extends CompatRecipeProvider {
               .build(consumer, Mekanism.rl(basePath + "chicken_cuts"));
         //Salmon
         SawmillRecipeBuilder.sawing(
-                    DataGenIngredients.item().from(Items.SALMON),
+                    IngredientCreatorAccess.item().from(Items.SALMON),
                     new ItemStack(ModItems.SALMON_SLICE.get(), 2),
                     new ItemStack(Items.BONE_MEAL),
                     1
               ).addCondition(modLoaded)
               .build(consumer, Mekanism.rl(basePath + "raw_salmon_slice"));
         SawmillRecipeBuilder.sawing(
-                    DataGenIngredients.item().from(Items.COOKED_SALMON),
+                    IngredientCreatorAccess.item().from(Items.COOKED_SALMON),
                     new ItemStack(ModItems.COOKED_SALMON_SLICE.get(), 2),
                     new ItemStack(Items.BONE_MEAL),
                     1
@@ -93,14 +93,14 @@ public class FarmersDelightRecipeProvider extends CompatRecipeProvider {
               .build(consumer, Mekanism.rl(basePath + "salmon_slice"));
         //Cod
         SawmillRecipeBuilder.sawing(
-                    DataGenIngredients.item().from(Items.COD),
+                    IngredientCreatorAccess.item().from(Items.COD),
                     new ItemStack(ModItems.COD_SLICE.get(), 2),
                     new ItemStack(Items.BONE_MEAL),
                     1
               ).addCondition(modLoaded)
               .build(consumer, Mekanism.rl(basePath + "raw_cod_slice"));
         SawmillRecipeBuilder.sawing(
-                    DataGenIngredients.item().from(Items.COOKED_COD),
+                    IngredientCreatorAccess.item().from(Items.COOKED_COD),
                     new ItemStack(ModItems.COOKED_COD_SLICE.get(), 2),
                     new ItemStack(Items.BONE_MEAL),
                     1

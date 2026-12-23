@@ -1,7 +1,5 @@
 package mekanism.common.content.qio;
 
-import mekanism.common.util.NBTUtils;
-import java.util.Optional;
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
 import java.util.Collections;
@@ -14,7 +12,6 @@ import mekanism.common.lib.MekanismSavedData;
 import mekanism.common.lib.inventory.HashedItem;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -111,19 +108,20 @@ public class QIOGlobalItemLookup {
 
         @Override
         public void load(@NotNull CompoundTag nbt, @NotNull HolderLookup.Provider provider) {
-            Optional<CompoundTag> aliases = nbt.getCompound(SerializationConstants.ALIASES);
-            aliases.ifPresent(this::loadAliases);
-            Optional<CompoundTag> items = nbt.getCompound(SerializationConstants.ITEMS);
-            if (items.isPresent()) {
-                loadItemData(items.get(), provider);
-            } else if (aliases.isEmpty()) {
+            boolean hasAliases = nbt.contains(SerializationConstants.ALIASES, Tag.TAG_COMPOUND);
+            if (hasAliases) {
+                loadAliases(nbt.getCompound(SerializationConstants.ALIASES));
+            }
+            if (nbt.contains(SerializationConstants.ITEMS, Tag.TAG_COMPOUND)) {
+                loadItemData(nbt.getCompound(SerializationConstants.ITEMS), provider);
+            } else if (!hasAliases) {
                 //TODO - 1.22: Remove this legacy way of falling back to assuming the entire nbt is the item data
                 loadItemData(nbt, provider);
             }
         }
 
         private void loadItemData(@NotNull CompoundTag nbt, @NotNull HolderLookup.Provider provider) {
-            for (String key : nbt.keySet()) {
+            for (String key : nbt.getAllKeys()) {
                 UUID uuid;
                 try {
                     uuid = UUID.fromString(key);
@@ -131,7 +129,7 @@ public class QIOGlobalItemLookup {
                     Mekanism.logger.warn("Invalid UUID ({}) stored in {} saved data.", key, DATA_HANDLER_NAME);
                     continue;
                 }
-                ItemStack stack = ItemStack.OPTIONAL_CODEC.parse(provider.createSerializationContext(NbtOps.INSTANCE), nbt.getCompoundOrEmpty(key)).result().orElse(ItemStack.EMPTY);
+                ItemStack stack = ItemStack.parseOptional(provider, nbt.getCompound(key));
                 //Only add the item if the item could be read. If it can't that means the mod adding the item was probably removed
                 if (stack.isEmpty()) {
                     Mekanism.logger.debug("Failed to read corresponding item for UUID ({}) stored in {} saved data. "
@@ -166,11 +164,12 @@ public class QIOGlobalItemLookup {
             if (!tag.isEmpty() && INSTANCE.mergedIds.isEmpty()) {
                 INSTANCE.mergedIds = new HashMap<>();
             }
-            for (String key : tag.keySet()) {
+            for (String key : tag.getAllKeys()) {
                 try {
                     //Note: Either of these might throw an IllegalArgumentException
                     UUID uuid = UUID.fromString(key);
-                    NBTUtils.setUUIDIfPresent(tag, key, winningId -> INSTANCE.mergedIds.put(uuid, winningId));
+                    UUID winningId = tag.getUUID(key);
+                    INSTANCE.mergedIds.put(uuid, winningId);
                 } catch (IllegalArgumentException e) {
                     Mekanism.logger.warn("Invalid alias UUID ({}) or winningId UUID stored in {} saved data.", key, DATA_HANDLER_NAME);
                 }
@@ -184,7 +183,7 @@ public class QIOGlobalItemLookup {
                 //Ensure we persist and aliases, as we don't want someone losing data if their chunks weren't loaded
                 CompoundTag aliases = new CompoundTag();
                 for (Map.Entry<UUID, UUID> entry : INSTANCE.mergedIds.entrySet()) {
-                    NBTUtils.writeUUID(aliases, entry.getKey().toString(), entry.getValue());
+                    aliases.putUUID(entry.getKey().toString(), entry.getValue());
                 }
                 nbt.put(SerializationConstants.ALIASES, aliases);
             }

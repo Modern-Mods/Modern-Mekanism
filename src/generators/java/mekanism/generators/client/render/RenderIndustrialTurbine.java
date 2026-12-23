@@ -1,7 +1,5 @@
 package mekanism.generators.client.render;
 
-import mekanism.client.render.MekanismRenderType;
-import net.minecraft.util.LightCoordsUtil;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import mekanism.api.annotations.NothingNullByDefault;
@@ -12,7 +10,9 @@ import mekanism.generators.common.GeneratorsProfilerConstants;
 import mekanism.generators.common.content.turbine.TurbineMultiblockData;
 import mekanism.generators.common.tile.turbine.TileEntityTurbineCasing;
 import mekanism.generators.common.tile.turbine.TileEntityTurbineRotor;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -43,7 +43,7 @@ public class RenderIndustrialTurbine extends MultiblockTileEntityRenderer<Turbin
                     break;
                 }
                 matrix.translate(0, -1, 0);
-                RenderTurbineRotor.INSTANCE.render(rotor, matrix, buffer, LightCoordsUtil.FULL_SKY, overlayLight);
+                RenderTurbineRotor.INSTANCE.render(rotor, matrix, buffer, LightTexture.FULL_SKY, overlayLight);
             }
             matrix.popPose();
         }
@@ -55,7 +55,7 @@ public class RenderIndustrialTurbine extends MultiblockTileEntityRenderer<Turbin
                       .of(multiblock)
                       .height(height)
                       .build();
-                renderObject(data, pos, matrix, renderer.getBuffer(MekanismRenderType.BLOCK_TRANSLUCENT), overlayLight, multiblock.prevSteamScale);
+                renderObject(data, pos, matrix, renderer.getBuffer(Sheets.translucentCullBlockSheet()), overlayLight, multiblock.prevSteamScale);
             }
         }
     }

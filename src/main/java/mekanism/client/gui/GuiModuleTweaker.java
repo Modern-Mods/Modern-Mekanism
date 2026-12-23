@@ -1,7 +1,5 @@
 package mekanism.client.gui;
 
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.EnumMap;
@@ -28,7 +26,7 @@ import mekanism.common.registries.MekanismItems;
 import mekanism.common.registries.MekanismSounds;
 import mekanism.common.util.EnumUtils;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -36,8 +34,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.item.equipment.Equippable;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.lwjgl.glfw.GLFW;
@@ -54,7 +51,7 @@ public class GuiModuleTweaker extends GuiMekanism<ModuleTweakerContainer> {
     private int selected = -1;
 
     public GuiModuleTweaker(ModuleTweakerContainer container, Inventory inv, Component title) {
-        super(container, inv, title, 266, DEFAULT_IMAGE_HEIGHT + 20);
+        super(container, inv, title);
         saveCallback = configItem -> {
             if (moduleScreen != null) {
                 IModule<?> module = moduleScreen.getCurrentModule();
@@ -64,6 +61,8 @@ public class GuiModuleTweaker extends GuiMekanism<ModuleTweakerContainer> {
                 }
             }
         };
+        imageWidth = 266;
+        imageHeight += 20;
     }
 
     @Override
@@ -102,11 +101,8 @@ public class GuiModuleTweaker extends GuiMekanism<ModuleTweakerContainer> {
     }
 
     @Override
-    public boolean keyPressed(KeyEvent event) {
-        int key = event.key();
-        int i = event.scancode();
-        int j = event.modifiers();
-        if (super.keyPressed(event)) {
+    public boolean keyPressed(int key, int i, int j) {
+        if (super.keyPressed(key, i, j)) {
             return true;
         }
         if (selected != -1 && (isPreviousButton(key) || isNextButton(key))) {
@@ -141,17 +137,14 @@ public class GuiModuleTweaker extends GuiMekanism<ModuleTweakerContainer> {
     }
 
     @Override
-    public boolean mouseReleased(MouseButtonEvent event) {
-        double mouseX = event.x();
-        double mouseY = event.y();
-        int button = event.button();
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
         // make sure we get the release event
-        moduleScreen.onRelease(event);
-        return super.mouseReleased(event);
+        moduleScreen.onRelease(mouseX, mouseY);
+        return super.mouseReleased(mouseX, mouseY, button);
     }
 
     @Override
-    protected void drawForegroundText(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void drawForegroundText(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY) {
         renderTitleTextWithOffset(guiGraphics, 24);
         super.drawForegroundText(guiGraphics, mouseX, mouseY);
     }
@@ -205,11 +198,10 @@ public class GuiModuleTweaker extends GuiMekanism<ModuleTweakerContainer> {
         }
 
         public void tryUpdateFull(ItemStack stack) {
-            Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
-            if (!stack.isEmpty() && equippable != null && equippable.slot().isArmor()) {
+            if (!stack.isEmpty() && stack.getItem() instanceof ArmorItem armorItem) {
                 //If the selected thing is an armor item update the stack for the slot
                 // this is of use in case the item may be an armor piece but is in the hotbar
-                EquipmentSlot slot = equippable.slot();
+                EquipmentSlot slot = armorItem.getEquipmentSlot();
                 lazyItems.put(slot, () -> stack);
                 updatePreview(slot, stack);
             }

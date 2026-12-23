@@ -6,8 +6,8 @@ import net.minecraft.core.Holder;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.equipment.ArmorType;
-import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.Tags;
 import org.jetbrains.annotations.NotNull;
@@ -55,7 +55,7 @@ public class LapisLazuliMaterialDefaults implements BaseMekanismMaterial {
     }
 
     @Override
-    public int getDurabilityForType(@NotNull ArmorType armorType) {
+    public int getDurabilityForType(@NotNull ArmorItem.Type armorType) {
         return switch (armorType) {
             case BOOTS -> 130;
             case LEGGINGS -> 150;
@@ -65,7 +65,7 @@ public class LapisLazuliMaterialDefaults implements BaseMekanismMaterial {
     }
 
     @Override
-    public int getDefense(@NotNull ArmorType armorType) {
+    public int getDefense(@NotNull ArmorItem.Type armorType) {
         return switch (armorType) {
             case BOOTS, HELMET -> 1;
             case LEGGINGS -> 3;
@@ -93,8 +93,8 @@ public class LapisLazuliMaterialDefaults implements BaseMekanismMaterial {
 
     @NotNull
     @Override
-    public TagKey<Item> getRepairTag() {
-        return Tags.Items.GEMS_LAPIS;
+    public Ingredient getRepairIngredient() {
+        return Ingredient.of(Tags.Items.GEMS_LAPIS);
     }
 
     @Override

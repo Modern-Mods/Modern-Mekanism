@@ -1,6 +1,6 @@
 package mekanism.common.inventory.container.slot;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -12,7 +12,7 @@ import org.jetbrains.annotations.NotNull;
 
 public class ArmorSlot extends InsertableSlot {
 
-    protected static final Identifier[] ARMOR_SLOT_TEXTURES = {InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS, InventoryMenu.EMPTY_ARMOR_SLOT_LEGGINGS,
+    protected static final ResourceLocation[] ARMOR_SLOT_TEXTURES = {InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS, InventoryMenu.EMPTY_ARMOR_SLOT_LEGGINGS,
                                                                      InventoryMenu.EMPTY_ARMOR_SLOT_CHESTPLATE, InventoryMenu.EMPTY_ARMOR_SLOT_HELMET};
 
     private final EquipmentSlot slotType;
@@ -22,7 +22,7 @@ public class ArmorSlot extends InsertableSlot {
         super(inventory, index, x, y);
         this.slotType = slotType;
         this.owner = inventory.player;
-        setBackground(ARMOR_SLOT_TEXTURES[this.slotType.getIndex()]);
+        setBackground(InventoryMenu.BLOCK_ATLAS, ARMOR_SLOT_TEXTURES[this.slotType.getIndex()]);
     }
 
     @Override

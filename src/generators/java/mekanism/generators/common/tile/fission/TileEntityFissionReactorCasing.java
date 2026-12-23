@@ -1,7 +1,5 @@
 package mekanism.generators.common.tile.fission;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import mekanism.api.SerializationConstants;
 import mekanism.api.text.EnumColor;
 import mekanism.common.MekanismLang;
@@ -13,6 +11,8 @@ import mekanism.generators.common.content.fission.FissionReactorMultiblockData;
 import mekanism.generators.common.registries.GeneratorsBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -85,22 +85,24 @@ public class TileEntityFissionReactorCasing extends TileEntityMultiblock<Fission
         return multiblock.isFormed() && multiblock.isBurning() && handleSound;
     }
 
+    @NotNull
     @Override
-    public void writeReducedUpdateTag(@NotNull ValueOutput updateTag) {
-        super.writeReducedUpdateTag(updateTag);
+    public CompoundTag getReducedUpdateTag(@NotNull HolderLookup.Provider provider) {
+        CompoundTag updateTag = super.getReducedUpdateTag(provider);
         FissionReactorMultiblockData multiblock = getMultiblock();
         updateTag.putBoolean(SerializationConstants.HANDLE_SOUND, multiblock.isFormed() && multiblock.handlesSound(this));
         if (multiblock.isFormed()) {
             updateTag.putDouble(SerializationConstants.BURNING, multiblock.lastBurnRate);
         }
+        return updateTag;
     }
 
     @Override
-    public void handleUpdateTag(@NotNull ValueInput tag) {
+    public void handleUpdateTag(@NotNull CompoundTag tag, @NotNull HolderLookup.Provider provider) {
         FissionReactorMultiblockData multiblock = getMultiblock();
         //boolean prevFormedMaster = isMaster() && multiblock.isFormed();
         //UUID previousID = multiblock.inventoryID;
-        super.handleUpdateTag(tag);
+        super.handleUpdateTag(tag, provider);
         NBTUtils.setBooleanIfPresent(tag, SerializationConstants.HANDLE_SOUND, value -> handleSound = value);
         //boolean formedMaster = false;
         //boolean wasBurning = false;

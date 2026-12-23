@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "mekanism:block_lead"
+    {
+      "item": "mekanism:block_lead"
+    }
   ],
   "result": {
     "count": 9,

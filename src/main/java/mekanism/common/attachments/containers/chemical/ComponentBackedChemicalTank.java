@@ -1,7 +1,5 @@
 package mekanism.common.attachments.containers.chemical;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import java.util.function.BiPredicate;
 import java.util.function.LongSupplier;
 import java.util.function.Predicate;
@@ -14,6 +12,8 @@ import mekanism.api.chemical.IChemicalTank;
 import mekanism.api.chemical.attribute.ChemicalAttributeValidator;
 import mekanism.common.attachments.containers.ComponentBackedContainer;
 import mekanism.common.attachments.containers.ContainerType;
+import net.minecraft.core.HolderLookup.Provider;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -209,10 +209,12 @@ public class ComponentBackedChemicalTank extends ComponentBackedContainer<Chemic
     }
 
     @Override
-    public void serialize(ValueOutput output) {
+    public CompoundTag serializeNBT(Provider provider) {
+        CompoundTag nbt = new CompoundTag();
         ChemicalStack stored = getStack();
         if (!stored.isEmpty()) {
-            output.store(SerializationConstants.STORED, ChemicalStack.CODEC, stored);
+            nbt.put(SerializationConstants.STORED, stored.save(provider));
         }
+        return nbt;
     }
 }

@@ -2,9 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "C": "#c:circuits/basic",
-    "G": "#c:glass_blocks/cheap",
-    "S": "#c:ingots/steel"
+    "C": {
+      "tag": "c:circuits/basic"
+    },
+    "G": {
+      "tag": "c:glass_blocks/cheap"
+    },
+    "S": {
+      "tag": "c:ingots/steel"
+    }
   },
   "pattern": [
     " S ",
@@ -12,6 +18,7 @@
     "S S"
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:scuba_mask"
   }
 }

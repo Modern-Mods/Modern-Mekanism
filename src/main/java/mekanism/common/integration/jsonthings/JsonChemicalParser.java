@@ -17,21 +17,21 @@ import mekanism.api.chemical.attribute.ChemicalAttributes;
 import mekanism.api.radiation.IRadiationManager;
 import mekanism.common.Mekanism;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import org.jetbrains.annotations.Nullable;
 
 @NothingNullByDefault
-public class JsonChemicalParser extends ThingParser<Chemical, JsonChemicalBuilder> {
+public class JsonChemicalParser extends ThingParser<JsonChemicalBuilder> {
 
     public JsonChemicalParser(IEventBus bus) {
         super(GSON, Mekanism.MODID + "/chemical");
-        bus.addListener(this::registerChemicals);
+        bus.addListener(this::register);
     }
 
-    private void registerChemicals(RegisterEvent event) {
+    private void register(RegisterEvent event) {
         event.register(MekanismAPI.CHEMICAL_REGISTRY_NAME, helper -> {
             LOGGER.info("Started registering Chemical things, errors about unexpected registry domains are harmless...");
             processAndConsumeErrors(getThingType(), getBuilders(), thing -> helper.register(thing.getRegistryName(), thing.get()), BaseBuilder::getRegistryName);
@@ -41,11 +41,11 @@ public class JsonChemicalParser extends ThingParser<Chemical, JsonChemicalBuilde
 
     @Override
     @SuppressWarnings("removal")
-    protected JsonChemicalBuilder processThing(Identifier key, JsonObject data, Consumer<JsonChemicalBuilder> builderModification) {
+    protected JsonChemicalBuilder processThing(ResourceLocation key, JsonObject data, Consumer<JsonChemicalBuilder> builderModification) {
         JsonChemicalBuilder builder = new JsonChemicalBuilder(this, key);
         JParse.begin(data)
-              .ifKey("texture", val -> val.string().map(Identifier::parse).handle(builder::texture))
-              .ifKey("ore", val -> val.string().map(Identifier::parse).handle(builder::ore))
+              .ifKey("texture", val -> val.string().map(ResourceLocation::parse).handle(builder::texture))
+              .ifKey("ore", val -> val.string().map(ResourceLocation::parse).handle(builder::ore))
               .ifKey("tint", val -> processColor(val, builder::tint))
               .ifKey("color_representation", val -> processColor(val, builder::colorRepresentation))
               .ifKey("attributes", val -> processAttribute(builder, val.obj()));
@@ -82,7 +82,7 @@ public class JsonChemicalParser extends ThingParser<Chemical, JsonChemicalBuilde
             CoolantData coolantData = new CoolantData();
             coolant.key("thermal_enthalpy", thermalEnthalpy -> thermalEnthalpy.doubleValue().handle(enthalpy -> coolantData.thermalEnthalpy = enthalpy))
                   .key("conductivity", conductivity -> conductivity.doubleValue().handle(c -> coolantData.conductivity = c))
-                  .key(hasCooledGas ? "cooled_gas" : "heated_gas", gas -> gas.string().map(Identifier::parse).handle(g -> coolantData.gas = g));
+                  .key(hasCooledGas ? "cooled_gas" : "heated_gas", gas -> gas.string().map(ResourceLocation::parse).handle(g -> coolantData.gas = g));
             //We know we set it in one of the two cases
             Holder<Chemical> otherVariantHolder = DeferredHolder.create(MekanismAPI.CHEMICAL_REGISTRY_NAME, coolantData.gas);
             if (otherVariantHolder.is(MekanismAPI.EMPTY_CHEMICAL_KEY)) {
@@ -109,7 +109,7 @@ public class JsonChemicalParser extends ThingParser<Chemical, JsonChemicalBuilde
     private static class CoolantData {
 
         @Nullable
-        private Identifier gas;
+        private ResourceLocation gas;
         private double thermalEnthalpy;
         private double conductivity;
     }

@@ -1,57 +1,41 @@
 package mekanism.client.render.obj;
 
-import java.util.Arrays;
-import java.util.List;
-import java.util.HashMap;
-import java.util.Map;
-import mekanism.common.lib.transmitter.ConnectionType;
-import mekanism.common.util.EnumUtils;
-import net.minecraft.client.renderer.block.dispatch.ModelState;
+import java.util.function.Function;
+import net.minecraft.client.renderer.block.model.ItemOverrides;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.resources.model.ModelDebugName;
-import net.minecraft.client.resources.model.geometry.QuadCollection;
-import net.minecraft.client.resources.model.geometry.UnbakedGeometry;
-import net.minecraft.client.resources.model.sprite.TextureSlots;
-import net.minecraft.util.context.ContextKeySet;
-import net.minecraft.util.context.ContextMap;
-import net.neoforged.neoforge.client.model.AbstractUnbakedModel;
-import net.neoforged.neoforge.client.model.ExtendedUnbakedGeometry;
-import net.neoforged.neoforge.client.model.NeoForgeModelProperties;
-import net.neoforged.neoforge.client.model.StandardModelParameters;
-import net.neoforged.neoforge.client.model.obj.ObjGeometry;
-import org.jetbrains.annotations.NotNull;
+import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.resources.model.UnbakedModel;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
+import net.neoforged.neoforge.client.model.geometry.IUnbakedGeometry;
+import net.neoforged.neoforge.client.model.obj.ObjModel;
 import org.jetbrains.annotations.Nullable;
 
-public class TransmitterModel extends AbstractUnbakedModel {
+public class TransmitterModel implements IUnbakedGeometry<TransmitterModel> {
 
-    private final ObjGeometry internal;
+    private final ObjModel internal;
     @Nullable
-    private final ObjGeometry glass;
+    private final ObjModel glass;
 
-    public TransmitterModel(StandardModelParameters parameters, ObjGeometry internalModel, @Nullable ObjGeometry glass) {
-        super(parameters);
+    public TransmitterModel(ObjModel internalModel, @Nullable ObjModel glass) {
         this.internal = internalModel;
         this.glass = glass;
     }
 
     @Override
-    public UnbakedGeometry geometry() {
-        return (ExtendedUnbakedGeometry) this::bake;
+    public BakedModel bake(IGeometryBakingContext owner, ModelBaker baker, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelTransform,
+          ItemOverrides overrides) {
+        return new TransmitterBakedModel(internal, glass, owner, baker, spriteGetter, modelTransform, overrides);
     }
 
-    private QuadCollection bake(TextureSlots textureSlots, ModelBaker baker, ModelState state, ModelDebugName debugName, ContextMap additionalProperties) {
-        //We define our baked variant to be how the item is. As we should always have model data when we have a state
-        List<String> visible = Arrays.stream(EnumUtils.DIRECTIONS).map(side -> side.getSerializedName() + ConnectionType.NONE.name()).toList();
-        Map<String, Boolean> visibility = new HashMap<>();
-        for (String name : internal.getConfigurableComponentNames()) {
-            visibility.put(name, visible.contains(name));
+    @Override
+    public void resolveParents(Function<ResourceLocation, UnbakedModel> modelGetter, IGeometryBakingContext context) {
+        internal.resolveParents(modelGetter, context);
+        if (glass != null) {
+            glass.resolveParents(modelGetter, context);
         }
-        ContextMap properties = new ContextMap.Builder()
-              .withParameter(NeoForgeModelProperties.PART_VISIBILITY, visibility)
-              .create(new ContextKeySet.Builder().optional(NeoForgeModelProperties.PART_VISIBILITY).build());
-        QuadCollection quads = internal.bake(textureSlots, baker, state, debugName, properties);
-        //Keep track of what is needed to build the in world variants of the model
-        TransmitterBakedModel.capture(quads, new TransmitterBakedModel.BakeInfo(internal, glass, textureSlots, state));
-        return quads;
     }
 }

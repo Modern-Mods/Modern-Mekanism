@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "I": "#c:ingots/lead",
-    "X": "mekanism:steel_casing"
+    "I": {
+      "tag": "c:ingots/lead"
+    },
+    "X": {
+      "item": "mekanism:steel_casing"
+    }
   },
   "pattern": [
     " I ",

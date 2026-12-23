@@ -5,6 +5,7 @@
     "item": "minecraft:waxed_cut_copper_stairs"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:cut_copper_stairs"
   }
 }

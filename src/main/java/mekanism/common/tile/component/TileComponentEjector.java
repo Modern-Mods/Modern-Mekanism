@@ -1,10 +1,5 @@
 package mekanism.common.tile.component;
 
-import java.util.Optional;
-import mekanism.common.capabilities.LegacyCapabilityCache;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.core.component.DataComponentGetter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -13,7 +8,6 @@ import java.util.EnumSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.BiFunction;
 import java.util.Set;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
@@ -29,7 +23,7 @@ import mekanism.api.fluid.IExtendedFluidTank;
 import mekanism.api.text.EnumColor;
 import mekanism.common.attachments.component.AttachedEjector;
 import mekanism.common.capabilities.Capabilities;
-import mekanism.common.capabilities.adapter.LegacyAdapters;
+import mekanism.common.capabilities.IMultiTypeCapability;
 import mekanism.common.config.MekanismConfig;
 import mekanism.common.content.network.transmitter.LogisticalTransporterBase;
 import mekanism.common.integration.computer.ComputerException;
@@ -62,7 +56,10 @@ import mekanism.common.util.NBTUtils;
 import mekanism.common.util.TransporterUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
@@ -76,7 +73,7 @@ public class TileComponentEjector implements ITileComponent, ISpecificContainerT
     private final TileEntityMekanism tile;
     private final Map<TransmissionType, ConfigInfo> configInfo = new EnumMap<>(TransmissionType.class);
 
-    private final Map<TransmissionType, Map<Direction, Object>> capabilityCaches = new EnumMap<>(TransmissionType.class);
+    private final Map<TransmissionType, Map<Direction, BlockCapabilityCache<?, @Nullable Direction>>> capabilityCaches = new EnumMap<>(TransmissionType.class);
     private final Map<Direction, BlockEnergyCapabilityCache> energyCapabilityCache = new EnumMap<>(Direction.class);
 
     private final Function<LogisticalTransporterBase, EnumColor> outputColorFunction;
@@ -235,19 +232,17 @@ public class TileComponentEjector implements ITileComponent, ISpecificContainerT
         if (outputData != null && !outputData.isEmpty()) {
             ServerLevel level = (ServerLevel) tile.getLevel();
             BlockPos pos = tile.getBlockPos();
-            Map<Direction, Object> typeCapabilityCaches = capabilityCaches.computeIfAbsent(type, t -> new EnumMap<>(Direction.class));
+            Map<Direction, BlockCapabilityCache<?, @Nullable Direction>> typeCapabilityCaches = capabilityCaches.computeIfAbsent(type, t -> new EnumMap<>(Direction.class));
             for (Map.Entry<Object, Set<Direction>> entry : outputData.entrySet()) {
                 Set<Direction> sides = entry.getValue();
                 switch (type) {
                     case CHEMICAL -> {
                         IChemicalTank tank = (IChemicalTank) entry.getKey();
-                        List<BlockCapabilityCache<IChemicalHandler, @Nullable Direction>> caches = getCapabilityCaches(pos, typeCapabilityCaches, sides,
-                              (target, context) -> Capabilities.CHEMICAL.createCache(level, target, context));
+                        List<BlockCapabilityCache<IChemicalHandler, @Nullable Direction>> caches = getCapabilityCaches(level, pos, typeCapabilityCaches, sides, Capabilities.CHEMICAL);
                         ChemicalUtil.emit(caches, tank, chemicalEjectRate.getAsLong());
                     }
                     case FLUID -> {
-                        List<LegacyCapabilityCache<IFluidHandler>> caches = getCapabilityCaches(pos, typeCapabilityCaches, sides,
-                              (target, context) -> Capabilities.FLUID.createCache(level, target, context));
+                        List<BlockCapabilityCache<IFluidHandler, @Nullable Direction>> caches = getCapabilityCaches(level, pos, typeCapabilityCaches, sides, Capabilities.FLUID);
                         FluidUtils.emit(caches, (IExtendedFluidTank) entry.getKey(), fluidEjectRate.getAsInt());
                     }
                     case ENERGY -> {
@@ -269,13 +264,13 @@ public class TileComponentEjector implements ITileComponent, ISpecificContainerT
     }
 
     @SuppressWarnings("unchecked")
-    private static <CACHE> List<CACHE> getCapabilityCaches(BlockPos pos, Map<Direction, Object> typeCapabilityCaches, Set<Direction> sides,
-          BiFunction<BlockPos, Direction, CACHE> cacheCreator) {
-        List<CACHE> caches = new ArrayList<>(sides.size());
+    private static <HANDLER> List<BlockCapabilityCache<HANDLER, @Nullable Direction>> getCapabilityCaches(ServerLevel level, BlockPos pos,
+          Map<Direction, BlockCapabilityCache<?, @Nullable Direction>> typeCapabilityCaches, Set<Direction> sides, IMultiTypeCapability<HANDLER, ?> capability) {
+        List<BlockCapabilityCache<HANDLER, @Nullable Direction>> caches = new ArrayList<>(sides.size());
         for (Direction side : sides) {
-            CACHE cache = (CACHE) typeCapabilityCaches.get(side);
+            BlockCapabilityCache<HANDLER, @Nullable Direction> cache = (BlockCapabilityCache<HANDLER, @Nullable Direction>) typeCapabilityCaches.get(side);
             if (cache == null) {
-                cache = cacheCreator.apply(pos.relative(side), side.getOpposite());
+                cache = capability.createCache(level, pos.relative(side), side.getOpposite());
                 typeCapabilityCaches.put(side, cache);
             }
             caches.add(cache);
@@ -288,7 +283,7 @@ public class TileComponentEjector implements ITileComponent, ISpecificContainerT
      */
     private void outputItems(Direction facing, ConfigInfo info) {
         ServerLevel level = (ServerLevel) tile.getLevel();
-        Map<Direction, Object> typeCapabilityCaches = null;
+        Map<Direction, BlockCapabilityCache<?, @Nullable Direction>> typeCapabilityCaches = null;
         for (DataType dataType : info.getSupportedDataTypes()) {
             if (!dataType.canOutput()) {
                 continue;
@@ -306,7 +301,7 @@ public class TileComponentEjector implements ITileComponent, ISpecificContainerT
                         typeCapabilityCaches = capabilityCaches.computeIfAbsent(TransmissionType.ITEM, t -> new EnumMap<>(Direction.class));
                     }
                     for (Direction side : outputs) {
-                        LegacyCapabilityCache<IItemHandler> cache = (LegacyCapabilityCache<IItemHandler>) typeCapabilityCaches.get(side);
+                        BlockCapabilityCache<IItemHandler, @Nullable Direction> cache = (BlockCapabilityCache<IItemHandler, @Nullable Direction>) typeCapabilityCaches.get(side);
                         if (cache == null) {
                             cache = Capabilities.ITEM.createCache(level, tile.getBlockPos().relative(side), side.getOpposite());
                             typeCapabilityCaches.put(side, cache);
@@ -367,7 +362,7 @@ public class TileComponentEjector implements ITileComponent, ISpecificContainerT
     private IItemHandler getHandler(Direction side) {
         //Note: We can't just pass "tile" and have to instead look up the capability to make sure we respect any sidedness
         // we short circuit looking it up from the world though, and just query the provider we add to the tile directly
-        return LegacyAdapters.items(CapabilityTileEntity.ITEM_HANDLER_PROVIDER.getCapability(tile, side));
+        return CapabilityTileEntity.ITEM_HANDLER_PROVIDER.getCapability(tile, side);
     }
 
     @ComputerMethod
@@ -420,7 +415,7 @@ public class TileComponentEjector implements ITileComponent, ISpecificContainerT
     }
 
     @Override
-    public void applyImplicitComponents(@NotNull DataComponentGetter input) {
+    public void applyImplicitComponents(@NotNull BlockEntity.DataComponentInput input) {
         AttachedEjector ejector = input.get(MekanismDataComponents.EJECTOR);
         if (ejector != null) {
             for (int i = 0; i < inputColors.length; i++) {
@@ -437,13 +432,12 @@ public class TileComponentEjector implements ITileComponent, ISpecificContainerT
     }
 
     @Override
-    public void deserialize(ValueInput ejectorNBT) {
-        strictInput = ejectorNBT.getBooleanOr(SerializationConstants.STRICT_INPUT, false);
+    public void deserialize(CompoundTag ejectorNBT, HolderLookup.Provider provider) {
+        strictInput = ejectorNBT.getBoolean(SerializationConstants.STRICT_INPUT);
         outputColor = NBTUtils.getEnum(ejectorNBT, SerializationConstants.COLOR, EnumColor.BY_ID);
         //Input colors
-        Optional<int[]> storedColors = ejectorNBT.getIntArray(SerializationConstants.INPUT_COLOR);
-        if (storedColors.isPresent()) {
-            int[] colors = storedColors.get();
+        if (ejectorNBT.contains(SerializationConstants.INPUT_COLOR, Tag.TAG_INT_ARRAY)) {
+            int[] colors = ejectorNBT.getIntArray(SerializationConstants.INPUT_COLOR);
             for (int i = 0; i < colors.length && i < inputColors.length; i++) {
                 inputColors[i] = TransporterUtils.readColor(colors[i]);
             }
@@ -453,7 +447,8 @@ public class TileComponentEjector implements ITileComponent, ISpecificContainerT
     }
 
     @Override
-    public void serialize(ValueOutput ejectorNBT) {
+    public CompoundTag serialize(HolderLookup.Provider provider) {
+        CompoundTag ejectorNBT = new CompoundTag();
         if (strictInput) {
             ejectorNBT.putBoolean(SerializationConstants.STRICT_INPUT, true);
         }
@@ -473,6 +468,7 @@ public class TileComponentEjector implements ITileComponent, ISpecificContainerT
         if (hasColor) {
             ejectorNBT.putIntArray(SerializationConstants.INPUT_COLOR, colors);
         }
+        return ejectorNBT;
     }
 
     @Override

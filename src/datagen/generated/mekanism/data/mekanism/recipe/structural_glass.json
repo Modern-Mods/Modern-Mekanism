@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "G": "#c:glass_blocks/cheap",
-    "S": "#c:ingots/steel"
+    "G": {
+      "tag": "c:glass_blocks/cheap"
+    },
+    "S": {
+      "tag": "c:ingots/steel"
+    }
   },
   "pattern": [
     " S ",

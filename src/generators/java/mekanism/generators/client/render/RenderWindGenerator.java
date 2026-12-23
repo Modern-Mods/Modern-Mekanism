@@ -37,7 +37,7 @@ public class RenderWindGenerator extends ModelTileEntityRenderer<TileEntityWindG
     }
 
     @Override
-    public boolean shouldRenderOffScreen() {
+    public boolean shouldRenderOffScreen(TileEntityWindGenerator tile) {
         return true;
     }
 

@@ -1,6 +1,5 @@
 package mekanism.additions.common.world.modifier;
 
-import net.minecraft.util.random.Weighted;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
@@ -10,7 +9,7 @@ import mekanism.additions.common.entity.baby.BabyType;
 import mekanism.additions.common.registries.AdditionsBiomeModifierSerializers;
 import mekanism.api.SerializationConstants;
 import mekanism.common.Mekanism;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.MobCategory;
@@ -33,22 +32,21 @@ public record BabyEntitySpawnBiomeModifier(BabyType babyType, AdditionsConfig.Sp
             // but we run before after everything to make it easier for another mod to remove us
             if (!biome.is(babyType.biomeBlacklist)) {
                 MobSpawnSettingsBuilder mobSpawnSettings = builder.getMobSpawnSettings();
-                List<Weighted<MobSpawnSettings.SpawnerData>> monsterSpawns = mobSpawnSettings.getSpawner(MobCategory.MONSTER).getList();
-                for (Weighted<MobSpawnSettings.SpawnerData> weighted : spawnConfig.getSpawnersToAdd(monsterSpawns)) {
-                    MobSpawnSettings.SpawnerData spawner = weighted.value();
-                    mobSpawnSettings.addSpawn(MobCategory.MONSTER, weighted.weight(), spawner);
+                List<MobSpawnSettings.SpawnerData> monsterSpawns = mobSpawnSettings.getSpawner(MobCategory.MONSTER);
+                for (MobSpawnSettings.SpawnerData spawner : spawnConfig.getSpawnersToAdd(monsterSpawns)) {
+                    mobSpawnSettings.addSpawn(MobCategory.MONSTER, spawner);
                     MobSpawnSettings.MobSpawnCost parentCost = mobSpawnSettings.getCost(spawnConfig.parentType);
                     if (parentCost == null) {
                         Mekanism.logger.debug("Adding spawn rate for '{}' in biome '{}', with weight: {}, minSize: {}, maxSize: {}",
-                              Util.getRegisteredName(BuiltInRegistries.ENTITY_TYPE, spawner.type()), biome.getRegisteredName(), weighted.weight(), spawner.minCount(),
-                              spawner.maxCount());
+                              Util.getRegisteredName(BuiltInRegistries.ENTITY_TYPE, spawner.type), biome.getRegisteredName(), spawner.getWeight(), spawner.minCount,
+                              spawner.maxCount);
                     } else {
                         double spawnCostPerEntity = parentCost.charge() * spawnConfig.spawnCostPerEntityPercentage.get();
                         double maxSpawnCost = parentCost.energyBudget() * spawnConfig.maxSpawnCostPercentage.get();
-                        mobSpawnSettings.addMobCharge(spawner.type(), spawnCostPerEntity, maxSpawnCost);
+                        mobSpawnSettings.addMobCharge(spawner.type, spawnCostPerEntity, maxSpawnCost);
                         Mekanism.logger.debug("Adding spawn rate for '{}' in biome '{}', with weight: {}, minSize: {}, maxSize: {}, spawnCostPerEntity: {}, maxSpawnCost: {}",
-                              Util.getRegisteredName(BuiltInRegistries.ENTITY_TYPE, spawner.type()), biome.getRegisteredName(), weighted.weight(), spawner.minCount(),
-                              spawner.maxCount(), spawnCostPerEntity, maxSpawnCost);
+                              Util.getRegisteredName(BuiltInRegistries.ENTITY_TYPE, spawner.type), biome.getRegisteredName(), spawner.getWeight(), spawner.minCount,
+                              spawner.maxCount, spawnCostPerEntity, maxSpawnCost);
                     }
                 }
             }

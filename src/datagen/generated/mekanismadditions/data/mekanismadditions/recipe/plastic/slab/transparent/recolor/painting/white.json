@@ -15,6 +15,7 @@
     }
   },
   "output": {
+    "count": 1,
     "id": "mekanismadditions:white_plastic_transparent_slab"
   },
   "per_tick_usage": false

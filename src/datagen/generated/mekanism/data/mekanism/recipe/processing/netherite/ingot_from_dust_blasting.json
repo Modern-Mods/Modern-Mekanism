@@ -3,8 +3,11 @@
   "category": "misc",
   "cookingtime": 100,
   "experience": 1.0,
-  "ingredient": "mekanism:dust_netherite",
+  "ingredient": {
+    "item": "mekanism:dust_netherite"
+  },
   "result": {
+    "count": 1,
     "id": "minecraft:netherite_ingot"
   }
 }

@@ -9,6 +9,7 @@
     "tag": "c:raw_materials/gold"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:gold_ore"
   }
 }

@@ -18,6 +18,7 @@
     "tag": "minecraft:logs"
   },
   "item_output": {
+    "count": 1,
     "id": "mekanism:dust_charcoal"
   }
 }

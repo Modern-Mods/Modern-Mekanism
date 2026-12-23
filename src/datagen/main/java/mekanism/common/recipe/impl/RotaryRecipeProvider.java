@@ -3,7 +3,6 @@ package mekanism.common.recipe.impl;
 import mekanism.api.chemical.Chemical;
 import mekanism.api.datagen.recipe.builder.RotaryRecipeBuilder;
 import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess;
-import mekanism.common.recipe.DataGenIngredients;
 import mekanism.common.Mekanism;
 import mekanism.common.recipe.ISubRecipeProvider;
 import mekanism.common.registration.impl.DeferredChemical;
@@ -45,7 +44,7 @@ class RotaryRecipeProvider implements ISubRecipeProvider {
 
     private void addRotaryCondensentratorRecipe(RecipeOutput consumer, String basePath, DeferredChemical<Chemical> gas, Holder<Fluid> fluidOutput, TagKey<Fluid> fluidInput) {
         RotaryRecipeBuilder.rotary(
-              DataGenIngredients.fluid().from(fluidInput, 1),
+              IngredientCreatorAccess.fluid().from(fluidInput, 1),
               IngredientCreatorAccess.chemicalStack().fromHolder(gas, 1),
               gas.asStack(1),
               new FluidStack(fluidOutput, 1)

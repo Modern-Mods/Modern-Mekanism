@@ -1,35 +1,43 @@
 package mekanism.client.gui.element.scroll;
 
-import net.minecraft.client.input.MouseButtonEvent;
+import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import java.util.List;
 import java.util.function.Supplier;
+import mekanism.api.math.MathUtils;
 import mekanism.api.robit.RobitSkin;
+import mekanism.client.RobitSpriteUploader;
 import mekanism.client.gui.GuiUtils;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiElement;
 import mekanism.client.gui.element.GuiElementHolder;
 import mekanism.client.gui.element.GuiInnerScreen;
 import mekanism.client.gui.tooltip.TooltipUtils;
-import mekanism.client.render.entity.RenderRobit;
-import mekanism.client.render.entity.RenderRobit.RobitRenderState;
+import mekanism.client.model.MekanismModelCache;
 import mekanism.common.Mekanism;
 import mekanism.common.MekanismLang;
 import mekanism.common.entity.EntityRobit;
 import mekanism.common.registries.MekanismRobitSkins;
 import mekanism.common.registries.MekanismRobitSkins.SkinLookup;
-import mekanism.api.math.MathUtils;
 import mekanism.common.util.MekanismUtils;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.neoforged.neoforge.client.model.data.ModelData;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
-import org.joml.Vector3f;
 
 public class GuiRobitSkinSelectScroll extends GuiElement {
 
@@ -69,10 +77,11 @@ public class GuiRobitSkinSelectScroll extends GuiElement {
     }
 
     @Override
-    public void drawBackground(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void drawBackground(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
         super.drawBackground(guiGraphics, mouseX, mouseY, partialTicks);
         List<ResourceKey<RobitSkin>> skins = getUnlockedSkins();
         if (skins != null) {
+            Lighting.setupForFlatItems();
             //Every ten ticks consider the skin to change
             int index = ticks / MekanismUtils.TICKS_PER_HALF_SECOND;
             float oldRot = rotation;
@@ -95,15 +104,16 @@ public class GuiRobitSkinSelectScroll extends GuiElement {
                     renderSlotBackground(guiGraphics, slotX, slotY, GuiElementHolder.HOLDER, GuiElementHolder.HOLDER_SIZE);
                 }
             }
+            Lighting.setupFor3DItems();
         }
     }
 
-    private static void renderSlotBackground(@NotNull GuiGraphicsExtractor guiGraphics, int slotX, int slotY, Identifier resource, int size) {
+    private static void renderSlotBackground(@NotNull GuiGraphics guiGraphics, int slotX, int slotY, ResourceLocation resource, int size) {
         GuiUtils.renderBackgroundTexture(guiGraphics, resource, size, size, slotX, slotY, SLOT_DIMENSIONS, SLOT_DIMENSIONS, 256, 256);
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    public void renderForeground(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         super.renderForeground(guiGraphics, mouseX, mouseY);
         List<ResourceKey<RobitSkin>> skins = getUnlockedSkins();
         if (skins != null) {
@@ -116,7 +126,7 @@ public class GuiRobitSkinSelectScroll extends GuiElement {
                     // Note: Currently we have no other windows that could be in front of it
                     int slot = (slotY + scrollBar.getCurrentSelection()) * SLOT_COUNT + slotX;
                     if (checkWindows(mouseX, mouseY, slot < skins.size())) {
-                        guiGraphics.fill(slotStartX, slotStartY, slotStartX + SLOT_DIMENSIONS, slotStartY + SLOT_DIMENSIONS, 0x70FFEA00);
+                        guiGraphics.fill(RenderType.guiOverlay(), slotStartX, slotStartY, slotStartX + SLOT_DIMENSIONS, slotStartY + SLOT_DIMENSIONS, 0x70FFEA00);
                     }
                 }
             }
@@ -153,11 +163,8 @@ public class GuiRobitSkinSelectScroll extends GuiElement {
     }
 
     @Override
-    public void onClick(MouseButtonEvent event, boolean doubleClick) {
-        double mouseX = event.x();
-        double mouseY = event.y();
-        int button = event.button();
-        super.onClick(event, doubleClick);
+    public void onClick(double mouseX, double mouseY, int button) {
+        super.onClick(mouseX, mouseY, button);
         ResourceKey<RobitSkin> skin = getSkin(mouseX, mouseY, false);
         if (skin != null) {
             selectedSkin = skin;
@@ -184,18 +191,34 @@ public class GuiRobitSkinSelectScroll extends GuiElement {
         return null;
     }
 
-    private void renderRobit(GuiGraphicsExtractor guiGraphics, ResourceKey<RobitSkin> skinKey, int x, int y, Quaternionf rotation, int index) {
+    private void renderRobit(GuiGraphics guiGraphics, ResourceKey<RobitSkin> skinKey, int x, int y, Quaternionf rotation, int index) {
         SkinLookup skinLookup = MekanismRobitSkins.lookup(robit.level().registryAccess(), skinKey);
-        List<Identifier> textures = skinLookup.skin().textures();
+        List<ResourceLocation> textures = skinLookup.skin().textures();
         if (textures.isEmpty()) {
             Mekanism.logger.error("Failed to render skin: {}, as it has no textures.", skinLookup.location());
             return;
         }
-        RobitRenderState state = RenderRobit.createGuiState(robit, skinLookup, MathUtils.getByIndexMod(textures, index));
-        //Picture in picture states use screen coordinates
-        int left = getGuiLeft() + x, top = getGuiTop() + y;
-        //Flip the model upright and spin it around its center. The translation puts the bottom of the model at 80% of the slot's height
-        Quaternionf modelRotation = new Quaternionf().rotateZ(Mth.PI).mul(rotation);
-        guiGraphics.entity(state, SLOT_DIMENSIONS, new Vector3f(0, 0.3F, 0), modelRotation, null, left, top, left + SLOT_DIMENSIONS, top + SLOT_DIMENSIONS);
+        BakedModel model = MekanismModelCache.INSTANCE.getRobitSkin(skinLookup);
+        if (model == null) {
+            Mekanism.logger.warn("Failed to render skin: {} as it does not have a model.", skinLookup.location());
+            return;
+        }
+        MultiBufferSource.BufferSource buffer = guiGraphics.bufferSource();
+        VertexConsumer builder = buffer.getBuffer(RobitSpriteUploader.RENDER_TYPE);
+        PoseStack pose = guiGraphics.pose();
+        pose.pushPose();
+        //Translate to the proper position and do our best job at centering it
+        pose.translate(x + SLOT_DIMENSIONS, y + (int) (0.8 * SLOT_DIMENSIONS), 0);
+        pose.scale(SLOT_DIMENSIONS, SLOT_DIMENSIONS, SLOT_DIMENSIONS);
+        pose.mulPose(Axis.ZP.rotationDegrees(180));
+        pose.rotateAround(rotation,  0.5F, 0.0F, 0.5F);
+        PoseStack.Pose matrixEntry = pose.last();
+        ModelData modelData = ModelData.of(EntityRobit.SKIN_TEXTURE_PROPERTY, MathUtils.getByIndexMod(textures, index));
+        for (BakedQuad quad : model.getQuads(null, null, robit.level().random, modelData, null)) {
+            builder.putBulkData(matrixEntry, quad, 1, 1, 1, 1, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+        }
+        buffer.endBatch(RobitSpriteUploader.RENDER_TYPE);
+
+        pose.popPose();
     }
 }

@@ -2,10 +2,18 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    "mekanismadditions:lime_plastic",
-    "mekanismadditions:lime_plastic",
-    "mekanismadditions:lime_plastic",
-    "#c:dusts/glowstone"
+    {
+      "item": "mekanismadditions:lime_plastic"
+    },
+    {
+      "item": "mekanismadditions:lime_plastic"
+    },
+    {
+      "item": "mekanismadditions:lime_plastic"
+    },
+    {
+      "tag": "c:dusts/glowstone"
+    }
   ],
   "result": {
     "count": 3,

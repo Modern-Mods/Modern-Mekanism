@@ -1,6 +1,5 @@
 package mekanism.client.render.tileentity;
 
-import mekanism.client.render.MekanismRenderType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import mekanism.api.annotations.NothingNullByDefault;
@@ -10,6 +9,7 @@ import mekanism.common.base.ProfilerConstants;
 import mekanism.common.content.evaporation.EvaporationMultiblockData;
 import mekanism.common.tile.multiblock.TileEntityThermalEvaporationController;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.phys.Vec3;
@@ -24,7 +24,7 @@ public class RenderThermalEvaporationPlant extends MultiblockTileEntityRenderer<
     @Override
     protected void render(TileEntityThermalEvaporationController tile, EvaporationMultiblockData multiblock, float partialTick, PoseStack matrix, MultiBufferSource renderer,
           int light, int overlayLight, ProfilerFiller profiler) {
-        VertexConsumer buffer = renderer.getBuffer(MekanismRenderType.BLOCK_TRANSLUCENT);
+        VertexConsumer buffer = renderer.getBuffer(Sheets.translucentCullBlockSheet());
         FluidRenderData data = RenderData.Builder.create(multiblock.inputTank.getFluid())
               .of(multiblock)
               .height(multiblock.height() - 1)

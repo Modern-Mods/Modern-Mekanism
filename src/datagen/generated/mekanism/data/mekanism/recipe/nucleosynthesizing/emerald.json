@@ -10,6 +10,7 @@
     "item": "minecraft:diamond"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:emerald"
   },
   "per_tick_usage": false

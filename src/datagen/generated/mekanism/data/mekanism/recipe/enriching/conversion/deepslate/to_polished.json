@@ -5,6 +5,7 @@
     "item": "minecraft:deepslate"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:polished_deepslate"
   }
 }

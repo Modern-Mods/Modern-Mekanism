@@ -1,9 +1,7 @@
 package mekanism.common.recipe.builder;
 
 import mekanism.api.annotations.NothingNullByDefault;
-import java.util.Optional;
 import net.minecraft.core.Holder;
-import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.SmithingRecipe;
@@ -34,6 +32,6 @@ public class ExtendedSmithingRecipeBuilder extends BaseRecipeBuilder<ExtendedSmi
 
     @Override
     protected SmithingRecipe asRecipe() {
-        return new SmithingTransformRecipe(new Recipe.CommonInfo(true), Optional.of(template), base, Optional.of(addition), resultTemplate());
+        return new SmithingTransformRecipe(template, base, addition, resultStack());
     }
 }

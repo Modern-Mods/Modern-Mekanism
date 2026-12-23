@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "mekanismadditions:black_plastic",
-    "R": "#c:rods/plastic"
+    "#": {
+      "item": "mekanismadditions:black_plastic"
+    },
+    "R": {
+      "tag": "c:rods/plastic"
+    }
   },
   "pattern": [
     "#R#",

@@ -1,26 +1,26 @@
 package mekanism.additions.client.render.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.QuadInstance;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 import mekanism.additions.client.model.AdditionsModelCache;
+import mekanism.additions.common.MekanismAdditions;
 import mekanism.additions.common.entity.EntityBalloon;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import mekanism.api.text.EnumColor;
+import mekanism.client.model.BaseModelCache.JSONModelData;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.client.resources.model.geometry.QuadCollection;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
-public class RenderBalloon extends EntityRenderer<EntityBalloon, BalloonRenderState> {
+public class RenderBalloon extends EntityRenderer<EntityBalloon> {
+
+    public static final ResourceLocation BALLOON_TEXTURE = MekanismAdditions.rl("textures/item/balloon.png");
 
     public RenderBalloon(EntityRendererProvider.Context context) {
         super(context);
@@ -28,21 +28,15 @@ public class RenderBalloon extends EntityRenderer<EntityBalloon, BalloonRenderSt
 
     @NotNull
     @Override
-    public BalloonRenderState createRenderState() {
-        return new BalloonRenderState();
+    public ResourceLocation getTextureLocation(@NotNull EntityBalloon entity) {
+        return BALLOON_TEXTURE;
     }
 
     @Override
-    protected boolean affectedByCulling(@NotNull EntityBalloon balloon) {
-        return false;
-    }
+    public void render(@NotNull EntityBalloon balloon, float entityYaw, float partialTick, @NotNull PoseStack matrix, @NotNull MultiBufferSource renderer, int light) {
+        matrix.pushPose();
+        matrix.translate(-0.5, -1, -0.5);
 
-    @Override
-    public void extractRenderState(@NotNull EntityBalloon balloon, @NotNull BalloonRenderState state, float partialTick) {
-        super.extractRenderState(balloon, state, partialTick);
-        state.latched = balloon.isLatched();
-        state.color = balloon.getColor();
-        state.latchedOffset = Vec3.ZERO;
         if (balloon.isLatchedToEntity()) {
             //Shift the rendering of the balloon to be over the entity
             double x = balloon.latchedEntity.xOld + (balloon.latchedEntity.getX() - balloon.latchedEntity.xOld) * partialTick
@@ -52,36 +46,26 @@ public class RenderBalloon extends EntityRenderer<EntityBalloon, BalloonRenderSt
                        + balloon.getAddedHeight();
             double z = balloon.latchedEntity.zOld + (balloon.latchedEntity.getZ() - balloon.latchedEntity.zOld) * partialTick
                        - (balloon.zOld + (balloon.getZ() - balloon.zOld) * partialTick);
-            state.latchedOffset = new Vec3(x, y, z);
+            matrix.translate(x, y, z);
         }
-    }
 
-    @Override
-    public void submit(@NotNull BalloonRenderState state, @NotNull PoseStack matrix, @NotNull SubmitNodeCollector collector, @NotNull CameraRenderState camera) {
-        matrix.pushPose();
-        matrix.translate(-0.5, -1, -0.5);
-        matrix.translate(state.latchedOffset.x, state.latchedOffset.y, state.latchedOffset.z);
+        JSONModelData model = balloon.isLatched() ? AdditionsModelCache.INSTANCE.BALLOON : AdditionsModelCache.INSTANCE.BALLOON_FREE;
 
-        QuadCollection model = Minecraft.getInstance().getModelManager()
-              .getStandaloneModel(state.latched ? AdditionsModelCache.BALLOON : AdditionsModelCache.BALLOON_FREE);
-        if (model != null) {
-            Map<Identifier, List<BakedQuad>> quadsByAtlas = model.getAll().stream()
-                  .collect(Collectors.groupingBy(quad -> quad.materialInfo().sprite().atlasLocation()));
-            int balloonColor = state.color.getPackedColor();
-            int light = state.lightCoords;
-            for (Map.Entry<Identifier, List<BakedQuad>> entry : quadsByAtlas.entrySet()) {
-                collector.submitCustomGeometry(matrix, RenderTypes.entityTranslucent(entry.getKey()), (pose, builder) -> {
-                    QuadInstance instance = new QuadInstance();
-                    instance.setLightCoords(light);
-                    instance.setOverlayCoords(OverlayTexture.NO_OVERLAY);
-                    for (BakedQuad quad : entry.getValue()) {
-                        instance.setColor(quad.materialInfo().tintIndex() == 0 ? balloonColor : -1);
-                        builder.putBakedQuad(pose, quad, instance);
-                    }
-                });
+        List<BakedQuad> quads = model.getQuads(balloon.level().random);
+        RenderType renderType = RenderType.entityTranslucent(TextureAtlas.LOCATION_BLOCKS);
+        VertexConsumer builder = renderer.getBuffer(renderType);
+        PoseStack.Pose last = matrix.last();
+        for (BakedQuad quad : quads) {
+            float[] color = {1, 1, 1, 1};
+            if (quad.getTintIndex() == 0) {
+                EnumColor balloonColor = balloon.getColor();
+                color[0] = balloonColor.getColor(0);
+                color[1] = balloonColor.getColor(1);
+                color[2] = balloonColor.getColor(2);
             }
+            builder.putBulkData(last, quad, color[0], color[1], color[2], color[3], light, OverlayTexture.NO_OVERLAY, false);
         }
         matrix.popPose();
-        super.submit(state, matrix, collector, camera);
+        super.render(balloon, entityYaw, partialTick, matrix, renderer, light);
     }
 }

@@ -1,7 +1,5 @@
 package mekanism.common.capabilities.fluid;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import mekanism.api.Action;
 import mekanism.api.AutomationType;
 import mekanism.api.annotations.NothingNullByDefault;
@@ -9,6 +7,8 @@ import mekanism.api.chemical.IChemicalTank;
 import mekanism.api.fluid.IExtendedFluidTank;
 import mekanism.common.capabilities.merged.ChemicalTankWrapper;
 import mekanism.common.capabilities.merged.MergedTank;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.jetbrains.annotations.NotNull;
 
@@ -99,13 +99,13 @@ public class FluidTankWrapper implements IExtendedFluidTank {
     }
 
     @Override
-    public void serialize(ValueOutput output) {
-        internal.serialize(output);
+    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+        return internal.serializeNBT(provider);
     }
 
     @Override
-    public void deserialize(ValueInput input) {
-        internal.deserialize(input);
+    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+        internal.deserializeNBT(provider, nbt);
     }
 
     @NotNull

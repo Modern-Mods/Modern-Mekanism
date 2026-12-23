@@ -3,7 +3,7 @@ package mekanism.api;
 import mekanism.api.annotations.NothingNullByDefault;
 import mekanism.api.chemical.Chemical;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffect;
@@ -22,13 +22,13 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 @NothingNullByDefault
 public class MekanismAPITags {
 
-    private static final Identifier HIDDEN_RL = Identifier.fromNamespaceAndPath("c", "hidden_from_recipe_viewers");
+    private static final ResourceLocation HIDDEN_RL = ResourceLocation.fromNamespaceAndPath("c", "hidden_from_recipe_viewers");
 
     private MekanismAPITags() {
     }
 
-    private static Identifier rl(String path) {
-        return Identifier.fromNamespaceAndPath(MekanismAPI.MEKANISM_MODID, path);
+    private static ResourceLocation rl(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MekanismAPI.MEKANISM_MODID, path);
     }
 
     /**
@@ -52,10 +52,6 @@ public class MekanismAPITags {
          */
         public static final TagKey<Biome> BLACKLIST_BABY_ENDERMEN = additionsTag("blacklist_baby_endermen");
         /**
-         * Represents any biomes that baby parched should not spawn in, even if normal parched do.
-         */
-        public static final TagKey<Biome> BLACKLIST_BABY_PARCHED = additionsTag("blacklist_baby_parched");
-        /**
          * Represents any biomes that baby skeletons should not spawn in, even if normal skeletons do.
          */
         public static final TagKey<Biome> BLACKLIST_BABY_SKELETONS = additionsTag("blacklist_baby_skeletons");
@@ -67,9 +63,41 @@ public class MekanismAPITags {
          * Represents any biomes that baby wither skeletons should not spawn in, even if normal wither skeletons do.
          */
         public static final TagKey<Biome> BLACKLIST_BABY_WITHER_SKELETONS = additionsTag("blacklist_baby_wither_skeletons");
+        /**
+         * Represents any biomes that baby blazes should not spawn in, even if normal blazes do.
+         */
+        public static final TagKey<Biome> BLACKLIST_BABY_BLAZES = additionsTag("blacklist_baby_blazes");
+        /**
+         * Represents any biomes that baby breezes should not spawn in, even if normal breezes do.
+         */
+        public static final TagKey<Biome> BLACKLIST_BABY_BREEZES = additionsTag("blacklist_baby_breezes");
+        /**
+         * Represents any biomes that baby witches should not spawn in, even if normal witches do.
+         */
+        public static final TagKey<Biome> BLACKLIST_BABY_WITCHES = additionsTag("blacklist_baby_witches");
+        /**
+         * Represents any biomes that baby pillagers should not spawn in, even if normal pillagers do.
+         */
+        public static final TagKey<Biome> BLACKLIST_BABY_PILLAGERS = additionsTag("blacklist_baby_pillagers");
+        /**
+         * Represents any biomes that baby vindicators should not spawn in, even if normal vindicators do.
+         */
+        public static final TagKey<Biome> BLACKLIST_BABY_VINDICATORS = additionsTag("blacklist_baby_vindicators");
+        /**
+         * Represents any biomes that baby evokers should not spawn in, even if normal evokers do.
+         */
+        public static final TagKey<Biome> BLACKLIST_BABY_EVOKERS = additionsTag("blacklist_baby_evokers");
+        /**
+         * Represents any biomes that baby ravagers should not spawn in, even if normal ravagers do.
+         */
+        public static final TagKey<Biome> BLACKLIST_BABY_RAVAGERS = additionsTag("blacklist_baby_ravagers");
+        /**
+         * Represents any biomes that baby illusioners should not spawn in, even if normal illusioners do.
+         */
+        public static final TagKey<Biome> BLACKLIST_BABY_ILLUSIONERS = additionsTag("blacklist_baby_illusioners");
 
         private static TagKey<Biome> additionsTag(String name) {
-            return TagKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath("mekanismadditions", name));
+            return TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("mekanismadditions", name));
         }
     }
 
@@ -202,7 +230,7 @@ public class MekanismAPITags {
         public static final TagKey<DimensionType> NO_WIND = commonTag("no_wind");
 
         private static TagKey<DimensionType> commonTag(String name) {
-            return TagKey.create(Registries.DIMENSION_TYPE, Identifier.fromNamespaceAndPath("c", name));
+            return TagKey.create(Registries.DIMENSION_TYPE, ResourceLocation.fromNamespaceAndPath("c", name));
         }
     }
 
@@ -224,7 +252,7 @@ public class MekanismAPITags {
         public static final TagKey<EntityType<?>> MEK_RADIATION_IMMUNE = tag("radiation_immune");
 
         private static TagKey<EntityType<?>> commonTag(String name) {
-            return TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("c", name));
+            return TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("c", name));
         }
 
         private static TagKey<EntityType<?>> tag(String name) {
@@ -287,10 +315,6 @@ public class MekanismAPITags {
          */
         public static final TagKey<Structure> BLACKLIST_BABY_ENDERMEN = additionsTag("blacklist_baby_endermen");
         /**
-         * Represents any structure that baby parched should not spawn in, even if normal parched do.
-         */
-        public static final TagKey<Structure> BLACKLIST_BABY_PARCHED = additionsTag("blacklist_baby_parched");
-        /**
          * Represents any structure that baby skeletons should not spawn in, even if normal skeletons do.
          */
         public static final TagKey<Structure> BLACKLIST_BABY_SKELETONS = additionsTag("blacklist_baby_skeletons");
@@ -302,9 +326,41 @@ public class MekanismAPITags {
          * Represents any structure that baby wither skeletons should not spawn in, even if normal wither skeletons do.
          */
         public static final TagKey<Structure> BLACKLIST_BABY_WITHER_SKELETONS = additionsTag("blacklist_baby_wither_skeletons");
+        /**
+         * Represents any structure that baby blazes should not spawn in, even if normal blazes do.
+         */
+        public static final TagKey<Structure> BLACKLIST_BABY_BLAZES = additionsTag("blacklist_baby_blazes");
+        /**
+         * Represents any structure that baby breezes should not spawn in, even if normal breezes do.
+         */
+        public static final TagKey<Structure> BLACKLIST_BABY_BREEZES = additionsTag("blacklist_baby_breezes");
+        /**
+         * Represents any structure that baby witches should not spawn in, even if normal witches do.
+         */
+        public static final TagKey<Structure> BLACKLIST_BABY_WITCHES = additionsTag("blacklist_baby_witches");
+        /**
+         * Represents any structure that baby pillagers should not spawn in, even if normal pillagers do.
+         */
+        public static final TagKey<Structure> BLACKLIST_BABY_PILLAGERS = additionsTag("blacklist_baby_pillagers");
+        /**
+         * Represents any structure that baby vindicators should not spawn in, even if normal vindicators do.
+         */
+        public static final TagKey<Structure> BLACKLIST_BABY_VINDICATORS = additionsTag("blacklist_baby_vindicators");
+        /**
+         * Represents any structure that baby evokers should not spawn in, even if normal evokers do.
+         */
+        public static final TagKey<Structure> BLACKLIST_BABY_EVOKERS = additionsTag("blacklist_baby_evokers");
+        /**
+         * Represents any structure that baby ravagers should not spawn in, even if normal ravagers do.
+         */
+        public static final TagKey<Structure> BLACKLIST_BABY_RAVAGERS = additionsTag("blacklist_baby_ravagers");
+        /**
+         * Represents any structure that baby illusioners should not spawn in, even if normal illusioners do.
+         */
+        public static final TagKey<Structure> BLACKLIST_BABY_ILLUSIONERS = additionsTag("blacklist_baby_illusioners");
 
         private static TagKey<Structure> additionsTag(String name) {
-            return TagKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath("mekanismadditions", name));
+            return TagKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath("mekanismadditions", name));
         }
     }
 }

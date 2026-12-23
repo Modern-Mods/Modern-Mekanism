@@ -1,7 +1,5 @@
 package mekanism.common.block;
 
-import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
-import mekanism.common.registration.BlockIdContext;
 import java.util.Optional;
 import mekanism.common.advancements.MekanismCriteriaTriggers;
 import mekanism.common.attachments.BlockData;
@@ -26,13 +24,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class BlockCardboardBox extends BlockMekanism implements IStateStorage, IHasTileEntity<TileEntityCardboardBox> {
 
     public BlockCardboardBox() {
-        super(BlockIdContext.properties().strength(0.5F, 0.6F).mapColor(MapColor.WOOD));
+        super(BlockBehaviour.Properties.of().strength(0.5F, 0.6F).mapColor(MapColor.WOOD));
     }
 
     @NotNull
@@ -43,7 +42,7 @@ public class BlockCardboardBox extends BlockMekanism implements IStateStorage, I
         } else if (!canReplace(world, player, pos, state)) {
             return InteractionResult.FAIL;
         }
-        if (!world.isClientSide()) {
+        if (!world.isClientSide) {
             Optional<BlockData> blockData = Optional.ofNullable(WorldUtils.getTileEntity(TileEntityCardboardBox.class, world, pos))
                   .map(box -> box.components().get(MekanismDataComponents.BLOCK_DATA.value()));
             if (blockData.isPresent()) {
@@ -55,14 +54,14 @@ public class BlockCardboardBox extends BlockMekanism implements IStateStorage, I
                 MekanismCriteriaTriggers.UNBOX_CARDBOARD_BOX.value().trigger((ServerPlayer) player);
             }
         }
-        return InteractionResult.SUCCESS;
+        return InteractionResult.sidedSuccess(world.isClientSide);
     }
 
     private static boolean canReplace(Level world, Player player, BlockPos pos, BlockState state) {
         //Check if the player is allowed to use the cardboard box in the given position
         if (world.mayInteract(player, pos)) {
             //If they are then check if they can "break" the cardboard block that is in that spot
-            if (!NeoForge.EVENT_BUS.post(new BreakBlockEvent(world, pos, state, player)).isCanceled()) {
+            if (!NeoForge.EVENT_BUS.post(new BlockEvent.BreakEvent(world, pos, state, player)).isCanceled()) {
                 //If they can then we need to see if they are allowed to "place" the unboxed block in the given position
                 //TODO: Once forge fixes https://github.com/MinecraftForge/MinecraftForge/issues/7609 use block snapshots
                 // and fire a place event to see if the player is able to "place" the cardboard box

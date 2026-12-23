@@ -3,7 +3,7 @@ package mekanism.common.tile;
 import mekanism.common.registries.MekanismBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -32,15 +32,15 @@ public class TileEntityPersonalBarrel extends TileEntityPersonalStorage {
     }
 
     private void playSound(@NotNull Level level, BlockState state, SoundEvent sound) {
-        Vec3i vec3i = state.getValue(BarrelBlock.FACING).getUnitVec3i();
+        Vec3i vec3i = state.getValue(BarrelBlock.FACING).getNormal();
         double d0 = this.worldPosition.getX() + 0.5D + vec3i.getX() / 2.0D;
         double d1 = this.worldPosition.getY() + 0.5D + vec3i.getY() / 2.0D;
         double d2 = this.worldPosition.getZ() + 0.5D + vec3i.getZ() / 2.0D;
-        level.playSound(null, d0, d1, d2, sound, SoundSource.BLOCKS, 0.5F, level.getRandom().nextFloat() * 0.1F + 0.9F);
+        level.playSound(null, d0, d1, d2, sound, SoundSource.BLOCKS, 0.5F, level.random.nextFloat() * 0.1F + 0.9F);
     }
 
     @Override
-    protected Identifier getStat() {
+    protected ResourceLocation getStat() {
         return Stats.OPEN_BARREL;
     }
 }

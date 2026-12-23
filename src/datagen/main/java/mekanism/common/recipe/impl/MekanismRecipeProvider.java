@@ -13,7 +13,6 @@ import mekanism.api.datagen.recipe.builder.ChemicalToChemicalRecipeBuilder;
 import mekanism.api.datagen.recipe.builder.ItemStackToChemicalRecipeBuilder;
 import mekanism.api.datagen.recipe.builder.PressurizedReactionRecipeBuilder;
 import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess;
-import mekanism.common.recipe.DataGenIngredients;
 import mekanism.common.Mekanism;
 import mekanism.common.recipe.BaseRecipeProvider;
 import mekanism.common.recipe.ClearConfigurationRecipe;
@@ -22,6 +21,7 @@ import mekanism.common.recipe.builder.ExtendedShapedRecipeBuilder;
 import mekanism.common.recipe.builder.ExtendedShapelessRecipeBuilder;
 import mekanism.common.recipe.builder.MekDataShapedRecipeBuilder;
 import mekanism.common.recipe.compat.AE2RecipeProvider;
+import mekanism.common.recipe.compat.BWGRecipeProvider;
 import mekanism.common.recipe.compat.BiomesOPlentyRecipeProvider;
 import mekanism.common.recipe.compat.FarmersDelightRecipeProvider;
 import mekanism.common.recipe.pattern.Pattern;
@@ -37,12 +37,9 @@ import mekanism.common.resource.PrimaryResource;
 import mekanism.common.resource.ResourceType;
 import mekanism.common.tags.MekanismTags;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.SpecialRecipeBuilder;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
@@ -50,6 +47,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 @NothingNullByDefault
 public class MekanismRecipeProvider extends BaseRecipeProvider {
@@ -81,34 +79,27 @@ public class MekanismRecipeProvider extends BaseRecipeProvider {
           TripleLine.of(Pattern.HDPE_CHAR, Pattern.HDPE_CHAR, Pattern.HDPE_CHAR));
 
     private final List<ISubRecipeProvider> compatProviders = new ArrayList<>();
+    private final Set<String> disabledCompats = new HashSet<>();
 
-    private MekanismRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
-        super(registries, output);
+    public MekanismRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> provider, ExistingFileHelper existingFileHelper) {
+        super(output, provider, existingFileHelper);
 
         //Mod Compat Recipe providers
         checkCompat("ae2", AE2RecipeProvider::new);
         checkCompat("biomesoplenty", BiomesOPlentyRecipeProvider::new);
+        checkCompat("biomeswevegone", BWGRecipeProvider::new);
         checkCompat("farmersdelight", FarmersDelightRecipeProvider::new);
     }
 
     private void checkCompat(String modid, Function<String, ISubRecipeProvider> providerCreator) {
         if (ModList.get().isLoaded(modid)) {
             compatProviders.add(providerCreator.apply(modid));
+        } else {
+            disabledCompats.add(modid);
         }
     }
 
-    /**
-     * Compat mods we are unable to generate recipes for, whose previously generated files have to be persisted.
-     */
-    public static Set<String> getDisabledCompats() {
-        //TODO(port26): Oh The Biomes We've Gone has no 26.1.2 version, BWGRecipeProvider is excluded from compilation
-        Set<String> disabledCompats = new HashSet<>();
-        disabledCompats.add("biomeswevegone");
-        for (String modid : List.of("ae2", "biomesoplenty", "farmersdelight")) {
-            if (!ModList.get().isLoaded(modid)) {
-                disabledCompats.add(modid);
-            }
-        }
+    public Set<String> getDisabledCompats() {
         return Collections.unmodifiableSet(disabledCompats);
     }
 
@@ -163,8 +154,7 @@ public class MekanismRecipeProvider extends BaseRecipeProvider {
     }
 
     private void addMiscRecipes(RecipeOutput consumer) {
-        SpecialRecipeBuilder.special(ClearConfigurationRecipe::new)
-              .save(consumer, ResourceKey.create(Registries.RECIPE, MekanismRecipeSerializersInternal.CLEAR_CONFIGURATION.getId()));
+        SpecialRecipeBuilder.special(ClearConfigurationRecipe::new).save(consumer, MekanismRecipeSerializersInternal.CLEAR_CONFIGURATION.getId());
         //Atomic disassembler
         MekDataShapedRecipeBuilder.shapedRecipe(MekanismItems.ATOMIC_DISASSEMBLER)
               .pattern(RecipePattern.createPattern(
@@ -1654,8 +1644,8 @@ public class MekanismRecipeProvider extends BaseRecipeProvider {
 
         //plutonium pellet
         PressurizedReactionRecipeBuilder.reaction(
-              DataGenIngredients.item().from(MekanismTags.Items.DUSTS_FLUORITE),
-              DataGenIngredients.fluid().from(FluidTags.WATER, 1_000),
+              IngredientCreatorAccess.item().from(MekanismTags.Items.DUSTS_FLUORITE),
+              IngredientCreatorAccess.fluid().from(FluidTags.WATER, 1_000),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.PLUTONIUM, 1_000),
               100,
               MekanismItems.PLUTONIUM_PELLET.asStack(),
@@ -1663,8 +1653,8 @@ public class MekanismRecipeProvider extends BaseRecipeProvider {
         ).build(consumer, Mekanism.rl(basePath + "plutonium_pellet/from_reaction"));
         //polonium pellet
         PressurizedReactionRecipeBuilder.reaction(
-              DataGenIngredients.item().from(MekanismTags.Items.DUSTS_FLUORITE),
-              DataGenIngredients.fluid().from(FluidTags.WATER, 1_000),
+              IngredientCreatorAccess.item().from(MekanismTags.Items.DUSTS_FLUORITE),
+              IngredientCreatorAccess.fluid().from(FluidTags.WATER, 1_000),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.POLONIUM, 1_000),
               100,
               MekanismItems.POLONIUM_PELLET.asStack(),
@@ -1679,25 +1669,8 @@ public class MekanismRecipeProvider extends BaseRecipeProvider {
 
         //back to antimatter
         ItemStackToChemicalRecipeBuilder.oxidizing(
-              DataGenIngredients.item().from(MekanismTags.Items.PELLETS_ANTIMATTER),
+              IngredientCreatorAccess.item().from(MekanismTags.Items.PELLETS_ANTIMATTER),
               MekanismChemicals.ANTIMATTER.asStack(1_000)
         ).build(consumer, Mekanism.rl(basePath + "antimatter/from_pellet"));
-    }
-
-    public static class Runner extends RecipeProvider.Runner {
-
-        public Runner(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-            super(output, registries);
-        }
-
-        @Override
-        protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
-            return new MekanismRecipeProvider(registries, output);
-        }
-
-        @Override
-        public String getName() {
-            return "Recipes: mekanism";
-        }
     }
 }

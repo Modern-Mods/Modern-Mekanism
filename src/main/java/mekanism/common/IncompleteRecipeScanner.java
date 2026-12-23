@@ -16,9 +16,6 @@ public class IncompleteRecipeScanner {
 
     @SubscribeEvent
     public static void recipes(OnDatapackSyncEvent event) {
-        //The client no longer has all the recipes, so we need to request that the ones we care about get synced
-        event.sendRecipes(MekanismRecipeType.getRecipeTypesToSync());
-
         //player is logging in
         ServerPlayer player = event.getPlayer();
         if (player != null) {

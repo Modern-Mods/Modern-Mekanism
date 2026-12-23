@@ -1,31 +1,30 @@
 package mekanism.tools.common.material;
 
-import net.minecraft.world.item.ToolMaterial;
+import java.util.Locale;
+import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.world.item.Tiers;
 
+@MethodsReturnNonnullByDefault
 public abstract class VanillaPaxelMaterial implements IPaxelMaterial {
 
-    public abstract ToolMaterial getVanillaTier();
+    public abstract Tiers getVanillaTier();
 
-    public abstract String getRegistryPrefix();
+    public String getRegistryPrefix() {
+        return getVanillaTier().name().toLowerCase(Locale.ROOT);
+    }
 
     @Override
     public int getPaxelDurability() {
-        return 2 * getVanillaTier().durability();
+        return 2 * getVanillaTier().getUses();
     }
 
     @Override
     public float getPaxelEfficiency() {
-        return getVanillaTier().speed();
+        return getVanillaTier().getSpeed();
     }
 
     @Override
     public int getPaxelEnchantability() {
-        return getVanillaTier().enchantmentValue();
-    }
-
-    @Override
-    public ToolMaterial toPaxelMaterial() {
-        ToolMaterial tier = getVanillaTier();
-        return new ToolMaterial(tier.incorrectBlocksForDrops(), getPaxelDurability(), getPaxelEfficiency(), tier.attackDamageBonus(), getPaxelEnchantability(), tier.repairItems());
+        return getVanillaTier().getEnchantmentValue();
     }
 }

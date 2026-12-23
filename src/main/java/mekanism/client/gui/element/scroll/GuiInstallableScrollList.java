@@ -1,21 +1,20 @@
 package mekanism.client.gui.element.scroll;
 
-import mekanism.client.gui.GuiUtils;
 import java.util.List;
 import mekanism.api.text.EnumColor;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.render.MekanismRenderer;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public abstract class GuiInstallableScrollList<TYPE> extends GuiScrollList {
 
-    private final Identifier texture;
+    private final ResourceLocation texture;
     private final int textureWidth;
     private final int textureHeight;
     @Nullable
@@ -23,8 +22,8 @@ public abstract class GuiInstallableScrollList<TYPE> extends GuiScrollList {
     @Nullable
     protected ScreenRectangle cachedTooltipRect;
 
-    protected GuiInstallableScrollList(IGuiWrapper gui, int x, int y, int height, Identifier background, int backgroundSideSize,
-          Identifier texture, int textureWidth, int textureHeight) {
+    protected GuiInstallableScrollList(IGuiWrapper gui, int x, int y, int height, ResourceLocation background, int backgroundSideSize,
+          ResourceLocation texture, int textureWidth, int textureHeight) {
         super(gui, x, y, textureWidth + 8, height, textureHeight / 3, background, backgroundSideSize);
         this.texture = texture;
         this.textureWidth = textureWidth;
@@ -33,7 +32,7 @@ public abstract class GuiInstallableScrollList<TYPE> extends GuiScrollList {
 
     protected abstract List<TYPE> getCurrentInstalled();
 
-    protected abstract void drawName(GuiGraphicsExtractor guiGraphics, TYPE type, int multipliedElement);
+    protected abstract void drawName(GuiGraphics guiGraphics, TYPE type, int multipliedElement);
 
     protected abstract ItemStack getRenderStack(TYPE type);
 
@@ -70,7 +69,7 @@ public abstract class GuiInstallableScrollList<TYPE> extends GuiScrollList {
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    public void renderForeground(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         super.renderForeground(guiGraphics, mouseX, mouseY);
         int currentSelection = getCurrentSelection();
         List<TYPE> currentInstalled = getCurrentInstalled();
@@ -80,7 +79,7 @@ public abstract class GuiInstallableScrollList<TYPE> extends GuiScrollList {
         }
     }
 
-    protected void drawNameText(GuiGraphicsExtractor guiGraphics, int y, Component name, int color, float scale) {
+    protected void drawNameText(GuiGraphics guiGraphics, int y, Component name, int color, float scale) {
         drawScaledScrollingString(guiGraphics, name, 13, y, TextAlignment.LEFT, color, barXShift - 16, 0, false, scale);
     }
 
@@ -96,7 +95,7 @@ public abstract class GuiInstallableScrollList<TYPE> extends GuiScrollList {
     }
 
     @Override
-    public void renderElements(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void renderElements(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
         //Draw elements
         List<TYPE> currentInstalled = getCurrentInstalled();
         int currentSelection = getCurrentSelection();
@@ -113,12 +112,12 @@ public abstract class GuiInstallableScrollList<TYPE> extends GuiScrollList {
             }
             EnumColor color = getColor(type);
             if (color != null) {
-                GuiUtils.color(guiGraphics, color);
+                MekanismRenderer.color(guiGraphics, color);
             }
-            GuiUtils.blit(guiGraphics, texture, relativeX + 1, relativeY + 1 + multipliedElement, 0, elementHeight * j, textureWidth,
+            guiGraphics.blit(texture, relativeX + 1, relativeY + 1 + multipliedElement, 0, elementHeight * j, textureWidth,
                   elementHeight, textureWidth, textureHeight);
             if (color != null) {
-                GuiUtils.resetColor(guiGraphics);
+                MekanismRenderer.resetColor(guiGraphics);
             }
         }
         //Note: This needs to be in its own loop as rendering the items is likely to cause the texture manager to be bound to a different texture

@@ -6,10 +6,10 @@ import java.util.stream.Stream;
 import mekanism.api.recipes.MekanismRecipe;
 import mekanism.common.recipe.lookup.cache.IInputRecipeCache;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeInput;
-import net.minecraft.world.item.crafting.RecipeMap;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -21,7 +21,7 @@ public interface IMekanismRecipeTypeProvider<VANILLA_INPUT extends RecipeInput, 
      *
      * @return Registry name.
      */
-    default Identifier getRegistryName() {
+    default ResourceLocation getRegistryName() {
         return getRecipeType().getRegistryName();
     }
 
@@ -31,7 +31,7 @@ public interface IMekanismRecipeTypeProvider<VANILLA_INPUT extends RecipeInput, 
         return getRecipeType().getInputCache();
     }
 
-    /** Use only when you have no way of getting a Level or RecipeMap */
+    /** Use only when you have no way of getting a Level or RecipeManager */
     @NotNull
     default List<RecipeHolder<RECIPE>> getRecipes() {
         return getRecipeType().getRecipes((Level) null);
@@ -43,13 +43,13 @@ public interface IMekanismRecipeTypeProvider<VANILLA_INPUT extends RecipeInput, 
     }
 
     @NotNull
-    default List<RecipeHolder<RECIPE>> getRecipes(RecipeMap recipeMap) {
-        return getRecipeType().getRecipes(recipeMap);
+    default List<RecipeHolder<RECIPE>> getRecipes(RecipeManager recipeManager) {
+        return getRecipeType().getRecipes(recipeManager);
     }
 
     @NotNull
-    default List<RecipeHolder<RECIPE>> getRecipes(RecipeMap recipeMap, RegistryAccess registryAccess) {
-        return getRecipeType().getRecipes(recipeMap, registryAccess);
+    default List<RecipeHolder<RECIPE>> getRecipes(RecipeManager recipeManager, RegistryAccess registryAccess) {
+        return getRecipeType().getRecipes(recipeManager, registryAccess);
     }
 
     default Stream<RecipeHolder<RECIPE>> stream(@Nullable Level world) {

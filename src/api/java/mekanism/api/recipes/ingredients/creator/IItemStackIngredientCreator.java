@@ -1,23 +1,21 @@
 package mekanism.api.recipes.ingredients.creator;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import mekanism.api.annotations.NothingNullByDefault;
 import mekanism.api.recipes.ingredients.ItemStackIngredient;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.HolderSet;
-import net.minecraft.core.component.DataComponentExactPredicate;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.component.DataComponentPredicate;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
-import net.neoforged.neoforge.common.crafting.CompoundIngredient;
 import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 
@@ -51,11 +49,11 @@ public interface IItemStackIngredientCreator extends IIngredientCreator<Item, It
         stack = stack.copy();
         //Support Components that are on the stack in case it matters
         // Note: Only bother making it a data component ingredient if the stack has non-default data, otherwise there is no point in doing the extra checks
-        DataComponentExactPredicate predicate = IngredientCreatorAccess.getComponentPatchPredicate(stack.getComponentsPatch());
+        DataComponentPredicate predicate = IngredientCreatorAccess.getComponentPatchPredicate(stack.getComponentsPatch());
         if (predicate != null) {
-            return from(DataComponentIngredient.of(false, predicate.asPatch(), stack.typeHolder()), amount);
+            return from(DataComponentIngredient.of(false, predicate, stack.getItemHolder()), amount);
         }
-        return from(Ingredient.of(stack.getItem()), amount);
+        return from(Ingredient.of(stack), amount);
     }
 
     /**
@@ -170,7 +168,7 @@ public interface IItemStackIngredientCreator extends IIngredientCreator<Item, It
         if (items.length == 0) {
             throw new IllegalArgumentException("Attempted to create a ItemStackIngredient with no items.");
         }
-        return from(Ingredient.of(HolderSet.direct(items)), amount);
+        return from(Ingredient.of(Arrays.stream(items).map(ItemStack::new)), amount);
     }
 
     /**
@@ -185,7 +183,7 @@ public interface IItemStackIngredientCreator extends IIngredientCreator<Item, It
     @Override
     default ItemStackIngredient from(TagKey<Item> tag, int amount) {
         Objects.requireNonNull(tag, "ItemStackIngredients cannot be created from a null tag.");
-        return from(Ingredient.of(BuiltInRegistries.ITEM.getOrThrow(tag)), amount);
+        return from(Ingredient.of(tag), amount);
     }
 
     /**
@@ -201,7 +199,7 @@ public interface IItemStackIngredientCreator extends IIngredientCreator<Item, It
         if (tags.isEmpty()) {
             throw new IllegalArgumentException("Attempted to create an ItemStackIngredient with no tags.");
         }
-        return from(CompoundIngredient.of(tags.stream().map(tag -> Ingredient.of(BuiltInRegistries.ITEM.getOrThrow(tag))).toArray(Ingredient[]::new)), amount);
+        return from(Ingredient.fromValues(tags.stream().map(Ingredient.TagValue::new)), amount);
     }
 
     /**
@@ -250,7 +248,7 @@ public interface IItemStackIngredientCreator extends IIngredientCreator<Item, It
      * @throws IllegalStateException if the item does not exist.
      * @since 10.6.7
      */
-    default ItemStackIngredient from(HolderLookup.Provider registries, Identifier itemId) {
+    default ItemStackIngredient from(HolderLookup.Provider registries, ResourceLocation itemId) {
         return fromHolder(registries.lookupOrThrow(Registries.ITEM).getOrThrow(ResourceKey.create(Registries.ITEM, itemId)));
     }
 }

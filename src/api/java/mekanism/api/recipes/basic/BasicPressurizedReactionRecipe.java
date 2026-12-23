@@ -1,8 +1,5 @@
 package mekanism.api.recipes.basic;
 
-import org.jetbrains.annotations.Nullable;
-import net.minecraft.world.item.ItemStackTemplate;
-import java.util.Optional;
 import com.google.common.base.Preconditions;
 import java.util.Collections;
 import java.util.List;
@@ -27,8 +24,7 @@ public class BasicPressurizedReactionRecipe extends PressurizedReactionRecipe {
     protected final ChemicalStackIngredient inputChemical;
     protected final long energyRequired;
     protected final int duration;
-    @Nullable
-    protected final ItemStackTemplate outputItem;
+    protected final ItemStack outputItem;
     protected final ChemicalStack outputChemical;
 
     /**
@@ -44,14 +40,6 @@ public class BasicPressurizedReactionRecipe extends PressurizedReactionRecipe {
      */
     public BasicPressurizedReactionRecipe(ItemStackIngredient inputSolid, FluidStackIngredient inputFluid, ChemicalStackIngredient inputChemical,
           long energyRequired, int duration, ItemStack outputItem, ChemicalStack outputChemical) {
-        this(inputSolid, inputFluid, inputChemical, energyRequired, duration, RecipeTemplates.optional(outputItem, "Item output"), outputChemical);
-    }
-
-    /**
-     * @apiNote At least one output must not be empty.
-     */
-    public BasicPressurizedReactionRecipe(ItemStackIngredient inputSolid, FluidStackIngredient inputFluid, ChemicalStackIngredient inputChemical,
-          long energyRequired, int duration, @Nullable ItemStackTemplate outputItem, ChemicalStack outputChemical) {
         this.inputSolid = Objects.requireNonNull(inputSolid, "Item input cannot be null.");
         this.inputFluid = Objects.requireNonNull(inputFluid, "Fluid input cannot be null.");
         this.inputChemical = Objects.requireNonNull(inputChemical, "Chemical input cannot be null.");
@@ -62,11 +50,12 @@ public class BasicPressurizedReactionRecipe extends PressurizedReactionRecipe {
             throw new IllegalArgumentException("Duration must be positive.");
         }
         this.duration = duration;
+        Objects.requireNonNull(outputItem, "Item output cannot be null.");
         Objects.requireNonNull(outputChemical, "Chemical output cannot be null.");
-        if (outputItem == null && outputChemical.isEmpty()) {
+        if (outputItem.isEmpty() && outputChemical.isEmpty()) {
             throw new IllegalArgumentException("At least one output must not be empty.");
         }
-        this.outputItem = outputItem;
+        this.outputItem = outputItem.copy();
         this.outputChemical = outputChemical.copy();
     }
 
@@ -102,24 +91,17 @@ public class BasicPressurizedReactionRecipe extends PressurizedReactionRecipe {
 
     @Override
     public List<PressurizedReactionRecipeOutput> getOutputDefinition() {
-        return Collections.singletonList(new PressurizedReactionRecipeOutput(getOutputItem(), outputChemical));
+        return Collections.singletonList(new PressurizedReactionRecipeOutput(outputItem, outputChemical));
     }
 
     @Override
     @Contract(value = "_, _, _ -> new", pure = true)
     public PressurizedReactionRecipeOutput getOutput(ItemStack solid, FluidStack liquid, ChemicalStack chemical) {
-        return new PressurizedReactionRecipeOutput(getOutputItem(), this.outputChemical.copy());
+        return new PressurizedReactionRecipeOutput(this.outputItem.copy(), this.outputChemical.copy());
     }
 
     public ItemStack getOutputItem() {
-        return RecipeTemplates.create(outputItem);
-    }
-
-    /**
-     * For Serializer use.
-     */
-    public Optional<ItemStackTemplate> getOutputItemTemplate() {
-        return Optional.ofNullable(outputItem);
+        return outputItem;
     }
 
     public ChemicalStack getOutputChemical() {
@@ -140,7 +122,7 @@ public class BasicPressurizedReactionRecipe extends PressurizedReactionRecipe {
         }
         BasicPressurizedReactionRecipe other = (BasicPressurizedReactionRecipe) o;
         return energyRequired == other.energyRequired && duration == other.duration && inputSolid.equals(other.inputSolid) && inputFluid.equals(other.inputFluid) &&
-               inputChemical.equals(other.inputChemical) && Objects.equals(outputItem, other.outputItem) && outputChemical.equals(other.outputChemical);
+               inputChemical.equals(other.inputChemical) && ItemStack.matches(outputItem, other.outputItem) && outputChemical.equals(other.outputChemical);
     }
 
     @Override
@@ -151,7 +133,10 @@ public class BasicPressurizedReactionRecipe extends PressurizedReactionRecipe {
         result = 31 * result + Long.hashCode(energyRequired);
         result = 31 * result + duration;
         result = 31 * result + outputChemical.hashCode();
-        result = 31 * result + Objects.hashCode(outputItem);
+        if (!outputItem.isEmpty()) {
+            result = 31 * result + ItemStack.hashItemAndComponents(outputItem);
+            result = 31 * result + outputItem.getCount();
+        }
         return result;
     }
 }

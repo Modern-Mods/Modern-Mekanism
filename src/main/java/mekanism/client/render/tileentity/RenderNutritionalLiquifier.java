@@ -1,10 +1,5 @@
 package mekanism.client.render.tileentity;
 
-import net.minecraft.client.Camera;
-import net.minecraft.client.renderer.item.ItemStackRenderState;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.resources.model.sprite.Material;
-import net.minecraft.data.AtlasIds;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.PoseStack.Pose;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -26,15 +21,17 @@ import mekanism.client.render.ModelRenderer;
 import mekanism.client.render.RenderResizableCuboid.FaceDisplay;
 import mekanism.common.base.ProfilerConstants;
 import mekanism.common.tile.machine.TileEntityNutritionalLiquifier;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.server.level.ParticleStatus;
+import net.minecraft.client.ParticleStatus;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -42,6 +39,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -70,7 +68,7 @@ public class RenderNutritionalLiquifier extends MekanismTileEntityRenderer<TileE
         if (!tile.fluidTank.isEmpty()) {
             FluidStack paste = tile.fluidTank.getFluid();
             float fluidScale = paste.getAmount() / (float) tile.fluidTank.getCapacity();
-            MekanismRenderer.renderObject(getPasteModel(paste, fluidScale), matrix.last(), renderer.getBuffer(MekanismRenderType.BLOCK_TRANSLUCENT),
+            MekanismRenderer.renderObject(getPasteModel(paste, fluidScale), matrix, renderer.getBuffer(Sheets.translucentCullBlockSheet()),
                   MekanismRenderer.getColorARGB(paste, fluidScale), light, overlayLight, FaceDisplay.FRONT, getCamera(), tile.getBlockPos());
         }
         boolean active = tile.getActive();
@@ -81,8 +79,10 @@ public class RenderNutritionalLiquifier extends MekanismTileEntityRenderer<TileE
             matrix.mulPose(Axis.YP.rotationDegrees((tile.getLevel().getGameTime() + partialTick) * BLADE_SPEED % 360));
             matrix.translate(-0.5, -0.5, -0.5);
             Pose entry = matrix.last();
-            VertexConsumer bladeBuffer = renderer.getBuffer(MekanismRenderType.BLOCK_SOLID);
-            MekanismRenderer.putQuads(bladeBuffer, entry, MekanismModelCache.INSTANCE.LIQUIFIER_BLADE.getQuads(), light, overlayLight, -1);
+            VertexConsumer bladeBuffer = renderer.getBuffer(Sheets.solidBlockSheet());
+            for (BakedQuad quad : MekanismModelCache.INSTANCE.LIQUIFIER_BLADE.getQuads(tile.getLevel().random)) {
+                bladeBuffer.putBulkData(entry, quad, 1, 1, 1, 1, light, overlayLight);
+            }
             matrix.popPose();
         }
         //Render the item and particle
@@ -94,7 +94,7 @@ public class RenderNutritionalLiquifier extends MekanismTileEntityRenderer<TileE
                 //Make the item rotate if the liquifier is active
                 matrix.mulPose(Axis.YP.rotationDegrees((tile.getLevel().getGameTime() + partialTick) * ROTATE_SPEED % 360));
             }
-            renderItem(stack, ItemDisplayContext.GROUND, matrix, light, overlayLight, tile.getLevel(),
+            Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.GROUND, light, overlayLight, matrix, renderer, tile.getLevel(),
                   MathUtils.clampToInt(tile.getBlockPos().asLong()));
             matrix.popPose();
             if (active && Minecraft.getInstance().options.particles().get() != ParticleStatus.MINIMAL) {
@@ -112,12 +112,12 @@ public class RenderNutritionalLiquifier extends MekanismTileEntityRenderer<TileE
                     }
                 }
                 //Render particles
+                VertexConsumer buffer = renderer.getBuffer(MekanismRenderType.NUTRITIONAL_PARTICLE);
                 matrix.pushPose();
                 matrix.translate(0.5, 0.55, 0.5);
                 Matrix4f matrix4f = matrix.last().pose();
                 for (PseudoParticle particle : pseudoParticles.particles) {
-                    //Bind the atlas that the sprite of the item is on
-                    particle.render(matrix4f, renderer.getBuffer(RenderTypes.text(particle.sprite.atlasLocation())), partialTick, light);
+                    particle.render(matrix4f, buffer, partialTick, light);
                 }
                 matrix.popPose();
             } else {
@@ -181,13 +181,13 @@ public class RenderNutritionalLiquifier extends MekanismTileEntityRenderer<TileE
         protected PseudoParticle(Level world, ItemStack stack) {
             //Particle Constructor
             setSize(0.2F, 0.2F);
-            this.x = (world.getRandom().nextFloat() - 0.5D) * 0.3D;
-            this.y = (world.getRandom().nextFloat() - 0.5D) * 0.3D;
-            this.z = (world.getRandom().nextFloat() - 0.5D) * 0.3D;
+            this.x = (world.random.nextFloat() - 0.5D) * 0.3D;
+            this.y = (world.random.nextFloat() - 0.5D) * 0.3D;
+            this.z = (world.random.nextFloat() - 0.5D) * 0.3D;
             this.xo = x;
             this.yo = y;
             this.zo = z;
-            this.lifetime = (int) (4.0F / (world.getRandom().nextFloat() * 0.9F + 0.1F));
+            this.lifetime = (int) (4.0F / (world.random.nextFloat() * 0.9F + 0.1F));
 
             //Particle Constructor that takes speed
             this.xd = (Math.random() * 2.0D - 1.0D) * 0.4;
@@ -200,22 +200,24 @@ public class RenderNutritionalLiquifier extends MekanismTileEntityRenderer<TileE
             this.zd = (this.zd / f1) * f * 0.4;
 
             //BreakingItemParticle Constructor
-            ItemStackRenderState itemState = new ItemStackRenderState();
-            Minecraft.getInstance().getItemModelResolver().updateForTopItem(itemState, stack, ItemDisplayContext.GROUND, world, null, 0);
-            Material.Baked material = itemState.pickParticleMaterial(world.getRandom());
-            sprite = material == null ? Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.ITEMS).missingSprite() : material.sprite();
+            BakedModel model = Minecraft.getInstance().getItemRenderer().getModel(stack, world, null, 0);
+            BakedModel override = model.getOverrides().resolve(model, stack, world instanceof ClientLevel level ? level : null, null, 0);
+            if (override != null) {
+                model = override;
+            }
+            sprite = model.getParticleIcon(ModelData.EMPTY);
             this.gravity = 1.0F;
-            this.quadSize = 0.1F * (world.getRandom().nextFloat() * 0.5F + 0.5F);
-            this.uo = world.getRandom().nextFloat() * 3.0F;
-            this.vo = world.getRandom().nextFloat() * 3.0F;
+            this.quadSize = 0.1F * (world.random.nextFloat() * 0.5F + 0.5F);
+            this.uo = world.random.nextFloat() * 3.0F;
+            this.vo = world.random.nextFloat() * 3.0F;
 
             //BreakingItemParticle Constructor that takes speed
             this.xd *= 0.1;
             this.yd *= 0.1;
             this.zd *= 0.1;
-            this.xd += (world.getRandom().nextFloat() - 0.5D) * 0.075;
+            this.xd += (world.random.nextFloat() - 0.5D) * 0.075;
             this.yd += Math.random() * 0.1D + 0.05D;
-            this.zd += (world.getRandom().nextFloat() - 0.5D) * 0.075;
+            this.zd += (world.random.nextFloat() - 0.5D) * 0.075;
         }
 
         public boolean tick() {

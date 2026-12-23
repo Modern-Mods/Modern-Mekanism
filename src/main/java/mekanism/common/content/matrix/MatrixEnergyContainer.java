@@ -1,7 +1,5 @@
 package mekanism.common.content.matrix;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.util.Map;
@@ -16,6 +14,8 @@ import mekanism.common.tier.InductionProviderTier;
 import mekanism.common.tile.multiblock.TileEntityInductionCell;
 import mekanism.common.tile.multiblock.TileEntityInductionProvider;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 
 @NothingNullByDefault
 public class MatrixEnergyContainer implements IEnergyContainer {
@@ -204,13 +204,14 @@ public class MatrixEnergyContainer implements IEnergyContainer {
     }
 
     @Override
-    public void serialize(ValueOutput output) {
+    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
         //Note: We don't actually have any specific serialization
-
+        return new CompoundTag();
     }
 
     @Override
-    public void deserialize(ValueInput input) {
+    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+
     }
 
     private long getRemainingInput() {

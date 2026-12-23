@@ -14,15 +14,14 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 public class ModelTurbine extends MekanismJavaModel {
 
     public static final ModelLayerLocation TURBINE_LAYER = new ModelLayerLocation(MekanismGenerators.rl("turbine"), "main");
-    private static final Identifier TURBINE_TEXTURE = MekanismGenerators.rl("render/turbine.png");
+    private static final ResourceLocation TURBINE_TEXTURE = MekanismGenerators.rl("render/turbine.png");
     private static final float BLADE_ROTATE = 0.418879F;
 
     private static final ModelPartData EXTENSION_NORTH = new ModelPartData("extensionNorth", CubeListBuilder.create()
@@ -69,11 +68,8 @@ public class ModelTurbine extends MekanismJavaModel {
     private final ModelPart bladeSouth;
 
     public ModelTurbine(EntityModelSet entityModelSet) {
-        this(entityModelSet.bakeLayer(TURBINE_LAYER));
-    }
-
-    private ModelTurbine(ModelPart root) {
-        super(root, RenderTypes::entitySolid);
+        super(RenderType::entitySolid);
+        ModelPart root = entityModelSet.bakeLayer(TURBINE_LAYER);
         parts = getRenderableParts(root, EXTENSION_SOUTH, EXTENSION_WEST, EXTENSION_EAST, EXTENSION_NORTH);
         bladeWest = BLADE_WEST.getFromRoot(root);
         bladeEast = BLADE_EAST.getFromRoot(root);
@@ -88,7 +84,7 @@ public class ModelTurbine extends MekanismJavaModel {
     public void render(@NotNull PoseStack matrix, VertexConsumer buffer, int light, int overlayLight, int index) {
         matrix.pushPose();
         matrix.mulPose(Axis.YP.rotationDegrees(index * 5));
-        renderModel(matrix, buffer, light, overlayLight, 0xFFFFFFFF);
+        renderToBuffer(matrix, buffer, light, overlayLight, 0xFFFFFFFF);
         float scale = index * 0.5F;
         float adjustedScale = scale / 16;
         renderBlade(matrix, buffer, light, overlayLight, bladeWest, scale, adjustedScale, -0.25, 0);
@@ -98,7 +94,8 @@ public class ModelTurbine extends MekanismJavaModel {
         matrix.popPose();
     }
 
-    public void renderModel(@NotNull PoseStack poseStack, @NotNull VertexConsumer vertexConsumer, int light, int overlayLight, int color) {
+    @Override
+    public void renderToBuffer(@NotNull PoseStack poseStack, @NotNull VertexConsumer vertexConsumer, int light, int overlayLight, int color) {
         renderPartsToBuffer(parts, poseStack, vertexConsumer, light, overlayLight, color);
     }
 

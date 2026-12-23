@@ -16,6 +16,7 @@ import mekanism.api.text.IHasTranslationKey.IHasEnumNameTranslationKey;
 import mekanism.api.text.ILangEntry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -43,7 +44,7 @@ public enum Upgrade implements IHasEnumNameTranslationKey, StringRepresentable {
     //TODO - 1.22 remove backcompat and inline back to StringRepresentable.fromEnum
     static {
         Upgrade[] values = values();
-        Function<String, Upgrade> nameLookup = StringRepresentable.createNameLookup(values);
+        Function<String, Upgrade> nameLookup = StringRepresentable.createNameLookup(values, Function.identity());
         Function<String, Upgrade> remapper = it -> "gas".equals(it) ? CHEMICAL : nameLookup.apply(it);
         CODEC = new EnumCodec<>(values, remapper);
     }
@@ -86,13 +87,13 @@ public enum Upgrade implements IHasEnumNameTranslationKey, StringRepresentable {
      */
     public static Map<Upgrade, Integer> buildMap(@Nullable CompoundTag nbtTags) {
         Map<Upgrade, Integer> upgrades = null;
-        if (nbtTags != null) {
-            ListTag list = nbtTags.getListOrEmpty(SerializationConstants.UPGRADES);
+        if (nbtTags != null && nbtTags.contains(SerializationConstants.UPGRADES, Tag.TAG_LIST)) {
+            ListTag list = nbtTags.getList(SerializationConstants.UPGRADES, Tag.TAG_COMPOUND);
             for (int tagCount = 0; tagCount < list.size(); tagCount++) {
-                CompoundTag compound = list.getCompoundOrEmpty(tagCount);
-                Upgrade upgrade = BY_ID.apply(compound.getIntOr(SerializationConstants.TYPE, 0));
+                CompoundTag compound = list.getCompound(tagCount);
+                Upgrade upgrade = BY_ID.apply(compound.getInt(SerializationConstants.TYPE));
                 //Validate the nbt isn't malformed with a negative or zero amount
-                int installed = Math.max(compound.getIntOr(SerializationConstants.AMOUNT, 0), 0);
+                int installed = Math.max(compound.getInt(SerializationConstants.AMOUNT), 0);
                 if (installed > 0) {
                     if (upgrades == null) {
                         upgrades = new EnumMap<>(Upgrade.class);

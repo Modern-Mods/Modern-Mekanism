@@ -2,10 +2,15 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "minecraft:paper",
-    "#c:circuits/basic"
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "tag": "c:circuits/basic"
+    }
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:crafting_formula"
   }
 }

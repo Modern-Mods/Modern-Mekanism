@@ -1,5 +1,6 @@
 package mekanism.generators.client.gui;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Collections;
 import java.util.List;
 import mekanism.api.text.EnumColor;
@@ -31,7 +32,7 @@ import mekanism.generators.common.content.fission.FissionReactorMultiblockData;
 import mekanism.generators.common.network.to_server.PacketGeneratorsGuiInteract;
 import mekanism.generators.common.network.to_server.PacketGeneratorsGuiInteract.GeneratorsGuiInteraction;
 import mekanism.generators.common.tile.fission.TileEntityFissionReactorCasing;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -45,7 +46,9 @@ public class GuiFissionReactor extends GuiMekanismTile<TileEntityFissionReactorC
     private GuiDoubleGraph heatGraph;
 
     public GuiFissionReactor(MekanismTileContainer<TileEntityFissionReactorCasing> container, Inventory inv, Component title) {
-        super(container, inv, title, 195, DEFAULT_IMAGE_HEIGHT + 89);
+        super(container, inv, title);
+        imageWidth = 195;
+        imageHeight += 89;
         inventoryLabelX = 6;
         inventoryLabelY = imageHeight - 92;
         titleLabelY = 5;
@@ -82,16 +85,20 @@ public class GuiFissionReactor extends GuiMekanismTile<TileEntityFissionReactorC
               (element, mouseX, mouseY) -> PacketUtils.sendToServer(new PacketGeneratorsGuiInteract(GeneratorsGuiInteraction.FISSION_ACTIVE,
                     ((GuiFissionReactor) element.gui()).tile, 1)), () -> EnumColor.DARK_GREEN) {
             @Override
-            public void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+            public void renderForeground(GuiGraphics guiGraphics, int mouseX, int mouseY) {
                 super.renderForeground(guiGraphics, mouseX, mouseY);
                 if (!active && tile.getMultiblock().isForceDisabled()) {
                     active = true;
                     //Temporarily set active to true, so we can easily check if the mouse is over the button
                     // Note: We can't just use the delayed tooltip rendering as it doesn't work for inactive buttons
                     if (isMouseOverCheckWindows(mouseX, mouseY)) {
-                        //Note: Deferred tooltips are positioned using screen coordinates
+                        PoseStack pose = guiGraphics.pose();
+                        pose.pushPose();
+                        //Offset to fix rendering position
+                        pose.translate(-getGuiLeft(), -getGuiTop(), 0);
                         //Tooltip.MAX_WIDTH = 170
-                        guiGraphics.setTooltipForNextFrame(font, font.split(GeneratorsLang.FISSION_FORCE_DISABLED.translate(), 170), mouseX, mouseY);
+                        guiGraphics.renderTooltip(font, font.split(GeneratorsLang.FISSION_FORCE_DISABLED.translate(), 170), mouseX, mouseY);
+                        pose.popPose();
                     }
                     active = false;
                 }
@@ -125,7 +132,7 @@ public class GuiFissionReactor extends GuiMekanismTile<TileEntityFissionReactorC
     }
 
     @Override
-    protected void drawForegroundText(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void drawForegroundText(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY) {
         updateButtons();
         renderTitleText(guiGraphics);
         renderInventoryText(guiGraphics);

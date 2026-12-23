@@ -2,10 +2,18 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    "mekanismadditions:light_blue_plastic",
-    "mekanismadditions:light_blue_plastic",
-    "mekanismadditions:light_blue_plastic",
-    "#c:dusts/glowstone"
+    {
+      "item": "mekanismadditions:light_blue_plastic"
+    },
+    {
+      "item": "mekanismadditions:light_blue_plastic"
+    },
+    {
+      "item": "mekanismadditions:light_blue_plastic"
+    },
+    {
+      "tag": "c:dusts/glowstone"
+    }
   ],
   "result": {
     "count": 3,

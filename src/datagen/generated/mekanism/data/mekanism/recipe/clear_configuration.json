@@ -1,3 +1,4 @@
 {
-  "type": "mekanism:clear_configuration"
+  "type": "mekanism:clear_configuration",
+  "category": "misc"
 }

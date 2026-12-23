@@ -5,6 +5,7 @@
     "tag": "c:rods/wooden"
   },
   "main_output": {
+    "count": 1,
     "id": "mekanism:sawdust"
   }
 }

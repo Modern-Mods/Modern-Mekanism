@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "minecraft:bowl",
-    "I": "#c:ingots/tin"
+    "#": {
+      "item": "minecraft:bowl"
+    },
+    "I": {
+      "tag": "c:ingots/tin"
+    }
   },
   "pattern": [
     " I ",
@@ -11,6 +15,7 @@
     " I "
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:canteen"
   }
 }

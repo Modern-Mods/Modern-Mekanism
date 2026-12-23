@@ -18,10 +18,6 @@ public abstract class GuiConfigurableTile<TILE extends TileEntityMekanism & ISid
         super(container, inv, title);
     }
 
-    protected GuiConfigurableTile(CONTAINER container, Inventory inv, Component title, int imageWidth, int imageHeight) {
-        super(container, inv, title, imageWidth, imageHeight);
-    }
-
     @Override
     protected void addGuiElements() {
         super.addGuiElements();

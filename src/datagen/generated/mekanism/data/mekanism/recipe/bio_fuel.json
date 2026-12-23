@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "mekanism:block_bio_fuel"
+    {
+      "item": "mekanism:block_bio_fuel"
+    }
   ],
   "result": {
     "count": 9,

@@ -14,7 +14,7 @@ import mekanism.common.tile.machine.TileEntityOredictionificator;
 import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.text.InputValidator;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -93,7 +93,7 @@ public class GuiOredictionificatorFilter extends GuiTextFilter<Oredictionificato
             filterSaveFailed(MekanismLang.OREDICTIONIFICATOR_FILTER_INVALID_PATH);
             return false;
         }
-        Identifier filterLocation = Identifier.fromNamespaceAndPath(modid, newFilter);
+        ResourceLocation filterLocation = ResourceLocation.fromNamespaceAndPath(modid, newFilter);
         if (filter.hasFilter() && filter.filterMatches(filterLocation)) {
             filterSaveFailed(MekanismLang.TAG_FILTER_SAME_TAG);
         } else if (TileEntityOredictionificator.isValidTarget(filterLocation)) {

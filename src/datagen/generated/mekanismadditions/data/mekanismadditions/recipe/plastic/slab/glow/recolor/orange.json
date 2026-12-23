@@ -3,11 +3,17 @@
   "category": "building",
   "key": {
     "#": {
-      "neoforge:ingredient_type": "neoforge:difference",
-      "base": "#mekanismadditions:plastic_slabs/glow",
-      "subtracted": "mekanismadditions:orange_plastic_glow_slab"
+      "type": "neoforge:difference",
+      "base": {
+        "tag": "mekanismadditions:plastic_slabs/glow"
+      },
+      "subtracted": {
+        "item": "mekanismadditions:orange_plastic_glow_slab"
+      }
     },
-    "D": "#c:dyes/orange"
+    "D": {
+      "tag": "c:dyes/orange"
+    }
   },
   "pattern": [
     " # ",

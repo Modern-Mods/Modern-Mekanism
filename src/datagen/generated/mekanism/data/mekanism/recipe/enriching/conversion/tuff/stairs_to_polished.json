@@ -5,6 +5,7 @@
     "item": "minecraft:tuff_stairs"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:polished_tuff_stairs"
   }
 }

@@ -5,6 +5,7 @@
     "tag": "c:dusts/redstone"
   },
   "output": {
+    "count": 1,
     "id": "mekanism:enriched_redstone"
   }
 }

@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "mekanismgenerators:turbine_casing",
-    "C": "#c:circuits/advanced"
+    "#": {
+      "item": "mekanismgenerators:turbine_casing"
+    },
+    "C": {
+      "tag": "c:circuits/advanced"
+    }
   },
   "pattern": [
     " # ",

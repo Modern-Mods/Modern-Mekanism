@@ -1,7 +1,5 @@
 package mekanism.common.attachments.containers.energy;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import mekanism.api.AutomationType;
 import mekanism.api.SerializationConstants;
 import mekanism.api.annotations.NothingNullByDefault;
@@ -14,6 +12,8 @@ import mekanism.common.registries.MekanismDataComponents;
 import mekanism.common.tile.machine.TileEntityResistiveHeater;
 import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.NBTUtils;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
@@ -60,14 +60,15 @@ public class ComponentBackedResistiveEnergyContainer extends ComponentBackedEner
     }
 
     @Override
-    public void serialize(ValueOutput output) {
-        super.serialize(output);
-        output.putLong(SerializationConstants.ENERGY_USAGE, getEnergyPerTick());
+    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+        CompoundTag nbt = super.serializeNBT(provider);
+        nbt.putLong(SerializationConstants.ENERGY_USAGE, getEnergyPerTick());
+        return nbt;
     }
 
     @Override
-    public void deserialize(ValueInput input) {
-        NBTUtils.setLegacyEnergyIfPresent(input, SerializationConstants.ENERGY_USAGE, this::updateEnergyUsage);
-        super.deserialize(input);
+    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+        NBTUtils.setLegacyEnergyIfPresent(nbt, SerializationConstants.ENERGY_USAGE, this::updateEnergyUsage);
+        super.deserializeNBT(provider, nbt);
     }
 }

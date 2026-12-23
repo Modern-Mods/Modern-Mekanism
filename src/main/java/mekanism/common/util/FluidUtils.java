@@ -1,6 +1,5 @@
 package mekanism.common.util;
 
-import mekanism.common.capabilities.LegacyCapabilityCache;
 import java.util.Collection;
 import mekanism.api.Action;
 import mekanism.api.AutomationType;
@@ -18,7 +17,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.fml.loading.FMLEnvironment;
-import mekanism.client.render.MekanismRenderer;
+import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
@@ -59,19 +59,19 @@ public final class FluidUtils {
         // chemicals
         if (stack.getFluid().isSame(Fluids.LAVA)) {//Special case lava
             return 0xFFDB6B19;
-        } else if (FMLEnvironment.getDist().isClient()) {
+        } else if (FMLEnvironment.dist.isClient()) {
             //Note: We can only return an accurate result on the client side. This method should never be called from the server
             // but in case it is make sure we only run on the client side
-            return MekanismRenderer.getColorARGB(stack);
+            return IClientFluidTypeExtensions.of(stack.getFluid()).getTintColor(stack);
         }
         return 0xFFFFFFFF;
     }
 
-    public static void emit(Collection<LegacyCapabilityCache<IFluidHandler>> targets, IExtendedFluidTank tank) {
+    public static void emit(Collection<BlockCapabilityCache<IFluidHandler, @Nullable Direction>> targets, IExtendedFluidTank tank) {
         emit(targets, tank, tank.getCapacity());
     }
 
-    public static void emit(Collection<LegacyCapabilityCache<IFluidHandler>> targets, IExtendedFluidTank tank, int maxOutput) {
+    public static void emit(Collection<BlockCapabilityCache<IFluidHandler, @Nullable Direction>> targets, IExtendedFluidTank tank, int maxOutput) {
         if (!tank.isEmpty() && maxOutput > 0 && !targets.isEmpty()) {
             tank.extract(emit(targets, FluidStack.EMPTY, tank, maxOutput), Action.EXECUTE, AutomationType.INTERNAL);
         }
@@ -85,11 +85,11 @@ public final class FluidUtils {
      *
      * @return the amount of fluid emitted
      */
-    public static int emit(Collection<LegacyCapabilityCache<IFluidHandler>> targets, @NotNull FluidStack stack) {
+    public static int emit(Collection<BlockCapabilityCache<IFluidHandler, @Nullable Direction>> targets, @NotNull FluidStack stack) {
         return emit(targets, stack, null, Integer.MAX_VALUE);
     }
 
-    private static int emit(Collection<LegacyCapabilityCache<IFluidHandler>> targets, @NotNull FluidStack stack, IExtendedFluidTank tank,
+    private static int emit(Collection<BlockCapabilityCache<IFluidHandler, @Nullable Direction>> targets, @NotNull FluidStack stack, IExtendedFluidTank tank,
           int maxOutput) {
         if (stack.isEmpty() && tank == null) {
             //Something went wrong in calling this method
@@ -99,7 +99,7 @@ public final class FluidUtils {
         }
         FluidStack toSend = stack.copy();
         FluidHandlerTarget target = null;
-        for (LegacyCapabilityCache<IFluidHandler> capability : targets) {
+        for (BlockCapabilityCache<IFluidHandler, Direction> capability : targets) {
             //Insert to access side and collect the cap if it is present, and we can insert the type of the stack into it
             IFluidHandler handler = capability.getCapability();
             if (handler != null) {

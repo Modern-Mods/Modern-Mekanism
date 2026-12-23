@@ -5,6 +5,7 @@
     "item": "minecraft:purpur_pillar"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:purpur_block"
   }
 }

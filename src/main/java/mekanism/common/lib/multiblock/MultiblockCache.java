@@ -1,9 +1,5 @@
 package mekanism.common.lib.multiblock;
 
-import net.minecraft.world.level.storage.TagValueOutput;
-import net.minecraft.world.level.storage.TagValueInput;
-import net.minecraft.util.ProblemReporter;
-import net.minecraft.nbt.CompoundTag;
 import java.util.ArrayList;
 import java.util.List;
 import mekanism.api.chemical.BasicChemicalTank;
@@ -28,11 +24,9 @@ import mekanism.common.util.StackUtils;
 import mekanism.common.util.StorageUtils;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import mekanism.common.util.NBTUtils;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.common.util.ValueIOSerializable;
+import net.neoforged.neoforge.common.util.INBTSerializable;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -47,14 +41,14 @@ public class MultiblockCache<T extends MultiblockData> implements IMekanismInven
     private final List<IHeatCapacitor> heatCapacitors = new ArrayList<>();
 
     public void apply(HolderLookup.Provider provider, T data) {
-        for (CacheSubstance<?, ValueIOSerializable> type : CacheSubstance.VALUES) {
-            List<? extends ValueIOSerializable> containers = type.getContainerList(data);
+        for (CacheSubstance<?, INBTSerializable<CompoundTag>> type : CacheSubstance.VALUES) {
+            List<? extends INBTSerializable<CompoundTag>> containers = type.getContainerList(data);
             if (containers != null) {
-                List<? extends ValueIOSerializable> cacheContainers = type.getContainerList(this);
+                List<? extends INBTSerializable<CompoundTag>> cacheContainers = type.getContainerList(this);
                 for (int i = 0; i < cacheContainers.size(); i++) {
                     if (i < containers.size()) {
                         //Copy it via NBT to ensure that we set it using the "unsafe" method in case there is a problem with the types somehow
-                        NBTUtils.copyViaNbt(provider, cacheContainers.get(i), containers.get(i));
+                        containers.get(i).deserializeNBT(provider, cacheContainers.get(i).serializeNBT(provider));
                     }
                 }
             }
@@ -62,10 +56,10 @@ public class MultiblockCache<T extends MultiblockData> implements IMekanismInven
     }
 
     public void sync(T data) {
-        for (CacheSubstance<?, ValueIOSerializable> type : CacheSubstance.VALUES) {
-            List<? extends ValueIOSerializable> containersToCopy = type.getContainerList(data);
+        for (CacheSubstance<?, INBTSerializable<CompoundTag>> type : CacheSubstance.VALUES) {
+            List<? extends INBTSerializable<CompoundTag>> containersToCopy = type.getContainerList(data);
             if (containersToCopy != null) {
-                List<? extends ValueIOSerializable> cacheContainers = type.getContainerList(this);
+                List<? extends INBTSerializable<CompoundTag>> cacheContainers = type.getContainerList(this);
                 if (cacheContainers.isEmpty()) {
                     type.prefab(this, containersToCopy.size());
                 }
@@ -77,23 +71,20 @@ public class MultiblockCache<T extends MultiblockData> implements IMekanismInven
     }
 
     public void load(HolderLookup.Provider provider, CompoundTag nbtTags) {
-        ValueInput input = TagValueInput.create(ProblemReporter.DISCARDING, provider, nbtTags);
-        for (CacheSubstance<?, ValueIOSerializable> type : CacheSubstance.VALUES) {
-            type.readFrom(input, this);
+        for (CacheSubstance<?, INBTSerializable<CompoundTag>> type : CacheSubstance.VALUES) {
+            type.readFrom(provider, nbtTags, this);
         }
     }
 
     public void save(HolderLookup.Provider provider, CompoundTag nbtTags) {
-        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, provider);
-        for (CacheSubstance<?, ValueIOSerializable> type : CacheSubstance.VALUES) {
-            type.saveTo(output, this);
+        for (CacheSubstance<?, INBTSerializable<CompoundTag>> type : CacheSubstance.VALUES) {
+            type.saveTo(provider, nbtTags, this);
         }
-        nbtTags.merge(output.buildResult());
     }
 
     public void merge(MultiblockCache<T> mergeCache, RejectContents rejectContents) {
         // prefab enough containers for each substance type to support the merge cache
-        for (CacheSubstance<?, ValueIOSerializable> type : CacheSubstance.VALUES) {
+        for (CacheSubstance<?, INBTSerializable<CompoundTag>> type : CacheSubstance.VALUES) {
             type.preHandleMerge(this, mergeCache);
         }
 
@@ -150,7 +141,7 @@ public class MultiblockCache<T extends MultiblockData> implements IMekanismInven
         public final List<ChemicalStack> rejectedChemicals = new ArrayList<>();
     }
 
-    public abstract static class CacheSubstance<HANDLER, ELEMENT extends ValueIOSerializable> {
+    public abstract static class CacheSubstance<HANDLER, ELEMENT extends INBTSerializable<CompoundTag>> {
 
         public static final CacheSubstance<IMekanismInventory, IInventorySlot> ITEMS = new CacheSubstance<>(ContainerType.ITEM) {
             @Override
@@ -203,20 +194,21 @@ public class MultiblockCache<T extends MultiblockData> implements IMekanismInven
             }
 
             @Override//TODO - 1.22: remove backcompat
-            protected int getStored(ValueInput input) {
-                return Math.max(
+            public void readFrom(HolderLookup.Provider provider, CompoundTag tag, MultiblockCache<?> cache) {
+                int stored = Math.max(
+                      tag.getInt("gas_tanks_stored"),
                       Math.max(
-                            input.getIntOr("gas_tanks_stored", 0),
-                            input.getIntOr("infusion_tanks_stored", 0)
-                      ),
-                      Math.max(
+                            tag.getInt("infusion_tanks_stored"),
                             Math.max(
-                                  input.getIntOr("pigment_tanks_stored", 0),
-                                  input.getIntOr("slurry_tanks_stored", 0)
-                            ),
-                            super.getStored(input)
+                                  tag.getInt("pigment_tanks_stored"),
+                                  tag.getInt("slurry_tanks_stored")
+                            )
                       )
                 );
+                if (stored > 0) {
+                    tag.putInt(getStoredTagKey(), Math.max(stored, tag.getInt(getStoredTagKey())));
+                }
+                super.readFrom(provider, tag, cache);
             }
         };
 
@@ -258,7 +250,7 @@ public class MultiblockCache<T extends MultiblockData> implements IMekanismInven
         };
 
         @SuppressWarnings("unchecked")
-        public static final CacheSubstance<?, ValueIOSerializable>[] VALUES = new CacheSubstance[]{
+        public static final CacheSubstance<?, INBTSerializable<CompoundTag>>[] VALUES = new CacheSubstance[]{
               CHEMICAL,
               ITEMS,
               FLUID,
@@ -299,25 +291,21 @@ public class MultiblockCache<T extends MultiblockData> implements IMekanismInven
             return containerType.getTag() + "_stored";
         }
 
-        protected int getStored(ValueInput input) {
-            return input.getIntOr(getStoredTagKey(), 0);
-        }
-
-        public void readFrom(ValueInput input, MultiblockCache<?> cache) {
-            int stored = getStored(input);
+        public void readFrom(HolderLookup.Provider provider, CompoundTag tag, MultiblockCache<?> cache) {
+            int stored = tag.getInt(getStoredTagKey());
             if (stored > 0) {
                 prefab(cache, stored);
-                containerType.readFrom(input, getContainerList(cache));
+                containerType.readFrom(provider, tag, getContainerList(cache));
             }
         }
 
-        public void saveTo(ValueOutput output, MultiblockCache<?> holder) {
+        public void saveTo(HolderLookup.Provider provider, CompoundTag tag, MultiblockCache<?> holder) {
             List<ELEMENT> containers = getContainerList(holder);
             if (!containers.isEmpty()) {
                 //Note: We can skip putting stored at zero if containers is empty (in addition to skipping actually writing the containers)
                 // because getInt will default to 0 for keys that aren't present
-                output.putInt(getStoredTagKey(), containers.size());
-                containerType.saveTo(output, getContainerList(holder));
+                tag.putInt(getStoredTagKey(), containers.size());
+                containerType.saveTo(provider, tag, getContainerList(holder));
             }
         }
     }

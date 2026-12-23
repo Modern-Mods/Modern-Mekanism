@@ -14,11 +14,11 @@ import mekanism.common.entity.RobitPrideSkinData;
 import mekanism.common.registration.DatapackDeferredRegister;
 import mekanism.common.registration.DeferredMapCodecHolder;
 import mekanism.common.util.EnumUtils;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 
 public class MekanismRobitSkins {
@@ -68,19 +68,19 @@ public class MekanismRobitSkins {
     }
 
     public static SkinLookup lookup(RegistryAccess registryAccess, ResourceKey<RobitSkin> key) {
-        Registry<RobitSkin> robitSkins = registryAccess.lookupOrThrow(MekanismAPI.ROBIT_SKIN_REGISTRY_NAME);
+        Registry<RobitSkin> robitSkins = registryAccess.registryOrThrow(MekanismAPI.ROBIT_SKIN_REGISTRY_NAME);
         Optional<RobitSkin> skin = robitSkins.getOptional(key);
         //noinspection OptionalIsPresent - Capturing lambda
         if (skin.isEmpty()) {
-            return new SkinLookup(BASE, robitSkins.getValueOrThrow(BASE));
+            return new SkinLookup(BASE, robitSkins.getOrThrow(BASE));
         }
         return new SkinLookup(key, skin.get());
     }
 
     public record SkinLookup(ResourceKey<RobitSkin> name, RobitSkin skin) {
 
-        public Identifier location() {
-            return name.identifier();
+        public ResourceLocation location() {
+            return name.location();
         }
     }
 }

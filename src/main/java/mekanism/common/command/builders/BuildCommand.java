@@ -104,9 +104,7 @@ public class BuildCommand {
         while (!openSet.isEmpty()) {
             BlockPos ptr = openSet.poll();
             if (isMekanismBlock(world, chunkMap, ptr)) {
-                if (WorldUtils.getTileEntity(world, chunkMap, ptr) instanceof Clearable clearable) {
-                    clearable.clearContent();
-                }
+                Clearable.tryClear(WorldUtils.getTileEntity(world, chunkMap, ptr));
                 world.setBlock(ptr, world.getFluidState(ptr).createLegacyBlock(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
                 for (Direction side : EnumUtils.DIRECTIONS) {
                     BlockPos offset = ptr.relative(side);
@@ -120,8 +118,8 @@ public class BuildCommand {
 
     private static boolean isMekanismBlock(@Nullable LevelAccessor world, @NotNull Long2ObjectMap<ChunkAccess> chunkMap, @NotNull BlockPos pos) {
         return WorldUtils.getBlockState(world, chunkMap, pos)
-              .map(state -> state.typeHolder().getKey())
-              .filter(key -> key.identifier().getNamespace().startsWith(Mekanism.MODID))
+              .map(state -> state.getBlockHolder().getKey())
+              .filter(key -> key.location().getNamespace().startsWith(Mekanism.MODID))
               .isPresent();
     }
 }

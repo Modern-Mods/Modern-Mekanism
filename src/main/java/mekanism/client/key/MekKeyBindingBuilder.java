@@ -8,6 +8,7 @@ import java.util.function.Consumer;
 import mekanism.api.annotations.NothingNullByDefault;
 import mekanism.api.functions.ConstantPredicates;
 import mekanism.api.text.IHasTranslationKey;
+import mekanism.common.MekanismLang;
 import net.minecraft.client.KeyMapping;
 import net.neoforged.neoforge.client.settings.IKeyConflictContext;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
@@ -23,7 +24,7 @@ public class MekKeyBindingBuilder {
     private KeyModifier keyModifier = KeyModifier.NONE;
     @Nullable
     private InputConstants.Key key;
-    private KeyMapping.Category category = MekanismKeyHandler.CATEGORY;
+    private String category = MekanismLang.MEKANISM.getTranslationKey();
     @Nullable
     private BiConsumer<KeyMapping, Boolean> onKeyDown;
     @Nullable
@@ -73,8 +74,11 @@ public class MekKeyBindingBuilder {
         return this;
     }
 
+    public MekKeyBindingBuilder category(IHasTranslationKey category) {
+        return category(Objects.requireNonNull(category, "Category cannot be null.").getTranslationKey());
+    }
 
-    public MekKeyBindingBuilder category(KeyMapping.Category category) {
+    public MekKeyBindingBuilder category(String category) {
         this.category = Objects.requireNonNull(category, "Category cannot be null.");
         return this;
     }

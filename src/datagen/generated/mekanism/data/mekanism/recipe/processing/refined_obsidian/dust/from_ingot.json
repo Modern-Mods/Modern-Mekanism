@@ -5,6 +5,7 @@
     "tag": "c:ingots/refined_obsidian"
   },
   "output": {
+    "count": 1,
     "id": "mekanism:dust_refined_obsidian"
   }
 }

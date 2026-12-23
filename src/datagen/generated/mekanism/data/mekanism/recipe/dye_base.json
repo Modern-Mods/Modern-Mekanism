@@ -2,9 +2,15 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "#c:dusts/wood",
-    "#c:dusts/wood",
-    "minecraft:clay_ball"
+    {
+      "tag": "c:dusts/wood"
+    },
+    {
+      "tag": "c:dusts/wood"
+    },
+    {
+      "item": "minecraft:clay_ball"
+    }
   ],
   "result": {
     "count": 3,

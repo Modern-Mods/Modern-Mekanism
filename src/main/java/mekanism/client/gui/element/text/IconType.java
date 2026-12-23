@@ -2,21 +2,21 @@ package mekanism.client.gui.element.text;
 
 import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.MekanismUtils.ResourceType;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public enum IconType {
     DIGITAL(MekanismUtils.getResource(ResourceType.GUI, "digital_text_input.png"), 4, 7);
 
-    private final Identifier icon;
+    private final ResourceLocation icon;
     private final int xSize, ySize;
 
-    IconType(Identifier icon, int xSize, int ySize) {
+    IconType(ResourceLocation icon, int xSize, int ySize) {
         this.icon = icon;
         this.xSize = xSize;
         this.ySize = ySize;
     }
 
-    public Identifier getIcon() {
+    public ResourceLocation getIcon() {
         return icon;
     }
 

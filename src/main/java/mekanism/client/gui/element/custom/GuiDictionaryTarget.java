@@ -1,7 +1,5 @@
 package mekanism.client.gui.element.custom;
 
-import net.minecraft.client.input.MouseButtonEvent;
-import mekanism.client.gui.GuiUtils;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashSet;
@@ -27,8 +25,9 @@ import mekanism.common.base.TagCache;
 import mekanism.common.block.interfaces.IHasTileEntity;
 import mekanism.common.capabilities.Capabilities;
 import mekanism.common.util.EnumUtils;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -75,25 +74,25 @@ public class GuiDictionaryTarget extends GuiElement implements IRecipeViewerGhos
     }
 
     @Override
-    public void drawBackground(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void drawBackground(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
         if (target instanceof ItemStack stack) {
             gui().renderItem(guiGraphics, stack, relativeX, relativeY);
         } else if (target instanceof FluidStack stack) {
-            GuiUtils.color(guiGraphics, stack);
+            MekanismRenderer.color(guiGraphics, stack);
             drawTiledSprite(guiGraphics, relativeX, relativeY, height, width, height, MekanismRenderer.getFluidTexture(stack, FluidTextureType.STILL), TilingDirection.DOWN_RIGHT);
-            GuiUtils.resetColor(guiGraphics);
+            MekanismRenderer.resetColor(guiGraphics);
         } else if (target instanceof ChemicalStack stack) {
-            GuiUtils.color(guiGraphics, stack);
+            MekanismRenderer.color(guiGraphics, stack);
             drawTiledSprite(guiGraphics, relativeX, relativeY, height, width, height, MekanismRenderer.getChemicalTexture(stack), TilingDirection.DOWN_RIGHT);
-            GuiUtils.resetColor(guiGraphics);
+            MekanismRenderer.resetColor(guiGraphics);
         }
     }
 
     @Override
-    public void renderToolTip(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    public void renderToolTip(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY) {
         super.renderToolTip(guiGraphics, mouseX, mouseY);
         if (target instanceof ItemStack stack) {
-            guiGraphics.setTooltipForNextFrame(font(), stack, mouseX, mouseY);
+            guiGraphics.renderTooltip(font(), stack, mouseX, mouseY);
         }
     }
 
@@ -103,11 +102,8 @@ public class GuiDictionaryTarget extends GuiElement implements IRecipeViewerGhos
     }
 
     @Override
-    public void onClick(MouseButtonEvent event, boolean doubleClick) {
-        double mouseX = event.x();
-        double mouseY = event.y();
-        int button = event.button();
-        if (minecraft.hasShiftDown()) {
+    public void onClick(double mouseX, double mouseY, int button) {
+        if (Screen.hasShiftDown()) {
             if (target != null) {
                 setTargetSlot(null);
             }
@@ -181,7 +177,7 @@ public class GuiDictionaryTarget extends GuiElement implements IRecipeViewerGhos
                         tags.put(DictionaryTagType.FLUID, TagCache.getTagsAsStrings(IntStream.range(0, fluidHandler.getTanks())
                               .mapToObj(fluidHandler::getFluidInTank)
                               .filter(fluidInTank -> !fluidInTank.isEmpty())
-                              .flatMap(fluidInTank -> fluidInTank.typeHolder().tags())
+                              .flatMap(FluidStack::getTags)
                               .distinct()
                         ));
                     }
@@ -203,7 +199,7 @@ public class GuiDictionaryTarget extends GuiElement implements IRecipeViewerGhos
                     setTarget(null);
                 } else {
                     setTarget(fluidStack.copy());
-                    tags.put(DictionaryTagType.FLUID, TagCache.getTagsAsStrings(fluidStack.typeHolder()));
+                    tags.put(DictionaryTagType.FLUID, TagCache.getTagsAsStrings(fluidStack.getFluidHolder()));
                 }
             }
             case ChemicalStack chemicalStack -> {

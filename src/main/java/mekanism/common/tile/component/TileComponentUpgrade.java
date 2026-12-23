@@ -1,9 +1,5 @@
 package mekanism.common.tile.component;
 
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.core.component.DataComponentGetter;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -30,7 +26,9 @@ import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.NBTUtils;
 import mekanism.common.util.UpgradeUtils;
 import net.minecraft.SharedConstants;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.NotNull;
@@ -195,7 +193,7 @@ public class TileComponentUpgrade implements ITileComponent, ISpecificContainerT
     }
 
     @Override
-    public void applyImplicitComponents(@NotNull DataComponentGetter input) {
+    public void applyImplicitComponents(@NotNull BlockEntity.DataComponentInput input) {
         UpgradeAware upgradeAware = input.get(MekanismDataComponents.UPGRADES);
         if (upgradeAware != null) {
             upgrades.clear();
@@ -212,29 +210,29 @@ public class TileComponentUpgrade implements ITileComponent, ISpecificContainerT
     }
 
     @Override
-    public void deserialize(ValueInput upgradeNBT) {
+    public void deserialize(CompoundTag upgradeNBT, HolderLookup.Provider provider) {
         upgrades.clear();
-        upgrades.putAll(Upgrade.buildMap(NBTUtils.toTag(upgradeNBT)));
+        upgrades.putAll(Upgrade.buildMap(upgradeNBT));
         for (Upgrade upgrade : getSupportedTypes()) {
             tile.recalculateUpgrades(upgrade);
         }
         //Load the inventory
-        ContainerType.ITEM.readFrom(upgradeNBT, getSlots());
+        ContainerType.ITEM.readFrom(provider, upgradeNBT, getSlots());
     }
 
     @Override
-    public void serialize(ValueOutput upgradeNBT) {
+    public CompoundTag serialize(HolderLookup.Provider provider) {
+        CompoundTag upgradeNBT = new CompoundTag();
         if (!upgrades.isEmpty()) {
-            CompoundTag upgradeTag = new CompoundTag();
-            Upgrade.saveMap(upgrades, upgradeTag);
-            upgradeNBT.store(upgradeTag);
+            Upgrade.saveMap(upgrades, upgradeNBT);
         }
         //Save the inventory
-        ContainerType.ITEM.saveTo(upgradeNBT, getSlots());
+        ContainerType.ITEM.saveTo(provider, upgradeNBT, getSlots());
+        return upgradeNBT;
     }
 
     @Override
-    public void addToUpdateTag(ValueOutput updateTag) {
+    public void addToUpdateTag(CompoundTag updateTag) {
         //Note: We only bother to sync how many muffling upgrades we have installed as that is the only thing the client cares about
         if (supports(Upgrade.MUFFLING)) {
             updateTag.putInt(SerializationConstants.MUFFLING_COUNT, upgrades.getOrDefault(Upgrade.MUFFLING, 0));
@@ -242,7 +240,7 @@ public class TileComponentUpgrade implements ITileComponent, ISpecificContainerT
     }
 
     @Override
-    public void readFromUpdateTag(ValueInput updateTag) {
+    public void readFromUpdateTag(CompoundTag updateTag) {
         if (supports(Upgrade.MUFFLING)) {
             NBTUtils.setIntIfPresent(updateTag, SerializationConstants.MUFFLING_COUNT, amount -> {
                 if (amount == 0) {

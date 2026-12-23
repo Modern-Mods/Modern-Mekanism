@@ -3,11 +3,17 @@
   "category": "building",
   "key": {
     "#": {
-      "neoforge:ingredient_type": "neoforge:difference",
-      "base": "#mekanismadditions:plastic_fence_gates/normal",
-      "subtracted": "mekanismadditions:yellow_plastic_fence_gate"
+      "type": "neoforge:difference",
+      "base": {
+        "tag": "mekanismadditions:plastic_fence_gates/normal"
+      },
+      "subtracted": {
+        "item": "mekanismadditions:yellow_plastic_fence_gate"
+      }
     },
-    "D": "#c:dyes/yellow"
+    "D": {
+      "tag": "c:dyes/yellow"
+    }
   },
   "pattern": [
     " # ",

@@ -1,25 +1,33 @@
 package mekanism.common.integration.framedblocks;
 
-import io.github.xfacthd.framedblocks.api.camo.resource.ResourceCamoContentClientHandler;
-import it.unimi.dsi.fastutil.ints.IntList;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import mekanism.api.chemical.Chemical;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
-import net.minecraft.client.renderer.block.BlockAndTintGetter;
-import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.ARGB;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.util.RandomSource;
+import net.neoforged.neoforge.client.ChunkRenderTypeSet;
+import net.neoforged.neoforge.client.model.data.ModelData;
+import xfacthd.framedblocks.api.camo.CamoClientHandler;
+import xfacthd.framedblocks.api.model.util.ModelUtils;
 
-final class ChemicalCamoClientHandler extends ResourceCamoContentClientHandler<ChemicalResource, ChemicalCamoContent> {
+final class ChemicalCamoClientHandler extends CamoClientHandler<ChemicalCamoContent> {
 
-    static final ChemicalCamoClientHandler INSTANCE = new ChemicalCamoClientHandler();
+    static final CamoClientHandler<ChemicalCamoContent> INSTANCE = new ChemicalCamoClientHandler();
+    private static final Map<Chemical, BakedModel> CHEMICAL_MODEL_CACHE = new ConcurrentHashMap<>();
 
     private ChemicalCamoClientHandler() { }
 
     @Override
-    public ResourceModelSpec getModelSpec(ChemicalCamoContent camo) {
-        Material material = new Material(camo.getChemicalHolder().value().getIcon(), true);
-        return new ResourceModelSpec(material, material, true, null);
+    public ChunkRenderTypeSet getRenderTypes(ChemicalCamoContent camo, RandomSource random, ModelData data) {
+        return ModelUtils.TRANSLUCENT;
+    }
+
+    @Override
+    public BakedModel getOrCreateModel(ChemicalCamoContent camo) {
+        return CHEMICAL_MODEL_CACHE.computeIfAbsent(camo.getChemicalHolder().value(), ChemicalModel::create);
     }
 
     @Override
@@ -27,23 +35,7 @@ final class ChemicalCamoClientHandler extends ResourceCamoContentClientHandler<C
         return new ChemicalSpriteParticle(level, x, y, z, sx, sy, sz, camo.getChemicalHolder());
     }
 
-    @Override
-    public int getTintCount(ChemicalCamoContent camo) {
-        return 1;
-    }
-
-    @Override
-    public void collectTintValues(ChemicalCamoContent camo, BlockAndTintGetter level, BlockPos pos, IntList tints) {
-        tints.add(getParticleTintValue(camo));
-    }
-
-    @Override
-    public void collectTintValues(ChemicalCamoContent camo, ItemStack stack, IntList tints) {
-        tints.add(getParticleTintValue(camo));
-    }
-
-    @Override
-    public int getParticleTintValue(ChemicalCamoContent camo) {
-        return ARGB.opaque(camo.getChemicalHolder().value().getTint());
+    static void clearModelCache() {
+        CHEMICAL_MODEL_CACHE.clear();
     }
 }

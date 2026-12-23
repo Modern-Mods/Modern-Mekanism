@@ -1,9 +1,5 @@
 package mekanism.common.block;
 
-import net.minecraft.world.level.redstone.Orientation;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.ScheduledTickAccess;
-import mekanism.common.registration.BlockIdContext;
 import java.util.function.BiConsumer;
 import mekanism.common.block.attribute.Attribute;
 import mekanism.common.block.attribute.AttributeHasBounding;
@@ -20,12 +16,14 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
@@ -39,6 +37,7 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.level.redstone.Redstone;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -65,7 +64,7 @@ public class BlockBounding extends Block implements IHasTileEntity<TileEntityBou
         //Note: We mark it as not having occlusion as our occlusion shape is not quite right in that it goes past a single block size which confuses MC
         // Eventually we may want to try cropping it but for now this works better
         //Note: We explicitly set the push reaction to protect against mods like Quark that allow blocks with TEs to be moved
-        super(BlockStateHelper.applyLightLevelAdjustments(BlockIdContext.properties().mapColor(BlockResourceInfo.STEEL.getMapColor())
+        super(BlockStateHelper.applyLightLevelAdjustments(BlockBehaviour.Properties.of().mapColor(BlockResourceInfo.STEEL.getMapColor())
               .strength(3.5F, 4.8F).requiresCorrectToolForDrops().dynamicShape().noOcclusion()
               .isViewBlocking(BlockStateHelper.NEVER_PREDICATE).pushReaction(PushReaction.BLOCK)));
         registerDefaultState(BlockStateHelper.getDefaultState(stateDefinition.any()));
@@ -110,11 +109,11 @@ public class BlockBounding extends Block implements IHasTileEntity<TileEntityBou
 
     @NotNull
     @Override
-    protected InteractionResult useItemOn(@NotNull ItemStack stack, @NotNull BlockState state, @NotNull Level world, @NotNull BlockPos pos, @NotNull Player player,
+    protected ItemInteractionResult useItemOn(@NotNull ItemStack stack, @NotNull BlockState state, @NotNull Level world, @NotNull BlockPos pos, @NotNull Player player,
           @NotNull InteractionHand hand, @NotNull BlockHitResult hit) {
         BlockPos mainPos = getMainBlockPos(world, pos);
         if (mainPos == null) {
-            return InteractionResult.FAIL;
+            return ItemInteractionResult.FAIL;
         }
         BlockState mainState = world.getBlockState(mainPos);
         return mainState.useItemOn(stack, world, player, hand, withHitResultForMain(hit, mainPos));
@@ -129,36 +128,39 @@ public class BlockBounding extends Block implements IHasTileEntity<TileEntityBou
         return new BlockHitResult(location, hit.getDirection(), mainPos, hit.isInside());
     }
 
-    /**
-     * Removes the main block if a bounding block gets broken by being directly replaced. Must be called from the bounding block entity's preRemoveSideEffects, as the
-     * block entity (and with it the main position) no longer exists afterwards. It is not called when going from bounding block to bounding block.
-     */
-    public static void removeMainBlock(@NotNull Level world, @Nullable BlockPos mainPos) {
-        if (mainPos != null) {
-            BlockState mainState = world.getBlockState(mainPos);
-            if (!mainState.isAir()) {
-                //Set the main block to air, which will invalidate the rest of the bounding blocks
-                world.removeBlock(mainPos, false);
+    @Override
+    protected void onRemove(BlockState state, @NotNull Level world, @NotNull BlockPos pos, @NotNull BlockState newState, boolean isMoving) {
+        //Remove the main block if a bounding block gets broken by being directly replaced
+        // Note: We only do this if we don't go from bounding block to bounding block
+        if (!state.is(newState.getBlock())) {
+            BlockPos mainPos = getMainBlockPos(world, pos);
+            if (mainPos != null) {
+                BlockState mainState = world.getBlockState(mainPos);
+                if (!mainState.isAir()) {
+                    //Set the main block to air, which will invalidate the rest of the bounding blocks
+                    world.removeBlock(mainPos, false);
+                }
             }
+            super.onRemove(state, world, pos, newState, isMoving);
         }
     }
 
     /**
-     * Delegate to the main block's clone item stack.
+     * {@inheritDoc} Delegate to main {@link Block#getCloneItemStack(BlockState, HitResult, LevelReader, BlockPos, Player)}.
      */
     @NotNull
     @Override
-    public ItemStack getCloneItemStack(@NotNull LevelReader world, @NotNull BlockPos pos, @NotNull BlockState state, boolean includeData, @NotNull Player player) {
+    public ItemStack getCloneItemStack(@NotNull BlockState state, @NotNull HitResult target, @NotNull LevelReader world, @NotNull BlockPos pos, @NotNull Player player) {
         BlockPos mainPos = getMainBlockPos(world, pos);
         if (mainPos == null) {
             return ItemStack.EMPTY;
         }
         BlockState mainState = world.getBlockState(mainPos);
-        return mainState.getBlock().getCloneItemStack(world, mainPos, mainState, includeData, player);
+        return mainState.getBlock().getCloneItemStack(mainState, target, world, mainPos, player);
     }
 
     @Override
-    public boolean onDestroyedByPlayer(@NotNull BlockState state, @NotNull Level world, @NotNull BlockPos pos, @NotNull Player player, @NotNull ItemStack toolStack, boolean willHarvest,
+    public boolean onDestroyedByPlayer(@NotNull BlockState state, @NotNull Level world, @NotNull BlockPos pos, @NotNull Player player, boolean willHarvest,
           @NotNull FluidState fluidState) {
         if (willHarvest) {
             return true;
@@ -168,10 +170,10 @@ public class BlockBounding extends Block implements IHasTileEntity<TileEntityBou
             BlockState mainState = world.getBlockState(mainPos);
             if (!mainState.isAir()) {
                 //Set the main block to air, which will invalidate the rest of the bounding blocks
-                mainState.onDestroyedByPlayer(world, mainPos, player, toolStack, false, mainState.getFluidState());
+                mainState.onDestroyedByPlayer(world, mainPos, player, false, mainState.getFluidState());
             }
         }
-        return super.onDestroyedByPlayer(state, world, pos, player, toolStack, false, fluidState);
+        return super.onDestroyedByPlayer(state, world, pos, player, false, fluidState);
     }
 
     @NotNull
@@ -193,7 +195,7 @@ public class BlockBounding extends Block implements IHasTileEntity<TileEntityBou
     }
 
     @Override
-    protected void onExplosionHit(@NotNull BlockState state, @NotNull ServerLevel level, @NotNull BlockPos pos, @NotNull Explosion explosion,
+    protected void onExplosionHit(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Explosion explosion,
           @NotNull BiConsumer<ItemStack, BlockPos> dropConsumer) {
         BlockPos mainPos = getMainBlockPos(level, pos);
         if (mainPos == null) {
@@ -231,18 +233,17 @@ public class BlockBounding extends Block implements IHasTileEntity<TileEntityBou
     }
 
     @Override
-    protected void neighborChanged(@NotNull BlockState state, @NotNull Level world, @NotNull BlockPos pos, @NotNull Block neighborBlock, @Nullable Orientation orientation,
+    protected void neighborChanged(@NotNull BlockState state, @NotNull Level world, @NotNull BlockPos pos, @NotNull Block neighborBlock, @NotNull BlockPos neighborPos,
           boolean isMoving) {
-        if (!world.isClientSide()) {
+        if (!world.isClientSide) {
             TileEntityBoundingBlock tile = WorldUtils.getTileEntity(TileEntityBoundingBlock.class, world, pos);
             if (tile != null) {
-                //Note: The neighbor position is no longer provided, but the bounding block doesn't make use of it
-                tile.onNeighborChange(world, neighborBlock, pos);
+                tile.onNeighborChange(world, neighborBlock, neighborPos);
             }
         }
         BlockPos mainPos = getMainBlockPos(world, pos);
         if (mainPos != null) {
-            world.getBlockState(mainPos).handleNeighborChanged(world, mainPos, neighborBlock, orientation, isMoving);
+            world.getBlockState(mainPos).handleNeighborChanged(world, mainPos, neighborBlock, neighborPos, isMoving);
         }
     }
 
@@ -253,8 +254,8 @@ public class BlockBounding extends Block implements IHasTileEntity<TileEntityBou
     }
 
     @Override
-    protected int getAnalogOutputSignal(@NotNull BlockState blockState, @NotNull Level world, @NotNull BlockPos pos, @NotNull Direction side) {
-        if (!world.isClientSide()) {
+    protected int getAnalogOutputSignal(@NotNull BlockState blockState, @NotNull Level world, @NotNull BlockPos pos) {
+        if (!world.isClientSide) {
             TileEntityBoundingBlock tile = WorldUtils.getTileEntity(TileEntityBoundingBlock.class, world, pos);
             if (tile != null) {
                 return tile.getComparatorSignal();
@@ -318,9 +319,8 @@ public class BlockBounding extends Block implements IHasTileEntity<TileEntityBou
 
     @NotNull
     @Override
-    protected VoxelShape getOcclusionShape(@NotNull BlockState state) {
-        //TODO(port26): Occlusion shapes no longer have position information, so we can't proxy to the main block's occlusion shape
-        return Shapes.empty();
+    protected VoxelShape getOcclusionShape(@NotNull BlockState state, @NotNull BlockGetter world, @NotNull BlockPos pos) {
+        return proxyShape(world, pos, null, (s, level, p, ctx) -> s.getOcclusionShape(level, p));
     }
 
     @NotNull
@@ -357,10 +357,10 @@ public class BlockBounding extends Block implements IHasTileEntity<TileEntityBou
 
     @NotNull
     @Override
-    protected BlockState updateShape(@NotNull BlockState state, @NotNull LevelReader world, @NotNull ScheduledTickAccess ticks, @NotNull BlockPos currentPos,
-          @NotNull Direction facing, @NotNull BlockPos facingPos, @NotNull BlockState facingState, @NotNull RandomSource random) {
-        updateFluids(state, world, ticks, currentPos);
-        return super.updateShape(state, world, ticks, currentPos, facing, facingPos, facingState, random);
+    protected BlockState updateShape(@NotNull BlockState state, @NotNull Direction facing, @NotNull BlockState facingState, @NotNull LevelAccessor world,
+          @NotNull BlockPos currentPos, @NotNull BlockPos facingPos) {
+        updateFluids(state, world, currentPos);
+        return super.updateShape(state, facing, facingState, world, currentPos, facingPos);
     }
 
     @Override

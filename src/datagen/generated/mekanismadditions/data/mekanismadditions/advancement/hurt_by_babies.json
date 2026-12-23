@@ -1,12 +1,34 @@
 {
   "parent": "mekanism:root",
   "criteria": {
+    "baby_blaze": {
+      "conditions": {
+        "damage": {
+          "blocked": false,
+          "source_entity": {
+            "type": "mekanismadditions:baby_blaze"
+          }
+        }
+      },
+      "trigger": "minecraft:entity_hurt_player"
+    },
     "baby_bogged": {
       "conditions": {
         "damage": {
           "blocked": false,
           "source_entity": {
             "type": "mekanismadditions:baby_bogged"
+          }
+        }
+      },
+      "trigger": "minecraft:entity_hurt_player"
+    },
+    "baby_breeze": {
+      "conditions": {
+        "damage": {
+          "blocked": false,
+          "source_entity": {
+            "type": "mekanismadditions:baby_breeze"
           }
         }
       },
@@ -34,12 +56,45 @@
       },
       "trigger": "minecraft:entity_hurt_player"
     },
-    "baby_parched": {
+    "baby_evoker": {
       "conditions": {
         "damage": {
           "blocked": false,
           "source_entity": {
-            "type": "mekanismadditions:baby_parched"
+            "type": "mekanismadditions:baby_evoker"
+          }
+        }
+      },
+      "trigger": "minecraft:entity_hurt_player"
+    },
+    "baby_illusioner": {
+      "conditions": {
+        "damage": {
+          "blocked": false,
+          "source_entity": {
+            "type": "mekanismadditions:baby_illusioner"
+          }
+        }
+      },
+      "trigger": "minecraft:entity_hurt_player"
+    },
+    "baby_pillager": {
+      "conditions": {
+        "damage": {
+          "blocked": false,
+          "source_entity": {
+            "type": "mekanismadditions:baby_pillager"
+          }
+        }
+      },
+      "trigger": "minecraft:entity_hurt_player"
+    },
+    "baby_ravager": {
+      "conditions": {
+        "damage": {
+          "blocked": false,
+          "source_entity": {
+            "type": "mekanismadditions:baby_ravager"
           }
         }
       },
@@ -67,6 +122,28 @@
       },
       "trigger": "minecraft:entity_hurt_player"
     },
+    "baby_vindicator": {
+      "conditions": {
+        "damage": {
+          "blocked": false,
+          "source_entity": {
+            "type": "mekanismadditions:baby_vindicator"
+          }
+        }
+      },
+      "trigger": "minecraft:entity_hurt_player"
+    },
+    "baby_witch": {
+      "conditions": {
+        "damage": {
+          "blocked": false,
+          "source_entity": {
+            "type": "mekanismadditions:baby_witch"
+          }
+        }
+      },
+      "trigger": "minecraft:entity_hurt_player"
+    },
     "baby_wither_skeleton": {
       "conditions": {
         "damage": {
@@ -86,6 +163,7 @@
     "frame": "goal",
     "hidden": true,
     "icon": {
+      "count": 1,
       "id": "minecraft:creeper_head"
     },
     "title": {
@@ -103,9 +181,6 @@
       "baby_enderman"
     ],
     [
-      "baby_parched"
-    ],
-    [
       "baby_skeleton"
     ],
     [
@@ -113,6 +188,30 @@
     ],
     [
       "baby_wither_skeleton"
+    ],
+    [
+      "baby_blaze"
+    ],
+    [
+      "baby_breeze"
+    ],
+    [
+      "baby_evoker"
+    ],
+    [
+      "baby_illusioner"
+    ],
+    [
+      "baby_pillager"
+    ],
+    [
+      "baby_ravager"
+    ],
+    [
+      "baby_vindicator"
+    ],
+    [
+      "baby_witch"
     ]
   ],
   "sends_telemetry_event": true

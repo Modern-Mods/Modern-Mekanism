@@ -1,9 +1,5 @@
 package mekanism.common.capabilities.merged;
 
-import net.neoforged.neoforge.fluids.FluidStack;
-import mekanism.api.chemical.ChemicalStack;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import java.util.Objects;
 import mekanism.api.SerializationConstants;
 import mekanism.api.annotations.NothingNullByDefault;
@@ -11,6 +7,8 @@ import mekanism.api.chemical.IChemicalTank;
 import mekanism.api.fluid.IExtendedFluidTank;
 import mekanism.common.capabilities.fluid.FluidTankWrapper;
 import mekanism.common.util.NBTUtils;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 
 @NothingNullByDefault
 public class MergedTank {
@@ -44,14 +42,14 @@ public class MergedTank {
         return chemicalTank;
     }
 
-    public void addToUpdateTag(ValueOutput updateTag) {
-        updateTag.store(SerializationConstants.FLUID, FluidStack.OPTIONAL_CODEC, fluidTank.getFluid());
-        updateTag.store(SerializationConstants.CHEMICAL, ChemicalStack.OPTIONAL_CODEC, chemicalTank.getStack());
+    public void addToUpdateTag(HolderLookup.Provider provider, CompoundTag updateTag) {
+        updateTag.put(SerializationConstants.FLUID, fluidTank.getFluid().saveOptional(provider));
+        updateTag.put(SerializationConstants.CHEMICAL, chemicalTank.getStack().saveOptional(provider));
     }
 
-    public void readFromUpdateTag(ValueInput tag) {
-        NBTUtils.setFluidStackIfPresent(tag, SerializationConstants.FLUID, fluidTank::setStack);
-        NBTUtils.setChemicalStackIfPresent(tag, SerializationConstants.CHEMICAL, chemicalTank::setStack);
+    public void readFromUpdateTag(HolderLookup.Provider provider, CompoundTag tag) {
+        NBTUtils.setFluidStackIfPresent(provider, tag, SerializationConstants.FLUID, fluidTank::setStack);
+        NBTUtils.setChemicalStackIfPresent(provider, tag, SerializationConstants.CHEMICAL, chemicalTank::setStack);
 
     }
 

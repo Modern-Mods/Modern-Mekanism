@@ -11,15 +11,15 @@ import java.util.Locale;
 import java.util.Map;
 import mekanism.api.RelativeSide;
 import mekanism.common.util.EnumUtils;
-import net.minecraft.client.resources.model.cuboid.CuboidModelElement;
-import net.minecraft.client.resources.model.geometry.UnbakedGeometry;
+import net.minecraft.client.renderer.block.model.BlockElement;
 import net.minecraft.util.GsonHelper;
-import net.neoforged.neoforge.client.model.AbstractUnbakedModel;
-import net.neoforged.neoforge.client.model.StandardModelParameters;
-import net.neoforged.neoforge.client.model.UnbakedModelLoader;
+import net.neoforged.neoforge.client.model.geometry.IGeometryLoader;
 import org.jetbrains.annotations.NotNull;
 
-public class EnergyCubeModelLoader implements UnbakedModelLoader<EnergyCubeModelLoader.EnergyCubeModel> {
+/**
+ * Mekanism model loader that properly loads models in a specific to energy cube format
+ */
+public class EnergyCubeModelLoader implements IGeometryLoader<EnergyCubeGeometry> {
 
     public static final EnergyCubeModelLoader INSTANCE = new EnergyCubeModelLoader();
 
@@ -28,41 +28,26 @@ public class EnergyCubeModelLoader implements UnbakedModelLoader<EnergyCubeModel
 
     @NotNull
     @Override
-    public EnergyCubeModel read(@NotNull JsonObject jsonObject, @NotNull JsonDeserializationContext ctx) {
-        List<CuboidModelElement> frame = readElements(jsonObject, ctx, "frame");
-        Map<RelativeSide, List<CuboidModelElement>> leds = new EnumMap<>(RelativeSide.class);
-        Map<RelativeSide, List<CuboidModelElement>> ports = new EnumMap<>(RelativeSide.class);
+    public EnergyCubeGeometry read(@NotNull JsonObject jsonObject, @NotNull JsonDeserializationContext ctx) {
+        List<BlockElement> frame = readElements(jsonObject, ctx, "frame");
+        Map<RelativeSide, List<BlockElement>> leds = new EnumMap<>(RelativeSide.class);
+        Map<RelativeSide, List<BlockElement>> ports = new EnumMap<>(RelativeSide.class);
         for (RelativeSide side : EnumUtils.SIDES) {
             String name = side.name().toLowerCase(Locale.ROOT);
             leds.put(side, readElements(jsonObject, ctx, name + "LEDs"));
             ports.put(side, readElements(jsonObject, ctx, name + "Port"));
         }
-        return new EnergyCubeModel(StandardModelParameters.parse(jsonObject, ctx), new EnergyCubeGeometry(frame, leds, ports));
+        return new EnergyCubeGeometry(frame, leds, ports);
     }
 
-    private List<CuboidModelElement> readElements(JsonObject jsonObject, JsonDeserializationContext ctx, String key) {
-        List<CuboidModelElement> elements = new ArrayList<>();
+    private List<BlockElement> readElements(JsonObject jsonObject, JsonDeserializationContext ctx, String key) {
+        List<BlockElement> elements = new ArrayList<>();
         for (JsonElement element : GsonHelper.getAsJsonArray(jsonObject, key)) {
-            elements.add(ctx.deserialize(element, CuboidModelElement.class));
+            elements.add(ctx.deserialize(element, BlockElement.class));
         }
         if (elements.isEmpty()) {
             throw new JsonParseException("Energy cube models requires a \"" + key + "\" element with at least one element.");
         }
         return elements;
-    }
-
-    public static class EnergyCubeModel extends AbstractUnbakedModel {
-
-        private final EnergyCubeGeometry geometry;
-
-        private EnergyCubeModel(StandardModelParameters parameters, EnergyCubeGeometry geometry) {
-            super(parameters);
-            this.geometry = geometry;
-        }
-
-        @Override
-        public UnbakedGeometry geometry() {
-            return geometry;
-        }
     }
 }

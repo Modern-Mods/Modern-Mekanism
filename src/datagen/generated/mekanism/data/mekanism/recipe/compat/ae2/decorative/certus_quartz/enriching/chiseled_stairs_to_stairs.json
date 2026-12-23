@@ -11,6 +11,7 @@
     "item": "ae2:chiseled_quartz_stairs"
   },
   "output": {
+    "count": 1,
     "id": "ae2:quartz_stairs"
   }
 }

@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "#c:gems/fluorite",
-    "P": "mekanism:fluorite_gem"
+    "#": {
+      "tag": "c:gems/fluorite"
+    },
+    "P": {
+      "item": "mekanism:fluorite_gem"
+    }
   },
   "pattern": [
     "###",
@@ -11,6 +15,7 @@
     "###"
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:block_fluorite"
   }
 }

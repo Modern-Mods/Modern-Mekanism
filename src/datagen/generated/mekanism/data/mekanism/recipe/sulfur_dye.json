@@ -2,9 +2,12 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "mekanism:dust_sulfur"
+    {
+      "item": "mekanism:dust_sulfur"
+    }
   ],
   "result": {
+    "count": 1,
     "id": "minecraft:yellow_dye"
   }
 }

@@ -3,11 +3,17 @@
   "category": "building",
   "key": {
     "#": {
-      "neoforge:ingredient_type": "neoforge:difference",
-      "base": "#mekanismadditions:plastic_blocks/road",
-      "subtracted": "mekanismadditions:black_plastic_road"
+      "type": "neoforge:difference",
+      "base": {
+        "tag": "mekanismadditions:plastic_blocks/road"
+      },
+      "subtracted": {
+        "item": "mekanismadditions:black_plastic_road"
+      }
     },
-    "D": "#c:dyes/black"
+    "D": {
+      "tag": "c:dyes/black"
+    }
   },
   "pattern": [
     " # ",

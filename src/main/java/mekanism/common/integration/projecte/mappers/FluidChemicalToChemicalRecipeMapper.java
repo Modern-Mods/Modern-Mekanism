@@ -5,9 +5,9 @@ import mekanism.api.recipes.FluidChemicalToChemicalRecipe;
 import mekanism.api.recipes.basic.BasicWashingRecipe;
 import mekanism.common.config.MekanismConfigTranslations;
 import mekanism.common.recipe.MekanismRecipeType;
-import com.yaskulsky.equivox.api.mapper.collector.IMappingCollector;
-import com.yaskulsky.equivox.api.mapper.recipe.RecipeTypeMapper;
-import com.yaskulsky.equivox.api.nss.NormalizedSimpleStack;
+import moze_intel.projecte.api.mapper.collector.IMappingCollector;
+import moze_intel.projecte.api.mapper.recipe.RecipeTypeMapper;
+import moze_intel.projecte.api.nss.NormalizedSimpleStack;
 
 @RecipeTypeMapper
 public class FluidChemicalToChemicalRecipeMapper extends TypedMekanismRecipeMapper<FluidChemicalToChemicalRecipe> {

@@ -1,4 +1,4 @@
-// 26.1.2	2026-12-03T19:31:09.0710482	Tags: mekanismadditions
+// 1.21.1	2026-12-22T22:10:37.7411439	Tags: mekanismadditions
 56facda135aff10b73eb8fe66c50a57b81e2004f data/c/tags/block/dyed.json
 c0a3434189d007f164cd4c931b0a892a6837b5a1 data/c/tags/block/dyed/black.json
 64a804c0d747716198c47794e47fc07ff26cc005 data/c/tags/block/dyed/blue.json
@@ -90,12 +90,18 @@ e45a8082f976d0bb7eab6c111551cd0a80c2e02b data/minecraft/tags/block/impermeable.j
 343c9518072d50fdcda23623dce8081b619841d7 data/minecraft/tags/block/mineable/pickaxe.json
 0727994833549dd1ecb13bc6163a5bef159b1131 data/minecraft/tags/block/slabs.json
 bf113affffb3861c37792b9ea8bd1564e1af8d6a data/minecraft/tags/block/stairs.json
-7afa561c11ab95d25582819547b1d50d56b88ded data/minecraft/tags/entity_type/fall_damage_immune.json
+d8e70b820e74af8914cd0064e4fcab6ffe78a33d data/minecraft/tags/entity_type/can_turn_in_boats.json
+d8e70b820e74af8914cd0064e4fcab6ffe78a33d data/minecraft/tags/entity_type/deflects_projectiles.json
+89d2f53b3b912bf8a6707982de5fe6111d41fa46 data/minecraft/tags/entity_type/dismounts_underwater.json
+474de0048a93fe59b80a4758e355c2b44dccac11 data/minecraft/tags/entity_type/fall_damage_immune.json
+5d675bc82493027ffaad07d8b1f718abf4530c6b data/minecraft/tags/entity_type/freeze_hurts_extra_types.json
 250f04137941705828e4ae8fd8e813f4bba0f081 data/minecraft/tags/entity_type/freeze_immune_entity_types.json
-87bb4a7ec27918172ca6c66f27681cfd91f9e699 data/minecraft/tags/entity_type/no_anger_from_wind_charge.json
+98b7cd6c7ca35d033f3ef337eb53705c10647269 data/minecraft/tags/entity_type/illager.json
+a04dbbd8beac62fe010e8a2c7c8671b6a1261364 data/minecraft/tags/entity_type/no_anger_from_wind_charge.json
+dca5b04e5e4c359f0985180a53d7f8d880fb9fba data/minecraft/tags/entity_type/raiders.json
 6dfec3264850363eaf8423124b38ca20748c91e4 data/minecraft/tags/entity_type/skeletons.json
 49c90df09fb9803707e99d724517e2eb441dbe57 data/minecraft/tags/item/fences.json
 6c72a079835fe22d3553edb0f05d066ca238eebe data/minecraft/tags/item/fence_gates.json
 aea35239906ec82e25999e826651b83d2a77a219 data/minecraft/tags/item/slabs.json
 07c1b673153a745dd278af6f56e3f0a2c47da121 data/minecraft/tags/item/stairs.json
-fd4476443818c2cceacdb8adb0af103d8ee3b87b data/per-viam-invenire/tags/entity_type/replace_vanilla_navigator.json
+f1ded8734341e9de64f62d1b5948814743f7657a data/per-viam-invenire/tags/entity_type/replace_vanilla_navigator.json

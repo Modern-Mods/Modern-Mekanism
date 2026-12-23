@@ -6,7 +6,7 @@ import mekanism.additions.common.registries.AdditionsBlocks;
 import mekanism.api.chemical.Chemical;
 import mekanism.api.chemical.ChemicalStack;
 import mekanism.api.datagen.recipe.builder.ItemStackToChemicalRecipeBuilder;
-import mekanism.common.recipe.DataGenIngredients;
+import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess;
 import mekanism.api.text.EnumColor;
 import mekanism.common.recipe.ISubRecipeProvider;
 import mekanism.common.recipe.impl.PigmentExtractingRecipeProvider;
@@ -56,7 +56,7 @@ public class PigmentExtractingPlasticRecipeProvider implements ISubRecipeProvide
     private static void addExtractionRecipe(RecipeOutput consumer, EnumColor color, Map<EnumColor, ? extends ItemLike> input, Holder<Chemical> pigment,
           long rate, String basePath) {
         ItemStackToChemicalRecipeBuilder.pigmentExtracting(
-              DataGenIngredients.item().from(input.get(color)),
+              IngredientCreatorAccess.item().from(input.get(color)),
               new ChemicalStack(pigment, rate)
         ).build(consumer, MekanismAdditions.rl(basePath + color.getRegistryPrefix()));
     }

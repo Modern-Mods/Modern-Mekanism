@@ -5,6 +5,7 @@
     "tag": "c:dusts/tin"
   },
   "output": {
+    "count": 1,
     "id": "mekanism:enriched_tin"
   }
 }

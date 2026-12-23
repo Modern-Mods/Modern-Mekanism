@@ -38,6 +38,7 @@
     },
     "frame": "challenge",
     "icon": {
+      "count": 1,
       "id": "mekanism:chemical_crystallizer"
     },
     "title": {

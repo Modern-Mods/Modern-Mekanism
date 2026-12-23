@@ -4,19 +4,19 @@ import java.util.ArrayList;
 import java.util.List;
 import mekanism.common.integration.crafttweaker.example.BaseCrTExampleProvider;
 import mekanism.common.integration.crafttweaker.recipe.manager.MekanismRecipeManager;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 public class CrTExampleRemoveRecipesComponent extends CrTBaseExampleRecipeComponent {
 
-    private final List<Identifier> recipesToRemove = new ArrayList<>();
+    private final List<ResourceLocation> recipesToRemove = new ArrayList<>();
 
-    public CrTExampleRemoveRecipesComponent(BaseCrTExampleProvider exampleProvider, MekanismRecipeManager<?, ?> recipeManager, Identifier... recipeNames) {
+    public CrTExampleRemoveRecipesComponent(BaseCrTExampleProvider exampleProvider, MekanismRecipeManager<?, ?> recipeManager, ResourceLocation... recipeNames) {
         super(recipeManager);
         if (recipeNames == null || recipeNames.length == 0) {
             throw new IllegalArgumentException("No recipes to remove specified.");
         }
-        for (Identifier recipeName : recipeNames) {
+        for (ResourceLocation recipeName : recipeNames) {
             if (exampleProvider.recipeExists(recipeName)) {
                 if (recipesToRemove.contains(recipeName)) {
                     //Note: This isn't the most accurate already removing example check as it doesn't check other removing components

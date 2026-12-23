@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": "#mekanism:alloys/infused",
-    "P": "mekanism:basic_mechanical_pipe"
+    "A": {
+      "tag": "mekanism:alloys/infused"
+    },
+    "P": {
+      "item": "mekanism:basic_mechanical_pipe"
+    }
   },
   "pattern": [
     "PPP",

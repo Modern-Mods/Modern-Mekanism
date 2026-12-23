@@ -5,6 +5,7 @@
     "tag": "c:sands"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:gravel"
   }
 }

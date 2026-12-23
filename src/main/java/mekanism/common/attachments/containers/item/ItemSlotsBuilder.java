@@ -1,7 +1,5 @@
 package mekanism.common.attachments.containers.item;
 
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
-import net.minecraft.server.MinecraftServer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -57,15 +55,9 @@ public class ItemSlotsBuilder {
     private static final IBasicContainerCreator<ComponentBackedInventorySlot> OUTPUT_SLOT_CREATOR = (type, attachedTo, containerIndex) -> new ComponentBackedInventorySlot(attachedTo,
           containerIndex, ConstantPredicates.alwaysTrueBi(), ConstantPredicates.internalOnly(), ConstantPredicates.alwaysTrue());
 
-    private static int getBurnTime(ItemStack stack) {
-        //TODO(port26): Fuel values are only available from a level/server, so on a client connected to a remote server this reports no burn time
-        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
-        return server == null ? 0 : stack.getBurnTime(null, server.fuelValues());
-    }
-
     //Copy of predicates from FuelInventorySlot
-    private static final BiPredicate<@NotNull ItemStack, @NotNull AutomationType> FUEL_CAN_EXTRACT = (stack, automationType) -> automationType == AutomationType.MANUAL || getBurnTime(stack) == 0;
-    private static final BiPredicate<@NotNull ItemStack, @NotNull AutomationType> FUEL_CAN_INSERT = (stack, automationType) -> getBurnTime(stack) != 0;
+    private static final BiPredicate<@NotNull ItemStack, @NotNull AutomationType> FUEL_CAN_EXTRACT = (stack, automationType) -> automationType == AutomationType.MANUAL || stack.getBurnTime(null) == 0;
+    private static final BiPredicate<@NotNull ItemStack, @NotNull AutomationType> FUEL_CAN_INSERT = (stack, automationType) -> stack.getBurnTime(null) != 0;
     private static final IBasicContainerCreator<ComponentBackedInventorySlot> FUEL_SLOT_CREATOR = (type, attachedTo, containerIndex) -> new ComponentBackedInventorySlot(attachedTo,
           containerIndex, FUEL_CAN_EXTRACT, FUEL_CAN_INSERT, ConstantPredicates.alwaysTrue());
 

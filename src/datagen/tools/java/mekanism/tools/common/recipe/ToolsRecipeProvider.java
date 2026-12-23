@@ -20,18 +20,16 @@ import mekanism.tools.common.registries.ToolsItems;
 import mekanism.tools.common.registries.ToolsRecipeSerializers;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.SpecialRecipeBuilder;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import org.jetbrains.annotations.Nullable;
 
 @NothingNullByDefault
@@ -85,8 +83,8 @@ public class ToolsRecipeProvider extends BaseRecipeProvider {
           TripleLine.of(Pattern.EMPTY, ROD_CHAR, Pattern.EMPTY),
           TripleLine.of(Pattern.EMPTY, ROD_CHAR, Pattern.EMPTY));
 
-    private ToolsRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
-        super(registries, output);
+    public ToolsRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> provider, ExistingFileHelper existingFileHelper) {
+        super(output, provider, existingFileHelper);
     }
 
     @Override
@@ -94,7 +92,7 @@ public class ToolsRecipeProvider extends BaseRecipeProvider {
         registerRecipeSet(consumer, "bronze", ToolsItems.BRONZE_HELMET, ToolsItems.BRONZE_CHESTPLATE, ToolsItems.BRONZE_LEGGINGS, ToolsItems.BRONZE_BOOTS,
               ToolsItems.BRONZE_SWORD, ToolsItems.BRONZE_PICKAXE, ToolsItems.BRONZE_AXE, ToolsItems.BRONZE_SHOVEL, ToolsItems.BRONZE_HOE, ToolsItems.BRONZE_PAXEL,
               ToolsItems.BRONZE_SHIELD, MekanismTags.Items.INGOTS_BRONZE, Tags.Items.RODS_WOODEN, MekanismItems.BRONZE_NUGGET,
-              ToolsItems.BRONZE_HORSE_ARMOR, Items.COPPER_HORSE_ARMOR);
+              ToolsItems.BRONZE_HORSE_ARMOR, Items.IRON_HORSE_ARMOR);
         registerRecipeSet(consumer, "lapis_lazuli", ToolsItems.LAPIS_LAZULI_HELMET, ToolsItems.LAPIS_LAZULI_CHESTPLATE, ToolsItems.LAPIS_LAZULI_LEGGINGS,
               ToolsItems.LAPIS_LAZULI_BOOTS, ToolsItems.LAPIS_LAZULI_SWORD, ToolsItems.LAPIS_LAZULI_PICKAXE, ToolsItems.LAPIS_LAZULI_AXE, ToolsItems.LAPIS_LAZULI_SHOVEL,
               ToolsItems.LAPIS_LAZULI_HOE, ToolsItems.LAPIS_LAZULI_PAXEL, ToolsItems.LAPIS_LAZULI_SHIELD, Tags.Items.GEMS_LAPIS, Tags.Items.RODS_WOODEN, null,
@@ -119,14 +117,12 @@ public class ToolsRecipeProvider extends BaseRecipeProvider {
               ToolsItems.STEEL_SHIELD, MekanismTags.Items.INGOTS_STEEL, Tags.Items.INGOTS_IRON, MekanismItems.STEEL_NUGGET,
               ToolsItems.STEEL_HORSE_ARMOR, Items.IRON_HORSE_ARMOR);
         registerVanillaPaxels(consumer);
-        SpecialRecipeBuilder.special(() -> MekBannerShieldRecipe.INSTANCE)
-              .save(consumer, ResourceKey.create(Registries.RECIPE, ToolsRecipeSerializers.BANNER_SHIELD.getId()));
+        SpecialRecipeBuilder.special(MekBannerShieldRecipe::new).save(consumer, ToolsRecipeSerializers.BANNER_SHIELD.getId());
     }
 
     private void registerRecipeSet(RecipeOutput consumer, String name, Holder<Item> helmet, Holder<Item> chestplate, Holder<Item> leggings, Holder<Item> boots,
           Holder<Item> sword, Holder<Item> pickaxe, Holder<Item> axe, Holder<Item> shovel, Holder<Item> hoe, Holder<Item> paxel, Holder<Item> shield,
-          TagKey<Item> ingot, TagKey<Item> rod, @Nullable Holder<Item> nugget,
-          Holder<Item> horseArmor, Item baseHorseArmor) {
+          TagKey<Item> ingot, TagKey<Item> rod, @Nullable Holder<Item> nugget, Holder<Item> horseArmor, Item baseHorseArmor) {
         String baseArmorPath = name + "/armor/";
         armor(HELMET, helmet, ingot).build(consumer, MekanismTools.rl(baseArmorPath + "helmet"));
         armor(CHESTPLATE, chestplate, ingot).build(consumer, MekanismTools.rl(baseArmorPath + "chestplate"));
@@ -203,22 +199,5 @@ public class ToolsRecipeProvider extends BaseRecipeProvider {
               .pattern(pattern)
               .key(Pattern.INGOT, ingot)
               .key(ROD_CHAR, rod);
-    }
-
-    public static class Runner extends RecipeProvider.Runner {
-
-        public Runner(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-            super(output, registries);
-        }
-
-        @Override
-        protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
-            return new ToolsRecipeProvider(registries, output);
-        }
-
-        @Override
-        public String getName() {
-            return "Recipes: mekanismtools";
-        }
     }
 }

@@ -9,6 +9,7 @@ import mekanism.common.Mekanism;
 import mekanism.common.registries.MekanismItems;
 import net.minecraft.core.Holder;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
@@ -32,9 +33,9 @@ public class CuriosIntegration {
     @SafeVarargs
     private static void registerRenderers(Holder<Item>... items) {
         for (Holder<Item> item : items) {
-            if (IClientItemExtensions.of(item.value()) instanceof ISpecialGear gear) {
+            if (item.value() instanceof ArmorItem armor && IClientItemExtensions.of(armor) instanceof ISpecialGear gear) {
                 ICustomArmor customArmor = gear.gearModel();
-                CuriosRendererRegistry.register(item.value(), () -> new MekanismCurioRenderer(customArmor));
+                CuriosRendererRegistry.register(armor, () -> new MekanismCurioRenderer(customArmor));
             } else {
                 Mekanism.logger.warn("Attempted to register Curios renderer for non-special gear item: {}.", item.getRegisteredName());
             }
@@ -43,9 +44,7 @@ public class CuriosIntegration {
 
     @Nullable
     public static IItemHandler getCuriosInventory(LivingEntity entity) {
-        //Note: We use the legacy view as it returns the live stacks, which callers mutate (for example when charging them)
-        ICuriosItemHandler capability = entity.getCapability(CuriosCapability.INVENTORY);
-        return capability == null ? null : capability.getEquippedCurios();
+        return entity.getCapability(CuriosCapability.ITEM_HANDLER);
     }
 
     public static Optional<SlotResult> findFirstCurioAsResult(@NotNull LivingEntity entity, Predicate<ItemStack> filter) {

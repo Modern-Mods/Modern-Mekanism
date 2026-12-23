@@ -1,8 +1,8 @@
 package mekanism.tools.common.material;
 
-import net.minecraft.world.item.ToolMaterial;
+import net.minecraft.MethodsReturnNonnullByDefault;
 
-
+@MethodsReturnNonnullByDefault
 public interface IPaxelMaterial {
 
     float getPaxelDamage();
@@ -16,6 +16,4 @@ public interface IPaxelMaterial {
     float getPaxelEfficiency();
 
     int getPaxelEnchantability();
-
-    ToolMaterial toPaxelMaterial();
 }

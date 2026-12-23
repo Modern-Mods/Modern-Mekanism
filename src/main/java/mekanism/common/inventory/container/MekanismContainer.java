@@ -44,7 +44,7 @@ import mekanism.common.network.to_client.container.property.PropertyData;
 import mekanism.common.network.to_server.PacketWindowSelect;
 import mekanism.common.registration.impl.ContainerTypeRegistryObject;
 import mekanism.common.util.EnumUtils;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -216,9 +216,9 @@ public abstract class MekanismContainer extends AbstractContainerMenu implements
     }
 
     protected void addArmorSlots(@NotNull Inventory inv, int x, int y, int offhandOffset) {
-        for (int index = 0; index < EnumUtils.ARMOR_SLOTS.length; index++) {
-            final EquipmentSlot slotType = EnumUtils.EQUIPMENT_SLOT_TYPES[2 + EnumUtils.ARMOR_SLOTS.length - index - 1];
-            addSlot(new ArmorSlot(inv, 36 + EnumUtils.ARMOR_SLOTS.length - index - 1, x, y, slotType));
+        for (int index = 0; index < inv.armor.size(); index++) {
+            final EquipmentSlot slotType = EnumUtils.EQUIPMENT_SLOT_TYPES[2 + inv.armor.size() - index - 1];
+            addSlot(new ArmorSlot(inv, 36 + inv.armor.size() - index - 1, x, y, slotType));
             y += 18;
         }
         if (offhandOffset != -1) {
@@ -255,7 +255,7 @@ public abstract class MekanismContainer extends AbstractContainerMenu implements
         if (currentSlot == null || !currentSlot.hasItem()) {
             return ItemStack.EMPTY;
         }
-        SelectedWindowData selectedWindow = player.level().isClientSide() ? getSelectedWindow() : getSelectedWindow(player.getUUID());
+        SelectedWindowData selectedWindow = player.level().isClientSide ? getSelectedWindow() : getSelectedWindow(player.getUUID());
         if (currentSlot instanceof IInsertableSlot insertableSlot && !insertableSlot.exists(selectedWindow)) {
             return ItemStack.EMPTY;
         }

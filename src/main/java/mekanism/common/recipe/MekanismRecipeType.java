@@ -51,23 +51,24 @@ import mekanism.common.recipe.lookup.cache.RotaryInputRecipeCache;
 import mekanism.common.registration.impl.RecipeTypeDeferredRegister;
 import mekanism.common.registration.impl.RecipeTypeRegistryObject;
 import net.minecraft.core.Holder;
+import net.minecraft.core.NonNullList;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeInput;
-import net.minecraft.world.item.crafting.RecipeMap;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.level.Level;
 import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.common.crafting.CompoundIngredient;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.jetbrains.annotations.NotNull;
@@ -134,7 +135,7 @@ public class MekanismRecipeType<VANILLA_INPUT extends RecipeInput, RECIPE extend
 
     private static <VANILLA_INPUT extends RecipeInput, RECIPE extends MekanismRecipe<VANILLA_INPUT>, INPUT_CACHE extends IInputRecipeCache>
     RecipeTypeRegistryObject<VANILLA_INPUT, RECIPE, INPUT_CACHE> register(
-          Identifier name,
+          ResourceLocation name,
           Function<MekanismRecipeType<VANILLA_INPUT, RECIPE, INPUT_CACHE>, INPUT_CACHE> inputCacheCreator
     ) {
         if (!Mekanism.MODID.equals(name.getNamespace())) {
@@ -157,65 +158,28 @@ public class MekanismRecipeType<VANILLA_INPUT extends RecipeInput, RECIPE extend
     }
 
     public static boolean checkIncompleteRecipes(MinecraftServer server) {
-        return checkIncompleteRecipes(server.getRecipeManager().recipeMap(), server.registryAccess());
+        return checkIncompleteRecipes(server.getRecipeManager(), server.registryAccess());
     }
 
-    public static boolean checkIncompleteRecipes(RecipeMap recipeMap, RegistryAccess registryAccess) {
-        Optional<Registry<RecipeType<?>>> recipeRegistry = registryAccess.lookup(Registries.RECIPE_TYPE);
+    public static boolean checkIncompleteRecipes(RecipeManager recipeManager, RegistryAccess registryAccess) {
+        Optional<Registry<RecipeType<?>>> recipeRegistry = registryAccess.registry(Registries.RECIPE_TYPE);
         if (recipeRegistry.isEmpty()) {
             return false;
         }
         boolean foundIncompleteRecipes = false;
         for (RecipeType<?> recipeType : recipeRegistry.get()) {
             if (recipeType instanceof MekanismRecipeType<?, ?, ?> mekanismRecipeType) {
-                foundIncompleteRecipes |= mekanismRecipeType.checkMyIncompleteRecipes(recipeMap, registryAccess);
+                foundIncompleteRecipes |= mekanismRecipeType.checkMyIncompleteRecipes(recipeManager, registryAccess);
             }
         }
         return foundIncompleteRecipes;
     }
 
-    /**
-     * The recipes the client received from the server. As of 26.1 the client no longer has a recipe manager that knows about arbitrary recipes, instead mods have to request
-     * (via {@code OnDatapackSyncEvent#sendRecipes}) the recipe types they need on the client, and then receive them via {@code RecipesReceivedEvent}.
-     */
-    private static RecipeMap clientRecipes = RecipeMap.EMPTY;
-
-    /**
-     * Sets the recipes that were received from the server, should be called from the client when {@code RecipesReceivedEvent} is fired.
-     */
-    public static void setClientRecipes(RecipeMap recipeMap) {
-        clientRecipes = recipeMap;
-        clearCache();
-    }
-
-    /**
-     * Gets all the recipe types that should be synced to clients.
-     */
-    public static RecipeType<?>[] getRecipeTypesToSync() {
-        List<RecipeType<?>> types = new ArrayList<>();
-        for (Holder<RecipeType<?>> entry : RECIPE_TYPES.getEntries()) {
-            types.add(entry.value());
-        }
-        //We also need smelting recipes on the client as our smelting recipe type also includes the ones converted from vanilla
-        types.add(RecipeType.SMELTING);
-        return types.toArray(RecipeType<?>[]::new);
-    }
-
-    /**
-     * Gets the recipe map that is available for the given level: either the server's recipe manager's, or the one the client received from the server.
-     */
-    public static RecipeMap getRecipeMap(Level level) {
-        if (level instanceof ServerLevel serverLevel) {
-            return serverLevel.recipeAccess().recipeMap();
-        }
-        return clientRecipes;
-    }
-
     private List<RecipeHolder<RECIPE>> cachedRecipes = Collections.emptyList();
-    private final Identifier registryName;
+    private final ResourceLocation registryName;
     private final INPUT_CACHE inputCache;
 
-    public MekanismRecipeType(Identifier name, Function<MekanismRecipeType<VANILLA_INPUT, RECIPE, INPUT_CACHE>, INPUT_CACHE> inputCacheCreator) {
+    public MekanismRecipeType(ResourceLocation name, Function<MekanismRecipeType<VANILLA_INPUT, RECIPE, INPUT_CACHE>, INPUT_CACHE> inputCacheCreator) {
         this.registryName = name;
         this.inputCache = inputCacheCreator.apply(this);
     }
@@ -226,7 +190,7 @@ public class MekanismRecipeType<VANILLA_INPUT extends RecipeInput, RECIPE extend
     }
 
     @Override
-    public Identifier getRegistryName() {
+    public ResourceLocation getRegistryName() {
         return registryName;
     }
 
@@ -249,7 +213,7 @@ public class MekanismRecipeType<VANILLA_INPUT extends RecipeInput, RECIPE extend
     private static RegistryAccess tryGetRegistryAccess() {
         //Try to get a fallback world if we are in a context that may not have one
         //If we are on the client get the client's world, if we are on the server get the current server's world
-        if (FMLEnvironment.getDist().isClient()) {
+        if (FMLEnvironment.dist.isClient()) {
             Level clientWorld = MekanismClient.tryGetClientWorld();
             return clientWorld != null ? clientWorld.registryAccess() : null;
         }
@@ -259,46 +223,46 @@ public class MekanismRecipeType<VANILLA_INPUT extends RecipeInput, RECIPE extend
     @NotNull
     @Override
     public List<RecipeHolder<RECIPE>> getRecipes(@Nullable Level world) {
-        RecipeMap recipeMap = null;
+        RecipeManager recipeManager = null;
         RegistryAccess registryAccess = null;
         if (world == null) {
             //Try to get a fallback world if we are in a context that may not have one
             //If we are on the client get the client's world, if we are on the server get the current server's world
-            if (FMLEnvironment.getDist().isClient()) {
+            if (FMLEnvironment.dist.isClient()) {
                 Level clientWorld = MekanismClient.tryGetClientWorld();
                 if (clientWorld != null) {
-                    recipeMap = getRecipeMap(clientWorld);
+                    recipeManager = clientWorld.getRecipeManager();
                     registryAccess = clientWorld.registryAccess();
                 }
             } else {
                 MinecraftServer currentServer = ServerLifecycleHooks.getCurrentServer();
                 if (currentServer != null) {
-                    recipeMap = currentServer.getRecipeManager().recipeMap();
+                    recipeManager = currentServer.getRecipeManager();
                     registryAccess = currentServer.registryAccess();
                 }
             }
         } else {
-            recipeMap = getRecipeMap(world);
+            recipeManager = world.getRecipeManager();
             registryAccess = world.registryAccess();
         }
-        if (recipeMap == null) {
+        if (recipeManager == null) {
             //If we failed, then return no recipes
             return Collections.emptyList();
         }
-        return getRecipes(recipeMap, registryAccess);
+        return getRecipes(recipeManager, registryAccess);
     }
 
     @Override
-    public @NotNull List<RecipeHolder<RECIPE>> getRecipes(RecipeMap recipeMap) {
-        return getRecipes(recipeMap, tryGetRegistryAccess());
+    public @NotNull List<RecipeHolder<RECIPE>> getRecipes(RecipeManager recipeManager) {
+        return getRecipes(recipeManager, tryGetRegistryAccess());
     }
 
     @NotNull
     @Override
-    public List<RecipeHolder<RECIPE>> getRecipes(@NotNull RecipeMap recipeMap, @Nullable RegistryAccess registryAccess) {
+    public List<RecipeHolder<RECIPE>> getRecipes(@NotNull RecipeManager recipeManager, @Nullable RegistryAccess registryAccess) {
         if (cachedRecipes.isEmpty()) {
             //Note: This is a fresh immutable list that gets returned
-            List<RecipeHolder<RECIPE>> recipes = getRecipesUncached(recipeMap, registryAccess);
+            List<RecipeHolder<RECIPE>> recipes = getRecipesUncached(recipeManager, registryAccess);
             //Make the list of cached recipes immutable and filter out any incomplete recipes
             // as there is no reason to potentially look the partial complete piece up if
             // the other portion of the recipe is incomplete
@@ -312,26 +276,31 @@ public class MekanismRecipeType<VANILLA_INPUT extends RecipeInput, RECIPE extend
     /**
      * Get a list of recipes directly from the manager
      *
-     * @param recipeMap      The recipes to query
+     * @param recipeManager  The manager to query
      * @param registryAccess Registry access to use (for Smelting only). Call {@link #tryGetRegistryAccess()} if none directly available
      */
     @NotNull
-    protected List<RecipeHolder<RECIPE>> getRecipesUncached(@NotNull RecipeMap recipeMap, @Nullable RegistryAccess registryAccess) {
+    protected List<RecipeHolder<RECIPE>> getRecipesUncached(@NotNull RecipeManager recipeManager, @Nullable RegistryAccess registryAccess) {
         //Note: This is a fresh mutable list that gets returned
-        List<RecipeHolder<RECIPE>> recipes = new ArrayList<>(recipeMap.byType(this));
+        List<RecipeHolder<RECIPE>> recipes = recipeManager.getAllRecipesFor(this);
         if (this == SMELTING.get()) {
             if (registryAccess == null) {
                 //If we failed, then only return the recipes that are for the base type
                 return recipes;
             }
-            for (RecipeHolder<SmeltingRecipe> smeltingRecipe : recipeMap.byType(RecipeType.SMELTING)) {
-                SmeltingRecipe recipe = smeltingRecipe.value();
-                //Note: The result of the recipe is not exposed, but the input does not matter for it
-                ItemStack recipeOutput = recipe.assemble(new SingleRecipeInput(ItemStack.EMPTY));
-                if (!recipe.isSpecial() && !recipe.placementInfo().isImpossibleToPlace() && !recipeOutput.isEmpty()) {
+            //Ensure the recipes can be modified
+            recipes = new ArrayList<>(recipes);
+            for (RecipeHolder<SmeltingRecipe> smeltingRecipe : recipeManager.getAllRecipesFor(RecipeType.SMELTING)) {
+                ItemStack recipeOutput = smeltingRecipe.value().getResultItem(registryAccess);
+                if (!smeltingRecipe.value().isSpecial() && !smeltingRecipe.value().isIncomplete() && !recipeOutput.isEmpty()) {
                     //TODO: Can Smelting recipes even be "special", if so can we add some sort of checker to make getOutput return the correct result
-                    ItemStackIngredient input = IngredientCreatorAccess.item().from(recipe.input());
-                    recipes.add(new RecipeHolder<>(ResourceKey.create(Registries.RECIPE, RecipeViewerUtils.synthetic(smeltingRecipe.id().identifier(), "mekanism_generated")),
+                    NonNullList<Ingredient> ingredients = smeltingRecipe.value().getIngredients();
+                    if (ingredients.isEmpty()) {
+                        //Something went wrong
+                        continue;
+                    }
+                    ItemStackIngredient input = IngredientCreatorAccess.item().from(CompoundIngredient.of(ingredients.toArray(Ingredient[]::new)));
+                    recipes.add(new RecipeHolder<>(RecipeViewerUtils.synthetic(smeltingRecipe.id(), "mekanism_generated"),
                           castRecipe(new BasicSmeltingRecipe(input, recipeOutput))));
                 }
             }
@@ -347,9 +316,9 @@ public class MekanismRecipeType<VANILLA_INPUT extends RecipeInput, RECIPE extend
         return (RECIPE) o;
     }
 
-    private boolean checkMyIncompleteRecipes(RecipeMap recipeMap, RegistryAccess registryAccess) {
+    private boolean checkMyIncompleteRecipes(RecipeManager recipeManager, RegistryAccess registryAccess) {
         boolean incomplete = false;
-        for (RecipeHolder<RECIPE> holder : getRecipesUncached(recipeMap, registryAccess)) {
+        for (RecipeHolder<RECIPE> holder : getRecipesUncached(recipeManager, registryAccess)) {
             if (!holder.value().isIncomplete()) {
                 continue;
             }
@@ -367,17 +336,17 @@ public class MekanismRecipeType<VANILLA_INPUT extends RecipeInput, RECIPE extend
           Level level) {
         //Only allow looking up complete recipes or special recipes as we only use this method for vanilla recipe types
         // and special recipes return that they are not complete
-        return getRecipeMap(level).getRecipesFor(recipeType, input, level).findFirst()
-              .filter(recipe -> recipe.value().isSpecial() || !recipe.value().placementInfo().isImpossibleToPlace());
+        return level.getRecipeManager().getRecipeFor(recipeType, input, level)
+              .filter(recipe -> recipe.value().isSpecial() || !recipe.value().isIncomplete());
     }
 
     /**
      * Helper for getting a recipe from a world's recipe manager.
      */
-    public static Optional<RecipeHolder<?>> byKey(Level level, Identifier id) {
+    public static Optional<RecipeHolder<?>> byKey(Level level, ResourceLocation id) {
         //Only allow looking up complete recipes or special recipes as we only use this method for vanilla recipe types
         // and special recipes return that they are not complete
-        return Optional.<RecipeHolder<?>>ofNullable(getRecipeMap(level).byKey(ResourceKey.create(Registries.RECIPE, id)))
-              .filter(recipe -> recipe.value().isSpecial() || !recipe.value().placementInfo().isImpossibleToPlace());
+        return level.getRecipeManager().byKey(id)
+              .filter(recipe -> recipe.value().isSpecial() || !recipe.value().isIncomplete());
     }
 }

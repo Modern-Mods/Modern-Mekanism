@@ -1,6 +1,5 @@
 package mekanism.client.render.tileentity;
 
-import mekanism.client.render.MekanismRenderType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import mekanism.api.annotations.NothingNullByDefault;
@@ -10,6 +9,7 @@ import mekanism.common.capabilities.merged.MergedTank.CurrentType;
 import mekanism.common.content.tank.TankMultiblockData;
 import mekanism.common.tile.multiblock.TileEntityDynamicTank;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.phys.Vec3;
@@ -27,7 +27,7 @@ public class RenderDynamicTank extends MultiblockTileEntityRenderer<TankMultiblo
           int overlayLight, ProfilerFiller profiler) {
         RenderData data = getRenderData(multiblock);
         if (data != null) {
-            VertexConsumer buffer = renderer.getBuffer(MekanismRenderType.BLOCK_TRANSLUCENT);
+            VertexConsumer buffer = renderer.getBuffer(Sheets.translucentCullBlockSheet());
             renderObject(data, multiblock.valves, tile.getBlockPos(), matrix, buffer, overlayLight, multiblock.prevScale);
         }
     }

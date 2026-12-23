@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "#c:ingots/bronze",
-    "P": "mekanism:ingot_bronze"
+    "#": {
+      "tag": "c:ingots/bronze"
+    },
+    "P": {
+      "item": "mekanism:ingot_bronze"
+    }
   },
   "pattern": [
     "###",
@@ -11,6 +15,7 @@
     "###"
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:block_bronze"
   }
 }

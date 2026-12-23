@@ -1,56 +1,82 @@
 package mekanism.client.model.data;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
 import mekanism.api.annotations.NothingNullByDefault;
-import net.minecraft.client.renderer.block.dispatch.ModelState;
+import mekanism.common.Mekanism;
+import net.minecraft.client.renderer.block.model.BlockModel;
+import net.minecraft.client.renderer.block.model.ItemOverrides;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.resources.model.ModelDebugName;
-import net.minecraft.client.resources.model.ResolvedModel;
-import net.minecraft.client.resources.model.geometry.QuadCollection;
-import net.minecraft.client.resources.model.geometry.UnbakedGeometry;
-import net.minecraft.client.resources.model.sprite.TextureSlots;
-import net.minecraft.resources.Identifier;
-import net.neoforged.neoforge.client.model.AbstractUnbakedModel;
-import net.neoforged.neoforge.client.model.StandardModelParameters;
-import net.neoforged.neoforge.model.data.ModelProperty;
+import net.minecraft.client.resources.model.ModelBakery;
+import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.resources.model.UnbakedModel;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.client.model.data.ModelProperty;
+import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
+import net.neoforged.neoforge.client.model.geometry.IUnbakedGeometry;
+import org.jetbrains.annotations.Nullable;
 
 @NothingNullByDefault
-public class DataBasedGeometry extends AbstractUnbakedModel implements UnbakedGeometry {
+public class DataBasedGeometry implements IUnbakedGeometry<DataBasedGeometry> {
 
-    private final Map<ModelProperty<Void>, Identifier> propertyBasedModels;
-    private final Identifier noData;
+    private final Map<ModelProperty<Void>, UnbakedModel> propertyBasedUnbakedModels = new HashMap<>();
+    private final Map<ModelProperty<Void>, ResourceLocation> propertyBasedModels;
+    private final ResourceLocation noData;
+    @Nullable
+    private UnbakedModel unbakedModel;
 
-    DataBasedGeometry(StandardModelParameters parameters, Identifier noData, Map<ModelProperty<Void>, Identifier> propertyBasedModels) {
-        super(parameters);
+    DataBasedGeometry(ResourceLocation noData, Map<ModelProperty<Void>, ResourceLocation> propertyBasedModels) {
         this.noData = noData;
         this.propertyBasedModels = propertyBasedModels;
     }
 
+    //TODO - 1.20.4: Should/can we somehow override UnbakedModel#getDependencies??
     @Override
-    public UnbakedGeometry geometry() {
-        return this;
-    }
-
-    @Override
-    public void resolveDependencies(Resolver resolver) {
-        resolver.markDependency(noData);
-        propertyBasedModels.values().forEach(resolver::markDependency);
-    }
-
-    @Override
-    public QuadCollection bake(TextureSlots textureSlots, ModelBaker baker, ModelState modelState, ModelDebugName name) {
-        QuadCollection quads = bake(baker, modelState, noData);
-        Map<ModelProperty<Void>, QuadCollection> propertyBased = new HashMap<>(propertyBasedModels.size());
-        for (Map.Entry<ModelProperty<Void>, Identifier> entry : propertyBasedModels.entrySet()) {
-            propertyBased.put(entry.getKey(), bake(baker, modelState, entry.getValue()));
+    public BakedModel bake(IGeometryBakingContext context, ModelBaker baker, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelState, ItemOverrides overrides) {
+        Objects.requireNonNull(unbakedModel, "Unbaked model should not be null");
+        BakedModel bakedModel;
+        if (unbakedModel instanceof BlockModel unbakedBlock) {
+            bakedModel = unbakedBlock.bake(baker, unbakedBlock, spriteGetter, modelState, context.useBlockLight());
+        } else {
+            bakedModel = unbakedModel.bake(baker, spriteGetter, modelState);
         }
-        DataBasedBakedModel.capture(quads, propertyBased);
-        return quads;
+        Objects.requireNonNull(bakedModel, "Baked model should not be null");
+        Map<ModelProperty<Void>, BakedModel> propertyBasedBakedModels = new HashMap<>(propertyBasedUnbakedModels.size());
+        for (Map.Entry<ModelProperty<Void>, UnbakedModel> entry : propertyBasedUnbakedModels.entrySet()) {
+            BakedModel baked;
+            if (entry.getValue() instanceof BlockModel unbakedBlock) {
+                baked = unbakedBlock.bake(baker, unbakedBlock, spriteGetter, modelState, context.useBlockLight());
+            } else {
+                baked = entry.getValue().bake(baker, spriteGetter, modelState);
+            }
+            Objects.requireNonNull(baked, "Baked model should not be null");
+            propertyBasedBakedModels.put(entry.getKey(), baked);
+        }
+        return new DataBasedBakedModel(bakedModel, Collections.unmodifiableMap(propertyBasedBakedModels));
     }
 
-    private static QuadCollection bake(ModelBaker baker, ModelState modelState, Identifier modelName) {
-        ResolvedModel model = baker.getModel(modelName);
-        return model.bakeTopGeometry(model.getTopTextureSlots(), baker, modelState);
+    @Override
+    public void resolveParents(Function<ResourceLocation, UnbakedModel> modelGetter, IGeometryBakingContext context) {
+        unbakedModel = resolve(modelGetter, context, noData);
+        for (Map.Entry<ModelProperty<Void>, ResourceLocation> entry : propertyBasedModels.entrySet()) {
+            propertyBasedUnbakedModels.put(entry.getKey(), resolve(modelGetter, context, entry.getValue()));
+        }
+    }
+
+    private UnbakedModel resolve(Function<ResourceLocation, UnbakedModel> modelGetter, IGeometryBakingContext context, ResourceLocation modelName) {
+        UnbakedModel model = modelGetter.apply(modelName);
+        if (model == null) {
+            Mekanism.logger.warn("Could not find '{}' while loading model '{}'", modelName, context.getModelName());
+            model = modelGetter.apply(ModelBakery.MISSING_MODEL_LOCATION);
+        } else {
+            model.resolveParents(modelGetter);
+        }
+        return model;
     }
 }

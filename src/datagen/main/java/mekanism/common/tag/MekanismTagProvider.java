@@ -1,7 +1,5 @@
 package mekanism.common.tag;
 
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import com.google.common.collect.Table.Cell;
 import java.util.Collection;
 import java.util.Map;
@@ -47,15 +45,18 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.BannerBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.registries.DeferredHolder;
+import org.jetbrains.annotations.Nullable;
 
 public class MekanismTagProvider extends BaseTagProvider {
 
-    public MekanismTagProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-        super(output, lookupProvider, Mekanism.MODID);
+    public MekanismTagProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider, @Nullable ExistingFileHelper existingFileHelper) {
+        super(output, lookupProvider, Mekanism.MODID, existingFileHelper);
     }
 
     @Override
@@ -123,8 +124,6 @@ public class MekanismTagProvider extends BaseTagProvider {
         getBuilder(MekanismTags.Blocks.MINER_BLACKLIST);
         addHarvestRequirements();
         getBuilder(BlockTags.IMPERMEABLE).add(MekanismBlocks.STRUCTURAL_GLASS);
-        //Empty tag used as the repair material of armor that cannot be repaired
-        getBuilder(ItemTags.create(Mekanism.rl("repairs_nothing")));
         //Note: Axolotls live in a brackish water (mix between fresh and salt), so it is reasonable there may be salt nearby
         getBuilder(BlockTags.AXOLOTLS_SPAWNABLE_ON).add(MekanismBlocks.SALT_BLOCK);
         getBuilder(ItemTags.CLUSTER_MAX_HARVESTABLES).add(MekanismItems.ATOMIC_DISASSEMBLER, MekanismItems.MEKA_TOOL);
@@ -144,7 +143,7 @@ public class MekanismTagProvider extends BaseTagProvider {
 
         addToTags(Tags.Items.HIDDEN_FROM_RECIPE_VIEWERS, Tags.Blocks.HIDDEN_FROM_RECIPE_VIEWERS, MekanismBlocks.BOUNDING_BLOCK);
 
-        getBuilder(BlockTags.CANNOT_SUPPORT_SNOW_LAYER).add(
+        getBuilder(BlockTags.SNOW_LAYER_CANNOT_SURVIVE_ON).add(
               MekanismBlocks.STRUCTURAL_GLASS,
 
               MekanismBlocks.BOILER_CASING,
@@ -558,7 +557,7 @@ public class MekanismTagProvider extends BaseTagProvider {
               Items.BROWN_CONCRETE_POWDER, Items.GREEN_CONCRETE_POWDER, Items.RED_CONCRETE_POWDER, Items.BLACK_CONCRETE_POWDER);
         MekanismTagBuilder<Item> colorableBanners = getBuilder(MekanismTags.Items.COLORABLE_BANNERS);
         for (DyeColor color : DyeColor.values()) {
-            colorableBanners.add(ResourceKey.create(Registries.ITEM, Identifier.withDefaultNamespace(color.getName() + "_banner")));
+            colorableBanners.addIntrinsic(BuiltInRegistries.ITEM, BannerBlock.byColor(color).asItem());
         }
     }
 

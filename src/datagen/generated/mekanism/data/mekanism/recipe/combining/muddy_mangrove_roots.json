@@ -9,6 +9,7 @@
     "item": "minecraft:mangrove_roots"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:muddy_mangrove_roots"
   }
 }

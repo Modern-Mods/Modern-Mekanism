@@ -1,10 +1,6 @@
 package mekanism.common.item;
 
 import java.util.List;
-import java.util.function.Consumer;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.component.TooltipDisplay;
-
 import mekanism.api.IConfigCardAccess;
 import mekanism.api.SerializationConstants;
 import mekanism.api.security.IBlockSecurityUtils;
@@ -20,10 +16,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.Identifier;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -43,8 +42,7 @@ public class ItemConfigurationCard extends Item {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull Item.TooltipContext context, @NotNull TooltipDisplay display, @NotNull Consumer<Component> tooltipAdder, @NotNull TooltipFlag flag) {
-        List<Component> tooltip = TooltipList.of(tooltipAdder);
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull Item.TooltipContext context, List<Component> tooltip, @NotNull TooltipFlag flag) {
         tooltip.add(MekanismLang.CONFIG_CARD_HAS_DATA.translateColored(EnumColor.GRAY, EnumColor.INDIGO, getConfigCardName(getData(stack))));
     }
 
@@ -65,13 +63,13 @@ public class ItemConfigurationCard extends Item {
             }
             ItemStack stack = context.getItemInHand();
             if (player.isShiftKeyDown()) {
-                if (!world.isClientSide()) {
+                if (!world.isClientSide) {
                     String translationKey = configCardAccess.getConfigCardName();
                     CompoundTag data = configCardAccess.getConfigurationData(world.registryAccess(), player);
                     data.putString(SerializationConstants.DATA_NAME, translationKey);
                     NBTUtils.writeRegistryEntry(data, SerializationConstants.DATA_TYPE, BuiltInRegistries.BLOCK, configCardAccess.getConfigurationDataType());
                     stack.set(MekanismDataComponents.CONFIGURATION_DATA, data);
-                    player.sendOverlayMessage(MekanismLang.CONFIG_CARD_GOT.translate(EnumColor.INDIGO, TextComponentUtil.translate(translationKey)));
+                    player.displayClientMessage(MekanismLang.CONFIG_CARD_GOT.translate(EnumColor.INDIGO, TextComponentUtil.translate(translationKey)), true);
                     MekanismCriteriaTriggers.CONFIGURATION_CARD.value().trigger((ServerPlayer) player, true);
                 }
             } else {
@@ -80,33 +78,33 @@ public class ItemConfigurationCard extends Item {
                 if (storedType == null) {
                     return InteractionResult.PASS;
                 }
-                if (!world.isClientSide()) {
+                if (!world.isClientSide) {
                     if (configCardAccess.isConfigurationDataCompatible(storedType)) {
                         configCardAccess.setConfigurationData(world.registryAccess(), player, data);
                         configCardAccess.configurationDataSet();
-                        player.sendOverlayMessage(MekanismLang.CONFIG_CARD_SET.translate(EnumColor.INDIGO,
-                              getConfigCardName(data)));
+                        player.displayClientMessage(MekanismLang.CONFIG_CARD_SET.translate(EnumColor.INDIGO,
+                              getConfigCardName(data)), true);
                         MekanismCriteriaTriggers.CONFIGURATION_CARD.value().trigger((ServerPlayer) player, false);
                     } else {
-                        player.sendOverlayMessage(MekanismLang.CONFIG_CARD_UNEQUAL.translateColored(EnumColor.RED));
+                        player.displayClientMessage(MekanismLang.CONFIG_CARD_UNEQUAL.translateColored(EnumColor.RED), true);
                     }
                 }
             }
-            return InteractionResult.SUCCESS;
+            return InteractionResult.sidedSuccess(world.isClientSide);
         }
         return InteractionResult.SUCCESS;
     }
 
     @Override
     @NotNull
-    public InteractionResult use(@NotNull Level level, @NotNull Player player, @NotNull InteractionHand usedHand) {
+    public InteractionResultHolder<ItemStack> use(@NotNull Level level, @NotNull Player player, @NotNull InteractionHand usedHand) {
         if (player.isShiftKeyDown()) {
             ItemStack configCard = player.getItemInHand(usedHand);
-            if (!level.isClientSide()) {
+            if (!level.isClientSide) {
                 configCard.remove(MekanismDataComponents.CONFIGURATION_DATA);
-                player.sendOverlayMessage(MekanismLang.CONFIG_CARD_CLEARED.translate());
+                player.displayClientMessage(MekanismLang.CONFIG_CARD_CLEARED.translate(), true);
             }
-            return InteractionResult.SUCCESS;
+            return InteractionResultHolder.sidedSuccess(configCard, level.isClientSide);
         }
         return super.use(level, player, usedHand);
     }
@@ -123,22 +121,22 @@ public class ItemConfigurationCard extends Item {
     @Nullable
     @Contract("null -> null")
     private Block getStoredType(@Nullable CompoundTag data) {
-        if (data == null || data.getString(SerializationConstants.DATA_TYPE).isEmpty()) {
+        if (data == null || !data.contains(SerializationConstants.DATA_TYPE, Tag.TAG_STRING)) {
             return null;
         }
-        Identifier blockRegistryName = Identifier.tryParse(data.getStringOr(SerializationConstants.DATA_TYPE, ""));
-        return blockRegistryName == null ? null : BuiltInRegistries.BLOCK.getValue(blockRegistryName);
+        ResourceLocation blockRegistryName = ResourceLocation.tryParse(data.getString(SerializationConstants.DATA_TYPE));
+        return blockRegistryName == null ? null : BuiltInRegistries.BLOCK.get(blockRegistryName);
     }
 
     private Component getConfigCardName(@Nullable CompoundTag data) {
-        if (data == null || data.getString(SerializationConstants.DATA_NAME).isEmpty()) {
+        if (data == null || !data.contains(SerializationConstants.DATA_NAME, Tag.TAG_STRING)) {
             return MekanismLang.NONE.translate();
         }
-        return TextComponentUtil.translate(data.getStringOr(SerializationConstants.DATA_NAME, ""));
+        return TextComponentUtil.translate(data.getString(SerializationConstants.DATA_NAME));
     }
 
     public boolean hasData(ItemStack stack) {
         CompoundTag data = getData(stack);
-        return data != null && data.getString(SerializationConstants.DATA_NAME).isPresent();
+        return data != null && data.contains(SerializationConstants.DATA_NAME, Tag.TAG_STRING);
     }
 }

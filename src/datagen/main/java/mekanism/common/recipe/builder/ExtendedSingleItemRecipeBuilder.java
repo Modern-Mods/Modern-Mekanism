@@ -1,6 +1,6 @@
 package mekanism.common.recipe.builder;
 
-import net.minecraft.world.item.crafting.Recipe;
+import java.util.Objects;
 import mekanism.api.annotations.NothingNullByDefault;
 import net.minecraft.core.Holder;
 import net.minecraft.world.item.Item;
@@ -31,9 +31,9 @@ public class ExtendedSingleItemRecipeBuilder extends BaseRecipeBuilder<ExtendedS
     @Override
     protected SingleItemRecipe asRecipe() {
         return this.factory.create(
-              new Recipe.CommonInfo(true),
+              Objects.requireNonNullElse(this.group, ""),
               this.ingredient,
-              resultTemplate()
+              resultStack()
         );
     }
 }

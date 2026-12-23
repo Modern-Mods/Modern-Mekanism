@@ -1,10 +1,5 @@
 package mekanism.common.lib.radiation;
 
-import mekanism.common.util.NBTUtils;
-import mekanism.api.SerializationConstants;
-import net.minecraft.world.level.storage.ValueOutput.ValueOutputList;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
@@ -15,12 +10,14 @@ import mekanism.common.config.MekanismConfig;
 import mekanism.common.config.listener.ConfigBasedCachedIntSupplier;
 import mekanism.common.lib.collection.IndexedCuboidMap;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup.Provider;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.util.Mth;
-import net.neoforged.neoforge.common.util.ValueIOSerializable;
+import net.neoforged.neoforge.common.util.INBTSerializable;
 import org.jetbrains.annotations.Nullable;
 
 @NothingNullByDefault
-public class RadiationLevelData implements ValueIOSerializable {
+public class RadiationLevelData implements INBTSerializable<ListTag> {
     private static final IntSupplier MAX_BLOCK_RANGE = new ConfigBasedCachedIntSupplier(() -> {
         int chunkRadius = MekanismConfig.general.radiationChunkCheckRadius.get();
         // we only compute exposure when within the MAX_RANGE bounds
@@ -105,19 +102,22 @@ public class RadiationLevelData implements ValueIOSerializable {
     }
 
     @Override
-    public void serialize(ValueOutput output) {
-        if (!isEmpty()) {
-            ValueOutputList list = output.childrenList(SerializationConstants.DATA);
-            for (RadiationSource value : sources.values()) {
-                list.addChild().store(value.serializeNBT());
-            }
+    @Nullable
+    public ListTag serializeNBT(Provider provider) {
+        if (isEmpty()) {
+            return null;
         }
+        ListTag tag = new ListTag(sources.values().size());
+        for (RadiationSource value : sources.values()) {
+            tag.add(value.serializeNBT());
+        }
+        return tag;
     }
 
     @Override
-    public void deserialize(ValueInput input) {
-        for (ValueInput child : input.childrenListOrEmpty(SerializationConstants.DATA)) {
-            RadiationSource src = RadiationSource.deserializeNBT(NBTUtils.toTag(child));
+    public void deserializeNBT(Provider provider, ListTag nbt) {
+        for (int i = 0; i < nbt.size(); i++) {
+            RadiationSource src = RadiationSource.deserializeNBT(nbt.getCompound(i));
             if (src != null) {
                 addNew(src);
             }

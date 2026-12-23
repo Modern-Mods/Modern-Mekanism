@@ -5,8 +5,8 @@ import dev.technici4n.grandpower.impl.NonLongWrapper;
 import mekanism.api.annotations.NothingNullByDefault;
 import mekanism.api.energy.IStrictEnergyHandler;
 import mekanism.common.Mekanism;
+import mekanism.common.capabilities.MultiTypeCapability;
 import mekanism.common.config.MekanismConfig;
-import mekanism.common.integration.energy.IEnergyCapability;
 import mekanism.common.integration.energy.IEnergyCompat;
 import mekanism.common.util.UnitDisplayUtils.EnergyUnit;
 import net.neoforged.neoforge.capabilities.ICapabilityProvider;
@@ -30,8 +30,8 @@ public class GPEnergyCompat implements IEnergyCompat {
     }
 
     @Override
-    public IEnergyCapability getCapability() {
-        return GPCapability.VIEW;
+    public MultiTypeCapability<ILongEnergyStorage> getCapability() {
+        return GPCapability.ENERGY;
     }
 
     @Override

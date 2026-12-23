@@ -1,6 +1,5 @@
 package mekanism.client.gui.element.gauge;
 
-import net.minecraft.client.input.MouseButtonEvent;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -10,7 +9,7 @@ import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.recipe_viewer.interfaces.IRecipeViewerIngredientHelper;
 import mekanism.common.capabilities.merged.MergedTank;
 import mekanism.common.lib.transmitter.TransmissionType;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
@@ -55,22 +54,19 @@ public class GuiMergedTankGauge<HANDLER extends IMekanismFluidHandler & IMekanis
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        double mouseX = event.x();
-        double mouseY = event.y();
-        int button = event.button();
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
         GuiTankGauge<?, ?> currentGauge = getCurrentGaugeNoFallback();
         if (currentGauge == null) {
             //If all the tanks are currently empty, pass the click event to all of them;
             // if multiple types are somehow stored in the dropper, insertion checks should prevent them from being inserted at the same time
-            return fluidGauge.mouseClicked(event, doubleClick) | chemicalGauge.mouseClicked(event, doubleClick);
+            return fluidGauge.mouseClicked(mouseX, mouseY, button) | chemicalGauge.mouseClicked(mouseX, mouseY, button);
         }
         //Otherwise, just send the click event to the corresponding gauge
-        return currentGauge.mouseClicked(event, doubleClick);
+        return currentGauge.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
-    protected void applyRenderColor(GuiGraphicsExtractor guiGraphics) {
+    protected void applyRenderColor(GuiGraphics guiGraphics) {
         GuiTankGauge<?, ?> currentGauge = getCurrentGaugeNoFallback();
         if (currentGauge != null) {
             currentGauge.applyRenderColor(guiGraphics);

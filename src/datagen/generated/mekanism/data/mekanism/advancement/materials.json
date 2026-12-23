@@ -24,6 +24,7 @@
       "translate": "advancements.mekanism.materials.description"
     },
     "icon": {
+      "count": 1,
       "id": "mekanism:ingot_osmium"
     },
     "title": {

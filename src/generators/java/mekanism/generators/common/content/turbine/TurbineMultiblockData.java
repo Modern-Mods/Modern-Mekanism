@@ -1,8 +1,5 @@
 package mekanism.generators.common.content.turbine;
 
-import mekanism.api.chemical.ChemicalStack;
-import net.minecraft.nbt.NbtOps;
-import mekanism.common.capabilities.LegacyCapabilityCache;
 import it.unimi.dsi.fastutil.objects.Object2FloatMap;
 import it.unimi.dsi.fastutil.objects.Object2FloatOpenHashMap;
 import java.util.ArrayList;
@@ -41,10 +38,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
@@ -55,7 +54,7 @@ public class TurbineMultiblockData extends MultiblockData {
     public static final float ROTATION_THRESHOLD = 0.001F;
     public static final Object2FloatMap<UUID> clientRotationMap = new Object2FloatOpenHashMap<>();
 
-    private final List<LegacyCapabilityCache<IFluidHandler>> fluidOutputTargets = new ArrayList<>();
+    private final List<BlockCapabilityCache<IFluidHandler, @Nullable Direction>> fluidOutputTargets = new ArrayList<>();
     private final List<BlockEnergyCapabilityCache> energyOutputTargets = new ArrayList<>();
     @ContainerSync
     @WrappingComputerMethod(wrapper = ComputerChemicalTankWrapper.class, methodNames = {"getSteam", "getSteamCapacity", "getSteamNeeded",
@@ -221,9 +220,9 @@ public class TurbineMultiblockData extends MultiblockData {
         tag.putFloat(SerializationConstants.SCALE, prevSteamScale);
         tag.putInt(SerializationConstants.VOLUME, getVolume());
         tag.putInt(SerializationConstants.LOWER_VOLUME, lowerVolume);
-        tag.store(SerializationConstants.CHEMICAL, ChemicalStack.OPTIONAL_CODEC, provider.createSerializationContext(NbtOps.INSTANCE), chemicalTank.getStack());
-        tag.store(SerializationConstants.FLUID, FluidStack.OPTIONAL_CODEC, provider.createSerializationContext(NbtOps.INSTANCE), ventTank.getFluid());
-        tag.store(SerializationConstants.COMPLEX, BlockPos.CODEC, complex);
+        tag.put(SerializationConstants.CHEMICAL, chemicalTank.getStack().saveOptional(provider));
+        tag.put(SerializationConstants.FLUID, ventTank.getFluid().saveOptional(provider));
+        tag.put(SerializationConstants.COMPLEX, NbtUtils.writeBlockPos(complex));
         tag.putFloat(SerializationConstants.ROTATION, clientRotation);
     }
 

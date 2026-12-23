@@ -3,8 +3,11 @@
   "category": "misc",
   "cookingtime": 200,
   "experience": 0.3,
-  "ingredient": "mekanism:dust_lead",
+  "ingredient": {
+    "item": "mekanism:dust_lead"
+  },
   "result": {
+    "count": 1,
     "id": "mekanism:ingot_lead"
   }
 }

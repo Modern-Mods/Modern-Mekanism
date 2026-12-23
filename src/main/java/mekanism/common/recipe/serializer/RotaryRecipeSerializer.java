@@ -1,6 +1,5 @@
 package mekanism.common.recipe.serializer;
 
-import net.neoforged.neoforge.fluids.FluidStackTemplate;
 import com.mojang.datafixers.util.Function4;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
@@ -21,16 +20,15 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.neoforged.neoforge.common.util.NeoForgeExtraCodecs;
+import net.neoforged.neoforge.fluids.FluidStack;
 
 @NothingNullByDefault
-public class RotaryRecipeSerializer {
+public class RotaryRecipeSerializer implements RecipeSerializer<BasicRotaryRecipe> {
 
     private final RecordCodecBuilder<BasicRotaryRecipe, FluidStackIngredient> FLUID_INPUT_FIELD = FluidStackIngredient.CODEC.validate(
           ingredient -> ingredient == null ? DataResult.error(() -> "Fluid input may not be empty") : DataResult.success(ingredient)
     ).fieldOf(SerializationConstants.FLUID_INPUT).forGetter(BasicRotaryRecipe::getFluidInputRaw);
-    private final RecordCodecBuilder<BasicRotaryRecipe, FluidStackTemplate> FLUID_OUTPUT_FIELD = FluidStackTemplate.CODEC.validate(
-          output -> output == null ? DataResult.error(() -> "Fluid output may not be empty") : DataResult.success(output)
-    ).fieldOf(SerializationConstants.FLUID_OUTPUT).forGetter(BasicRotaryRecipe::getFluidOutputTemplate);
+    private final RecordCodecBuilder<BasicRotaryRecipe, FluidStack> FLUID_OUTPUT_FIELD = FluidStack.CODEC.fieldOf(SerializationConstants.FLUID_OUTPUT).forGetter(BasicRotaryRecipe::getFluidOutputRaw);
     private final RecordCodecBuilder<BasicRotaryRecipe, ChemicalStackIngredient> CHEMICAL_INPUT_FIELD = ChemicalStackIngredientCreator.INSTANCE.codec().validate(
           ingredient -> ingredient == null ? DataResult.error(() -> "Chemical input may not be empty") : DataResult.success(ingredient)
     ).fieldOf(SerializationConstants.CHEMICAL_INPUT).forGetter(BasicRotaryRecipe::getChemicalInputRaw);
@@ -39,9 +37,9 @@ public class RotaryRecipeSerializer {
     private final StreamCodec<RegistryFriendlyByteBuf, BasicRotaryRecipe> streamCodec;
     private final MapCodec<BasicRotaryRecipe> codec;
 
-    private RotaryRecipeSerializer(Function4<FluidStackIngredient, ChemicalStackIngredient, ChemicalStack, FluidStackTemplate, BasicRotaryRecipe> bothWaysFactory,
+    public RotaryRecipeSerializer(Function4<FluidStackIngredient, ChemicalStackIngredient, ChemicalStack, FluidStack, BasicRotaryRecipe> bothWaysFactory,
           BiFunction<FluidStackIngredient, ChemicalStack, BasicRotaryRecipe> toChemicalFactory,
-          BiFunction<ChemicalStackIngredient, FluidStackTemplate, BasicRotaryRecipe> toFluidFactory) {
+          BiFunction<ChemicalStackIngredient, FluidStack, BasicRotaryRecipe> toFluidFactory) {
         this.codec = NeoForgeExtraCodecs.withAlternative(
               RecordCodecBuilder.mapCodec(i -> i.group(
                     FLUID_INPUT_FIELD,
@@ -80,11 +78,14 @@ public class RotaryRecipeSerializer {
         );
     }
 
-    public static RecipeSerializer<BasicRotaryRecipe> create(Function4<FluidStackIngredient, ChemicalStackIngredient, ChemicalStack, FluidStackTemplate, BasicRotaryRecipe> bothWaysFactory,
-          BiFunction<FluidStackIngredient, ChemicalStack, BasicRotaryRecipe> toChemicalFactory,
-          BiFunction<ChemicalStackIngredient, FluidStackTemplate, BasicRotaryRecipe> toFluidFactory) {
-        RotaryRecipeSerializer serializer = new RotaryRecipeSerializer(bothWaysFactory, toChemicalFactory, toFluidFactory);
-        return new RecipeSerializer<>(serializer.codec, serializer.streamCodec);
+    @Override
+    public MapCodec<BasicRotaryRecipe> codec() {
+        return codec;
+    }
+
+    @Override
+    public StreamCodec<RegistryFriendlyByteBuf, BasicRotaryRecipe> streamCodec() {
+        return streamCodec;
     }
 
     private record FluidToChemical(FluidStackIngredient input, ChemicalStack output) {
@@ -101,17 +102,36 @@ public class RotaryRecipeSerializer {
         }
     }
 
-    private record ChemicalToFluid(ChemicalStackIngredient input, FluidStackTemplate output) {
+    private record ChemicalToFluid(ChemicalStackIngredient input, FluidStack output) {
 
         //Note: This doesn't need to be optional fluid, as we only use this if we have a gas to fluid recipe
         public static final StreamCodec<RegistryFriendlyByteBuf, ChemicalToFluid> STREAM_CODEC = StreamCodec.composite(
               IngredientCreatorAccess.chemicalStack().streamCodec(), ChemicalToFluid::input,
-              FluidStackTemplate.STREAM_CODEC, ChemicalToFluid::output,
+              FluidStack.STREAM_CODEC, ChemicalToFluid::output,
               ChemicalToFluid::new
         );
 
         private ChemicalToFluid(BasicRotaryRecipe recipe) {
-            this(recipe.getChemicalInput(), recipe.getFluidOutputTemplate());
+            this(recipe.getChemicalInput(), recipe.getFluidOutputRaw());
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            if (o == this) {
+                return true;
+            } else if (o == null || getClass() != o.getClass()) {
+                return false;
+            }
+            ChemicalToFluid other = (ChemicalToFluid) o;
+            return FluidStack.matches(output, other.output) && input.equals(other.input);
+        }
+
+        @Override
+        public int hashCode() {
+            int hash = input.hashCode();
+            hash = 31 * hash + FluidStack.hashFluidAndComponents(output);
+            hash = 31 * hash + output.getAmount();
+            return hash;
         }
     }
 }

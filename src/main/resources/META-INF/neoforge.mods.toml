@@ -60,5 +60,3 @@ type = "incompatible"
 reason = "Requires an update to support changes to Mekanism's Chemical API"
 versionRange = "[,3.0.7]"
 side = "BOTH"
-[[mixins]]
-config="mekanism.mixins.json"

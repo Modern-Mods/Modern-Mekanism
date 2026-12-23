@@ -1,10 +1,5 @@
 package mekanism.additions.common.block;
 
-import net.minecraft.server.level.ServerLevel;
-import mekanism.common.registration.BlockIdContext;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.ScheduledTickAccess;
-import net.minecraft.world.level.LevelReader;
 import mekanism.additions.common.entity.EntityObsidianTNT;
 import mekanism.common.block.states.BlockStateHelper;
 import mekanism.common.block.states.IStateFluidLoggable;
@@ -19,6 +14,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.TntBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -59,7 +55,7 @@ public class BlockObsidianTNT extends TntBlock implements IStateFluidLoggable {
     );
 
     public BlockObsidianTNT() {
-        super(BlockStateHelper.applyLightLevelAdjustments(BlockIdContext.properties().mapColor(MapColor.COLOR_BLACK).ignitedByLava()));
+        super(BlockStateHelper.applyLightLevelAdjustments(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).ignitedByLava()));
         //Uses getDefaultState as starting state to take into account the stuff from super
         registerDefaultState(BlockStateHelper.getDefaultState(defaultBlockState()));
     }
@@ -84,20 +80,20 @@ public class BlockObsidianTNT extends TntBlock implements IStateFluidLoggable {
     }
 
     @Override
-    public boolean onCaughtFire(@NotNull BlockState state, Level world, @NotNull BlockPos pos, @Nullable Direction side, @Nullable LivingEntity igniter) {
-        if (!world.isClientSide() && createAndAddEntity(world, pos, igniter)) {
+    public void onCaughtFire(@NotNull BlockState state, Level world, @NotNull BlockPos pos, @Nullable Direction side, @Nullable LivingEntity igniter) {
+        if (!world.isClientSide && createAndAddEntity(world, pos, igniter)) {
             world.gameEvent(igniter, GameEvent.PRIME_FUSE, pos);
-            return true;
         }
-        return false;
     }
 
     @Override
-    public void wasExploded(@NotNull ServerLevel world, @NotNull BlockPos pos, @NotNull Explosion explosion) {
-        PrimedTnt tnt = EntityObsidianTNT.create(world, pos.getX() + 0.5F, pos.getY(), pos.getZ() + 0.5F, explosion.getIndirectSourceEntity());
-        if (tnt != null) {
-            tnt.setFuse((short) (world.getRandom().nextInt(tnt.getFuse() / 4) + tnt.getFuse() / 8));
-            world.addFreshEntity(tnt);
+    public void wasExploded(Level world, @NotNull BlockPos pos, @NotNull Explosion explosion) {
+        if (!world.isClientSide) {
+            PrimedTnt tnt = EntityObsidianTNT.create(world, pos.getX() + 0.5F, pos.getY(), pos.getZ() + 0.5F, explosion.getIndirectSourceEntity());
+            if (tnt != null) {
+                tnt.setFuse((short) (world.random.nextInt(tnt.getFuse() / 4) + tnt.getFuse() / 8));
+                world.addFreshEntity(tnt);
+            }
         }
     }
 
@@ -120,10 +116,10 @@ public class BlockObsidianTNT extends TntBlock implements IStateFluidLoggable {
 
     @NotNull
     @Override
-    protected BlockState updateShape(@NotNull BlockState state, @NotNull LevelReader world, @NotNull ScheduledTickAccess ticks, @NotNull BlockPos currentPos,
-          @NotNull Direction facing, @NotNull BlockPos facingPos, @NotNull BlockState facingState, @NotNull RandomSource random) {
-        updateFluids(state, world, ticks, currentPos);
-        return super.updateShape(state, world, ticks, currentPos, facing, facingPos, facingState, random);
+    protected BlockState updateShape(@NotNull BlockState state, @NotNull Direction facing, @NotNull BlockState facingState, @NotNull LevelAccessor world,
+          @NotNull BlockPos currentPos, @NotNull BlockPos facingPos) {
+        updateFluids(state, world, currentPos);
+        return super.updateShape(state, facing, facingState, world, currentPos, facingPos);
     }
 
     public static boolean createAndAddEntity(@NotNull Level world, @NotNull BlockPos pos, @Nullable LivingEntity igniter) {

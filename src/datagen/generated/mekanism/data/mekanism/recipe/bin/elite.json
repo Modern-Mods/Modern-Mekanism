@@ -2,10 +2,18 @@
   "type": "mekanism:mek_data",
   "category": "misc",
   "key": {
-    "A": "#mekanism:alloys/reinforced",
-    "C": "#c:circuits/elite",
-    "P": "mekanism:advanced_bin",
-    "_": "#mekanism:stone_crafting_materials"
+    "A": {
+      "tag": "mekanism:alloys/reinforced"
+    },
+    "C": {
+      "tag": "c:circuits/elite"
+    },
+    "P": {
+      "item": "mekanism:advanced_bin"
+    },
+    "_": {
+      "tag": "mekanism:stone_crafting_materials"
+    }
   },
   "pattern": [
     "_C_",
@@ -13,6 +21,7 @@
     "___"
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:elite_bin"
   }
 }

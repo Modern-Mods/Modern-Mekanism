@@ -25,6 +25,9 @@ public class FluidTankUpgradeData implements IUpgradeData {
         this.outputSlot = outputSlot;
         this.editMode = editMode;
         this.stored = stored;
-        this.components = ITileComponent.saveToTag(provider, components);
+        this.components = new CompoundTag();
+        for (ITileComponent component : components) {
+            component.write(this.components, provider);
+        }
     }
 }

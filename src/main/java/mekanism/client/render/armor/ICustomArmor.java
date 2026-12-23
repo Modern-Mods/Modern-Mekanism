@@ -9,6 +9,6 @@ import org.jetbrains.annotations.NotNull;
 
 public interface ICustomArmor {
 
-    void render(HumanoidModel<?> baseModel, @NotNull PoseStack matrix, @NotNull MultiBufferSource renderer, int light, int overlayLight,
+    void render(HumanoidModel<? extends LivingEntity> baseModel, @NotNull PoseStack matrix, @NotNull MultiBufferSource renderer, int light, int overlayLight,
           float partialTicks, boolean hasEffect, LivingEntity entity, ItemStack stack);
 }

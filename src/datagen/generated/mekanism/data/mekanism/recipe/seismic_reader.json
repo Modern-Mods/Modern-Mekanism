@@ -2,9 +2,15 @@
   "type": "mekanism:mek_data",
   "category": "misc",
   "key": {
-    "#": "#c:gems/lapis",
-    "E": "mekanism:energy_tablet",
-    "S": "#c:ingots/steel"
+    "#": {
+      "tag": "c:gems/lapis"
+    },
+    "E": {
+      "item": "mekanism:energy_tablet"
+    },
+    "S": {
+      "tag": "c:ingots/steel"
+    }
   },
   "pattern": [
     "S#S",
@@ -12,6 +18,7 @@
     "SSS"
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:seismic_reader"
   }
 }

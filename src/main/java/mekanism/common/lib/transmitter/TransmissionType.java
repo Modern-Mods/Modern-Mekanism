@@ -28,7 +28,7 @@ public enum TransmissionType implements IHasEnumNameTranslationKey, StringRepres
     //TODO - 1.22 remove backcompat and inline back to StringRepresentable.fromEnum
     static {
         TransmissionType[] values = values();
-        Function<String, TransmissionType> nameLookup = StringRepresentable.createNameLookup(values);
+        Function<String, TransmissionType> nameLookup = StringRepresentable.createNameLookup(values, Function.identity());
         Function<String, TransmissionType> remapper = it -> ("gases".equals(it) || "infuse_types".equals(it) || "pigments".equals(it) || "slurries".equals(it)) ? CHEMICAL : nameLookup.apply(it);
         CODEC = new EnumCodec<>(values, remapper);
     }

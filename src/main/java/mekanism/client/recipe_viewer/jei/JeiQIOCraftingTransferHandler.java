@@ -1,6 +1,5 @@
 package mekanism.client.recipe_viewer.jei;
 
-import mezz.jei.api.recipe.types.IRecipeType;
 import java.util.List;
 import java.util.Optional;
 import mekanism.api.Action;
@@ -17,6 +16,7 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IStackHelper;
 import mezz.jei.api.ingredients.subtypes.UidContext;
 import mezz.jei.api.recipe.RecipeIngredientRole;
+import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.transfer.IRecipeTransferError;
 import mezz.jei.api.recipe.transfer.IRecipeTransferHandler;
 import mezz.jei.api.recipe.transfer.IRecipeTransferHandlerHelper;
@@ -52,7 +52,7 @@ public class JeiQIOCraftingTransferHandler<CONTAINER extends QIOItemViewerContai
     }
 
     @Override
-    public IRecipeType<RecipeHolder<CraftingRecipe>> getRecipeType() {
+    public RecipeType<RecipeHolder<CraftingRecipe>> getRecipeType() {
         return RecipeTypes.CRAFTING;
     }
 

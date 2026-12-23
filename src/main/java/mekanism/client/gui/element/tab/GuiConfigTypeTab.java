@@ -1,7 +1,5 @@
 package mekanism.client.gui.element.tab;
 
-import net.minecraft.client.input.MouseButtonEvent;
-import mekanism.client.gui.GuiUtils;
 import java.util.EnumMap;
 import java.util.Map;
 import mekanism.api.text.TextComponentUtil;
@@ -14,9 +12,9 @@ import mekanism.client.render.MekanismRenderer;
 import mekanism.common.lib.transmitter.TransmissionType;
 import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.MekanismUtils.ResourceType;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public class GuiConfigTypeTab extends GuiInsetElement<Void> {
 
@@ -30,7 +28,7 @@ public class GuiConfigTypeTab extends GuiInsetElement<Void> {
         transmission = type;
     }
 
-    private static Identifier getResource(TransmissionType t) {
+    private static ResourceLocation getResource(TransmissionType t) {
         return MekanismUtils.getResource(ResourceType.GUI, t.getTransmission() + ".png");
     }
 
@@ -39,8 +37,8 @@ public class GuiConfigTypeTab extends GuiInsetElement<Void> {
     }
 
     @Override
-    protected void colorTab(GuiGraphicsExtractor guiGraphics) {
-        GuiUtils.color(guiGraphics, switch (transmission) {
+    protected void colorTab(GuiGraphics guiGraphics) {
+        MekanismRenderer.color(guiGraphics, switch (transmission) {
             case ENERGY -> SpecialColors.TAB_ENERGY_CONFIG;
             case FLUID -> SpecialColors.TAB_FLUID_CONFIG;
             case CHEMICAL -> SpecialColors.TAB_CHEMICAL_CONFIG;
@@ -55,10 +53,7 @@ public class GuiConfigTypeTab extends GuiInsetElement<Void> {
     }
 
     @Override
-    public void onClick(MouseButtonEvent event, boolean doubleClick) {
-        double mouseX = event.x();
-        double mouseY = event.y();
-        int button = event.button();
+    public void onClick(double mouseX, double mouseY, int button) {
         config.setCurrentType(transmission);
         config.updateTabs();
     }

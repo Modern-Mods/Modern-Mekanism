@@ -27,8 +27,8 @@ import mekanism.common.command.builders.Builders.EvaporationBuilder;
 import mekanism.common.command.builders.Builders.MatrixBuilder;
 import mekanism.common.command.builders.Builders.SPSBuilder;
 import mekanism.common.command.builders.Builders.TankBuilder;
-import mekanism.common.entity.RobitFollowHandler;
 import mekanism.common.config.MekanismConfig;
+import mekanism.common.entity.RobitFollowHandler;
 import mekanism.common.content.boiler.BoilerMultiblockData;
 import mekanism.common.content.boiler.BoilerValidator;
 import mekanism.common.content.evaporation.EvaporationMultiblockData;
@@ -76,6 +76,7 @@ import mekanism.common.network.to_client.transmitter.PacketNetworkScale;
 import mekanism.common.recipe.MekanismRecipeType;
 import mekanism.common.recipe.condition.MekanismRecipeConditions;
 import mekanism.common.registration.impl.BlockRegistryObject;
+import mekanism.common.registries.MekanismArmorMaterials;
 import mekanism.common.registries.MekanismAttachmentTypes;
 import mekanism.common.registries.MekanismBlocks;
 import mekanism.common.registries.MekanismChemicalIngredientTypes;
@@ -104,9 +105,9 @@ import mekanism.common.tile.machine.TileEntityOredictionificator.ODConfigValueIn
 import mekanism.common.world.GenHandler;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.cauldron.CauldronInteractions;
+import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
@@ -121,7 +122,7 @@ import net.neoforged.fml.event.lifecycle.InterModProcessEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent;
-import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
@@ -233,6 +234,7 @@ public class Mekanism {
         MekanismItems.ITEMS.register(modEventBus);
         MekanismBlocks.BLOCKS.register(modEventBus);
         MekanismFluids.FLUIDS.register(modEventBus);
+        MekanismArmorMaterials.ARMOR_MATERIALS.register(modEventBus);
         MekanismAttachmentTypes.ATTACHMENT_TYPES.register(modEventBus);
         MekanismContainerTypes.CONTAINER_TYPES.register(modEventBus);
         MekanismCreativeTabs.CREATIVE_TABS.register(modEventBus);
@@ -270,11 +272,11 @@ public class Mekanism {
     @SuppressWarnings("removal")
     private void registerEventListener(RegisterEvent event) {
         //Register the empty chemical
-        event.register(MekanismAPI.CHEMICAL_REGISTRY_NAME, MekanismAPI.EMPTY_CHEMICAL_KEY.identifier(), () -> MekanismAPI.EMPTY_CHEMICAL);
+        event.register(MekanismAPI.CHEMICAL_REGISTRY_NAME, MekanismAPI.EMPTY_CHEMICAL_KEY.location(), () -> MekanismAPI.EMPTY_CHEMICAL);
     }
 
-    public static Identifier rl(String path) {
-        return Identifier.fromNamespaceAndPath(MODID, path);
+    public static ResourceLocation rl(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MODID, path);
     }
 
     private void setRecipeCacheManager(ReloadListener manager) {
@@ -294,17 +296,14 @@ public class Mekanism {
     }
 
     private void onDataMapsUpdated(DataMapsUpdatedEvent event) {
-        event.ifRegistry(MekanismAPI.CHEMICAL_REGISTRY_NAME, registry -> registry.listElements().forEach(
+        event.ifRegistry(MekanismAPI.CHEMICAL_REGISTRY_NAME, registry -> registry.holders().forEach(
               holder -> holder.value().updateFromDataMap(holder)
         ));
     }
 
-    private void addReloadListenersLowest(AddServerReloadListenersEvent event) {
+    private void addReloadListenersLowest(AddReloadListenerEvent event) {
         //Note: We register reload listeners here which we want to make sure run after CraftTweaker or any other mods that may modify recipes or loot tables
-        Identifier recipeCacheId = rl("recipe_cache");
-        event.addListener(recipeCacheId, getRecipeCacheManager());
-        //Ensure we run after all the vanilla listeners
-        event.addDependency(event.getNameLookup().apply(event.getLastVanillaListener()), recipeCacheId);
+        event.addListener(getRecipeCacheManager());
     }
 
     private void registerCommands(RegisterCommandsEvent event) {
@@ -391,7 +390,7 @@ public class Mekanism {
         NeoForge.EVENT_BUS.register(RadiationManager.get());
 
         //Fake player info
-        logger.info("Fake player readout: UUID = {}, name = {}", gameProfile.id(), gameProfile.name());
+        logger.info("Fake player readout: UUID = {}, name = {}", gameProfile.getId(), gameProfile.getName());
         logger.info("Mod loaded.");
     }
 
@@ -407,9 +406,9 @@ public class Mekanism {
         for (BlockRegistryObject<?, ?> tank : tanks) {
             Item item = tank.getItemHolder().value();
             DispenserBlock.registerBehavior(item, FluidTankItemDispenseBehavior.INSTANCE);
-            CauldronInteractions.EMPTY.put(item, BasicCauldronInteraction.EMPTY);
-            CauldronInteractions.WATER.put(item, BasicDrainCauldronInteraction.WATER);
-            CauldronInteractions.LAVA.put(item, BasicDrainCauldronInteraction.LAVA);
+            CauldronInteraction.EMPTY.map().put(item, BasicCauldronInteraction.EMPTY);
+            CauldronInteraction.WATER.map().put(item, BasicDrainCauldronInteraction.WATER);
+            CauldronInteraction.LAVA.map().put(item, BasicDrainCauldronInteraction.LAVA);
         }
     }
 
@@ -429,7 +428,7 @@ public class Mekanism {
 
     private void onLiquidTransferred(FluidTransferEvent event) {
         UUID networkID = event.network.getUUID();
-        PacketUtils.log("Sending type '{}' update message for fluid network with id {}", event.fluidType.typeHolder().getRegisteredName(), networkID);
+        PacketUtils.log("Sending type '{}' update message for fluid network with id {}", event.fluidType.getFluidHolder().getRegisteredName(), networkID);
         PacketUtils.sendToAllTracking(event.network, new PacketNetworkScale(event.network), new PacketFluidNetworkContents(networkID, event.fluidType));
     }
 

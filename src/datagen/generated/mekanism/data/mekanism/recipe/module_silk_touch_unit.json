@@ -2,11 +2,21 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "#c:storage_blocks/refined_glowstone",
-    "A": "#c:alloys/elite",
-    "D": "minecraft:diamond_pickaxe",
-    "H": "#c:pellets/polonium",
-    "P": "mekanism:module_base"
+    "#": {
+      "tag": "c:storage_blocks/refined_glowstone"
+    },
+    "A": {
+      "tag": "c:alloys/elite"
+    },
+    "D": {
+      "item": "minecraft:diamond_pickaxe"
+    },
+    "H": {
+      "tag": "c:pellets/polonium"
+    },
+    "P": {
+      "item": "mekanism:module_base"
+    }
   },
   "pattern": [
     "A#A",
@@ -14,6 +24,7 @@
     "HHH"
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:module_silk_touch_unit"
   }
 }

@@ -5,7 +5,6 @@ import com.google.common.hash.Hashing;
 import com.mojang.blaze3d.platform.NativeImage;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.CompletableFuture;
 import mekanism.common.Mekanism;
@@ -13,26 +12,27 @@ import mekanism.common.entity.RobitPrideSkinData;
 import mekanism.common.lib.Color;
 import mekanism.common.registries.MekanismRobitSkins;
 import mekanism.common.util.EnumUtils;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.PackOutput.PathProvider;
 import net.minecraft.data.PackOutput.Target;
+import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.Resource;
-import net.minecraft.server.packs.resources.ResourceManager;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import org.jetbrains.annotations.NotNull;
 
 public class PrideRobitTextureProvider implements DataProvider {
 
     private final PackOutput output;
-    private final ResourceManager resourceManager;
+    private final ExistingFileHelper helper;
 
     private static final String ROBIT_SKIN_PATH = "textures/entity/robit";
 
-    public PrideRobitTextureProvider(PackOutput output, ResourceManager resourceManager) {
+    public PrideRobitTextureProvider(PackOutput output, ExistingFileHelper helper) {
         this.output = output;
-        this.resourceManager = resourceManager;
+        this.helper = helper;
     }
 
     @NotNull
@@ -42,7 +42,7 @@ public class PrideRobitTextureProvider implements DataProvider {
         return CompletableFuture.runAsync(() -> {
             PathProvider pathProvider = output.createPathProvider(Target.RESOURCE_PACK, ROBIT_SKIN_PATH);
             try {
-                Resource resource = resourceManager.getResourceOrThrow(MekanismRobitSkins.BASE.identifier().withPath(name -> ROBIT_SKIN_PATH + "/" + name + ".png"));
+                Resource resource = helper.getResource(MekanismRobitSkins.BASE.location(), PackType.CLIENT_RESOURCES, ".png", ROBIT_SKIN_PATH);
                 try (InputStream inputStream = resource.open();
                      NativeImage sourceImage = NativeImage.read(inputStream);
                      NativeImage writableImage = new NativeImage(sourceImage.format(), sourceImage.getWidth(), sourceImage.getHeight(), false)) {
@@ -69,8 +69,8 @@ public class PrideRobitTextureProvider implements DataProvider {
                                         case 3 -> stripeIndex + 6;
                                     };
                                     int abgr = abgr(stripeIndex, chainIndex, rotationIndex, skinData);
-                                    writableImage.setPixelABGR(x, y, abgr);
-                                    writableImage.setPixelABGR(x, y + 1, abgr);
+                                    writableImage.setPixelRGBA(x, y, abgr);
+                                    writableImage.setPixelRGBA(x, y + 1, abgr);
                                 }
                             }
                             //Save the image
@@ -79,7 +79,7 @@ public class PrideRobitTextureProvider implements DataProvider {
                                 fileName += rotationIndex + 1;
                             }
                             Path path = pathProvider.file(Mekanism.rl(fileName), "png");
-                            byte[] bytes = asByteArray(writableImage);
+                            byte[] bytes = writableImage.asByteArray();
                             Hasher hasher = Hashing.sha1().newHasher();
                             hasher.putBytes(bytes);
                             cache.writeIfNeeded(path, bytes, hasher.hash());
@@ -90,14 +90,6 @@ public class PrideRobitTextureProvider implements DataProvider {
                 Mekanism.logger.error("Couldn't create robit textures", exception);
             }
         }, Util.backgroundExecutor());
-    }
-
-    private static byte[] asByteArray(NativeImage image) throws IOException {
-        Path temp = Files.createTempFile("mekanism_robit", ".png");
-        image.writeToFile(temp);
-        byte[] bytes = Files.readAllBytes(temp);
-        temp.toFile().deleteOnExit();
-        return bytes;
     }
 
     /**

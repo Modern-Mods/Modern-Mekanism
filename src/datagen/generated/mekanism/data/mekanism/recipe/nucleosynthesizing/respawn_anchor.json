@@ -10,6 +10,7 @@
     "tag": "minecraft:beds"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:respawn_anchor"
   },
   "per_tick_usage": false

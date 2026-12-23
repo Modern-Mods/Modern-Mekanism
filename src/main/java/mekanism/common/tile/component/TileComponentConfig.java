@@ -1,9 +1,5 @@
 package mekanism.common.tile.component;
 
-import java.util.Optional;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.core.component.DataComponentGetter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -45,7 +41,10 @@ import mekanism.common.tile.component.config.slot.InventorySlotInfo;
 import mekanism.common.util.EnumUtils;
 import mekanism.common.util.NBTUtils;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.capabilities.BlockCapability;
 import org.jetbrains.annotations.NotNull;
@@ -256,7 +255,7 @@ public class TileComponentConfig implements ITileComponent, ISpecificContainerTr
     }
 
     @Override
-    public void applyImplicitComponents(@NotNull DataComponentGetter input) {
+    public void applyImplicitComponents(@NotNull BlockEntity.DataComponentInput input) {
         AttachedSideConfig sideConfig = input.get(MekanismDataComponents.SIDE_CONFIG);
         if (sideConfig != null) {
             for (Entry<TransmissionType, LightConfigInfo> entry : sideConfig.configInfo().entrySet()) {
@@ -285,7 +284,7 @@ public class TileComponentConfig implements ITileComponent, ISpecificContainerTr
     }
 
     @Override
-    public void deserialize(ValueInput configNBT) {
+    public void deserialize(CompoundTag configNBT, HolderLookup.Provider provider) {
         read(configNBT, configInfo, (type, side) -> {
             if (tile.hasLevel()) {//If we aren't already loaded yet don't do any updates
                 Direction direction = side.getDirection(tile.getDirection());
@@ -294,31 +293,28 @@ public class TileComponentConfig implements ITileComponent, ISpecificContainerTr
         });
     }
 
-    public static void read(ValueInput configNBT, Map<TransmissionType, ConfigInfo> configInfo) {
+    public static void read(CompoundTag configNBT, Map<TransmissionType, ConfigInfo> configInfo) {
         read(configNBT, configInfo, (type, side) -> {
         });
     }
 
-    public static void read(ValueInput configNBT, Map<TransmissionType, ConfigInfo> configInfo, BiConsumer<TransmissionType, RelativeSide> onChange) {
+    public static void read(CompoundTag configNBT, Map<TransmissionType, ConfigInfo> configInfo, BiConsumer<TransmissionType, RelativeSide> onChange) {
         //TODO -  1.22 remove backcompat - check for old ITEM ordinal, switch to legacy ordinals if found
-        Set<String> keys = configNBT.keySet();
-        boolean isLegacyData = keys.contains(LEGACY_ITEM_CONFIG_KEY) || keys.contains(LEGACY_ITEM_EJECT_KEY);
+        boolean isLegacyData = configNBT.contains(LEGACY_ITEM_CONFIG_KEY) || configNBT.contains(LEGACY_ITEM_EJECT_KEY);
         for (Entry<TransmissionType, ConfigInfo> entry : configInfo.entrySet()) {
             TransmissionType type = entry.getKey();
             ConfigInfo info = entry.getValue();
             int ordinalToUse = isLegacyData ? type.getLegacyOrdinal() : type.ordinal();
             NBTUtils.setBooleanIfPresent(configNBT, SerializationConstants.EJECT + ordinalToUse, info::setEjecting);
             String configKey = SerializationConstants.CONFIG + ordinalToUse;
-            Optional<int[]> sides = configNBT.getIntArray(configKey);
-            if (sides.isPresent()) {
-                readConfigSides(sides.get(), onChange, info, type);
+            if (configNBT.contains(configKey, Tag.TAG_INT_ARRAY)) {
+                readConfigSides(configNBT, onChange, configKey, info, type);
             } else if (isLegacyData && type == TransmissionType.CHEMICAL) {
                 //fallback to try load other types in case a machine didn't have GAS
                 for (int legacyOrdinal = TransmissionType.CHEMICAL.getLegacyOrdinal() + 1; legacyOrdinal < TransmissionType.ITEM.getLegacyOrdinal(); legacyOrdinal++) {
                     configKey = SerializationConstants.CONFIG + legacyOrdinal;
-                    sides = configNBT.getIntArray(configKey);
-                    if (sides.isPresent()) {
-                        readConfigSides(sides.get(), onChange, info, type);
+                    if (configNBT.contains(configKey, Tag.TAG_INT_ARRAY)) {
+                        readConfigSides(configNBT, onChange, configKey, info, type);
                         break;
                     }
                 }
@@ -326,7 +322,8 @@ public class TileComponentConfig implements ITileComponent, ISpecificContainerTr
         }
     }
 
-    private static void readConfigSides(int[] sideData, BiConsumer<TransmissionType, RelativeSide> onChange, ConfigInfo info, TransmissionType type) {
+    private static void readConfigSides(CompoundTag configNBT, BiConsumer<TransmissionType, RelativeSide> onChange, String configKey, ConfigInfo info, TransmissionType type) {
+        int[] sideData = configNBT.getIntArray(configKey);
         for (int i = 0; i < sideData.length && i < EnumUtils.SIDES.length; i++) {
             RelativeSide side = EnumUtils.SIDES[i];
             if (info.setDataType(DataType.BY_ID.apply(sideData[i]), side)) {
@@ -336,11 +333,12 @@ public class TileComponentConfig implements ITileComponent, ISpecificContainerTr
     }
 
     @Override
-    public void serialize(ValueOutput output) {
-        write(output, configInfo, true);
+    public CompoundTag serialize(HolderLookup.Provider provider) {
+        return write(configInfo, true);
     }
 
-    public static void write(ValueOutput configNBT, Map<TransmissionType, ? extends IPersistentConfigInfo> configInfo, boolean full) {
+    public static CompoundTag write(Map<TransmissionType, ? extends IPersistentConfigInfo> configInfo, boolean full) {
+        CompoundTag configNBT = new CompoundTag();
         for (Entry<TransmissionType, ? extends IPersistentConfigInfo> entry : configInfo.entrySet()) {
             TransmissionType type = entry.getKey();
             IPersistentConfigInfo info = entry.getValue();
@@ -353,6 +351,7 @@ public class TileComponentConfig implements ITileComponent, ISpecificContainerTr
             }
             configNBT.putIntArray(SerializationConstants.CONFIG + type.ordinal(), sideData);
         }
+        return configNBT;
     }
 
     /**
@@ -360,17 +359,16 @@ public class TileComponentConfig implements ITileComponent, ISpecificContainerTr
      * needs that information when in the gui see {@link #getSpecificSyncableData()} for where we sync ejecting status while in GUIs.
      */
     @Override
-    public void addToUpdateTag(ValueOutput updateTag) {
-        ValueOutput configNBT = updateTag.child(getComponentKey());
-        write(configNBT, configInfo, false);
-        if (configNBT.isEmpty()) {
-            updateTag.discard(getComponentKey());
+    public void addToUpdateTag(CompoundTag updateTag) {
+        CompoundTag configNBT = write(configInfo, false);
+        if (!configNBT.isEmpty()) {
+            updateTag.put(getComponentKey(), configNBT);
         }
     }
 
     @Override
-    public void readFromUpdateTag(ValueInput updateTag) {
-        updateTag.child(getComponentKey()).ifPresent(configNBT -> read(configNBT, configInfo));
+    public void readFromUpdateTag(CompoundTag updateTag) {
+        NBTUtils.setCompoundIfPresent(updateTag, getComponentKey(), configNBT -> read(configNBT, configInfo));
     }
 
     @Override

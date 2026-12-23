@@ -14,15 +14,15 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.ARGB;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
 import org.jetbrains.annotations.NotNull;
 
 public class ModelEnergyCore extends MekanismJavaModel {
 
     public static final ModelLayerLocation CORE_LAYER = new ModelLayerLocation(Mekanism.rl("energy_core"), "main");
-    private static final Identifier CORE_TEXTURE = MekanismUtils.getResource(ResourceType.RENDER, "energy_core.png");
+    private static final ResourceLocation CORE_TEXTURE = MekanismUtils.getResource(ResourceType.RENDER, "energy_core.png");
 
     private static final ModelPartData CUBE = new ModelPartData("cube", CubeListBuilder.create()
           .texOffs(0, 0)
@@ -37,11 +37,8 @@ public class ModelEnergyCore extends MekanismJavaModel {
     private final ModelPart cube;
 
     public ModelEnergyCore(EntityModelSet entityModelSet) {
-        this(entityModelSet.bakeLayer(CORE_LAYER));
-    }
-
-    private ModelEnergyCore(ModelPart root) {
-        super(root, MekanismRenderType.STANDARD);
+        super(MekanismRenderType.STANDARD);
+        ModelPart root = entityModelSet.bakeLayer(CORE_LAYER);
         cube = CUBE.getFromRoot(root);
     }
 
@@ -50,10 +47,11 @@ public class ModelEnergyCore extends MekanismJavaModel {
     }
 
     public void render(@NotNull PoseStack matrix, @NotNull VertexConsumer buffer, int light, int overlayLight, SupportsColorMap color, float energyPercentage) {
-        renderModel(matrix, buffer, light, overlayLight, color.getPackedColor(ARGB.as8BitChannel(energyPercentage)));
+        renderToBuffer(matrix, buffer, light, overlayLight, color.getPackedColor(FastColor.as8BitChannel(energyPercentage)));
     }
 
-    public void renderModel(@NotNull PoseStack matrix, @NotNull VertexConsumer vertexBuilder, int light, int overlayLight, int color) {
+    @Override
+    public void renderToBuffer(@NotNull PoseStack matrix, @NotNull VertexConsumer vertexBuilder, int light, int overlayLight, int color) {
         cube.render(matrix, vertexBuilder, light, overlayLight, color);
     }
 }

@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "I": "#c:ingots/refined_glowstone",
-    "P": "minecraft:golden_horse_armor"
+    "I": {
+      "tag": "c:ingots/refined_glowstone"
+    },
+    "P": {
+      "item": "minecraft:golden_horse_armor"
+    }
   },
   "pattern": [
     "I I",
@@ -11,6 +15,7 @@
     "IPI"
   ],
   "result": {
+    "count": 1,
     "id": "mekanismtools:refined_glowstone_horse_armor"
   }
 }

@@ -9,7 +9,7 @@ import mekanism.api.annotations.NothingNullByDefault;
 import mekanism.api.chemical.Chemical;
 import mekanism.api.chemical.ChemicalBuilder;
 import mekanism.common.util.ChemicalUtil;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
 @NothingNullByDefault
@@ -17,16 +17,12 @@ public final class JsonChemicalBuilder extends BaseBuilder<Chemical, JsonChemica
 
     private final List<Consumer<ChemicalBuilder>> baseData = new ArrayList<>();
     @Nullable
-    private Identifier texture;
+    private ResourceLocation texture;
     @Nullable
     private Integer colorRepresentation;
 
-    public JsonChemicalBuilder(ThingParser<Chemical, JsonChemicalBuilder> ownerParser, Identifier registryName) {
+    public JsonChemicalBuilder(ThingParser<JsonChemicalBuilder> ownerParser, ResourceLocation registryName) {
         super(ownerParser, registryName);
-    }
-
-    @Override
-    public void validate() {
     }
 
     @Override
@@ -43,7 +39,7 @@ public final class JsonChemicalBuilder extends BaseBuilder<Chemical, JsonChemica
         return ChemicalUtil.chemical(internal, colorRepresentation);
     }
 
-    public JsonChemicalBuilder texture(Identifier texture) {
+    public JsonChemicalBuilder texture(ResourceLocation texture) {
         if (this.texture != null) {
             throw new IllegalStateException("Specified multiple textures");
         }
@@ -59,11 +55,11 @@ public final class JsonChemicalBuilder extends BaseBuilder<Chemical, JsonChemica
     /**
      * Sets the tag that represents the ore that goes with this {@link Chemical}.
      *
-     * @param oreTag {@link Identifier} of the item tag representing the ore.
+     * @param oreTag {@link ResourceLocation} of the item tag representing the ore.
      */
     @SuppressWarnings("removal")
     @Deprecated(forRemoval = true, since = "10.7.11")
-    public JsonChemicalBuilder ore(Identifier oreTag) {
+    public JsonChemicalBuilder ore(ResourceLocation oreTag) {
         return baseData(builder -> builder.ore(oreTag));
     }
 

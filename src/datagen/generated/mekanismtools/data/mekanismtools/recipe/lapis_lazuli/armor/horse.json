@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "I": "#c:gems/lapis",
-    "P": "minecraft:leather_horse_armor"
+    "I": {
+      "tag": "c:gems/lapis"
+    },
+    "P": {
+      "item": "minecraft:leather_horse_armor"
+    }
   },
   "pattern": [
     "I I",
@@ -11,6 +15,7 @@
     "IPI"
   ],
   "result": {
+    "count": 1,
     "id": "mekanismtools:lapis_lazuli_horse_armor"
   }
 }

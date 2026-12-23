@@ -10,6 +10,7 @@
     "item": "minecraft:diamond_sword"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:trident"
   },
   "per_tick_usage": false

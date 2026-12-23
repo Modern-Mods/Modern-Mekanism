@@ -36,10 +36,10 @@ public record PacketPortalFX(BlockPos pos, Direction direction) implements IMeka
         Level world = context.player().level();
         BlockPos secondPos = pos.relative(direction);
         for (int i = 0; i < 50; i++) {
-            world.addParticle(ParticleTypes.PORTAL, pos.getX() + world.getRandom().nextFloat(), pos.getY() + world.getRandom().nextFloat(),
-                  pos.getZ() + world.getRandom().nextFloat(), 0.0F, 0.0F, 0.0F);
-            world.addParticle(ParticleTypes.PORTAL, secondPos.getX() + world.getRandom().nextFloat(), secondPos.getY() + world.getRandom().nextFloat(),
-                  secondPos.getZ() + world.getRandom().nextFloat(), 0.0F, 0.0F, 0.0F);
+            world.addParticle(ParticleTypes.PORTAL, pos.getX() + world.random.nextFloat(), pos.getY() + world.random.nextFloat(),
+                  pos.getZ() + world.random.nextFloat(), 0.0F, 0.0F, 0.0F);
+            world.addParticle(ParticleTypes.PORTAL, secondPos.getX() + world.random.nextFloat(), secondPos.getY() + world.random.nextFloat(),
+                  secondPos.getZ() + world.random.nextFloat(), 0.0F, 0.0F, 0.0F);
         }
     }
 }

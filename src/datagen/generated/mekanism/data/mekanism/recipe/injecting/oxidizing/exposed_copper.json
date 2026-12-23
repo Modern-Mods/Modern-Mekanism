@@ -9,6 +9,7 @@
     "item": "minecraft:copper_block"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:exposed_copper"
   },
   "per_tick_usage": true

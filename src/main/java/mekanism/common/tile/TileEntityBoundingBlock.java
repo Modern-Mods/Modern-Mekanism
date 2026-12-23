@@ -1,9 +1,5 @@
 package mekanism.common.tile;
 
-import mekanism.common.block.BlockBounding;
-import mekanism.common.tile.base.CapabilityTileEntity;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import mekanism.api.SerializationConstants;
 import mekanism.api.Upgrade;
 import mekanism.common.Mekanism;
@@ -17,6 +13,9 @@ import mekanism.common.util.NBTUtils;
 import mekanism.common.util.WorldUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Nameable;
 import net.minecraft.world.level.Level;
@@ -73,7 +72,7 @@ public class TileEntityBoundingBlock extends TileEntityUpdateable implements IUp
         if (tile != null && !(tile instanceof IBoundingBlock)) {
             // On the off chance that another block got placed there (which seems only likely with corruption, go ahead and log what we found.)
             Mekanism.logger.error("Found tile {} instead of an IBoundingBlock, at {} in {}. Multiblock cannot function", tile, getMainPos(),
-                  level == null ? "null" : level.dimension().identifier());
+                  level == null ? "null" : level.dimension().location());
             return null;
         }
         return (IBoundingBlock) tile;
@@ -131,43 +130,37 @@ public class TileEntityBoundingBlock extends TileEntityUpdateable implements IUp
     }
 
     @Override
-    public void loadAdditional(ValueInput nbt) {
-        super.loadAdditional(nbt);
+    public void loadAdditional(@NotNull CompoundTag nbt, @NotNull HolderLookup.Provider provider) {
+        super.loadAdditional(nbt, provider);
         NBTUtils.setBlockPosIfPresent(nbt, SerializationConstants.MAIN, pos -> mainPos = pos);
-        currentRedstoneLevel = nbt.getIntOr(SerializationConstants.REDSTONE, 0);
+        currentRedstoneLevel = nbt.getInt(SerializationConstants.REDSTONE);
     }
 
     @Override
-    public void saveAdditional(ValueOutput nbtTags) {
-        super.saveAdditional(nbtTags);
+    public void saveAdditional(@NotNull CompoundTag nbtTags, @NotNull HolderLookup.Provider provider) {
+        super.saveAdditional(nbtTags, provider);
         if (mainPos != null) {
-            nbtTags.store(SerializationConstants.MAIN, BlockPos.CODEC, mainPos);
+            nbtTags.put(SerializationConstants.MAIN, NbtUtils.writeBlockPos(mainPos));
         }
         nbtTags.putInt(SerializationConstants.REDSTONE, currentRedstoneLevel);
     }
 
+    @NotNull
     @Override
-    public void writeReducedUpdateTag(ValueOutput updateTag) {
-        super.writeReducedUpdateTag(updateTag);
+    public CompoundTag getReducedUpdateTag(@NotNull HolderLookup.Provider provider) {
+        CompoundTag updateTag = super.getReducedUpdateTag(provider);
         if (mainPos != null) {
-            updateTag.store(SerializationConstants.MAIN, BlockPos.CODEC, mainPos);
+            updateTag.put(SerializationConstants.MAIN, NbtUtils.writeBlockPos(mainPos));
         }
         updateTag.putInt(SerializationConstants.REDSTONE, currentRedstoneLevel);
+        return updateTag;
     }
 
     @Override
-    public void preRemoveSideEffects(@NotNull BlockPos pos, @NotNull BlockState state) {
-        if (level != null) {
-            BlockBounding.removeMainBlock(level, mainPos);
-        }
-        super.preRemoveSideEffects(pos, state);
-    }
-
-    @Override
-    public void handleUpdateTag(ValueInput tag) {
-        super.handleUpdateTag(tag);
+    public void handleUpdateTag(@NotNull CompoundTag tag, @NotNull HolderLookup.Provider provider) {
+        super.handleUpdateTag(tag, provider);
         NBTUtils.setBlockPosIfPresent(tag, SerializationConstants.MAIN, pos -> mainPos = pos);
-        currentRedstoneLevel = tag.getIntOr(SerializationConstants.REDSTONE, 0);
+        currentRedstoneLevel = tag.getInt(SerializationConstants.REDSTONE);
     }
 
     @Override
@@ -202,9 +195,7 @@ public class TileEntityBoundingBlock extends TileEntityUpdateable implements IUp
             if (blockEntity instanceof TileEntityBoundingBlock bounding) {
                 IBoundingBlock main = bounding.getMain();
                 if (main != null) {
-                    Object handler = main.getOffsetCapability(capability, context, pos.subtract(bounding.getMainPos()));
-                    //The offset capability may return the internal legacy handler, convert it if needed
-                    return main instanceof CapabilityTileEntity tile ? tile.adaptCapability(capability, handler) : (CAP) handler;
+                    return main.getOffsetCapability(capability, context, pos.subtract(bounding.getMainPos()));
                 }
             }
             return null;

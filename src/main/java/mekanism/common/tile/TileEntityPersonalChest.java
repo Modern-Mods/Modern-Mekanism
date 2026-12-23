@@ -2,7 +2,7 @@ package mekanism.common.tile;
 
 import mekanism.common.registries.MekanismBlocks;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -26,17 +26,17 @@ public class TileEntityPersonalChest extends TileEntityPersonalStorage implement
     @Override
     protected void onOpen(@NotNull Level level, @NotNull BlockPos pos, @NotNull BlockState state) {
         level.playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 0.5F,
-              level.getRandom().nextFloat() * 0.1F + 0.9F);
+              level.random.nextFloat() * 0.1F + 0.9F);
     }
 
     @Override
     protected void onClose(@NotNull Level level, @NotNull BlockPos pos, @NotNull BlockState state) {
         level.playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.CHEST_CLOSE, SoundSource.BLOCKS, 0.5F,
-              level.getRandom().nextFloat() * 0.1F + 0.9F);
+              level.random.nextFloat() * 0.1F + 0.9F);
     }
 
     @Override
-    protected Identifier getStat() {
+    protected ResourceLocation getStat() {
         return Stats.OPEN_CHEST;
     }
 

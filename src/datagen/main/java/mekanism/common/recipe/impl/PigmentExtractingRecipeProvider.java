@@ -5,8 +5,7 @@ import java.util.Map;
 import mekanism.api.chemical.Chemical;
 import mekanism.api.chemical.ChemicalStack;
 import mekanism.api.datagen.recipe.builder.ItemStackToChemicalRecipeBuilder;
-import mekanism.common.recipe.RecipeProviderUtil;
-import mekanism.common.recipe.DataGenIngredients;
+import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess;
 import mekanism.api.text.EnumColor;
 import mekanism.common.Mekanism;
 import mekanism.common.recipe.ISubRecipeProvider;
@@ -21,6 +20,8 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.block.BannerBlock;
 import net.neoforged.neoforge.common.crafting.IntersectionIngredient;
 
 public class PigmentExtractingRecipeProvider implements ISubRecipeProvider {
@@ -65,11 +66,11 @@ public class PigmentExtractingRecipeProvider implements ISubRecipeProvider {
         long largeFlowerRate = 2 * flowerRate;
         //Red
         ItemStackToChemicalRecipeBuilder.pigmentExtracting(
-              DataGenIngredients.item().from(Items.ROSE_BUSH),
+              IngredientCreatorAccess.item().from(Items.ROSE_BUSH),
               MekanismChemicals.PIGMENT_COLOR_LOOKUP.get(EnumColor.RED).asStack(largeFlowerRate)
         ).build(consumer, Mekanism.rl(basePath + "large_red"));
         ItemStackToChemicalRecipeBuilder.pigmentExtracting(
-              DataGenIngredients.item().from(
+              IngredientCreatorAccess.item().from(
                     Items.BEETROOT,
                     Items.POPPY,
                     Items.RED_TULIP
@@ -78,17 +79,17 @@ public class PigmentExtractingRecipeProvider implements ISubRecipeProvider {
         ).build(consumer, Mekanism.rl(basePath + "small_red"));
         //Cyan
         ItemStackToChemicalRecipeBuilder.pigmentExtracting(
-              DataGenIngredients.item().from(Items.PITCHER_PLANT),
+              IngredientCreatorAccess.item().from(Items.PITCHER_PLANT),
               MekanismChemicals.PIGMENT_COLOR_LOOKUP.get(EnumColor.DARK_AQUA).asStack(largeFlowerRate)
         ).build(consumer, Mekanism.rl(basePath + "large_cyan"));
         //Green
         ItemStackToChemicalRecipeBuilder.pigmentExtracting(
-              DataGenIngredients.item().from(Items.CACTUS),
+              IngredientCreatorAccess.item().from(Items.CACTUS),
               MekanismChemicals.PIGMENT_COLOR_LOOKUP.get(EnumColor.DARK_GREEN).asStack(flowerRate)
         ).build(consumer, Mekanism.rl(basePath + "green"));
         //Light gray
         ItemStackToChemicalRecipeBuilder.pigmentExtracting(
-              DataGenIngredients.item().from(
+              IngredientCreatorAccess.item().from(
                     Items.OXEYE_DAISY,
                     Items.AZURE_BLUET,
                     Items.WHITE_TULIP
@@ -97,11 +98,11 @@ public class PigmentExtractingRecipeProvider implements ISubRecipeProvider {
         ).build(consumer, Mekanism.rl(basePath + "light_gray"));
         //Pink
         ItemStackToChemicalRecipeBuilder.pigmentExtracting(
-              DataGenIngredients.item().from(Items.PEONY),
+              IngredientCreatorAccess.item().from(Items.PEONY),
               MekanismChemicals.PIGMENT_COLOR_LOOKUP.get(EnumColor.BRIGHT_PINK).asStack(largeFlowerRate)
         ).build(consumer, Mekanism.rl(basePath + "large_pink"));
         ItemStackToChemicalRecipeBuilder.pigmentExtracting(
-              DataGenIngredients.item().from(
+              IngredientCreatorAccess.item().from(
                     Items.PINK_TULIP,
                     Items.PINK_PETALS
               ),
@@ -109,35 +110,35 @@ public class PigmentExtractingRecipeProvider implements ISubRecipeProvider {
         ).build(consumer, Mekanism.rl(basePath + "small_pink"));
         //Lime
         ItemStackToChemicalRecipeBuilder.pigmentExtracting(
-              DataGenIngredients.item().from(Items.SEA_PICKLE),
+              IngredientCreatorAccess.item().from(Items.SEA_PICKLE),
               MekanismChemicals.PIGMENT_COLOR_LOOKUP.get(EnumColor.BRIGHT_GREEN).asStack(flowerRate)
         ).build(consumer, Mekanism.rl(basePath + "lime"));
         //Yellow
         ItemStackToChemicalRecipeBuilder.pigmentExtracting(
-              DataGenIngredients.item().from(Items.SUNFLOWER),
+              IngredientCreatorAccess.item().from(Items.SUNFLOWER),
               MekanismChemicals.PIGMENT_COLOR_LOOKUP.get(EnumColor.YELLOW).asStack(largeFlowerRate)
         ).build(consumer, Mekanism.rl(basePath + "large_yellow"));
         ItemStackToChemicalRecipeBuilder.pigmentExtracting(
-              DataGenIngredients.item().from(Items.DANDELION),
+              IngredientCreatorAccess.item().from(Items.DANDELION),
               MekanismChemicals.PIGMENT_COLOR_LOOKUP.get(EnumColor.YELLOW).asStack(flowerRate)
         ).build(consumer, Mekanism.rl(basePath + "small_yellow"));
         //Light blue
         ItemStackToChemicalRecipeBuilder.pigmentExtracting(
-              DataGenIngredients.item().from(Items.BLUE_ORCHID),
+              IngredientCreatorAccess.item().from(Items.BLUE_ORCHID),
               MekanismChemicals.PIGMENT_COLOR_LOOKUP.get(EnumColor.INDIGO).asStack(flowerRate)
         ).build(consumer, Mekanism.rl(basePath + "light_blue"));
         //Magenta
         ItemStackToChemicalRecipeBuilder.pigmentExtracting(
-              DataGenIngredients.item().from(Items.LILAC),
+              IngredientCreatorAccess.item().from(Items.LILAC),
               MekanismChemicals.PIGMENT_COLOR_LOOKUP.get(EnumColor.PINK).asStack(largeFlowerRate)
         ).build(consumer, Mekanism.rl(basePath + "large_magenta"));
         ItemStackToChemicalRecipeBuilder.pigmentExtracting(
-              DataGenIngredients.item().from(Items.ALLIUM),
+              IngredientCreatorAccess.item().from(Items.ALLIUM),
               MekanismChemicals.PIGMENT_COLOR_LOOKUP.get(EnumColor.PINK).asStack(flowerRate)
         ).build(consumer, Mekanism.rl(basePath + "small_magenta"));
         //Orange
         ItemStackToChemicalRecipeBuilder.pigmentExtracting(
-              DataGenIngredients.item().from(
+              IngredientCreatorAccess.item().from(
                     Items.ORANGE_TULIP,
                     Items.TORCHFLOWER
               ),
@@ -145,7 +146,7 @@ public class PigmentExtractingRecipeProvider implements ISubRecipeProvider {
         ).build(consumer, Mekanism.rl(basePath + "orange"));
         //Blue
         ItemStackToChemicalRecipeBuilder.pigmentExtracting(
-              DataGenIngredients.item().from(
+              IngredientCreatorAccess.item().from(
                     Items.CORNFLOWER,
                     Items.LAPIS_LAZULI
               ),
@@ -153,12 +154,12 @@ public class PigmentExtractingRecipeProvider implements ISubRecipeProvider {
         ).build(consumer, Mekanism.rl(basePath + "blue"));
         //Brown
         ItemStackToChemicalRecipeBuilder.pigmentExtracting(
-              DataGenIngredients.item().from(Items.COCOA_BEANS),
+              IngredientCreatorAccess.item().from(Items.COCOA_BEANS),
               MekanismChemicals.PIGMENT_COLOR_LOOKUP.get(EnumColor.BROWN).asStack(flowerRate)
         ).build(consumer, Mekanism.rl(basePath + "brown"));
         //Black
         ItemStackToChemicalRecipeBuilder.pigmentExtracting(
-              DataGenIngredients.item().from(
+              IngredientCreatorAccess.item().from(
                     Items.INK_SAC,
                     Items.WITHER_ROSE
               ),
@@ -166,7 +167,7 @@ public class PigmentExtractingRecipeProvider implements ISubRecipeProvider {
         ).build(consumer, Mekanism.rl(basePath + "black"));
         //White
         ItemStackToChemicalRecipeBuilder.pigmentExtracting(
-              DataGenIngredients.item().from(
+              IngredientCreatorAccess.item().from(
                     Items.BONE_MEAL,
                     Items.LILY_OF_THE_VALLEY
               ),
@@ -181,12 +182,12 @@ public class PigmentExtractingRecipeProvider implements ISubRecipeProvider {
             DyeColor dye = color.getDyeColor();
             if (dye != null) {
                 ItemStackToChemicalRecipeBuilder.pigmentExtracting(
-                      DataGenIngredients.item().from(dye.getTag()),
+                      IngredientCreatorAccess.item().from(dye.getTag()),
                       pigment.asStack(DYE_RATE)
                 ).build(consumer, Mekanism.rl(basePath + "dye/" + color.getRegistryPrefix()));
                 //TODO: Eventually we may want to consider taking patterns into account
                 ItemStackToChemicalRecipeBuilder.pigmentExtracting(
-                      DataGenIngredients.item().from(RecipeProviderUtil.bannerByColor(dye)),
+                      IngredientCreatorAccess.item().from(BannerBlock.byColor(dye)),
                       pigment.asStack(BANNER_RATE)
                 ).build(consumer, Mekanism.rl(basePath + "banner/" + color.getRegistryPrefix()));
                 addExtractionRecipe(consumer, color, MekanismTags.Items.COLORABLE_CANDLE, pigment, CANDLE_RATE, basePath + "candle/");
@@ -203,9 +204,9 @@ public class PigmentExtractingRecipeProvider implements ISubRecipeProvider {
 
     private static void addExtractionRecipe(RecipeOutput consumer, EnumColor color, TagKey<Item> input, Holder<Chemical> pigment, long rate, String basePath) {
         ItemStackToChemicalRecipeBuilder.pigmentExtracting(
-              DataGenIngredients.item().from(IntersectionIngredient.of(
-                    DataGenIngredients.tag(input),
-                    DataGenIngredients.tag(DYED_TAGS.get(color))
+              IngredientCreatorAccess.item().from(IntersectionIngredient.of(
+                    Ingredient.of(input),
+                    Ingredient.of(DYED_TAGS.get(color))
               )),
               new ChemicalStack(pigment, rate)
         ).build(consumer, Mekanism.rl(basePath + color.getRegistryPrefix()));

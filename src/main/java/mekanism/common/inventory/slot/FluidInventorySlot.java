@@ -1,7 +1,5 @@
 package mekanism.common.inventory.slot;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
@@ -16,6 +14,8 @@ import mekanism.api.functions.ConstantPredicates;
 import mekanism.common.capabilities.Capabilities;
 import mekanism.common.inventory.container.slot.ContainerSlotType;
 import mekanism.common.recipe.MekanismRecipeType;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -236,22 +236,23 @@ public class FluidInventorySlot extends BasicInventorySlot implements IFluidHand
     }
 
     @Override
-    public void serialize(ValueOutput output) {
-        super.serialize(output);
+    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+        CompoundTag nbt = super.serializeNBT(provider);
         //TODO - 1.21: These two states don't get persisted anymore when breaking blocks that have fluid inventory slots
         if (isDraining) {
-            output.putBoolean(SerializationConstants.DRAINING, true);
+            nbt.putBoolean(SerializationConstants.DRAINING, true);
         }
         if (isFilling) {
-            output.putBoolean(SerializationConstants.FILLING, true);
+            nbt.putBoolean(SerializationConstants.FILLING, true);
         }
+        return nbt;
     }
 
     @Override
-    public void deserialize(ValueInput input) {
+    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
         //Grab the booleans regardless if they are present as if they aren't that means they are false
-        isDraining = input.getBooleanOr(SerializationConstants.DRAINING, false);
-        isFilling = input.getBooleanOr(SerializationConstants.FILLING, false);
-        super.deserialize(input);
+        isDraining = nbt.getBoolean(SerializationConstants.DRAINING);
+        isFilling = nbt.getBoolean(SerializationConstants.FILLING);
+        super.deserializeNBT(provider, nbt);
     }
 }

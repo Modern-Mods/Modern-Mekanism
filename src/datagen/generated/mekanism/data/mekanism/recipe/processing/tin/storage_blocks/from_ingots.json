@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "#c:ingots/tin",
-    "P": "mekanism:ingot_tin"
+    "#": {
+      "tag": "c:ingots/tin"
+    },
+    "P": {
+      "item": "mekanism:ingot_tin"
+    }
   },
   "pattern": [
     "###",
@@ -11,6 +15,7 @@
     "###"
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:block_tin"
   }
 }

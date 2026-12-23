@@ -4,7 +4,7 @@ import java.util.Map;
 import java.util.Optional;
 import mekanism.api.IMekanismAccess;
 import net.minecraft.core.component.DataComponentPatch;
-import net.minecraft.core.component.DataComponentExactPredicate;
+import net.minecraft.core.component.DataComponentPredicate;
 import net.minecraft.core.component.DataComponentType;
 import org.jetbrains.annotations.Nullable;
 
@@ -56,9 +56,9 @@ public class IngredientCreatorAccess {
      * @since 10.6.0
      */
     @Nullable
-    static DataComponentExactPredicate getComponentPatchPredicate(DataComponentPatch patch) {
+    static DataComponentPredicate getComponentPatchPredicate(DataComponentPatch patch) {
         if (!patch.isEmpty()) {
-            DataComponentExactPredicate.Builder builder = DataComponentExactPredicate.builder();
+            DataComponentPredicate.Builder builder = DataComponentPredicate.builder();
             for (Map.Entry<DataComponentType<?>, Optional<?>> entry : patch.entrySet()) {
                 Optional<?> value = entry.getValue();
                 //Note: We only add if the value is added, we don't check ones that have been removed from default, as that isn't easily feasible

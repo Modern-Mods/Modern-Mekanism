@@ -1,6 +1,11 @@
 package mekanism.client.gui.element.progress;
 
-import mekanism.client.gui.GuiUtils;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import java.util.function.BooleanSupplier;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiTexturedElement;
@@ -10,16 +15,12 @@ import mekanism.client.recipe_viewer.interfaces.IRecipeViewerRecipeArea;
 import mekanism.client.render.MekanismRenderer;
 import mekanism.common.inventory.warning.ISupportsWarning;
 import mekanism.common.inventory.warning.WarningTracker.WarningType;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.util.ARGB;
-import mekanism.client.gui.GuiVertexRenderState;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix4f;
 
 public class GuiProgress extends GuiTexturedElement implements IRecipeViewerRecipeArea<GuiProgress>, ISupportsWarning<GuiProgress> {
 
@@ -53,11 +54,11 @@ public class GuiProgress extends GuiTexturedElement implements IRecipeViewerReci
     }
 
     @Override
-    public void drawBackground(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void drawBackground(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
         super.drawBackground(guiGraphics, mouseX, mouseY, partialTicks);
         if (handler.isActive()) {
-            Identifier resource = getResource();
-            GuiUtils.blit(guiGraphics, resource, relativeX, relativeY, 0, 0, width, height, type.getTextureWidth(), type.getTextureHeight());
+            ResourceLocation resource = getResource();
+            guiGraphics.blit(resource, relativeX, relativeY, 0, 0, width, height, type.getTextureWidth(), type.getTextureHeight());
             boolean warning = warningSupplier != null && warningSupplier.getAsBoolean();
             double progress = warning ? 1 : getProgress();
             if (type.isVertical()) {
@@ -111,23 +112,24 @@ public class GuiProgress extends GuiTexturedElement implements IRecipeViewerReci
         return recipeCategories;
     }
 
-    private void blit(GuiGraphicsExtractor guiGraphics, Identifier resource, int x, int y, float uOffset, float vOffset, int width, int height, int textureWidth, int textureHeight, double progress,
+    private void blit(GuiGraphics guiGraphics, ResourceLocation resource, int x, int y, float uOffset, float vOffset, int width, int height, int textureWidth, int textureHeight, double progress,
           boolean warning) {
         if (warning || colorDetails == null) {
             //If we are drawing a warning or don't have any color details just draw it normally
-            GuiUtils.blit(guiGraphics, resource, x, y, uOffset, vOffset, width, height, textureWidth, textureHeight);
+            guiGraphics.blit(resource, x, y, uOffset, vOffset, width, height, textureWidth, textureHeight);
             return;
         }
         int colorFrom = colorDetails.getColorFrom();
         int colorTo = colorDetails.getColorTo();
         if (colorFrom == 0xFFFFFFFF && colorTo == 0xFFFFFFFF) {
             //No coloring needed, just use the normal blit method
-            GuiUtils.blit(guiGraphics, resource, x, y, uOffset, vOffset, width, height, textureWidth, textureHeight);
+            guiGraphics.blit(resource, x, y, uOffset, vOffset, width, height, textureWidth, textureHeight);
             return;
         }
         //Merge of blit and fillGradient
         int x2 = x + width;
         int y2 = y + height;
+        Matrix4f matrix = guiGraphics.pose().last().pose();
         float minU = uOffset / textureWidth;
         float maxU = (uOffset + width) / textureWidth;
         float minV = vOffset / textureHeight;
@@ -165,14 +167,45 @@ public class GuiProgress extends GuiTexturedElement implements IRecipeViewerReci
             greenFrom = greenTemp;
             blueFrom = blueTemp;
         }
-        //Note: The shared GUI_TEXTURED pipeline already blends, and in 26.1 the colors are per vertex data
-        int colorFromARGB = ARGB.colorFromFloat(alphaFrom, redFrom, greenFrom, blueFrom);
-        int colorToARGB = ARGB.colorFromFloat(alphaTo, redTo, greenTo, blueTo);
-        AbstractTexture texture = Minecraft.getInstance().getTextureManager().getTexture(resource);
-        //Vertex order matches the 1.21.1 quad: bottom left, bottom right, top right, top left
-        int[] colors = type.isVertical() ? new int[]{colorToARGB, colorToARGB, colorFromARGB, colorFromARGB} : new int[]{colorFromARGB, colorToARGB, colorToARGB, colorFromARGB};
-        GuiVertexRenderState.submit(guiGraphics, RenderPipelines.GUI_TEXTURED, TextureSetup.singleTexture(texture.getTextureView(), texture.getSampler()),
-              new float[]{x, x2, x2, x}, new float[]{y2, y2, y, y}, new float[]{minU, maxU, maxU, minU}, new float[]{maxV, maxV, minV, minV}, colors);
+        //Prep colored blit
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShaderTexture(0, resource);
+        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+
+        BufferBuilder builder = Tesselator.getInstance().begin(Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+
+        if (type.isVertical()) {
+            builder.addVertex(matrix, x, y2, 0)
+                  .setUv(minU, maxV)
+                  .setColor(redTo, greenTo, blueTo, alphaTo);
+            builder.addVertex(matrix, x2, y2, 0)
+                  .setUv(maxU, maxV)
+                  .setColor(redTo, greenTo, blueTo, alphaTo);
+            builder.addVertex(matrix, x2, y, 0)
+                  .setUv(maxU, minV)
+                  .setColor(redFrom, greenFrom, blueFrom, alphaFrom);
+            builder.addVertex(matrix, x, y, 0)
+                  .setUv(minU, minV)
+                  .setColor(redFrom, greenFrom, blueFrom, alphaFrom);
+        } else {
+            builder.addVertex(matrix, x, y2, 0)
+                  .setUv(minU, maxV)
+                  .setColor(redFrom, greenFrom, blueFrom, alphaFrom);
+            builder.addVertex(matrix, x2, y2, 0)
+                  .setUv(maxU, maxV)
+                  .setColor(redTo, greenTo, blueTo, alphaTo);
+            builder.addVertex(matrix, x2, y, 0)
+                  .setUv(maxU, minV)
+                  .setColor(redTo, greenTo, blueTo, alphaTo);
+            builder.addVertex(matrix, x, y, 0)
+                  .setUv(minU, minV)
+                  .setColor(redFrom, greenFrom, blueFrom, alphaFrom);
+        }
+
+        BufferUploader.drawWithShader(builder.buildOrThrow());
+        //Reset blit and fill gradient states
+        RenderSystem.disableBlend();
     }
 
     public interface ColorDetails {

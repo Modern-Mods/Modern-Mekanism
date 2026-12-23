@@ -1,20 +1,18 @@
 package mekanism.client.gui.element;
 
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import java.util.function.DoubleConsumer;
 import mekanism.client.gui.GuiUtils;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.MekanismUtils.ResourceType;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.lwjgl.glfw.GLFW;
 
 public class GuiSlider extends GuiElement {
 
-    private static final Identifier SLIDER = MekanismUtils.getResource(ResourceType.GUI, "smooth_slider.png");
+    private static final ResourceLocation SLIDER = MekanismUtils.getResource(ResourceType.GUI, "smooth_slider.png");
 
     private final DoubleConsumer callback;
 
@@ -34,39 +32,31 @@ public class GuiSlider extends GuiElement {
     }
 
     @Override
-    public void renderBackgroundOverlay(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    public void renderBackgroundOverlay(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         super.renderBackgroundOverlay(guiGraphics, mouseX, mouseY);
         GuiUtils.fill(guiGraphics, relativeX + 2, relativeY + 3, width - 4, 6, 0xFF555555);
         int posX = (int) (value * (width - 6));
-        GuiUtils.blit(guiGraphics, SLIDER, relativeX + posX, relativeY, 0, 0, 7, 12, 12, 12);
+        guiGraphics.blit(SLIDER, relativeX + posX, relativeY, 0, 0, 7, 12, 12, 12);
     }
 
     @Override
-    public void onClick(MouseButtonEvent event, boolean doubleClick) {
-        double mouseX = event.x();
-        double mouseY = event.y();
-        int button = event.button();
-        super.onClick(event, doubleClick);
+    public void onClick(double mouseX, double mouseY, int button) {
+        super.onClick(mouseX, mouseY, button);
         set(mouseX, mouseY);
         setDragging(true);
     }
 
     @Override
-    public void onDrag(MouseButtonEvent event, double deltaX, double deltaY) {
-        double mouseX = event.x();
-        double mouseY = event.y();
-        super.onDrag(event, deltaX, deltaY);
+    public void onDrag(double mouseX, double mouseY, double deltaX, double deltaY) {
+        super.onDrag(mouseX, mouseY, deltaX, deltaY);
         if (isDragging()) {
             set(mouseX, mouseY);
         }
     }
 
     @Override
-    public boolean keyPressed(KeyEvent event) {
-        int key = event.key();
-        int i = event.scancode();
-        int j = event.modifiers();
-        if (super.keyPressed(event)) {
+    public boolean keyPressed(int key, int i, int j) {
+        if (super.keyPressed(key, i, j)) {
             return true;
         }
         double shift;

@@ -9,6 +9,7 @@
     "tag": "c:crystals/lead"
   },
   "output": {
+    "count": 1,
     "id": "mekanism:shard_lead"
   },
   "per_tick_usage": true

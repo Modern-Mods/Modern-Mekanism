@@ -79,7 +79,7 @@ public class IndexedCuboidMap<VALUE> {
         int maxChunkZ = SectionPos.blockToSectionCoord(box.maxZ());
 
         if (minChunkX == maxChunkX && minChunkZ == maxChunkZ) {
-            chunkIndex.put(ChunkPos.pack(minChunkX, minChunkZ), box);
+            chunkIndex.put(ChunkPos.asLong(minChunkX, minChunkZ), box);
         } else {
             chunkIndex.putAll(ChunkUtils.rangeClosed(minChunkX, minChunkZ, maxChunkX, maxChunkZ), box);
         }
@@ -136,7 +136,7 @@ public class IndexedCuboidMap<VALUE> {
      * @return an iterator of matching values
      */
     public Iterator<VALUE> find(BlockPos searchPos) {
-        Set<CenteredBoundingBox> values = chunkIndex.getValues(ChunkPos.pack(searchPos));
+        Set<CenteredBoundingBox> values = chunkIndex.getValues(ChunkPos.asLong(searchPos));
         if (values == null) {
             return Collections.emptyIterator();
         }
@@ -160,7 +160,7 @@ public class IndexedCuboidMap<VALUE> {
      */
     @Nullable
     public VALUE findFirstAt(BlockPos centre) {
-        Set<CenteredBoundingBox> values = chunkIndex.getValues(ChunkPos.pack(centre));
+        Set<CenteredBoundingBox> values = chunkIndex.getValues(ChunkPos.asLong(centre));
         if (values == null) {
             return null;
         }
@@ -182,7 +182,7 @@ public class IndexedCuboidMap<VALUE> {
      * @return an iterator of matching values
      */
     public Iterator<VALUE> allCenteredInChunk(int chunkX, int chunkZ) {
-        return allCenteredInChunk(ChunkPos.pack(chunkX, chunkZ));
+        return allCenteredInChunk(ChunkPos.asLong(chunkX, chunkZ));
     }
 
     /**

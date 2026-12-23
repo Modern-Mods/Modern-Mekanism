@@ -3,11 +3,17 @@
   "category": "building",
   "key": {
     "#": {
-      "neoforge:ingredient_type": "neoforge:difference",
-      "base": "#mekanismadditions:glow_panels",
-      "subtracted": "mekanismadditions:black_glow_panel"
+      "type": "neoforge:difference",
+      "base": {
+        "tag": "mekanismadditions:glow_panels"
+      },
+      "subtracted": {
+        "item": "mekanismadditions:black_glow_panel"
+      }
     },
-    "D": "#c:dyes/black"
+    "D": {
+      "tag": "c:dyes/black"
+    }
   },
   "pattern": [
     " # ",

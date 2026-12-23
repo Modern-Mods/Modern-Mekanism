@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": "#mekanism:alloys/infused",
-    "P": "mekanism:basic_universal_cable"
+    "A": {
+      "tag": "mekanism:alloys/infused"
+    },
+    "P": {
+      "item": "mekanism:basic_universal_cable"
+    }
   },
   "pattern": [
     "PPP",

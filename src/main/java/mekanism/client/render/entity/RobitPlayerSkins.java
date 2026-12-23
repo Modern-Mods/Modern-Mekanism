@@ -23,9 +23,9 @@ import mekanism.client.render.entity.RobitSkinConverter.Img;
 import mekanism.common.Mekanism;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -35,8 +35,8 @@ import org.jetbrains.annotations.Nullable;
 public final class RobitPlayerSkins {
 
     private static final Pattern VALID_NAME = Pattern.compile("[A-Za-z0-9_]{3,16}");
-    private static final Identifier MODEL = Mekanism.rl("models/item/robit.json");
-    private static final List<Identifier> ORIGINALS = List.of(Mekanism.rl("textures/entity/robit/robit.png"), Mekanism.rl("textures/entity/robit/robit2.png"));
+    private static final ResourceLocation MODEL = Mekanism.rl("models/item/robit.json");
+    private static final List<ResourceLocation> ORIGINALS = List.of(Mekanism.rl("textures/entity/robit/robit.png"), Mekanism.rl("textures/entity/robit/robit2.png"));
     private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
     private static final Map<String, Entry> CACHE = new ConcurrentHashMap<>();
 
@@ -45,7 +45,7 @@ public final class RobitPlayerSkins {
 
     private static final class Entry {
 
-        private volatile List<Identifier> textures;
+        private volatile List<ResourceLocation> textures;
     }
 
     public static boolean isValidName(String name) {
@@ -57,7 +57,7 @@ public final class RobitPlayerSkins {
      * could not be downloaded. The first call for a name starts the download.
      */
     @Nullable
-    public static List<Identifier> get(String name) {
+    public static List<ResourceLocation> get(String name) {
         if (!isValidName(name)) {
             return null;
         }
@@ -87,7 +87,7 @@ public final class RobitPlayerSkins {
             }
             var model = RobitSkinConverter.parseModel(modelJson);
             List<Img> converted = new ArrayList<>();
-            for (Identifier original : ORIGINALS) {
+            for (ResourceLocation original : ORIGINALS) {
                 Img base;
                 try (InputStream stream = minecraft.getResourceManager().getResourceOrThrow(original).open(); NativeImage image = NativeImage.read(stream)) {
                     base = fromNative(image);
@@ -96,17 +96,18 @@ public final class RobitPlayerSkins {
             }
             //Textures have to be created on the render thread
             minecraft.execute(() -> {
-                List<Identifier> textures = new ArrayList<>();
+                List<ResourceLocation> textures = new ArrayList<>();
                 for (int i = 0; i < converted.size(); i++) {
                     Img img = converted.get(i);
                     NativeImage image = new NativeImage(img.width(), img.height(), false);
                     for (int y = 0; y < img.height(); y++) {
                         for (int x = 0; x < img.width(); x++) {
-                            image.setPixel(x, y, img.get(x, y));
+                            int argb = img.get(x, y);
+                            image.setPixelRGBA(x, y, (argb & 0xFF00FF00) | ((argb & 0xFF) << 16) | ((argb >> 16) & 0xFF));
                         }
                     }
-                    Identifier id = Mekanism.rl("robit_player_skin/" + key.replaceAll("[^a-z0-9_]", "_") + "_" + i);
-                    minecraft.getTextureManager().register(id, new DynamicTexture(() -> "Mekanism robit skin " + key, image));
+                    ResourceLocation id = Mekanism.rl("robit_player_skin/" + key.replaceAll("[^a-z0-9_]", "_") + "_" + i);
+                    minecraft.getTextureManager().register(id, new DynamicTexture(image));
                     textures.add(id);
                 }
                 entry.textures = List.copyOf(textures);
@@ -120,7 +121,8 @@ public final class RobitPlayerSkins {
         Img img = new Img(image.getWidth(), image.getHeight());
         for (int y = 0; y < img.height(); y++) {
             for (int x = 0; x < img.width(); x++) {
-                img.set(x, y, image.getPixel(x, y));
+                int abgr = image.getPixelRGBA(x, y);
+                img.set(x, y, (abgr & 0xFF00FF00) | ((abgr & 0xFF) << 16) | ((abgr >> 16) & 0xFF));
             }
         }
         return img;

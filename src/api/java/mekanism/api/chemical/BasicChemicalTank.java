@@ -11,7 +11,8 @@ import mekanism.api.annotations.NothingNullByDefault;
 import mekanism.api.chemical.attribute.ChemicalAttributeValidator;
 import mekanism.api.functions.ConstantPredicates;
 import net.minecraft.core.Holder;
-import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -766,10 +767,12 @@ public class BasicChemicalTank implements IChemicalTank, IChemicalHandler {
      * @implNote Overwritten so that if we decide to change to returning a cached/copy of our stack in {@link #getStack()}, we can optimize out the copying.
      */
     @Override
-    public void serialize(ValueOutput output) {
+    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+        CompoundTag nbt = new CompoundTag();
         if (!isEmpty()) {
-            output.store(SerializationConstants.STORED, ChemicalStack.CODEC, stored);
+            nbt.put(SerializationConstants.STORED, stored.save(provider));
         }
+        return nbt;
     }
 
     @Override

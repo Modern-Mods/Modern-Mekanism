@@ -30,7 +30,7 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -59,7 +59,7 @@ import org.jetbrains.annotations.Nullable;
 @ParametersAreNotNullByDefault
 public record ModuleFarmingUnit(FarmingRadius farmingRadius) implements ICustomModule<ModuleFarmingUnit> {
 
-    public static final Identifier FARMING_RADIUS = Mekanism.rl("farming_radius");
+    public static final ResourceLocation FARMING_RADIUS = Mekanism.rl("farming_radius");
 
     public ModuleFarmingUnit(IModule<ModuleFarmingUnit> module) {
         this(module.<FarmingRadius>getConfigOrThrow(FARMING_RADIUS).get());
@@ -195,7 +195,7 @@ public record ModuleFarmingUnit(FarmingRadius farmingRadius) implements ICustomM
         if (modifiedState == null) {
             //Skip modifying the blocks if the one we clicked cannot be modified
             return InteractionResult.PASS;
-        } else if (world.isClientSide()) {
+        } else if (world.isClientSide) {
             return InteractionResult.SUCCESS;
         }
         ServerPlayer player = null;
@@ -310,7 +310,7 @@ public record ModuleFarmingUnit(FarmingRadius farmingRadius) implements ICustomM
             //Note: This may not be the most optimal way of checking this, but it gives a decent enough estimate of it
             //TODO - 1.21: Do we want to try and come up with a better tag or check for if it is a replaceable plant?
             if (aboveState.is(MekanismTags.Blocks.FARMING_OVERRIDE) || aboveState.canBeReplaced() && aboveState.is(BlockTags.REPLACEABLE_BY_TREES)) {
-                return aboveState.getFluidState().isEmpty() && !aboveState.isSolidRender();
+                return aboveState.getFluidState().isEmpty() && !aboveState.isSolidRender(level, abovePos);
             }
             return false;
         }
@@ -332,7 +332,7 @@ public record ModuleFarmingUnit(FarmingRadius farmingRadius) implements ICustomM
         public void persistData(Level level, BlockPos pos, BlockState state, Direction side) {
             axis = getAxis(state);
             isSet = true;
-            offset = Vec3.atLowerCornerOf(side.getUnitVec3i()).scale(0.5);
+            offset = Vec3.atLowerCornerOf(side.getNormal()).scale(0.5);
         }
 
         @Override

@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "mekanism:ingot_uranium"
+    {
+      "item": "mekanism:ingot_uranium"
+    }
   ],
   "result": {
     "count": 9,

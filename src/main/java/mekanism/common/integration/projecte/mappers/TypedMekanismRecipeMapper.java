@@ -27,17 +27,16 @@ import mekanism.api.recipes.ingredients.InputIngredient;
 import mekanism.api.recipes.ingredients.ItemStackIngredient;
 import mekanism.common.config.IConfigTranslation;
 import mekanism.common.integration.projecte.NSSChemical;
-import com.yaskulsky.equivox.api.mapper.collector.IMappingCollector;
-import com.yaskulsky.equivox.api.mapper.recipe.INSSFakeGroupManager;
-import com.yaskulsky.equivox.api.mapper.recipe.INSSFakeGroupManager.FakeGroupData;
-import com.yaskulsky.equivox.api.mapper.recipe.IRecipeTypeMapper;
-import com.yaskulsky.equivox.api.nss.NSSFluid;
-import com.yaskulsky.equivox.api.nss.NSSItem;
-import com.yaskulsky.equivox.api.nss.NormalizedSimpleStack;
+import moze_intel.projecte.api.mapper.collector.IMappingCollector;
+import moze_intel.projecte.api.mapper.recipe.INSSFakeGroupManager;
+import moze_intel.projecte.api.mapper.recipe.INSSFakeGroupManager.FakeGroupData;
+import moze_intel.projecte.api.mapper.recipe.IRecipeTypeMapper;
+import moze_intel.projecte.api.nss.NSSFluid;
+import moze_intel.projecte.api.nss.NSSItem;
+import moze_intel.projecte.api.nss.NormalizedSimpleStack;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.item.ItemStack;
-import mekanism.api.recipes.MekanismRecipe;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -46,7 +45,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import org.jetbrains.annotations.Nullable;
 
-public abstract class TypedMekanismRecipeMapper<RECIPE extends MekanismRecipe<?>> implements IRecipeTypeMapper {
+public abstract class TypedMekanismRecipeMapper<RECIPE extends Recipe<?>> implements IRecipeTypeMapper {
 
     protected static final boolean OPTIMIZE_BASIC = true;
     private static final IntBinaryOperator MERGE = Integer::sum;
@@ -94,7 +93,7 @@ public abstract class TypedMekanismRecipeMapper<RECIPE extends MekanismRecipe<?>
     public final boolean handleRecipe(IMappingCollector<NormalizedSimpleStack, Long> mapper, RecipeHolder<?> recipeHolder, RegistryAccess registryAccess,
           INSSFakeGroupManager fakeGroupManager) {
         Recipe<?> recipe = recipeHolder.value();
-        if (recipeClass.isInstance(recipe) && !recipeClass.cast(recipe).isIncomplete()) {
+        if (recipeClass.isInstance(recipe) && !recipe.isIncomplete()) {
             //Double check that we have a type of recipe we know how to handle
             return handleRecipe(mapper, recipeClass.cast(recipe), new MekFakeGroupHelper(fakeGroupManager));
         }

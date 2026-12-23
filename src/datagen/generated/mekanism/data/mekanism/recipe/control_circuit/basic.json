@@ -9,6 +9,7 @@
     "tag": "c:ingots/osmium"
   },
   "output": {
+    "count": 1,
     "id": "mekanism:basic_control_circuit"
   },
   "per_tick_usage": false

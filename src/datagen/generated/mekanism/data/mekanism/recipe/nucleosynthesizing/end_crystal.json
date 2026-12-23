@@ -10,6 +10,7 @@
     "item": "minecraft:beacon"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:end_crystal"
   },
   "per_tick_usage": false

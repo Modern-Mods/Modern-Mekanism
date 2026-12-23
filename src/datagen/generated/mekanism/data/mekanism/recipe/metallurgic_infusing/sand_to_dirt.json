@@ -9,6 +9,7 @@
     "tag": "c:sands"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:dirt"
   },
   "per_tick_usage": false

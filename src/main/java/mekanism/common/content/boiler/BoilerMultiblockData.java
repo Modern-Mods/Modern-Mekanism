@@ -1,7 +1,5 @@
 package mekanism.common.content.boiler;
 
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.minecraft.nbt.NbtOps;
 import it.unimi.dsi.fastutil.objects.Object2BooleanMap;
 import it.unimi.dsi.fastutil.objects.Object2BooleanOpenHashMap;
 import java.util.ArrayList;
@@ -46,6 +44,7 @@ import mekanism.common.util.WorldUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
@@ -274,9 +273,9 @@ public class BoilerMultiblockData extends MultiblockData implements IValveHandle
         tag.putFloat(SerializationConstants.SCALE_ALT, prevSteamScale);
         tag.putInt(SerializationConstants.VOLUME, getWaterVolume());
         tag.putInt(SerializationConstants.LOWER_VOLUME, getSteamVolume());
-        tag.store(SerializationConstants.FLUID, FluidStack.OPTIONAL_CODEC, provider.createSerializationContext(NbtOps.INSTANCE), waterTank.getFluid());
-        tag.store(SerializationConstants.CHEMICAL, ChemicalStack.OPTIONAL_CODEC, provider.createSerializationContext(NbtOps.INSTANCE), steamTank.getStack());
-        tag.store(SerializationConstants.RENDER_Y, BlockPos.CODEC, upperRenderLocation);
+        tag.put(SerializationConstants.FLUID, waterTank.getFluid().saveOptional(provider));
+        tag.put(SerializationConstants.CHEMICAL, steamTank.getStack().saveOptional(provider));
+        tag.put(SerializationConstants.RENDER_Y, NbtUtils.writeBlockPos(upperRenderLocation));
         writeValves(tag);
     }
 

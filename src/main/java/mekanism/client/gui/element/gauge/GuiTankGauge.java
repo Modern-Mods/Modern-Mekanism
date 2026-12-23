@@ -1,7 +1,5 @@
 package mekanism.client.gui.element.gauge;
 
-import net.minecraft.client.input.MouseButtonInfo;
-import net.minecraft.client.input.MouseButtonEvent;
 import mekanism.client.gui.GuiMekanismTile;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.recipe_viewer.interfaces.IRecipeViewerIngredientHelper;
@@ -13,6 +11,7 @@ import mekanism.common.network.to_server.PacketDropperUse.TankType;
 import mekanism.common.tile.base.TileEntityMekanism;
 import mekanism.common.tile.component.config.DataType;
 import mekanism.common.tile.interfaces.ISideConfiguration;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
@@ -50,17 +49,14 @@ public abstract class GuiTankGauge<T, TANK> extends GuiGauge<T> implements IReci
     }
 
     @Override
-    public void onClick(MouseButtonEvent event, boolean doubleClick) {
-        double mouseX = event.x();
-        double mouseY = event.y();
-        int button = event.button();
+    public void onClick(double mouseX, double mouseY, int button) {
         ItemStack stack = gui().getCarriedItem();
         if (gui() instanceof GuiMekanismTile<?, ?> gui && !stack.isEmpty() && stack.getItem() instanceof ItemGaugeDropper) {
             int index = infoHandler.getTankIndex();
             if (index != -1) {
                 DropperAction action;
                 if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
-                    action = minecraft.hasShiftDown() ? DropperAction.DUMP_TANK : DropperAction.FILL_DROPPER;
+                    action = Screen.hasShiftDown() ? DropperAction.DUMP_TANK : DropperAction.FILL_DROPPER;
                 } else { //GLFW.GLFW_MOUSE_BUTTON_RIGHT
                     action = DropperAction.DRAIN_DROPPER;
                 }
@@ -70,8 +66,7 @@ public abstract class GuiTankGauge<T, TANK> extends GuiGauge<T> implements IReci
     }
 
     @Override
-    public boolean isValidClickButton(MouseButtonInfo info) {
-        int button = info.button();
+    public boolean isValidClickButton(int button) {
         return button == GLFW.GLFW_MOUSE_BUTTON_LEFT || button == GLFW.GLFW_MOUSE_BUTTON_RIGHT;
     }
 

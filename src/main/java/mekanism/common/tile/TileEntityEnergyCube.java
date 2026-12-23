@@ -1,7 +1,5 @@
 package mekanism.common.tile;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import mekanism.api.IContentsListener;
 import mekanism.api.RelativeSide;
 import mekanism.api.SerializationConstants;
@@ -32,10 +30,11 @@ import mekanism.common.util.NBTUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.model.data.ModelData;
-import net.neoforged.neoforge.model.data.ModelProperty;
+import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.client.model.data.ModelProperty;
 import org.jetbrains.annotations.NotNull;
 
 public class TileEntityEnergyCube extends TileEntityConfigurableMachine {
@@ -125,8 +124,10 @@ public class TileEntityEnergyCube extends TileEntityConfigurableMachine {
             getEnergyContainer().setEnergy(data.energyContainer.getEnergy());
             chargeSlot.setStack(data.chargeSlot.getStack());
             //Copy the contents using NBT so that if it is not actually valid due to a reload we don't crash
-            NBTUtils.copyViaNbt(provider, data.dischargeSlot, dischargeSlot);
-            ITileComponent.loadFromTag(provider, data.components, getComponents());
+            dischargeSlot.deserializeNBT(provider, data.dischargeSlot.serializeNBT(provider));
+            for (ITileComponent component : getComponents()) {
+                component.read(data.components, provider);
+            }
         } else {
             super.parseUpgradeData(provider, upgradeData);
         }
@@ -146,14 +147,16 @@ public class TileEntityEnergyCube extends TileEntityConfigurableMachine {
         return prevScale;
     }
 
+    @NotNull
     @Override
-    public void writeReducedUpdateTag(ValueOutput updateTag) {
-        super.writeReducedUpdateTag(updateTag);
+    public CompoundTag getReducedUpdateTag(@NotNull HolderLookup.Provider provider) {
+        CompoundTag updateTag = super.getReducedUpdateTag(provider);
         updateTag.putFloat(SerializationConstants.SCALE, prevScale);
+        return updateTag;
     }
 
     @Override
-    public void handleUpdateTag(ValueInput tag) {
+    public void handleUpdateTag(@NotNull CompoundTag tag, @NotNull HolderLookup.Provider provider) {
         ConfigInfo config = getConfig().getConfig(TransmissionType.ENERGY);
         DataType[] currentConfig = new DataType[EnumUtils.SIDES.length];
         if (config != null) {
@@ -161,7 +164,7 @@ public class TileEntityEnergyCube extends TileEntityConfigurableMachine {
                 currentConfig[side.ordinal()] = config.getDataType(side);
             }
         }
-        super.handleUpdateTag(tag);
+        super.handleUpdateTag(tag, provider);
         NBTUtils.setFloatIfPresent(tag, SerializationConstants.SCALE, scale -> prevScale = scale);
         if (config != null) {
             for (RelativeSide side : EnumUtils.SIDES) {

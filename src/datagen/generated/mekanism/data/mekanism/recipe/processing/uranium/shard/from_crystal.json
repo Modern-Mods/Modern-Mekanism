@@ -9,6 +9,7 @@
     "tag": "c:crystals/uranium"
   },
   "output": {
+    "count": 1,
     "id": "mekanism:shard_uranium"
   },
   "per_tick_usage": true

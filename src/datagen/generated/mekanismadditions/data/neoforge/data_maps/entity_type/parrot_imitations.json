@@ -1,19 +1,40 @@
 {
   "values": {
+    "mekanismadditions:baby_blaze": {
+      "sound": "minecraft:entity.parrot.imitate.blaze"
+    },
     "mekanismadditions:baby_bogged": {
       "sound": "minecraft:entity.parrot.imitate.bogged"
+    },
+    "mekanismadditions:baby_breeze": {
+      "sound": "minecraft:entity.parrot.imitate.breeze"
     },
     "mekanismadditions:baby_creeper": {
       "sound": "minecraft:entity.parrot.imitate.creeper"
     },
-    "mekanismadditions:baby_parched": {
-      "sound": "minecraft:entity.parrot.imitate.parched"
+    "mekanismadditions:baby_evoker": {
+      "sound": "minecraft:entity.parrot.imitate.evoker"
+    },
+    "mekanismadditions:baby_illusioner": {
+      "sound": "minecraft:entity.parrot.imitate.illusioner"
+    },
+    "mekanismadditions:baby_pillager": {
+      "sound": "minecraft:entity.parrot.imitate.pillager"
+    },
+    "mekanismadditions:baby_ravager": {
+      "sound": "minecraft:entity.parrot.imitate.ravager"
     },
     "mekanismadditions:baby_skeleton": {
       "sound": "minecraft:entity.parrot.imitate.skeleton"
     },
     "mekanismadditions:baby_stray": {
       "sound": "minecraft:entity.parrot.imitate.stray"
+    },
+    "mekanismadditions:baby_vindicator": {
+      "sound": "minecraft:entity.parrot.imitate.vindicator"
+    },
+    "mekanismadditions:baby_witch": {
+      "sound": "minecraft:entity.parrot.imitate.witch"
     },
     "mekanismadditions:baby_wither_skeleton": {
       "sound": "minecraft:entity.parrot.imitate.wither_skeleton"

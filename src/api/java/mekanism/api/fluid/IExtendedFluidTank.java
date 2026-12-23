@@ -5,16 +5,17 @@ import mekanism.api.AutomationType;
 import mekanism.api.IContentsListener;
 import mekanism.api.SerializationConstants;
 import mekanism.api.annotations.NothingNullByDefault;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.common.util.ValueIOSerializable;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.neoforged.neoforge.common.util.INBTSerializable;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.IFluidTank;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 
 @NothingNullByDefault
-public interface IExtendedFluidTank extends IFluidTank, ValueIOSerializable, IContentsListener {
+public interface IExtendedFluidTank extends IFluidTank, INBTSerializable<CompoundTag>, IContentsListener {
 
     /**
      * Overrides the stack in this {@link IExtendedFluidTank}.
@@ -242,15 +243,19 @@ public interface IExtendedFluidTank extends IFluidTank, ValueIOSerializable, ICo
     }
 
     @Override
-    default void serialize(ValueOutput output) {
+    default CompoundTag serializeNBT(HolderLookup.Provider provider) {
+        CompoundTag nbt = new CompoundTag();
         if (!isEmpty()) {
-            output.store(SerializationConstants.STORED, FluidStack.CODEC, getFluid());
+            nbt.put(SerializationConstants.STORED, getFluid().save(provider));
         }
+        return nbt;
     }
 
     @Override
-    default void deserialize(ValueInput input) {
-        input.read(SerializationConstants.STORED, FluidStack.OPTIONAL_CODEC).ifPresent(this::setStackUnchecked);
+    default void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+        if (nbt.contains(SerializationConstants.STORED, Tag.TAG_COMPOUND)) {
+            setStackUnchecked(FluidStack.parseOptional(provider, nbt.getCompound(SerializationConstants.STORED)));
+        }
     }
 
     /**

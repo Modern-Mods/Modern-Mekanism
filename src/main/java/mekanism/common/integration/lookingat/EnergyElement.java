@@ -12,7 +12,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public class EnergyElement extends LookingAtElement {
 
@@ -62,7 +62,7 @@ public class EnergyElement extends LookingAtElement {
     }
 
     @Override
-    public Identifier getID() {
+    public ResourceLocation getID() {
         return LookingAtUtils.ENERGY;
     }
 }

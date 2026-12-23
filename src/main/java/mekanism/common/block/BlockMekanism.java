@@ -1,8 +1,5 @@
 package mekanism.common.block;
 
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.ScheduledTickAccess;
-import net.minecraft.world.InteractionResult;
 import mekanism.api.security.IBlockSecurityUtils;
 import mekanism.common.block.attribute.Attribute;
 import mekanism.common.block.attribute.AttributeGui;
@@ -28,6 +25,7 @@ import mekanism.common.util.WorldUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -48,6 +46,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.redstone.Redstone;
+import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -78,8 +77,8 @@ public abstract class BlockMekanism extends Block {
 
     @NotNull
     @Override
-    public ItemStack getCloneItemStack(@NotNull LevelReader world, @NotNull BlockPos pos, @NotNull BlockState state, boolean includeData, @NotNull Player player) {
-        ItemStack stack = super.getCloneItemStack(world, pos, state, includeData, player);
+    public ItemStack getCloneItemStack(@NotNull BlockState state, @NotNull HitResult target, @NotNull LevelReader world, @NotNull BlockPos pos, @NotNull Player player) {
+        ItemStack stack = super.getCloneItemStack(state, target, world, pos, player);
         if (MekanismConfig.common.copyBlockData.get()) {
             TileEntityUpdateable tile = WorldUtils.getTileEntity(TileEntityUpdateable.class, world, pos);
             if (tile != null) {
@@ -121,29 +120,29 @@ public abstract class BlockMekanism extends Block {
 
     @NotNull
     @Override
-    protected BlockState updateShape(@NotNull BlockState state, @NotNull LevelReader world, @NotNull ScheduledTickAccess ticks, @NotNull BlockPos currentPos,
-          @NotNull Direction facing, @NotNull BlockPos facingPos, @NotNull BlockState facingState, @NotNull RandomSource random) {
+    protected BlockState updateShape(BlockState state, @NotNull Direction facing, @NotNull BlockState facingState, @NotNull LevelAccessor world, @NotNull BlockPos currentPos,
+          @NotNull BlockPos facingPos) {
         if (state.getBlock() instanceof IStateFluidLoggable fluidLoggable) {
-            fluidLoggable.updateFluids(state, world, ticks, currentPos);
+            fluidLoggable.updateFluids(state, world, currentPos);
         }
-        return super.updateShape(state, world, ticks, currentPos, facing, facingPos, facingState, random);
+        return super.updateShape(state, facing, facingState, world, currentPos, facingPos);
     }
 
-    /**
-     * Must be called from {@link BlockEntity#preRemoveSideEffects(BlockPos, BlockState)} of our block entities, as that is the last point at which the block entity still
-     * exists when the block is being removed or replaced by a different one.
-     */
-    public static void beforeBlockEntityRemoved(@NotNull BlockEntity blockEntity, @NotNull BlockPos pos, @NotNull BlockState state) {
-        Level world = blockEntity.getLevel();
-        if (world != null) {
+    @Override
+    protected void onRemove(@NotNull BlockState state, @NotNull Level world, @NotNull BlockPos pos, @NotNull BlockState newState, boolean isMoving) {
+        if (!state.is(newState.getBlock())) {
             AttributeHasBounding hasBounding = Attribute.get(state, AttributeHasBounding.class);
             if (hasBounding != null) {
                 hasBounding.removeBoundingBlocks(world, pos, state);
             }
         }
-        if (blockEntity instanceof TileEntityUpdateable tile) {
-            tile.blockRemoved();
+        if (state.hasBlockEntity() && !state.is(newState.getBlock())) {
+            TileEntityUpdateable tile = WorldUtils.getTileEntity(TileEntityUpdateable.class, world, pos);
+            if (tile != null) {
+                tile.blockRemoved();
+            }
         }
+        super.onRemove(state, world, pos, newState, isMoving);
     }
 
     @Override
@@ -161,7 +160,7 @@ public abstract class BlockMekanism extends Block {
             if (tile instanceof ISecurityTile securityTile && securityTile.getOwnerUUID() == null && placer != null) {
                 //There was no stored owner that got set, use the placer's id
                 securityTile.setOwnerUUID(placer.getUUID());
-                if (!world.isClientSide()) {
+                if (!world.isClientSide) {
                     //If the machine doesn't already have an owner, make sure we portray this
                     PacketDistributor.sendToAllPlayers(new PacketSyncSecurity(placer.getUUID()));
                 }
@@ -170,8 +169,8 @@ public abstract class BlockMekanism extends Block {
     }
 
     @Override
-    public void onBlockExploded(@NotNull BlockState state, @NotNull ServerLevel world, @NotNull BlockPos pos, @NotNull Explosion explosion) {
-        if (!world.isClientSide()) {
+    public void onBlockExploded(@NotNull BlockState state, @NotNull Level world, @NotNull BlockPos pos, @NotNull Explosion explosion) {
+        if (!world.isClientSide) {
             AttributeMultiblock multiblockAttribute = Attribute.get(state, AttributeMultiblock.class);
             if (multiblockAttribute != null && explosion instanceof MeltdownExplosion meltdown) {
                 MultiblockData multiblock = multiblockAttribute.getMultiblock(world, pos, meltdown.getMultiblockID());
@@ -203,11 +202,11 @@ public abstract class BlockMekanism extends Block {
 
     @Override
     protected boolean hasAnalogOutputSignal(@NotNull BlockState blockState) {
-        return Attribute.has(blockState.typeHolder(), AttributeComparator.class);
+        return Attribute.has(blockState.getBlockHolder(), AttributeComparator.class);
     }
 
     @Override
-    protected int getAnalogOutputSignal(@NotNull BlockState blockState, @NotNull Level world, @NotNull BlockPos pos, @NotNull Direction side) {
+    protected int getAnalogOutputSignal(@NotNull BlockState blockState, @NotNull Level world, @NotNull BlockPos pos) {
         if (hasAnalogOutputSignal(blockState)) {
             BlockEntity tile = WorldUtils.getTileEntity(world, pos);
             //Double-check the tile actually has comparator support
@@ -269,13 +268,13 @@ public abstract class BlockMekanism extends Block {
         }
     }
 
-    protected InteractionResult genericClientActivated(ItemStack stack, BlockEntity blockEntity) {
+    protected ItemInteractionResult genericClientActivated(ItemStack stack, BlockEntity blockEntity) {
         if (!Attribute.has(this, AttributeGui.class) && MekanismUtils.canUseAsWrench(stack)) {
             if (blockEntity instanceof ITileRadioactive tileRadioactive && tileRadioactive.getRadiationScale() > 0) {
-                return InteractionResult.FAIL;
+                return ItemInteractionResult.FAIL;
             }
-            return InteractionResult.SUCCESS;
+            return ItemInteractionResult.SUCCESS;
         }
-        return InteractionResult.TRY_WITH_EMPTY_HAND;
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 }

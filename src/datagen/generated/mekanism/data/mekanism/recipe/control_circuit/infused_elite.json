@@ -9,6 +9,7 @@
     "tag": "c:circuits/advanced"
   },
   "output": {
+    "count": 1,
     "id": "mekanism:elite_control_circuit"
   },
   "per_tick_usage": false

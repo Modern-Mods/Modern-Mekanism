@@ -5,6 +5,7 @@
     "item": "minecraft:cobbled_deepslate_wall"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:polished_deepslate_wall"
   }
 }

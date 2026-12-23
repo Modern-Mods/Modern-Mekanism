@@ -1,9 +1,5 @@
 package mekanism.common.tile;
 
-import mekanism.common.capabilities.LegacyCapabilityCache;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.core.component.DataComponentGetter;
 import java.util.Collection;
 import java.util.List;
 import mekanism.api.IContentsListener;
@@ -44,9 +40,11 @@ import mekanism.common.util.TransporterUtils;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -54,6 +52,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.redstone.Redstone;
+import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -72,9 +71,9 @@ public class TileEntityLogisticalSorter extends TileEntityMekanism implements IT
     };
 
     @Nullable
-    private LegacyCapabilityCache<IItemHandler> homeInventory;
+    private BlockCapabilityCache<IItemHandler, @Nullable Direction> homeInventory;
     @Nullable
-    private LegacyCapabilityCache<IItemHandler> targetInventory;
+    private BlockCapabilityCache<IItemHandler, @Nullable Direction> targetInventory;
 
     @SyntheticComputerMethod(getter = "getDefaultColor")
     public EnumColor color;
@@ -166,25 +165,27 @@ public class TileEntityLogisticalSorter extends TileEntityMekanism implements IT
     }
 
     @Override
-    public void saveAdditional(ValueOutput nbtTags) {
-        super.saveAdditional(nbtTags);
+    public void saveAdditional(@NotNull CompoundTag nbtTags, @NotNull HolderLookup.Provider provider) {
+        super.saveAdditional(nbtTags, provider);
         SidedBlockPos rrTarget = getRoundRobinTarget();
         if (rrTarget != null) {
-            nbtTags.store(SerializationConstants.ROUND_ROBIN_TARGET, CompoundTag.CODEC, rrTarget.serialize());
+            nbtTags.put(SerializationConstants.ROUND_ROBIN_TARGET, rrTarget.serialize());
         }
     }
 
     @Override
-    public void loadAdditional(ValueInput nbt) {
-        super.loadAdditional(nbt);
-        nbt.read(SerializationConstants.ROUND_ROBIN_TARGET, CompoundTag.CODEC).ifPresent(target -> setRoundRobinTarget(SidedBlockPos.deserialize(target)));
+    public void loadAdditional(@NotNull CompoundTag nbt, @NotNull HolderLookup.Provider provider) {
+        super.loadAdditional(nbt, provider);
+        if (nbt.contains(SerializationConstants.ROUND_ROBIN_TARGET, Tag.TAG_COMPOUND)) {
+            setRoundRobinTarget(SidedBlockPos.deserialize(nbt.getCompound(SerializationConstants.ROUND_ROBIN_TARGET)));
+        }
     }
 
     @Override
     @Deprecated
-    public void removeComponentsFromTag(ValueOutput tag) {
+    public void removeComponentsFromTag(@NotNull CompoundTag tag) {
         super.removeComponentsFromTag(tag);
-        tag.discard(SerializationConstants.ROUND_ROBIN_TARGET);
+        tag.remove(SerializationConstants.ROUND_ROBIN_TARGET);
     }
 
     @Override
@@ -199,7 +200,7 @@ public class TileEntityLogisticalSorter extends TileEntityMekanism implements IT
             if (!isFullyMuffled()) {
                 SoundHandler.startTileSound(soundEvent.get(), getSoundCategory(), getInitialVolume(), level.getRandom(), getSoundPos(), false);
             }
-            nextSound = level.getGameTime() + (long) SharedConstants.TICKS_PER_SECOND * level.getRandom().nextInt(5, 15);
+            nextSound = level.getGameTime() + (long) SharedConstants.TICKS_PER_SECOND * level.random.nextInt(5, 15);
         }
     }
 
@@ -315,25 +316,25 @@ public class TileEntityLogisticalSorter extends TileEntityMekanism implements IT
     }
 
     @Override
-    public void writeSustainedData(ValueOutput dataMap) {
-        super.writeSustainedData(dataMap);
+    public void writeSustainedData(HolderLookup.Provider provider, CompoundTag dataMap) {
+        super.writeSustainedData(provider, dataMap);
         if (color != null) {
             NBTUtils.writeEnum(dataMap, SerializationConstants.COLOR, color);
         }
         dataMap.putBoolean(SerializationConstants.EJECT, autoEject);
         dataMap.putBoolean(SerializationConstants.ROUND_ROBIN, roundRobin);
         dataMap.putBoolean(SerializationConstants.SINGLE_ITEM, singleItem);
-        filterManager.writeToNBT(dataMap);
+        filterManager.writeToNBT(provider, dataMap);
     }
 
     @Override
-    public void readSustainedData(ValueInput dataMap) {
-        super.readSustainedData(dataMap);
+    public void readSustainedData(HolderLookup.Provider provider, CompoundTag dataMap) {
+        super.readSustainedData(provider, dataMap);
         this.color = NBTUtils.getEnum(dataMap, SerializationConstants.COLOR, EnumColor.BY_ID);
-        autoEject = dataMap.getBooleanOr(SerializationConstants.EJECT, false);
-        roundRobin = dataMap.getBooleanOr(SerializationConstants.ROUND_ROBIN, false);
-        singleItem = dataMap.getBooleanOr(SerializationConstants.SINGLE_ITEM, false);
-        filterManager.readFromNBT(dataMap);
+        autoEject = dataMap.getBoolean(SerializationConstants.EJECT);
+        roundRobin = dataMap.getBoolean(SerializationConstants.ROUND_ROBIN);
+        singleItem = dataMap.getBoolean(SerializationConstants.SINGLE_ITEM);
+        filterManager.readFromNBT(provider, dataMap);
     }
 
     @Override
@@ -355,7 +356,7 @@ public class TileEntityLogisticalSorter extends TileEntityMekanism implements IT
     }
 
     @Override
-    protected void applyImplicitComponents(@NotNull DataComponentGetter input) {
+    protected void applyImplicitComponents(@NotNull BlockEntity.DataComponentInput input) {
         super.applyImplicitComponents(input);
         color = input.get(MekanismDataComponents.COLOR);
         autoEject = input.getOrDefault(MekanismDataComponents.EJECT, autoEject);

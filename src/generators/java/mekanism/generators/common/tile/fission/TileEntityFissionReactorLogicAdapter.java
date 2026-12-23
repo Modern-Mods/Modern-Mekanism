@@ -1,8 +1,5 @@
 package mekanism.generators.common.tile.fission;
 
-import net.minecraft.core.component.DataComponentGetter;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import java.util.EnumSet;
@@ -30,16 +27,18 @@ import mekanism.generators.common.registries.GeneratorsDataComponents;
 import mekanism.generators.common.tile.fission.TileEntityFissionReactorLogicAdapter.FissionReactorLogic;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.EventHooks;
 import org.jetbrains.annotations.NotNull;
@@ -66,7 +65,7 @@ public class TileEntityFissionReactorLogicAdapter extends TileEntityFissionReact
                     //Not formed, just update all sides
                     world.updateNeighborsAt(getBlockPos(), state.getBlock());
                 } else if (!EventHooks.onNeighborNotify(world, worldPosition, state, EnumSet.of(side), false).isCanceled()) {
-                    world.neighborChanged(worldPosition.relative(side), state.getBlock(), null);
+                    world.neighborChanged(worldPosition.relative(side), state.getBlock(), worldPosition);
                 }
             }
             prevStatus = status;
@@ -157,14 +156,14 @@ public class TileEntityFissionReactorLogicAdapter extends TileEntityFissionReact
     }
 
     @Override
-    public void readSustainedData(@NotNull ValueInput nbt) {
-        super.readSustainedData(nbt);
+    public void readSustainedData(HolderLookup.Provider provider, @NotNull CompoundTag nbt) {
+        super.readSustainedData(provider, nbt);
         NBTUtils.setEnumIfPresent(nbt, SerializationConstants.LOGIC_TYPE, FissionReactorLogic.BY_ID, logicType -> this.logicType = logicType);
     }
 
     @Override
-    public void writeSustainedData(@NotNull ValueOutput nbtTags) {
-        super.writeSustainedData(nbtTags);
+    public void writeSustainedData(HolderLookup.Provider provider, @NotNull CompoundTag nbtTags) {
+        super.writeSustainedData(provider, nbtTags);
         NBTUtils.writeEnum(nbtTags, SerializationConstants.LOGIC_TYPE, logicType);
     }
 
@@ -175,7 +174,7 @@ public class TileEntityFissionReactorLogicAdapter extends TileEntityFissionReact
     }
 
     @Override
-    protected void applyImplicitComponents(@NotNull DataComponentGetter input) {
+    protected void applyImplicitComponents(@NotNull BlockEntity.DataComponentInput input) {
         super.applyImplicitComponents(input);
         logicType = input.getOrDefault(GeneratorsDataComponents.FISSION_LOGIC_TYPE, logicType);
     }
@@ -194,18 +193,18 @@ public class TileEntityFissionReactorLogicAdapter extends TileEntityFissionReact
 
     @NothingNullByDefault
     public enum FissionReactorLogic implements IReactorLogicMode<FissionReactorLogic>, IHasEnumNameTranslationKey, StringRepresentable {
-        DISABLED(GeneratorsLang.REACTOR_LOGIC_DISABLED, GeneratorsLang.DESCRIPTION_REACTOR_DISABLED, Items.GUNPOWDER, EnumColor.DARK_GRAY),
-        ACTIVATION(GeneratorsLang.REACTOR_LOGIC_ACTIVATION, GeneratorsLang.DESCRIPTION_REACTOR_ACTIVATION, Items.FLINT_AND_STEEL, EnumColor.AQUA),
-        TEMPERATURE(GeneratorsLang.REACTOR_LOGIC_TEMPERATURE, GeneratorsLang.DESCRIPTION_REACTOR_TEMPERATURE, Items.REDSTONE, EnumColor.RED),
-        CRITICAL_WASTE_LEVEL(GeneratorsLang.REACTOR_LOGIC_CRITICAL_WASTE_LEVEL, GeneratorsLang.DESCRIPTION_REACTOR_CRITICAL_WASTE_LEVEL, Items.REDSTONE, EnumColor.RED) {
+        DISABLED(GeneratorsLang.REACTOR_LOGIC_DISABLED, GeneratorsLang.DESCRIPTION_REACTOR_DISABLED, new ItemStack(Items.GUNPOWDER), EnumColor.DARK_GRAY),
+        ACTIVATION(GeneratorsLang.REACTOR_LOGIC_ACTIVATION, GeneratorsLang.DESCRIPTION_REACTOR_ACTIVATION, new ItemStack(Items.FLINT_AND_STEEL), EnumColor.AQUA),
+        TEMPERATURE(GeneratorsLang.REACTOR_LOGIC_TEMPERATURE, GeneratorsLang.DESCRIPTION_REACTOR_TEMPERATURE, new ItemStack(Items.REDSTONE), EnumColor.RED),
+        CRITICAL_WASTE_LEVEL(GeneratorsLang.REACTOR_LOGIC_CRITICAL_WASTE_LEVEL, GeneratorsLang.DESCRIPTION_REACTOR_CRITICAL_WASTE_LEVEL, new ItemStack(Items.REDSTONE), EnumColor.RED) {
             @NotNull
             @Override
             public Component getDescription() {
                 return description.translate(TextUtils.getPercent(MekanismGeneratorsConfig.generators.fissionExcessWasteRatio.get()));
             }
         },
-        DAMAGED(GeneratorsLang.REACTOR_LOGIC_DAMAGED, GeneratorsLang.DESCRIPTION_REACTOR_DAMAGED, Items.REDSTONE, EnumColor.RED),
-        DEPLETED(GeneratorsLang.REACTOR_LOGIC_DEPLETED, GeneratorsLang.DESCRIPTION_REACTOR_DEPLETED, Items.REDSTONE, EnumColor.RED);
+        DAMAGED(GeneratorsLang.REACTOR_LOGIC_DAMAGED, GeneratorsLang.DESCRIPTION_REACTOR_DAMAGED, new ItemStack(Items.REDSTONE), EnumColor.RED),
+        DEPLETED(GeneratorsLang.REACTOR_LOGIC_DEPLETED, GeneratorsLang.DESCRIPTION_REACTOR_DEPLETED, new ItemStack(Items.REDSTONE), EnumColor.RED);
 
         public static final Codec<FissionReactorLogic> CODEC = StringRepresentable.fromEnum(FissionReactorLogic::values);
         public static final IntFunction<FissionReactorLogic> BY_ID = ByIdMap.continuous(FissionReactorLogic::ordinal, values(), ByIdMap.OutOfBoundsStrategy.WRAP);
@@ -213,21 +212,21 @@ public class TileEntityFissionReactorLogicAdapter extends TileEntityFissionReact
 
         private final ILangEntry name;
         protected final ILangEntry description;
-        private final Item renderItem;
+        private final ItemStack renderStack;
         private final EnumColor color;
         private final String serializedName;
 
-        FissionReactorLogic(ILangEntry name, ILangEntry description, Item item, EnumColor color) {
+        FissionReactorLogic(ILangEntry name, ILangEntry description, ItemStack stack, EnumColor color) {
             this.name = name;
             this.description = description;
-            this.renderItem = item;
+            this.renderStack = stack;
             this.color = color;
             this.serializedName = name().toLowerCase(Locale.ROOT);
         }
 
         @Override
         public ItemStack getRenderStack() {
-            return new ItemStack(renderItem);
+            return renderStack;
         }
 
         @Override

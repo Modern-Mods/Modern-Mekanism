@@ -4,6 +4,7 @@ import mekanism.api.annotations.NothingNullByDefault;
 import mekanism.common.attachments.containers.item.ComponentBackedBinInventorySlot;
 import mekanism.common.inventory.slot.BinInventorySlot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CustomRecipe;
 
 //Note: We don't bother checking anywhere to ensure the bin's item stack size is one, as we only allow bins
@@ -11,8 +12,8 @@ import net.minecraft.world.item.crafting.CustomRecipe;
 @NothingNullByDefault
 public abstract class BinRecipe extends CustomRecipe {
 
-    protected BinRecipe() {
-        super();
+    protected BinRecipe(CraftingBookCategory category) {
+        super(category);
     }
 
     protected static ComponentBackedBinInventorySlot convertToSlot(ItemStack binStack) {
@@ -21,5 +22,10 @@ public abstract class BinRecipe extends CustomRecipe {
             throw new IllegalStateException("Expected bin stack to have an inventory");
         }
         return slot;
+    }
+
+    @Override
+    public boolean isIncomplete() {
+        return false;
     }
 }

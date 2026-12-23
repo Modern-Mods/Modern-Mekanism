@@ -1,7 +1,5 @@
 package mekanism.common.tile.machine;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -31,9 +29,11 @@ import mekanism.common.tile.component.TileComponentEjector;
 import mekanism.common.tile.interfaces.ITileFilterHolder;
 import mekanism.common.tile.prefab.TileEntityConfigurableMachine;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -119,20 +119,20 @@ public class TileEntityOredictionificator extends TileEntityConfigurableMachine 
         MekanismConfig.general.validOredictionificatorFilters.removeInvalidationListener(validFiltersListener);
     }
 
-    private static List<Identifier> getFilterableTags(ItemStack stack) {
+    private static List<ResourceLocation> getFilterableTags(ItemStack stack) {
         //TODO: Cache this and hasFilterableTags?
         //For each tag that matches a tag that is filterable, add it to the resulting list
-        return stack.tags()
+        return stack.getTags()
               .map(TagKey::location)
               .filter(TileEntityOredictionificator::isPossibleFilter)
               .toList();
     }
 
     private boolean hasFilterableTags(ItemStack stack) {
-        return stack.tags().anyMatch(tag -> isPossibleFilter(tag.location()));
+        return stack.getTags().anyMatch(tag -> isPossibleFilter(tag.location()));
     }
 
-    private static boolean isPossibleFilter(Identifier resource) {
+    private static boolean isPossibleFilter(ResourceLocation resource) {
         //Note: We get the possible filters inside the stream so that we don't have to capture it
         // as while we look it for every item, it is cached on the config value, so it becomes a simple getter
         Map<String, List<String>> possibleFilters = MekanismConfig.general.validOredictionificatorFilters.get();
@@ -144,8 +144,8 @@ public class TileEntityOredictionificator extends TileEntityConfigurableMachine 
         return false;
     }
 
-    public static boolean isValidTarget(Identifier tag) {
-        if (BuiltInRegistries.ITEM.get(TagKey.create(Registries.ITEM, tag)).isPresent()) {
+    public static boolean isValidTarget(ResourceLocation tag) {
+        if (BuiltInRegistries.ITEM.getTag(TagKey.create(Registries.ITEM, tag)).isPresent()) {
             for (String filter : MekanismConfig.general.validOredictionificatorFilters.get().getOrDefault(tag.getNamespace(), Collections.emptyList())) {
                 if (tag.getPath().startsWith(filter)) {
                     return true;
@@ -161,7 +161,7 @@ public class TileEntityOredictionificator extends TileEntityConfigurableMachine 
 
     private static ItemStack getResult(List<OredictionificatorItemFilter> enabledFilters, ItemStack stack) {
         if (!enabledFilters.isEmpty()) {
-            for (Identifier filterableTag : getFilterableTags(stack)) {
+            for (ResourceLocation filterableTag : getFilterableTags(stack)) {
                 for (OredictionificatorItemFilter filter : enabledFilters) {
                     if (filter.filterMatches(filterableTag)) {
                         ItemStack result = filter.getResult();
@@ -177,15 +177,15 @@ public class TileEntityOredictionificator extends TileEntityConfigurableMachine 
     }
 
     @Override
-    public void writeSustainedData(ValueOutput dataMap) {
-        super.writeSustainedData(dataMap);
-        filterManager.writeToNBT(dataMap);
+    public void writeSustainedData(HolderLookup.Provider provider, CompoundTag dataMap) {
+        super.writeSustainedData(provider, dataMap);
+        filterManager.writeToNBT(provider, dataMap);
     }
 
     @Override
-    public void readSustainedData(ValueInput dataMap) {
-        super.readSustainedData(dataMap);
-        filterManager.readFromNBT(dataMap);
+    public void readSustainedData(HolderLookup.Provider provider, @NotNull CompoundTag dataMap) {
+        super.readSustainedData(provider, dataMap);
+        filterManager.readFromNBT(provider, dataMap);
     }
 
     @Override

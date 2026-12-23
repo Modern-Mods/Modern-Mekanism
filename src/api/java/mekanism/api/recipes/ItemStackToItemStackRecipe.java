@@ -39,7 +39,7 @@ public abstract class ItemStackToItemStackRecipe extends MekanismRecipe<SingleRe
 
     @NotNull
     @Override
-    public ItemStack assemble(SingleRecipeInput input) {
+    public ItemStack assemble(SingleRecipeInput input, HolderLookup.Provider provider) {
         if (!isIncomplete() && test(input.item())) {
             return getOutput(input.item());
         }

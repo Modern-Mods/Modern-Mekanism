@@ -1,8 +1,5 @@
 package mekanism.generators.client.render;
 
-import net.minecraft.world.phys.Vec3;
-import mekanism.client.render.MekanismRenderType;
-import net.minecraft.util.LightCoordsUtil;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -24,7 +21,10 @@ import mekanism.generators.common.GeneratorsProfilerConstants;
 import mekanism.generators.common.content.fission.FissionReactorMultiblockData;
 import mekanism.generators.common.content.fission.FissionReactorValidator.FormedAssembly;
 import mekanism.generators.common.tile.fission.TileEntityFissionReactorCasing;
+import net.minecraft.client.Camera;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -70,31 +70,31 @@ public class RenderFissionReactor extends MultiblockTileEntityRenderer<FissionRe
         BlockPos pos = tile.getBlockPos();
         VertexConsumer buffer = null;
         if (multiblock.isBurning()) {
-            buffer = renderer.getBuffer(MekanismRenderType.BLOCK_TRANSLUCENT);
+            buffer = renderer.getBuffer(Sheets.translucentCullBlockSheet());
             profiler.push(GeneratorsProfilerConstants.FISSION_FUEL_ASSEMBLY);
             Model3D model = glowModel.get();
-            Vec3 camera = getCamera();
+            Camera camera = getCamera();
             for (FormedAssembly assembly : multiblock.assemblies) {
                 BlockPos assemblyPos = assembly.pos();
                 matrix.pushPose();
                 matrix.translate(assemblyPos.getX() - pos.getX(), assemblyPos.getY() - pos.getY(), assemblyPos.getZ() - pos.getZ());
                 //Add a bit of extra distance so that it includes the lower part of the control rod
                 matrix.scale(1, assembly.height() + 0.625F, 1);
-                MekanismRenderer.renderObject(model, matrix.last(), buffer, GLOW_ARGB, LightCoordsUtil.FULL_BRIGHT, overlayLight, FaceDisplay.FRONT, camera, assemblyPos);
+                MekanismRenderer.renderObject(model, matrix, buffer, GLOW_ARGB, LightTexture.FULL_BRIGHT, overlayLight, FaceDisplay.FRONT, camera, assemblyPos);
                 matrix.popPose();
             }
             profiler.pop();
         }
         if (multiblock.coolantTank.getCurrentType() == CurrentType.FLUID) {
             if (buffer == null) {
-                buffer = renderer.getBuffer(MekanismRenderType.BLOCK_TRANSLUCENT);
+                buffer = renderer.getBuffer(Sheets.translucentCullBlockSheet());
             }
             ScaledRenderData data = RenderData.Builder.create(multiblock.coolantTank.getFluidTank().getFluid()).of(multiblock).buildScaled(multiblock.prevCoolantScale);
             Model3D model = getCoolantModel(data);
             renderObject(data.asRenderData(), pos, model, matrix, buffer, overlayLight, multiblock.prevCoolantScale);
         } else if (multiblock.coolantTank.getCurrentType() == CurrentType.CHEMICAL) {
             if (buffer == null) {
-                buffer = renderer.getBuffer(MekanismRenderType.BLOCK_TRANSLUCENT);
+                buffer = renderer.getBuffer(Sheets.translucentCullBlockSheet());
             }
             ScaledRenderData data = RenderData.Builder.create(multiblock.coolantTank.getChemicalTank().getStack()).of(multiblock).buildScaled(multiblock.prevCoolantScale);
             Model3D model = getCoolantModel(data);
@@ -102,7 +102,7 @@ public class RenderFissionReactor extends MultiblockTileEntityRenderer<FissionRe
         }
         if (!multiblock.heatedCoolantTank.isEmpty()) {
             if (buffer == null) {
-                buffer = renderer.getBuffer(MekanismRenderType.BLOCK_TRANSLUCENT);
+                buffer = renderer.getBuffer(Sheets.translucentCullBlockSheet());
             }
             RenderData data = RenderData.Builder.create(multiblock.heatedCoolantTank.getStack()).of(multiblock).build();
             //Create a slightly shrunken version of the model if it is missing to prevent z-fighting

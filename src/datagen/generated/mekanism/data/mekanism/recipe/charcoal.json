@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "mekanism:block_charcoal"
+    {
+      "item": "mekanism:block_charcoal"
+    }
   ],
   "result": {
     "count": 9,

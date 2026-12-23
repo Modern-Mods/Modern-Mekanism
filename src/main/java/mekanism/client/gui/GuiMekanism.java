@@ -1,6 +1,6 @@
 package mekanism.client.gui;
 
-import org.joml.Matrix3x2fStack;
+import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -30,19 +30,16 @@ import mekanism.common.tile.component.config.DataType;
 import mekanism.common.tile.interfaces.ISideConfiguration;
 import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.MekanismUtils.ResourceType;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
@@ -53,9 +50,9 @@ import org.lwjgl.glfw.GLFW;
 
 public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> extends VirtualSlotContainerScreen<CONTAINER> implements IGuiWrapper {
 
-    public static final Identifier BASE_BACKGROUND = MekanismUtils.getResource(ResourceType.GUI, "base.png");
-    public static final Identifier SHADOW = MekanismUtils.getResource(ResourceType.GUI, "shadow.png");
-    public static final Identifier BLUR = MekanismUtils.getResource(ResourceType.GUI, "blur.png");
+    public static final ResourceLocation BASE_BACKGROUND = MekanismUtils.getResource(ResourceType.GUI, "base.png");
+    public static final ResourceLocation SHADOW = MekanismUtils.getResource(ResourceType.GUI, "shadow.png");
+    public static final ResourceLocation BLUR = MekanismUtils.getResource(ResourceType.GUI, "blur.png");
     //TODO: Look into defaulting this to true
     protected boolean dynamicSlots;
     protected boolean initialFocusSet;
@@ -70,13 +67,7 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
     public static int maxZOffset;
 
     protected GuiMekanism(CONTAINER container, Inventory inv, Component title) {
-        this(container, inv, title, DEFAULT_IMAGE_WIDTH, DEFAULT_IMAGE_HEIGHT);
-    }
-
-    protected GuiMekanism(CONTAINER container, Inventory inv, Component title, int imageWidth, int imageHeight) {
-        super(container, inv, title, imageWidth, imageHeight);
-        //Our subclasses position the inventory label relative to the default size
-        inventoryLabelY = DEFAULT_IMAGE_HEIGHT - 94;
+        super(container, inv, title);
     }
 
     @NotNull
@@ -157,8 +148,7 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
      * Like {@link #addRenderableWidget(GuiEventListener)}, except doesn't add the element as narratable.
      */
     protected <T extends GuiElement> T addElement(T element) {
-        //Note: We register the element via a method reference to its own render method instead of directly, as in 26.1 AbstractWidget#extractRenderState is final
-        renderables.add(element::render);
+        renderables.add(element);
         ((List<GuiEventListener>) children()).add(element);
         return element;
     }
@@ -187,41 +177,41 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
         return lastMSInitialized;
     }
 
-    protected void renderTitleText(GuiGraphicsExtractor guiGraphics) {
+    protected void renderTitleText(GuiGraphics guiGraphics) {
         drawTitleText(guiGraphics, title, titleLabelY);
     }
 
-    protected void renderTitleTextWithOffset(GuiGraphicsExtractor guiGraphics, int x) {
+    protected void renderTitleTextWithOffset(GuiGraphics guiGraphics, int x) {
         renderTitleTextWithOffset(guiGraphics, x, getXSize());
     }
 
-    protected void renderTitleTextWithOffset(GuiGraphicsExtractor guiGraphics, int x, int end) {
+    protected void renderTitleTextWithOffset(GuiGraphics guiGraphics, int x, int end) {
         drawTitleTextTextWithOffset(guiGraphics, title, x, titleLabelY, end);
     }
 
-    protected void renderTitleTextWithOffset(GuiGraphicsExtractor guiGraphics, int x, int end, int maxLengthPad, TextAlignment alignment) {
+    protected void renderTitleTextWithOffset(GuiGraphics guiGraphics, int x, int end, int maxLengthPad, TextAlignment alignment) {
         drawTitleTextTextWithOffset(guiGraphics, title, x, titleLabelY, end, maxLengthPad, alignment);
     }
 
-    protected void renderInventoryText(GuiGraphicsExtractor guiGraphics) {
+    protected void renderInventoryText(GuiGraphics guiGraphics) {
         renderInventoryText(guiGraphics, getXSize());
     }
 
-    protected void renderInventoryText(GuiGraphicsExtractor guiGraphics, int end) {
+    protected void renderInventoryText(GuiGraphics guiGraphics, int end) {
         drawScrollingString(guiGraphics, playerInventoryTitle, inventoryLabelX, inventoryLabelY, TextAlignment.LEFT, titleTextColor(), end - inventoryLabelX - 6, 0, false);
     }
 
-    protected void renderInventoryTextAndOther(GuiGraphicsExtractor guiGraphics, Component rightAlignedText) {
+    protected void renderInventoryTextAndOther(GuiGraphics guiGraphics, Component rightAlignedText) {
         renderInventoryTextAndOther(guiGraphics, rightAlignedText, 0);
     }
 
-    protected void renderInventoryTextAndOther(GuiGraphicsExtractor guiGraphics, Component rightAlignedText, int rightEndPad) {
+    protected void renderInventoryTextAndOther(GuiGraphics guiGraphics, Component rightAlignedText, int rightEndPad) {
         drawScrollingString(guiGraphics, playerInventoryTitle, inventoryLabelX, inventoryLabelY, TextAlignment.LEFT, titleTextColor(), 53, 0, false);
         int rightStart = inventoryLabelX + 51;
         drawScrollingString(guiGraphics, rightAlignedText, rightStart, inventoryLabelY, TextAlignment.RIGHT, titleTextColor(), getXSize() - rightStart - rightEndPad, 6, false);
     }
 
-    protected Identifier getButtonLocation(String name) {
+    protected ResourceLocation getButtonLocation(String name) {
         return MekanismUtils.getResource(ResourceType.GUI_BUTTON, name + ".png");
     }
 
@@ -311,8 +301,8 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
     }
 
     @Override
-    protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeftIn, int guiTopIn) {
-        return getWindowHovering(mouseX, mouseY) == null && super.hasClickedOutside(mouseX, mouseY, guiLeftIn, guiTopIn);
+    protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeftIn, int guiTopIn, int mouseButton) {
+        return getWindowHovering(mouseX, mouseY) == null && super.hasClickedOutside(mouseX, mouseY, guiLeftIn, guiTopIn, mouseButton);
     }
 
     @Override
@@ -375,20 +365,11 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
     }
 
     @Override
-    protected void extractLabels(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
-        //Note: We don't draw the vanilla labels. Our labels, element foregrounds, windows and tooltips are drawn after the slots in extractContents
-        // so that they end up above the items
-    }
-
-    @Override
-    public void extractContents(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractContents(guiGraphics, mouseX, mouseY, partialTick);
-        //Note: In 26.1 the gui render state sorts elements by what they overlap (and by strata), so there is no more z shifting, but as vanilla draws the slots after
-        // the labels we start a new stratum so that our foregrounds, windows and tooltips are drawn above the items
-        guiGraphics.nextStratum();
-        Matrix3x2fStack pose = guiGraphics.pose();
-        pose.pushMatrix();
-        pose.translate(leftPos, topPos);
+    protected void renderLabels(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY) {
+        PoseStack pose = guiGraphics.pose();
+        pose.pushPose();
+        //Shift forward as far as tooltips get shifted so that we don't risk intersecting the rendered items
+        pose.translate(0, 0, 400);
         for (GuiEventListener c : children()) {
             if (c instanceof GuiElement element) {
                 element.onDrawBackground(guiGraphics, mouseX, mouseY, MekanismRenderer.getPartialTick());
@@ -400,9 +381,9 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
         maxZOffset = zOffset;
         for (GuiEventListener widget : children()) {
             if (widget instanceof GuiElement element) {
-                pose.pushMatrix();
+                pose.pushPose();
                 element.onRenderForeground(guiGraphics, mouseX, mouseY, zOffset, zOffset);
-                pose.popMatrix();
+                pose.popPose();
             }
         }
 
@@ -411,21 +392,30 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
             GuiWindow overlay = iter.next();
             //Max z offset is incremented based on what is the deepest level offset we go to
             // if our gui isn't flagged as visible we won't increment it as nothing is drawn
+            // we need to do this based on what the max is after having rendered the previous
+            // window as while the windows don't necessarily overlap, if they do we want to
+            // ensure that there is no clipping
             zOffset = maxZOffset + 150;
-            pose.pushMatrix();
+            pose.pushPose();
             overlay.onRenderForeground(guiGraphics, mouseX, mouseY, zOffset, zOffset);
             if (iter.hasNext()) {
                 // if this isn't the focused window, render a 'blur' effect over it
                 overlay.renderBlur(guiGraphics);
             }
-            pose.popMatrix();
+            pose.popPose();
         }
+        pose.popPose();
+        //Additionally hacky offset to make it so that we render above items in higher z-levels for things like tooltips and held items
         maxZOffset += 200;
-        // then update the tooltips
-        pose.pushMatrix();
-        //Note: Because we are doing this from the labels phase instead of as part of a render override,
+        // then render tooltips, translating above max z offset to prevent clashing
+        // It is IMPORTANT that we do this to ensure any delayed rendering we do the for the tooltip happens above the other things
+        // and so that we let the translation leak out into the super method so that the carried item renders at the correct z level
+        pose.translate(0, 0, maxZOffset);
+
+        pose.pushPose();
+        //Note: Because we are doing this from renderLabels instead of as part of a render override,
         // we need to unshift back to the position the other methods expect to be called from
-        pose.translate(-leftPos, -topPos);
+        pose.translate(-leftPos, -topPos, 0);
         GuiElement tooltipElement = getWindowHovering(mouseX, mouseY);
         if (tooltipElement == null) {
             tooltipElement = (GuiElement) GuiUtils.findChild(children(), mouseX, mouseY, (child, x, y) -> child instanceof GuiElement && child.isMouseOver(x, y));
@@ -433,11 +423,30 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
         if (tooltipElement != null) {
             tooltipElement.renderToolTip(guiGraphics, mouseX, mouseY);
         }
-        pose.popMatrix();
-        pose.popMatrix();
+        renderTooltip(guiGraphics, mouseX, mouseY);
+        pose.popPose();
     }
 
-    protected void drawForegroundText(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    /**
+     * @implNote Copy of super, but adjusts the z value for tooltip rendering
+     */
+    @Override
+    public final void renderWithTooltip(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        //Note: We wrap super with a push and pop, so that when we intentionally don't pop our changes in renderLabels
+        // then we make sure to clean them up here
+        PoseStack pose = graphics.pose();
+        pose.pushPose();
+        render(graphics, mouseX, mouseY, partialTick);
+        if (deferredTooltipRendering != null) {
+            //Note: render has a pop at the end of it in vanilla, so we have to apply the deferred tooltip rendering again
+            pose.translate(0, 0, maxZOffset);
+            graphics.renderTooltip(font, deferredTooltipRendering.tooltip(), deferredTooltipRendering.positioner(), mouseX, mouseY);
+            clearTooltipForNextRenderPass();
+        }
+        pose.popPose();
+    }
+
+    protected void drawForegroundText(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY) {
     }
 
     @NotNull
@@ -463,13 +472,12 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        int button = event.button();
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
         hasClicked = true;
         // first try to send the mouse event to our overlays
         GuiWindow top = windows.peek();
         for (GuiWindow overlay : windows) {
-            if (overlay.mouseClicked(event, doubleClick)) {
+            if (overlay.mouseClicked(mouseX, mouseY, button)) {
                 if (windows.contains(overlay)) {
                     //Validate that the focused window is still one of our windows, as if it wasn't focused/on top, and
                     // it is being closed, we don't want to update and mark it as focused, as our defocusing code won't
@@ -491,7 +499,7 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
         }
         // otherwise, we send it to the current element (this is the same as super.super [ContainerEventHandler#mouseClicked], but in reverse order)
         //TODO: Why do we do this in reverse order?
-        GuiEventListener clickedChild = GuiUtils.findChild(children(), event, doubleClick, GuiEventListener::mouseClicked);
+        GuiEventListener clickedChild = GuiUtils.findChild(children(), mouseX, mouseY, button, GuiEventListener::mouseClicked);
         if (clickedChild != null) {
             setFocused(clickedChild);
             if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
@@ -502,45 +510,98 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
             //If we can't find a child, allow clearing whatever focus we currently have
             clearFocus();
         }
-        return super.mouseClicked(event, doubleClick);
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
-    public boolean mouseReleased(MouseButtonEvent event) {
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
         if (hasClicked) {
             // always pass mouse released events to windows for drag checks
             for (GuiWindow w : windows) {
-                w.onRelease(event);
+                w.onRelease(mouseX, mouseY);
             }
-            return super.mouseReleased(event);
+            return super.mouseReleased(mouseX, mouseY, button);
         }
         return false;
     }
 
     @Override
-    public boolean keyPressed(KeyEvent event) {
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         for (GuiWindow window : windows) {
-            if (window.keyPressed(event)) {
+            if (window.keyPressed(keyCode, scanCode, modifiers)) {
                 return true;
             }
         }
-        return GuiUtils.checkChildren(children(), event, (child, e) -> child instanceof GuiElement && child.keyPressed(e)) || super.keyPressed(event);
+        return GuiUtils.checkChildren(children(), keyCode, scanCode, modifiers, (child, k, s, m) -> child instanceof GuiElement && child.keyPressed(k, s, m)) ||
+               super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     @Override
-    public boolean charTyped(CharacterEvent event) {
+    public boolean charTyped(char c, int keyCode) {
         for (GuiWindow window : windows) {
-            if (window.charTyped(event)) {
+            if (window.charTyped(c, keyCode)) {
                 return true;
             }
         }
-        return GuiUtils.checkChildrenChar(children(), event, (child, e) -> child instanceof GuiElement && child.charTyped(e)) || super.charTyped(event);
+        return GuiUtils.checkChildrenChar(children(), c, keyCode, (child, ch, k) -> child instanceof GuiElement && child.charTyped(ch, k)) || super.charTyped(c, keyCode);
     }
 
+    /**
+     * @apiNote mouseXOld and mouseYOld are just guessed mappings I couldn't find any usage from a quick glance.
+     */
     @Override
-    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
-        super.mouseDragged(event, dragX, dragY);
-        return getFocused() != null && isDragging() && event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT && getFocused().mouseDragged(event, dragX, dragY);
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double mouseXOld, double mouseYOld) {
+        super.mouseDragged(mouseX, mouseY, button, mouseXOld, mouseYOld);
+        return getFocused() != null && isDragging() && button == GLFW.GLFW_MOUSE_BUTTON_LEFT && getFocused().mouseDragged(mouseX, mouseY, button, mouseXOld, mouseYOld);
+    }
+
+    @Nullable
+    @Override
+    @Deprecated//Don't use directly, this is normally private in ContainerScreen
+    protected Slot findSlot(double mouseX, double mouseY) {
+        //We override the implementation we have in VirtualSlotContainerScreen so that we can cache getting our window
+        // and have some general performance improvements given we can batch a bunch of lookups together
+        boolean checkedWindow = false;
+        boolean overNoButtons = false;
+        GuiWindow window = null;
+        for (Slot slot : menu.slots) {
+            if (!slot.isActive()) {
+                continue;
+            }
+            boolean virtual = slot instanceof IVirtualSlot;
+            int xPos = slot.x;
+            int yPos = slot.y;
+            if (virtual) {
+                //Virtual slots need special handling to allow for matching them to the window they may be attached to
+                IVirtualSlot virtualSlot = (IVirtualSlot) slot;
+                if (!isVirtualSlotAvailable(virtualSlot)) {
+                    //If the slot is not available just skip all checks related to it
+                    continue;
+                }
+                xPos = virtualSlot.getActualX();
+                yPos = virtualSlot.getActualY();
+            }
+            if (super.isHovering(xPos, yPos, 16, 16, mouseX, mouseY)) {
+                if (!checkedWindow) {
+                    //Only lookup the window once
+                    checkedWindow = true;
+                    window = getWindowHovering(mouseX, mouseY);
+                    overNoButtons = overNoButtons(window, mouseX, mouseY);
+                }
+                if (overNoButtons && slot.isActive()) {
+                    if (window == null) {
+                        return slot;
+                    } else if (virtual) {
+                        for (GuiElement child : window.children()) {
+                            if (child instanceof GuiVirtualSlot v && v.isElementForSlot((IVirtualSlot) slot)) {
+                                return slot;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     @Override
@@ -648,11 +709,10 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
     }
 
     @Override
-    public void extractBackground(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
+    protected void renderBg(@NotNull GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
         //Ensure the GL color is white as mods adding an overlay (such as JEI for bookmarks), might have left
         // it in an unexpected state.
-        GuiUtils.resetColor(guiGraphics);
+        MekanismRenderer.resetColor(guiGraphics);
         if (getXSize() < 8 || getYSize() < 8) {
             Mekanism.logger.warn("Gui: {}, was too small to draw the background of. Unable to draw a background for a gui smaller than 8 by 8.", getClass().getSimpleName());
             return;

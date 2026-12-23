@@ -29,24 +29,10 @@ public class DoubleDeferredRegister<PRIMARY, SECONDARY> {
         this(DeferredRegister.create(primaryRegistryName, modid), secondaryRegistry);
     }
 
-    /**
-     * Allows subclasses to wrap the primary supplier, for example to provide registration context while the object is being created.
-     */
-    protected <P extends PRIMARY> Supplier<? extends P> wrapPrimary(String name, Supplier<? extends P> primarySupplier) {
-        return primarySupplier;
-    }
-
-    /**
-     * Allows subclasses to wrap the secondary supplier, for example to provide registration context while the object is being created.
-     */
-    protected <S extends SECONDARY> Supplier<? extends S> wrapSecondary(String name, Supplier<? extends S> secondarySupplier) {
-        return secondarySupplier;
-    }
-
     public <P extends PRIMARY, S extends SECONDARY, W extends DoubleWrappedRegistryObject<PRIMARY, P, SECONDARY, S>> W register(String name,
           Supplier<? extends P> primarySupplier, Supplier<? extends S> secondarySupplier, BiFunction<DeferredHolder<PRIMARY, P>,
           DeferredHolder<SECONDARY, S>, W> objectWrapper) {
-        return objectWrapper.apply(primaryRegister.register(name, wrapPrimary(name, primarySupplier)), secondaryRegister.register(name, wrapSecondary(name, secondarySupplier)));
+        return objectWrapper.apply(primaryRegister.register(name, primarySupplier), secondaryRegister.register(name, secondarySupplier));
     }
 
     public <P extends PRIMARY, S extends SECONDARY, W extends DoubleWrappedRegistryObject<PRIMARY, P, SECONDARY, S>> W register(String name,
@@ -58,8 +44,8 @@ public class DoubleDeferredRegister<PRIMARY, SECONDARY> {
     public <P extends PRIMARY, S extends SECONDARY, W extends DoubleWrappedRegistryObject<PRIMARY, P, SECONDARY, S>> W registerAdvanced(String name,
           Supplier<? extends P> primarySupplier, Function<DeferredHolder<PRIMARY, P>, S> secondarySupplier, BiFunction<DeferredHolder<PRIMARY, P>,
           DeferredHolder<SECONDARY, S>, W> objectWrapper) {
-        DeferredHolder<PRIMARY, P> primaryObject = primaryRegister.register(name, wrapPrimary(name, primarySupplier));
-        return objectWrapper.apply(primaryObject, secondaryRegister.register(name, wrapSecondary(name, () -> secondarySupplier.apply(primaryObject))));
+        DeferredHolder<PRIMARY, P> primaryObject = primaryRegister.register(name, primarySupplier);
+        return objectWrapper.apply(primaryObject, secondaryRegister.register(name, () -> secondarySupplier.apply(primaryObject)));
     }
 
     public void register(IEventBus bus) {

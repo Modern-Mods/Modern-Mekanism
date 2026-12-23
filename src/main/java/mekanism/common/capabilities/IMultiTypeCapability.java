@@ -17,11 +17,10 @@ import net.neoforged.neoforge.capabilities.ItemCapability;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public interface IMultiTypeCapability<HANDLER, ITEM_HANDLER extends HANDLER> extends IItemCapabilityHolder {
+public interface IMultiTypeCapability<HANDLER, ITEM_HANDLER extends HANDLER> {
 
     BlockCapability<HANDLER, @Nullable Direction> block();
 
-    @Override
     ItemCapability<ITEM_HANDLER, Void> item();
 
     EntityCapability<HANDLER, ?> entity();

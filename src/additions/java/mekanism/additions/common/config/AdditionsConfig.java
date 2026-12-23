@@ -1,6 +1,5 @@
 package mekanism.additions.common.config;
 
-import net.minecraft.util.random.Weighted;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -18,6 +17,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.core.Holder;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData;
 import net.neoforged.fml.config.ModConfig.Type;
 import net.neoforged.neoforge.common.ModConfigSpec;
@@ -58,10 +58,17 @@ public class AdditionsConfig extends BaseMekanismConfig {
         addBabyTypeConfig(BabyType.BOGGED, builder, AdditionsEntityTypes.BABY_BOGGED, EntityType.BOGGED);
         addBabyTypeConfig(BabyType.CREEPER, builder, AdditionsEntityTypes.BABY_CREEPER, EntityType.CREEPER);
         addBabyTypeConfig(BabyType.ENDERMAN, builder, AdditionsEntityTypes.BABY_ENDERMAN, EntityType.ENDERMAN);
-        addBabyTypeConfig(BabyType.PARCHED, builder, AdditionsEntityTypes.BABY_PARCHED, EntityType.PARCHED);
         addBabyTypeConfig(BabyType.SKELETON, builder, AdditionsEntityTypes.BABY_SKELETON, EntityType.SKELETON);
         addBabyTypeConfig(BabyType.STRAY, builder, AdditionsEntityTypes.BABY_STRAY, EntityType.STRAY);
         addBabyTypeConfig(BabyType.WITHER_SKELETON, builder, AdditionsEntityTypes.BABY_WITHER_SKELETON, EntityType.WITHER_SKELETON);
+        addBabyTypeConfig(BabyType.BLAZE, builder, AdditionsEntityTypes.BABY_BLAZE, EntityType.BLAZE);
+        addBabyTypeConfig(BabyType.BREEZE, builder, AdditionsEntityTypes.BABY_BREEZE, EntityType.BREEZE);
+        addBabyTypeConfig(BabyType.WITCH, builder, AdditionsEntityTypes.BABY_WITCH, EntityType.WITCH);
+        addBabyTypeConfig(BabyType.PILLAGER, builder, AdditionsEntityTypes.BABY_PILLAGER, EntityType.PILLAGER);
+        addBabyTypeConfig(BabyType.VINDICATOR, builder, AdditionsEntityTypes.BABY_VINDICATOR, EntityType.VINDICATOR);
+        addBabyTypeConfig(BabyType.EVOKER, builder, AdditionsEntityTypes.BABY_EVOKER, EntityType.EVOKER);
+        addBabyTypeConfig(BabyType.RAVAGER, builder, AdditionsEntityTypes.BABY_RAVAGER, EntityType.RAVAGER);
+        addBabyTypeConfig(BabyType.ILLUSIONER, builder, AdditionsEntityTypes.BABY_ILLUSIONER, EntityType.ILLUSIONER);
         builder.pop();
 
         configSpec = builder.build();
@@ -133,20 +140,19 @@ public class AdditionsConfig extends BaseMekanismConfig {
             builder.pop();
         }
 
-        public Weighted<SpawnerData> getSpawner(Weighted<SpawnerData> parentWeighted) {
-            SpawnerData parentEntry = parentWeighted.value();
-            int weight = Mth.ceil(parentWeighted.weight() * weightPercentage.get());
-            int minSize = Mth.ceil(parentEntry.minCount() * minSizePercentage.get());
-            int maxSize = Mth.ceil(parentEntry.maxCount() * maxSizePercentage.get());
-            return new Weighted<>(new SpawnerData(entityType.value(), minSize, Math.max(minSize, maxSize)), weight);
+        public MobSpawnSettings.SpawnerData getSpawner(MobSpawnSettings.SpawnerData parentEntry) {
+            int weight = Mth.ceil(parentEntry.getWeight().asInt() * weightPercentage.get());
+            int minSize = Mth.ceil(parentEntry.minCount * minSizePercentage.get());
+            int maxSize = Mth.ceil(parentEntry.maxCount * maxSizePercentage.get());
+            return new MobSpawnSettings.SpawnerData(entityType.value(), weight, minSize, Math.max(minSize, maxSize));
         }
 
-        public List<Weighted<SpawnerData>> getSpawnersToAdd(List<Weighted<SpawnerData>> monsterSpawns) {
+        public List<MobSpawnSettings.SpawnerData> getSpawnersToAdd(List<MobSpawnSettings.SpawnerData> monsterSpawns) {
             //If the adult mob can spawn let the baby mob spawn as well
             //Note: We adjust the mob's spawning based on the adult's spawn rates
-            List<Weighted<SpawnerData>> list = new ArrayList<>();
-            for (Weighted<SpawnerData> monsterSpawn : monsterSpawns) {
-                if (monsterSpawn.value().type() == parentType) {
+            List<SpawnerData> list = new ArrayList<>();
+            for (SpawnerData monsterSpawn : monsterSpawns) {
+                if (monsterSpawn.type == parentType) {
                     list.add(getSpawner(monsterSpawn));
                 }
             }

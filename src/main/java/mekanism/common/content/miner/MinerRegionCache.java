@@ -13,6 +13,7 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
@@ -48,7 +49,7 @@ public class MinerRegionCache implements CollisionGetter {
 
     public MinerRegionCache(ServerLevel level, BlockPos centerPos, BlockPos offsetPos, boolean hasAnchor) {
         this.level = level;
-        this.plains = Suppliers.memoize(() -> level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS));
+        this.plains = Suppliers.memoize(() -> level.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.PLAINS));
         this.centerX = SectionPos.blockToSectionCoord(centerPos.getX());
         this.centerZ = SectionPos.blockToSectionCoord(centerPos.getZ());
         int i = SectionPos.blockToSectionCoord(offsetPos.getX());
@@ -145,12 +146,16 @@ public class MinerRegionCache implements CollisionGetter {
     }
 
     @Override
-    public int getMinY() {
-        return this.level.getMinY();
+    public int getMinBuildHeight() {
+        return this.level.getMinBuildHeight();
     }
 
     @Override
     public int getHeight() {
         return this.level.getHeight();
+    }
+
+    public ProfilerFiller getProfiler() {
+        return this.level.getProfiler();
     }
 }

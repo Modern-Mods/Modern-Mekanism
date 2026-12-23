@@ -1,11 +1,6 @@
 package mekanism.client.gui.element.window;
 
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
-import mekanism.client.gui.GuiVertexRenderState;
-import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import mekanism.api.text.EnumColor;
@@ -22,29 +17,31 @@ import mekanism.client.gui.element.text.GuiTextField;
 import mekanism.client.gui.tooltip.TooltipUtils;
 import mekanism.common.MekanismLang;
 import mekanism.common.inventory.container.SelectedWindowData.WindowType;
-import mekanism.common.registries.MekanismSounds;
 import mekanism.common.lib.Color;
+import mekanism.common.registries.MekanismSounds;
 import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.MekanismUtils.ResourceType;
 import mekanism.common.util.text.InputValidator;
 import mekanism.common.util.text.TextUtils;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix4f;
 import org.lwjgl.glfw.GLFW;
 
 public class GuiColorWindow extends GuiWindow {
 
-    public static final Identifier TRANSPARENCY_GRID = MekanismUtils.getResource(ResourceType.GUI, "transparency_grid.png");
-    private static final Identifier HUE_PICKER = MekanismUtils.getResource(ResourceType.GUI, "color_picker.png");
+    public static final ResourceLocation TRANSPARENCY_GRID = MekanismUtils.getResource(ResourceType.GUI, "transparency_grid.png");
+    private static final ResourceLocation HUE_PICKER = MekanismUtils.getResource(ResourceType.GUI, "color_picker.png");
     private static final int S_TILES = 10, V_TILES = 10;
 
     private final GuiTextField textField;
@@ -72,7 +69,8 @@ public class GuiColorWindow extends GuiWindow {
      * @param enabledLabel    Name of the option.
      * @param enabledCallback Called with the state of the option when the color is confirmed.
      */
-    public GuiColorWindow(IGuiWrapper gui, int x, int y, boolean handlesAlpha, Color initialColor, Consumer<Color> callback, Component enabledLabel, Consumer<Boolean> enabledCallback) {
+    public GuiColorWindow(IGuiWrapper gui, int x, int y, boolean handlesAlpha, Color initialColor, Consumer<Color> callback, Component enabledLabel,
+          Consumer<Boolean> enabledCallback) {
         this(gui, x, y, handlesAlpha, initialColor, callback, null, null, null, enabledLabel, enabledCallback);
     }
 
@@ -154,14 +152,14 @@ public class GuiColorWindow extends GuiWindow {
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    public void renderForeground(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         super.renderForeground(guiGraphics, mouseX, mouseY);
         drawTitleText(guiGraphics, MekanismLang.COLOR_PICKER.translate(), 6);
         ILangEntry entry = handlesAlpha ? MekanismLang.RGBA : MekanismLang.RGB;
         drawScrollingString(guiGraphics, entry.translate(), 2, height - 18, TextAlignment.RIGHT, titleTextColor(), textField.getRelativeX() - relativeX - 2, 2, false);
     }
 
-    private void drawTiledGradient(GuiGraphicsExtractor guiGraphics, int x, int y, int width, int height) {
+    private void drawTiledGradient(GuiGraphics guiGraphics, int x, int y, int width, int height) {
         int tileWidth = Math.round((float) width / S_TILES);
         int tileHeight = Math.round((float) height / V_TILES);
         for (int i = 0; i < 10; i++) {
@@ -174,11 +172,20 @@ public class GuiColorWindow extends GuiWindow {
         }
     }
 
-    //Based on GuiGraphicsExtractor#fillGradient
-    private void drawGradient(GuiGraphicsExtractor guiGraphics, int x, int y, int width, int height, Color tl, Color tr, Color bl, Color br) {
-        //Vertex order: bottom left, bottom right, top right, top left
-        GuiVertexRenderState.submit(guiGraphics, RenderPipelines.GUI, TextureSetup.noTexture(), new float[]{x, x + width, x + width, x},
-              new float[]{y + height, y + height, y, y}, null, null, new int[]{bl.argb(), br.argb(), tr.argb(), tl.argb()});
+    //Based on GuiGraphics#fillGradient
+    private void drawGradient(GuiGraphics guiGraphics, int x, int y, int width, int height, Color tl, Color tr, Color bl, Color br) {
+        VertexConsumer buffer = guiGraphics.bufferSource().getBuffer(RenderType.gui());
+        Matrix4f matrix4f = guiGraphics.pose().last().pose();
+        buffer.addVertex(matrix4f, x, y + height, 0)
+              .setColor(bl.r(), bl.g(), bl.b(), bl.a());
+        buffer.addVertex(matrix4f, x + width, y + height, 0)
+              .setColor(br.r(), br.g(), br.b(), br.a());
+        buffer.addVertex(matrix4f, x + width, y, 0)
+              .setColor(tr.r(), tr.g(), tr.b(), tr.a());
+        buffer.addVertex(matrix4f, x, y, 0)
+              .setColor(tl.r(), tl.g(), tl.b(), tl.a());
+        //Note: This technically should probably be flushIfUnmanaged, but I believe we are always unmanaged here, so it is not worth ATing the method to call it
+        guiGraphics.flush();
     }
 
     private void updateTextFromColor() {
@@ -229,30 +236,28 @@ public class GuiColorWindow extends GuiWindow {
         return val >= 0 && val <= 255;
     }
 
-    private void drawColorBar(GuiGraphicsExtractor guiGraphics, int x, int y, int width, int height) {
+    private void drawColorBar(GuiGraphics guiGraphics, int x, int y, int width, int height) {
         for (int i = 0; i < width; i++) {
             GuiUtils.fill(guiGraphics, x + i, y, 1, height, Color.hsv(((float) i / width) * 360F, 1, 1).argb());
         }
     }
 
-    private void drawAlphaBar(GuiGraphicsExtractor guiGraphics, int x, int y, int width, int height) {
+    private void drawAlphaBar(GuiGraphics guiGraphics, int x, int y, int width, int height) {
         Color hsv = Color.hsv(hue, saturation, value);
         for (int i = 0; i < width; i++) {
             GuiUtils.fill(guiGraphics, x + i, y, 1, height, hsv.alpha((float) i / width).argb());
         }
     }
 
-    private void drawTransparencyGrid(GuiGraphicsExtractor guiGraphics, int x, int y, int width, int height) {
+    private void drawTransparencyGrid(GuiGraphics guiGraphics, int x, int y, int width, int height) {
         if (handlesAlpha) {
-            GuiUtils.blit(guiGraphics, TRANSPARENCY_GRID, x, y, 0, 0, width, height);
+            guiGraphics.blit(TRANSPARENCY_GRID, x, y, 0, 0, width, height);
         }
     }
 
     @Override
-    public boolean charTyped(CharacterEvent event) {
-        char c = (char) event.codepoint();
-        int keyCode = 0;
-        boolean ret = super.charTyped(event);
+    public boolean charTyped(char c, int keyCode) {
+        boolean ret = super.charTyped(c, keyCode);
         if (textField.canWrite()) {
             updateColorFromText();
         }
@@ -260,14 +265,11 @@ public class GuiColorWindow extends GuiWindow {
     }
 
     @Override
-    public boolean keyPressed(KeyEvent event) {
-        int keyCode = event.key();
-        int scanCode = event.scancode();
-        int modifiers = event.modifiers();
-        boolean ret = super.keyPressed(event);
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        boolean ret = super.keyPressed(keyCode, scanCode, modifiers);
         if (textField.canWrite()) {
             //Update color if the key caused a change to the text contents
-            if (event.isPaste() || event.isCut() || keyCode == GLFW.GLFW_KEY_BACKSPACE || keyCode == GLFW.GLFW_KEY_DELETE) {
+            if (Screen.isPaste(keyCode) || Screen.isCut(keyCode) || keyCode == GLFW.GLFW_KEY_BACKSPACE || keyCode == GLFW.GLFW_KEY_DELETE) {
                 updateColorFromText();
             }
         }
@@ -302,7 +304,7 @@ public class GuiColorWindow extends GuiWindow {
         }
 
         @Override
-        public void drawBackground(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+        public void drawBackground(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
             super.drawBackground(guiGraphics, mouseX, mouseY, partialTicks);
             drawTransparencyGrid(guiGraphics, relativeX, relativeY, width, height);
             Color c = getColor();
@@ -325,26 +327,26 @@ public class GuiColorWindow extends GuiWindow {
             this.label = label;
         }
 
-        private void drawRadio(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean selected, int x) {
+        private void drawRadio(GuiGraphics guiGraphics, int mouseX, int mouseY, boolean selected, int x) {
             int drawX = relativeX + x;
             int drawY = relativeY + 1;
             if (selected) {
-                GuiUtils.blit(guiGraphics, RadioButton.RADIO, drawX, drawY, RADIO_SIZE, RADIO_SIZE, RADIO_SIZE, RADIO_SIZE, 2 * RADIO_SIZE, 2 * RADIO_SIZE);
+                guiGraphics.blit(RadioButton.RADIO, drawX, drawY, 0, RADIO_SIZE, RADIO_SIZE, RADIO_SIZE, 2 * RADIO_SIZE, 2 * RADIO_SIZE);
             } else {
                 boolean hovered = mouseX >= drawX && mouseX < drawX + RADIO_SIZE && mouseY >= drawY && mouseY < drawY + RADIO_SIZE;
-                GuiUtils.blit(guiGraphics, RadioButton.RADIO, drawX, drawY, hovered ? RADIO_SIZE : 0, 0, RADIO_SIZE, RADIO_SIZE, 2 * RADIO_SIZE, 2 * RADIO_SIZE);
+                guiGraphics.blit(RadioButton.RADIO, drawX, drawY, hovered ? RADIO_SIZE : 0, 0, RADIO_SIZE, RADIO_SIZE, 2 * RADIO_SIZE, 2 * RADIO_SIZE);
             }
         }
 
         @Override
-        public void drawBackground(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+        public void drawBackground(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
             super.drawBackground(guiGraphics, mouseX, mouseY, partialTicks);
             drawRadio(guiGraphics, mouseX, mouseY, enabledState, ON_X);
             drawRadio(guiGraphics, mouseX, mouseY, !enabledState, OFF_X);
         }
 
         @Override
-        public void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+        public void renderForeground(GuiGraphics guiGraphics, int mouseX, int mouseY) {
             super.renderForeground(guiGraphics, mouseX, mouseY);
             int textColor = titleTextColor();
             drawScaledScrollingString(guiGraphics, label, 0, 2, TextAlignment.LEFT, textColor, ON_X - 4, 2, false, 0.8F);
@@ -353,9 +355,9 @@ public class GuiColorWindow extends GuiWindow {
         }
 
         @Override
-        public void onClick(MouseButtonEvent event, boolean doubleClick) {
-            super.onClick(event, doubleClick);
-            double localX = event.x() - getX();
+        public void onClick(double mouseX, double mouseY, int button) {
+            super.onClick(mouseX, mouseY, button);
+            double localX = mouseX - getX();
             boolean newState;
             if (localX >= OFF_X - 2) {
                 newState = false;
@@ -380,20 +382,15 @@ public class GuiColorWindow extends GuiWindow {
         protected abstract void set(double mouseX, double mouseY);
 
         @Override
-        public void onClick(MouseButtonEvent event, boolean doubleClick) {
-            double mouseX = event.x();
-            double mouseY = event.y();
-            int button = event.button();
-            super.onClick(event, doubleClick);
+        public void onClick(double mouseX, double mouseY, int button) {
+            super.onClick(mouseX, mouseY, button);
             set(mouseX, mouseY);
             setDragging(true);
         }
 
         @Override
-        public void onDrag(MouseButtonEvent event, double deltaX, double deltaY) {
-            double mouseX = event.x();
-            double mouseY = event.y();
-            super.onDrag(event, deltaX, deltaY);
+        public void onDrag(double mouseX, double mouseY, double deltaX, double deltaY) {
+            super.onDrag(mouseX, mouseY, deltaX, deltaY);
             if (isDragging()) {
                 set(mouseX, mouseY);
             }
@@ -407,7 +404,7 @@ public class GuiColorWindow extends GuiWindow {
         }
 
         @Override
-        public void renderBackgroundOverlay(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+        public void renderBackgroundOverlay(GuiGraphics guiGraphics, int mouseX, int mouseY) {
             super.renderBackgroundOverlay(guiGraphics, mouseX, mouseY);
             drawTiledGradient(guiGraphics, relativeX, relativeY, width, height);
             int posX = relativeX + Math.round(GuiColorWindow.this.saturation * width) - 2;
@@ -435,12 +432,12 @@ public class GuiColorWindow extends GuiWindow {
         }
 
         @Override
-        public void renderBackgroundOverlay(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+        public void renderBackgroundOverlay(GuiGraphics guiGraphics, int mouseX, int mouseY) {
             super.renderBackgroundOverlay(guiGraphics, mouseX, mouseY);
             drawColorBar(guiGraphics, relativeX, relativeY, width, height);
             //Draw selector
             int posX = Math.round((GuiColorWindow.this.hue / 360F) * (width - 3));
-            GuiUtils.blit(guiGraphics, HUE_PICKER, relativeX - 2 + posX, relativeY - 2, 0, 0, 7, 12, 12, 12);
+            guiGraphics.blit(HUE_PICKER, relativeX - 2 + posX, relativeY - 2, 0, 0, 7, 12, 12, 12);
             //Note: This is needed as we want to draw same color in all three pixels instead of each having their own
             GuiUtils.fill(guiGraphics, relativeX + posX, relativeY, 3, 8, Color.hsv(GuiColorWindow.this.hue, 1, 1).argb());
         }
@@ -461,20 +458,20 @@ public class GuiColorWindow extends GuiWindow {
         }
 
         @Override
-        public void drawBackground(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+        public void drawBackground(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
             super.drawBackground(guiGraphics, mouseX, mouseY, partialTicks);
             //Draw transparency checkerboard
             drawTransparencyGrid(guiGraphics, relativeX, relativeY, width, height);
         }
 
         @Override
-        public void renderBackgroundOverlay(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+        public void renderBackgroundOverlay(GuiGraphics guiGraphics, int mouseX, int mouseY) {
             super.renderBackgroundOverlay(guiGraphics, mouseX, mouseY);
             //Draw alpha bar
             drawAlphaBar(guiGraphics, relativeX, relativeY, width, height);
             //Draw selector
             int posX = Math.round(GuiColorWindow.this.alpha * (width - 3));
-            GuiUtils.blit(guiGraphics, HUE_PICKER, relativeX - 2 + posX, relativeY - 2, 0, 0, 7, 12, 12, 12);
+            guiGraphics.blit(HUE_PICKER, relativeX - 2 + posX, relativeY - 2, 0, 0, 7, 12, 12, 12);
             //Note: This is needed as we want to draw same color in all three pixels instead of each having their own
             //Draw transparency checkerboard on the selector
             drawTransparencyGrid(guiGraphics, relativeX + posX, relativeY, 3, 8);

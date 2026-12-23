@@ -1,7 +1,5 @@
 package mekanism.common.tile;
 
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.core.component.DataComponentGetter;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.BiPredicate;
@@ -20,7 +18,7 @@ import mekanism.common.registries.MekanismDataComponents;
 import mekanism.common.tile.base.TileEntityMekanism;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.monster.piglin.PiglinAi;
@@ -53,7 +51,7 @@ public abstract class TileEntityPersonalStorage extends TileEntityMekanism {
         }
 
         @Override
-        public boolean isOwnContainer(@NotNull Player player) {
+        protected boolean isOwnContainer(@NotNull Player player) {
             return player.containerMenu instanceof MekanismTileContainer<?> container && container.getTileEntity() == TileEntityPersonalStorage.this;
         }
     };
@@ -81,7 +79,7 @@ public abstract class TileEntityPersonalStorage extends TileEntityMekanism {
     public void open(Player player) {
         super.open(player);
         if (!isRemoved() && !player.isSpectator() && level != null) {
-            openersCounter.incrementOpeners(player, level, getBlockPos(), getBlockState(), player.blockInteractionRange());
+            openersCounter.incrementOpeners(player, level, getBlockPos(), getBlockState());
         }
     }
 
@@ -103,20 +101,20 @@ public abstract class TileEntityPersonalStorage extends TileEntityMekanism {
 
     protected abstract void onClose(@NotNull Level level, @NotNull BlockPos pos, @NotNull BlockState state);
 
-    protected abstract Identifier getStat();
+    protected abstract ResourceLocation getStat();
 
     @Override
     public InteractionResult openGui(Player player) {
         InteractionResult result = super.openGui(player);
-        if (result.consumesAction() && level instanceof ServerLevel serverLevel) {
+        if (result.consumesAction() && !isRemote()) {
             player.awardStat(Stats.CUSTOM.get(getStat()));
-            PiglinAi.angerNearbyPiglins(serverLevel, player, true);
+            PiglinAi.angerNearbyPiglins(player, true);
         }
         return result;
     }
 
     @Override
-    protected void applyImplicitComponents(@NotNull DataComponentGetter input) {
+    protected void applyImplicitComponents(@NotNull BlockEntity.DataComponentInput input) {
         super.applyImplicitComponents(input);
         if (!isRemote()) {
             UUID owner = input.get(MekanismDataComponents.OWNER);

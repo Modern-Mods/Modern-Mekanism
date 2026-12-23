@@ -18,7 +18,7 @@ import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.registration.ISubtypeRegistration;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 @JeiPlugin
@@ -26,10 +26,10 @@ public class GeneratorsJEI implements IModPlugin {
 
     @NotNull
     @Override
-    public Identifier getPluginUid() {
+    public ResourceLocation getPluginUid() {
         //Note: Can't use MekanismGenerators.rl, as JEI needs this in the constructor and the class may not be loaded yet.
         // we can still reference the modid though because of constant inlining
-        return Identifier.fromNamespaceAndPath(MekanismGenerators.MODID, "jei_plugin");
+        return ResourceLocation.fromNamespaceAndPath(MekanismGenerators.MODID, "jei_plugin");
     }
 
     @Override

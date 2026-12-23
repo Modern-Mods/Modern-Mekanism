@@ -24,6 +24,9 @@ public class EnergyCubeUpgradeData implements IUpgradeData {
         this.energyContainer = energyContainer;
         this.chargeSlot = chargeSlot;
         this.dischargeSlot = dischargeSlot;
-        this.components = ITileComponent.saveToTag(provider, components);
+        this.components = new CompoundTag();
+        for (ITileComponent component : components) {
+            component.write(this.components, provider);
+        }
     }
 }

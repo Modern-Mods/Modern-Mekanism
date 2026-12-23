@@ -120,7 +120,7 @@ import mekanism.common.util.NBTUtils;
 import mekanism.common.util.RegistryUtils;
 import mekanism.common.util.WorldUtils;
 import net.minecraft.SharedConstants;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
@@ -131,18 +131,7 @@ import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonParser;
-import com.mojang.serialization.JsonOps;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.ComponentSerialization;
-import net.minecraft.network.chat.contents.PlainTextContents;
-import net.minecraft.core.component.DataComponentGetter;
-import net.minecraft.util.ProblemReporter;
-import net.minecraft.world.level.storage.TagValueInput;
-import net.minecraft.world.level.storage.TagValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -763,79 +752,66 @@ public abstract class TileEntityMekanism extends CapabilityTileEntity implements
     }
 
     @Override
-    public void loadAdditional(ValueInput input) {
-        super.loadAdditional(input);
-        NBTUtils.setBooleanIfPresent(input, SerializationConstants.REDSTONE, value -> redstone = value);
+    public void loadAdditional(@NotNull CompoundTag nbt, @NotNull HolderLookup.Provider provider) {
+        super.loadAdditional(nbt, provider);
+        NBTUtils.setBooleanIfPresent(nbt, SerializationConstants.REDSTONE, value -> redstone = value);
         for (ITileComponent component : components) {
-            component.read(input);
+            component.read(nbt, provider);
         }
-        readSustainedData(input);
+        readSustainedData(provider, nbt);
         for (ContainerType<?, ?, ?> type : ContainerType.TYPES) {
             if (type.canHandle(this) && persists(type)) {
-                type.readFrom(input, this);
+                type.readFrom(provider, nbt, this);
             }
         }
         if (isActivatable()) {
-            NBTUtils.setBooleanIfPresent(input, SerializationConstants.ACTIVE_STATE, value -> currentActive = value);
-            NBTUtils.setIntIfPresent(input, SerializationConstants.UPDATE_DELAY, value -> updateDelay = value);
+            NBTUtils.setBooleanIfPresent(nbt, SerializationConstants.ACTIVE_STATE, value -> currentActive = value);
+            NBTUtils.setIntIfPresent(nbt, SerializationConstants.UPDATE_DELAY, value -> updateDelay = value);
         }
         if (supportsComparator()) {
-            NBTUtils.setIntIfPresent(input, SerializationConstants.CURRENT_REDSTONE, value -> currentRedstoneLevel = value);
+            NBTUtils.setIntIfPresent(nbt, SerializationConstants.CURRENT_REDSTONE, value -> currentRedstoneLevel = value);
         }
         if (isNameable()) {
-            //Note: The custom name used to be saved as a json string, so we need to handle loading that legacy format as well
-            input.read(SerializationConstants.CUSTOM_NAME, ComponentSerialization.CODEC).ifPresent(value -> customName = parseLegacyName(input, value));
+            NBTUtils.setStringIfPresent(nbt, SerializationConstants.CUSTOM_NAME, value -> customName = Component.Serializer.fromJson(value, provider));
         }
-    }
-
-    private static Component parseLegacyName(ValueInput input, Component name) {
-        String contents = name.getContents() instanceof PlainTextContents.LiteralContents literal && name.getSiblings().isEmpty() ? literal.text() : null;
-        if (contents != null && !contents.isEmpty() && (contents.charAt(0) == '{' || contents.charAt(0) == '[')) {
-            try {
-                return ComponentSerialization.CODEC.parse(input.lookup().createSerializationContext(JsonOps.INSTANCE), JsonParser.parseString(contents))
-                      .result().orElse(name);
-            } catch (JsonParseException ignored) {
-            }
-        }
-        return name;
     }
 
     @Override
-    public void saveAdditional(ValueOutput output) {
-        super.saveAdditional(output);
-        output.putBoolean(SerializationConstants.REDSTONE, redstone);
+    public void saveAdditional(@NotNull CompoundTag nbtTags, @NotNull HolderLookup.Provider provider) {
+        super.saveAdditional(nbtTags, provider);
+        nbtTags.putBoolean(SerializationConstants.REDSTONE, redstone);
         for (ITileComponent component : components) {
-            component.write(output);
+            component.write(nbtTags, provider);
         }
-        writeSustainedData(output);
+        writeSustainedData(provider, nbtTags);
 
         for (ContainerType<?, ?, ?> type : ContainerType.TYPES) {
             if (type.canHandle(this) && persists(type)) {
-                type.saveTo(output, this);
+                type.saveTo(provider, nbtTags, this);
             }
         }
 
         if (isActivatable()) {
-            output.putBoolean(SerializationConstants.ACTIVE_STATE, currentActive);
-            output.putInt(SerializationConstants.UPDATE_DELAY, updateDelay);
+            nbtTags.putBoolean(SerializationConstants.ACTIVE_STATE, currentActive);
+            nbtTags.putInt(SerializationConstants.UPDATE_DELAY, updateDelay);
         }
         if (supportsComparator()) {
-            output.putInt(SerializationConstants.CURRENT_REDSTONE, currentRedstoneLevel);
+            nbtTags.putInt(SerializationConstants.CURRENT_REDSTONE, currentRedstoneLevel);
         }
 
         // Save the custom name, only if it exists and the tile can be named
         if (this.customName != null && isNameable()) {
-            output.store(SerializationConstants.CUSTOM_NAME, ComponentSerialization.CODEC, this.customName);
+            nbtTags.putString(SerializationConstants.CUSTOM_NAME, Component.Serializer.toJson(this.customName, provider));
         }
     }
 
-    public void writeSustainedData(ValueOutput data) {
+    public void writeSustainedData(HolderLookup.Provider provider, CompoundTag data) {
         if (supportsRedstone()) {
             NBTUtils.writeEnum(data, SerializationConstants.CONTROL_TYPE, controlType);
         }
     }
 
-    public void readSustainedData(ValueInput data) {
+    public void readSustainedData(HolderLookup.Provider provider, CompoundTag data) {
         if (supportsRedstone()) {
             NBTUtils.setEnumIfPresent(data, SerializationConstants.CONTROL_TYPE, RedstoneControl.BY_ID, type -> controlType = supportedOrNextType(type));
         }
@@ -844,9 +820,8 @@ public abstract class TileEntityMekanism extends CapabilityTileEntity implements
     //TODO: Re-evaluate the entirety of this method and see what parts potentially should not be getting called at all when on the client side.
     // We previously had issues in readSustainedData regarding frequencies when on the client side so that is why the frequency data has this check
     // but there is a good chance a lot of this stuff has no real reason to need to be set on the client side at all
-
     @Override
-    protected void applyImplicitComponents(@NotNull DataComponentGetter input) {
+    protected void applyImplicitComponents(@NotNull BlockEntity.DataComponentInput input) {
         super.applyImplicitComponents(input);
         // Check if the stack has a custom name, and if the tile supports naming, name it
         if (isNameable()) {
@@ -900,21 +875,21 @@ public abstract class TileEntityMekanism extends CapabilityTileEntity implements
 
     @Override
     @Deprecated
-    public void removeComponentsFromTag(ValueOutput output) {
-        super.removeComponentsFromTag(output);
+    public void removeComponentsFromTag(@NotNull CompoundTag tag) {
+        super.removeComponentsFromTag(tag);
         for (ITileComponent component : components) {
-            output.discard(component.getComponentKey());
+            tag.remove(component.getComponentKey());
         }
-        output.discard(SerializationConstants.REDSTONE);
+        tag.remove(SerializationConstants.REDSTONE);
         if (supportsComparator()) {
-            output.discard(SerializationConstants.CURRENT_REDSTONE);
+            tag.remove(SerializationConstants.CURRENT_REDSTONE);
         }
         if (isActivatable()) {
-            output.discard(SerializationConstants.ACTIVE_STATE);
-            output.discard(SerializationConstants.UPDATE_DELAY);
+            tag.remove(SerializationConstants.ACTIVE_STATE);
+            tag.remove(SerializationConstants.UPDATE_DELAY);
         }
         if (supportsRedstone()) {
-            output.discard(SerializationConstants.CONTROL_TYPE);
+            tag.remove(SerializationConstants.CONTROL_TYPE);
         }
     }
 
@@ -997,22 +972,24 @@ public abstract class TileEntityMekanism extends CapabilityTileEntity implements
         container.track(SyncableLong.create(lastEnergyTracker::getLastEnergyReceived, lastEnergyTracker::setLastEnergyReceived));
     }
 
+    @NotNull
     @Override
-    public void writeReducedUpdateTag(ValueOutput updateTag) {
-        super.writeReducedUpdateTag(updateTag);
+    public CompoundTag getReducedUpdateTag(@NotNull HolderLookup.Provider provider) {
+        CompoundTag updateTag = super.getReducedUpdateTag(provider);
         for (ITileComponent component : components) {
             component.addToUpdateTag(updateTag);
         }
         updateTag.putFloat(SerializationConstants.RADIATION, radiationScale);
+        return updateTag;
     }
 
     @Override
-    public void handleUpdateTag(ValueInput input) {
-        super.handleUpdateTag(input);
+    public void handleUpdateTag(@NotNull CompoundTag tag, @NotNull HolderLookup.Provider provider) {
+        super.handleUpdateTag(tag, provider);
         for (ITileComponent component : components) {
-            component.readFromUpdateTag(input);
+            component.readFromUpdateTag(tag);
         }
-        NBTUtils.setFloatIfPresent(input, SerializationConstants.RADIATION, value -> radiationScale = value);
+        radiationScale = tag.getFloat(SerializationConstants.RADIATION);
     }
 
     public void onNeighborChange(Block block, BlockPos neighborPos) {
@@ -1243,7 +1220,7 @@ public abstract class TileEntityMekanism extends CapabilityTileEntity implements
         setChanged();
     }
 
-    public void applyInventorySlots(DataComponentGetter input, List<IInventorySlot> slots, AttachedItems attachedItems) {
+    public void applyInventorySlots(BlockEntity.DataComponentInput input, List<IInventorySlot> slots, AttachedItems attachedItems) {
         List<ItemStack> stacks = attachedItems.containers();
         int size = stacks.size();
         if (size == slots.size()) {
@@ -1308,7 +1285,7 @@ public abstract class TileEntityMekanism extends CapabilityTileEntity implements
         return chemicalHandlerManager == null ? Collections.emptyList() : chemicalHandlerManager.getContainers(side);
     }
 
-    public void applyChemicalTanks(DataComponentGetter input, List<IChemicalTank> tanks, AttachedChemicals attachedChemicals) {
+    public void applyChemicalTanks(BlockEntity.DataComponentInput input, List<IChemicalTank> tanks, AttachedChemicals attachedChemicals) {
         List<ChemicalStack> stacks = attachedChemicals.containers();
         int size = stacks.size();
         if (size == tanks.size()) {
@@ -1370,7 +1347,7 @@ public abstract class TileEntityMekanism extends CapabilityTileEntity implements
         return fluidHandlerManager != null ? fluidHandlerManager.getContainers(side) : Collections.emptyList();
     }
 
-    public void applyFluidTanks(DataComponentGetter input, List<IExtendedFluidTank> tanks, AttachedFluids attachedFluids) {
+    public void applyFluidTanks(BlockEntity.DataComponentInput input, List<IExtendedFluidTank> tanks, AttachedFluids attachedFluids) {
         List<FluidStack> stacks = attachedFluids.containers();
         int size = stacks.size();
         if (size == tanks.size()) {
@@ -1429,7 +1406,7 @@ public abstract class TileEntityMekanism extends CapabilityTileEntity implements
         return lastEnergyTracker.getLastEnergyReceived();
     }
 
-    public void applyEnergyContainers(DataComponentGetter input, List<IEnergyContainer> containers, AttachedEnergy attachedEnergy) {
+    public void applyEnergyContainers(BlockEntity.DataComponentInput input, List<IEnergyContainer> containers, AttachedEnergy attachedEnergy) {
         List<Long> stored = attachedEnergy.containers();
         int size = stored.size();
         if (size == containers.size()) {
@@ -1492,7 +1469,7 @@ public abstract class TileEntityMekanism extends CapabilityTileEntity implements
         return heatHandlerManager != null ? heatHandlerManager.getContainers(side) : Collections.emptyList();
     }
 
-    public void applyHeatCapacitors(DataComponentGetter input, List<IHeatCapacitor> capacitors, AttachedHeat attachedHeat) {
+    public void applyHeatCapacitors(BlockEntity.DataComponentInput input, List<IHeatCapacitor> capacitors, AttachedHeat attachedHeat) {
         List<HeatCapacitorData> stored = attachedHeat.containers();
         int size = stored.size();
         if (size == capacitors.size()) {
@@ -1526,17 +1503,16 @@ public abstract class TileEntityMekanism extends CapabilityTileEntity implements
     //Methods for implementing IConfigCardAccess
     @Override
     public CompoundTag getConfigurationData(HolderLookup.Provider provider, Player player) {
-        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, provider);
-        writeSustainedData(output);
-        getFrequencyComponent().writeConfiguredFrequencies(output);
-        return output.buildResult();
+        CompoundTag data = new CompoundTag();
+        writeSustainedData(provider, data);
+        getFrequencyComponent().writeConfiguredFrequencies(provider, data);
+        return data;
     }
 
     @Override
     public void setConfigurationData(HolderLookup.Provider provider, Player player, CompoundTag data) {
-        ValueInput input = TagValueInput.create(ProblemReporter.DISCARDING, provider, data);
-        readSustainedData(input);
-        getFrequencyComponent().readConfiguredFrequencies(player, input);
+        readSustainedData(provider, data);
+        getFrequencyComponent().readConfiguredFrequencies(provider, player, data);
     }
 
     @Override

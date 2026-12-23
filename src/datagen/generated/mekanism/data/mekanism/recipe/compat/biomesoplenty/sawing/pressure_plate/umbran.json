@@ -11,6 +11,7 @@
     "item": "biomesoplenty:umbran_pressure_plate"
   },
   "main_output": {
+    "count": 1,
     "id": "biomesoplenty:umbran_planks"
   },
   "secondary_chance": 0.25,

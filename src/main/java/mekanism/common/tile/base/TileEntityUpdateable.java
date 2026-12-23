@@ -1,6 +1,5 @@
 package mekanism.common.tile.base;
 
-import mekanism.common.block.BlockMekanism;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -15,15 +14,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.SectionPos;
-import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.util.ProblemReporter;
-import net.minecraft.world.level.storage.TagValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -84,12 +79,6 @@ public abstract class TileEntityUpdateable extends BlockEntity implements ITileW
         return getWorldNN().isClientSide();
     }
 
-    @Override
-    public void preRemoveSideEffects(@NotNull BlockPos pos, @NotNull BlockState state) {
-        //Note: We intentionally don't call super, as it would drop the contents of containers, which we handle ourselves
-        BlockMekanism.beforeBlockEntityRemoved(this, pos, state);
-    }
-
     /**
      * Called when the tile is permanently removed
      *
@@ -115,15 +104,6 @@ public abstract class TileEntityUpdateable extends BlockEntity implements ITileW
         setChanged(false);
     }
 
-    /**
-     * Variant of {@link #markForSave()} for use while a chunk is being serialized.
-     */
-    public final void markForSaveWhileSaving() {
-        if (level != null) {
-            WorldUtils.markChunkUnsavedSilently(level, worldPosition);
-        }
-    }
-
     protected void setChanged(boolean updateComparator) {
         //Copy of the base impl of markDirty in TileEntity, except only updates comparator state when something changed
         // and if our block supports having a comparator signal, instead of always doing it
@@ -147,12 +127,14 @@ public abstract class TileEntityUpdateable extends BlockEntity implements ITileW
     }
 
     @Override
-    public void handleUpdateTag(ValueInput input) {
+    public void handleUpdateTag(@NotNull CompoundTag tag, @NotNull HolderLookup.Provider provider) {
         //We don't want to do a full read from NBT so simply call the super's read method to let Neo do whatever
         // it wants, but don't treat this as if it was the full saved NBT data as not everything has to be synced to the client
-        super.loadAdditional(input);
+        super.loadAdditional(tag, provider);
         //Copy of logic from BlockEntity#loadWithComponents which we can't just call directly as we don't want to call sub-implementations of loadAdditional
-        input.read("components", DataComponentMap.CODEC).ifPresent(this::setComponents);
+        BlockEntity.ComponentHelper.COMPONENTS_CODEC.parse(provider.createSerializationContext(NbtOps.INSTANCE), tag)
+              .resultOrPartial(p_337987_ -> Mekanism.logger.warn("Failed to load components: {}", p_337987_))
+              .ifPresent(this::setComponents);
     }
 
     @NotNull
@@ -165,23 +147,18 @@ public abstract class TileEntityUpdateable extends BlockEntity implements ITileW
      * Similar to {@link #getUpdateTag(HolderLookup.Provider)} but with reduced information for when we are doing our own syncing.
      */
     @NotNull
-    public final CompoundTag getReducedUpdateTag(@NotNull HolderLookup.Provider provider) {
-        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, provider);
-        writeReducedUpdateTag(output);
-        return output.buildResult();
-    }
-
-    /**
-     * Writes the reduced information used for our own syncing. Overrides should call super.
-     */
-    public void writeReducedUpdateTag(ValueOutput output) {
-        //Nothing in the base implementation as BlockEntity's update tag is empty
+    public CompoundTag getReducedUpdateTag(@NotNull HolderLookup.Provider provider) {
+        //Add the base update tag information
+        return super.getUpdateTag(provider);
     }
 
     @Override
-    public void onDataPacket(@NotNull Connection net, ValueInput input) {
+    public void onDataPacket(@NotNull Connection net, @NotNull ClientboundBlockEntityDataPacket pkt, @NotNull HolderLookup.Provider provider) {
         //Handle the update tag when we are on the client
-        handleUpdateTag(input);
+        CompoundTag tag = pkt.getTag();
+        if (!tag.isEmpty()) {
+            handleUpdateTag(tag, provider);
+        }
     }
 
     public void sendUpdatePacket() {
@@ -207,8 +184,8 @@ public abstract class TileEntityUpdateable extends BlockEntity implements ITileW
     }
 
     @Override
-    public void loadAdditional(ValueInput input) {
-        super.loadAdditional(input);
+    public void loadAdditional(@NotNull CompoundTag nbt, @NotNull HolderLookup.Provider provider) {
+        super.loadAdditional(nbt, provider);
         updateCoord();
     }
 

@@ -36,7 +36,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.Item.TooltipContext;
@@ -397,9 +397,9 @@ public final class ChemicalStack implements IHasTextComponent, IHasTranslationKe
      * @return The registry name of the stored chemical.
      */
     @Deprecated(forRemoval = true, since = "10.7.11")
-    public Identifier getTypeRegistryName() {
+    public ResourceLocation getTypeRegistryName() {
         ResourceKey<?> key = getChemicalHolder().getKey();
-        return key == null ? MekanismAPI.CHEMICAL_REGISTRY.getDefaultKey() : key.identifier();
+        return key == null ? MekanismAPI.CHEMICAL_REGISTRY.getDefaultKey() : key.location();
     }
 
     /**

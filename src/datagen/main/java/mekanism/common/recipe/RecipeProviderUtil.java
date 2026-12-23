@@ -5,14 +5,13 @@ import mekanism.api.datagen.recipe.MekanismRecipeBuilder;
 import mekanism.api.datagen.recipe.RecipeCriterion;
 import mekanism.api.datagen.recipe.builder.ItemStackToItemStackRecipeBuilder;
 import mekanism.api.datagen.recipe.builder.SawmillRecipeBuilder;
-import mekanism.common.recipe.DataGenIngredients;
+import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess;
 import mekanism.common.Mekanism;
 import mekanism.common.recipe.builder.ExtendedCookingRecipeBuilder;
 import mekanism.common.registries.MekanismItems;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
@@ -32,12 +31,8 @@ public class RecipeProviderUtil {
     private RecipeProviderUtil() {
     }
 
-    public static Item bannerByColor(DyeColor color) {
-        return BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(color.getName() + "_banner"));
-    }
-
     public static void addSmeltingBlastingRecipes(RecipeOutput consumer, Ingredient smeltingInput, Holder<Item> output, float experience, int smeltingTime,
-          Identifier blastingLocation, Identifier smeltingLocation, RecipeCriterion... criteria) {
+          ResourceLocation blastingLocation, ResourceLocation smeltingLocation, RecipeCriterion... criteria) {
         ExtendedCookingRecipeBuilder blastingRecipe = ExtendedCookingRecipeBuilder.blasting(output, smeltingInput, smeltingTime / 2).experience(experience);
         ExtendedCookingRecipeBuilder smeltingRecipe = ExtendedCookingRecipeBuilder.smelting(output, smeltingInput, smeltingTime).experience(experience);
         //If there are any criteria add them
@@ -61,13 +56,13 @@ public class RecipeProviderUtil {
         if (boat != null) {
             //Boat
             build(consumer, SawmillRecipeBuilder.sawing(
-                  DataGenIngredients.item().from(boat),
+                  IngredientCreatorAccess.item().from(boat),
                   new ItemStack(planks, 5)
             ), basePath + "boat/" + name, condition);
             if (chestBoat != null) {
                 //Chest Boat
                 build(consumer, SawmillRecipeBuilder.sawing(
-                      DataGenIngredients.item().from(chestBoat),
+                      IngredientCreatorAccess.item().from(chestBoat),
                       new ItemStack(boat),
                       new ItemStack(Items.CHEST),
                       1
@@ -76,12 +71,12 @@ public class RecipeProviderUtil {
         }
         //Door
         build(consumer, SawmillRecipeBuilder.sawing(
-              DataGenIngredients.item().from(door),
+              IngredientCreatorAccess.item().from(door),
               new ItemStack(planks, 2)
         ), basePath + "door/" + name, condition);
         //Fence Gate
         build(consumer, SawmillRecipeBuilder.sawing(
-              DataGenIngredients.item().from(fenceGate),
+              IngredientCreatorAccess.item().from(fenceGate),
               new ItemStack(planks, 2),
               new ItemStack(Items.STICK, 4),
               1
@@ -89,7 +84,7 @@ public class RecipeProviderUtil {
         if (log != null) {
             //Log
             build(consumer, SawmillRecipeBuilder.sawing(
-                  DataGenIngredients.item().from(log),
+                  IngredientCreatorAccess.item().from(log),
                   new ItemStack(planks, 6),
                   MekanismItems.SAWDUST.asStack(),
                   0.25
@@ -98,7 +93,7 @@ public class RecipeProviderUtil {
         if (hangingSign != null) {
             //Hanging sign
             build(consumer, SawmillRecipeBuilder.sawing(
-                  DataGenIngredients.item().from(hangingSign),
+                  IngredientCreatorAccess.item().from(hangingSign),
                   new ItemStack(planks, 2),
                   MekanismItems.SAWDUST.asStack(),
                   0.5
@@ -106,21 +101,21 @@ public class RecipeProviderUtil {
         }
         //Pressure plate
         build(consumer, SawmillRecipeBuilder.sawing(
-              DataGenIngredients.item().from(pressurePlate),
+              IngredientCreatorAccess.item().from(pressurePlate),
               new ItemStack(planks, 1),
               MekanismItems.SAWDUST.asStack(2),
               0.25
         ), basePath + "pressure_plate/" + name, condition);
         //Trapdoor
         build(consumer, SawmillRecipeBuilder.sawing(
-              DataGenIngredients.item().from(trapdoor),
+              IngredientCreatorAccess.item().from(trapdoor),
               new ItemStack(planks, 3)
         ), basePath + "trapdoor/" + name, condition);
     }
 
     public static void addSandStoneToSandRecipe(RecipeOutput consumer, String path, @Nullable ICondition condition, ItemLike sand, TagKey<Item> sandstoneTag) {
         build(consumer, ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(sandstoneTag),
+              IngredientCreatorAccess.item().from(sandstoneTag),
               new ItemStack(sand, 2)
         ), path, condition);
     }
@@ -128,7 +123,7 @@ public class RecipeProviderUtil {
     @Deprecated
     public static void addSandStoneToSandRecipe(RecipeOutput consumer, String path, @Nullable ICondition condition, ItemLike sand, ItemLike... sandstones) {
         build(consumer, ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(sandstones),
+              IngredientCreatorAccess.item().from(sandstones),
               new ItemStack(sand, 2)
         ), path, condition);
     }
@@ -143,7 +138,7 @@ public class RecipeProviderUtil {
 
     public static void addPrecisionSawmillBedRecipe(RecipeOutput consumer, String basePath, Item bed, DyeColor color) {
         SawmillRecipeBuilder.sawing(
-              DataGenIngredients.item().from(bed),
+              IngredientCreatorAccess.item().from(bed),
               new ItemStack(Items.OAK_PLANKS, 3),
               new ItemStack(getWool(color), 3),
               1

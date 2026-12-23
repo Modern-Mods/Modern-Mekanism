@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "#": "mekanismadditions:green_plastic_transparent"
+    "#": {
+      "item": "mekanismadditions:green_plastic_transparent"
+    }
   },
   "pattern": [
     "#  ",

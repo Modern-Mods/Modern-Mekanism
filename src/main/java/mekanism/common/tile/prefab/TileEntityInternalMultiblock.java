@@ -1,7 +1,5 @@
 package mekanism.common.tile.prefab;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import java.util.Objects;
 import java.util.UUID;
 import mekanism.api.SerializationConstants;
@@ -11,8 +9,11 @@ import mekanism.common.tile.base.TileEntityMekanism;
 import mekanism.common.util.NBTUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class TileEntityInternalMultiblock extends TileEntityMekanism implements IInternalMultiblock {
@@ -91,17 +92,19 @@ public class TileEntityInternalMultiblock extends TileEntityMekanism implements 
         }
     }
 
+    @NotNull
     @Override
-    public void writeReducedUpdateTag(ValueOutput updateTag) {
-        super.writeReducedUpdateTag(updateTag);
+    public CompoundTag getReducedUpdateTag(@NotNull HolderLookup.Provider provider) {
+        CompoundTag updateTag = super.getReducedUpdateTag(provider);
         if (multiblockUUID != null) {
-            NBTUtils.writeUUID(updateTag, SerializationConstants.INVENTORY_ID, multiblockUUID);
+            updateTag.putUUID(SerializationConstants.INVENTORY_ID, multiblockUUID);
         }
+        return updateTag;
     }
 
     @Override
-    public void handleUpdateTag(ValueInput tag) {
-        super.handleUpdateTag(tag);
+    public void handleUpdateTag(@NotNull CompoundTag tag, @NotNull HolderLookup.Provider provider) {
+        super.handleUpdateTag(tag, provider);
         NBTUtils.setUUIDIfPresentElse(tag, SerializationConstants.INVENTORY_ID, this::setMultiblock, () -> multiblockUUID = null);
     }
 }

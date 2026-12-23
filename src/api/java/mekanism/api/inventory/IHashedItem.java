@@ -1,5 +1,6 @@
 package mekanism.api.inventory;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Holder;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -9,6 +10,7 @@ import net.minecraft.world.item.ItemStack;
  *
  * @since 10.3.6
  */
+@MethodsReturnNonnullByDefault
 public interface IHashedItem {
 
     /**
@@ -45,7 +47,7 @@ public interface IHashedItem {
      * @since 10.7.11
      */
     default Holder<Item> getItemHolder() {
-        return getInternalStack().typeHolder();
+        return getInternalStack().getItemHolder();
     }
 
     /**

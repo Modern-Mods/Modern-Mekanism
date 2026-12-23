@@ -1,9 +1,5 @@
 package mekanism.common.tile.qio;
 
-import mekanism.common.capabilities.LegacyCapabilityCache;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.core.component.DataComponentGetter;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMaps;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
@@ -55,13 +51,16 @@ import mekanism.common.util.NBTUtils;
 import mekanism.common.util.StackUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -75,7 +74,7 @@ public class TileEntityQIOExporter extends TileEntityQIOFilterHandler implements
     private static final int MAX_DELAY = MekanismUtils.TICKS_PER_HALF_SECOND;
 
     @Nullable
-    private LegacyCapabilityCache<IItemHandler> backInventory;
+    private BlockCapabilityCache<IItemHandler, @Nullable Direction> backInventory;
     private int delay = 0;
     private boolean exportWithoutFilter;
     private boolean roundRobin;
@@ -181,39 +180,41 @@ public class TileEntityQIOExporter extends TileEntityQIOFilterHandler implements
     }
 
     @Override
-    public void saveAdditional(ValueOutput nbtTags) {
-        super.saveAdditional(nbtTags);
+    public void saveAdditional(@NotNull CompoundTag nbtTags, @NotNull HolderLookup.Provider provider) {
+        super.saveAdditional(nbtTags, provider);
         SidedBlockPos rrTarget = getRoundRobinTarget();
         if (rrTarget != null) {
-            nbtTags.store(SerializationConstants.ROUND_ROBIN_TARGET, CompoundTag.CODEC, rrTarget.serialize());
+            nbtTags.put(SerializationConstants.ROUND_ROBIN_TARGET, rrTarget.serialize());
         }
     }
 
     @Override
-    public void loadAdditional(ValueInput nbt) {
-        super.loadAdditional(nbt);
-        nbt.read(SerializationConstants.ROUND_ROBIN_TARGET, CompoundTag.CODEC).ifPresent(target -> setRoundRobinTarget(SidedBlockPos.deserialize(target)));
+    public void loadAdditional(@NotNull CompoundTag nbt, @NotNull HolderLookup.Provider provider) {
+        super.loadAdditional(nbt, provider);
+        if (nbt.contains(SerializationConstants.ROUND_ROBIN_TARGET, Tag.TAG_COMPOUND)) {
+            setRoundRobinTarget(SidedBlockPos.deserialize(nbt.getCompound(SerializationConstants.ROUND_ROBIN_TARGET)));
+        }
     }
 
     @Override
     @Deprecated
-    public void removeComponentsFromTag(ValueOutput tag) {
+    public void removeComponentsFromTag(@NotNull CompoundTag tag) {
         super.removeComponentsFromTag(tag);
-        tag.discard(SerializationConstants.ROUND_ROBIN_TARGET);
+        tag.remove(SerializationConstants.ROUND_ROBIN_TARGET);
     }
 
     @Override
-    public void writeSustainedData(ValueOutput dataMap) {
-        super.writeSustainedData(dataMap);
+    public void writeSustainedData(HolderLookup.Provider provider, CompoundTag dataMap) {
+        super.writeSustainedData(provider, dataMap);
         dataMap.putBoolean(SerializationConstants.AUTO, exportWithoutFilter);
         dataMap.putBoolean(SerializationConstants.ROUND_ROBIN, roundRobin);
     }
 
     @Override
-    public void readSustainedData(ValueInput dataMap) {
-        super.readSustainedData(dataMap);
+    public void readSustainedData(HolderLookup.Provider provider, @NotNull CompoundTag dataMap) {
+        super.readSustainedData(provider, dataMap);
         NBTUtils.setBooleanIfPresent(dataMap, SerializationConstants.AUTO, value -> exportWithoutFilter = value);
-        roundRobin = dataMap.getBooleanOr(SerializationConstants.ROUND_ROBIN, false);
+        roundRobin = dataMap.getBoolean(SerializationConstants.ROUND_ROBIN);
     }
 
     @Override
@@ -224,7 +225,7 @@ public class TileEntityQIOExporter extends TileEntityQIOFilterHandler implements
     }
 
     @Override
-    protected void applyImplicitComponents(@NotNull DataComponentGetter input) {
+    protected void applyImplicitComponents(@NotNull BlockEntity.DataComponentInput input) {
         super.applyImplicitComponents(input);
         exportWithoutFilter = input.getOrDefault(MekanismDataComponents.AUTO, exportWithoutFilter);
         roundRobin = input.getOrDefault(MekanismDataComponents.ROUND_ROBIN, roundRobin);

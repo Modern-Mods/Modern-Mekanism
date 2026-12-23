@@ -1,7 +1,7 @@
 package mekanism.common.recipe.impl;
 
 import mekanism.api.datagen.recipe.builder.ItemStackToChemicalRecipeBuilder;
-import mekanism.common.recipe.DataGenIngredients;
+import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess;
 import mekanism.common.Mekanism;
 import mekanism.common.recipe.ISubRecipeProvider;
 import mekanism.common.registries.MekanismChemicals;
@@ -19,27 +19,27 @@ class GasConversionRecipeProvider implements ISubRecipeProvider {
         String basePath = "chemical_conversion/";
         //Flint -> oxygen
         ItemStackToChemicalRecipeBuilder.chemicalConversion(
-              DataGenIngredients.item().from(Items.FLINT),
+              IngredientCreatorAccess.item().from(Items.FLINT),
               MekanismChemicals.OXYGEN.asStack(10)
         ).build(consumer, Mekanism.rl(basePath + "flint_to_oxygen"));
         //Osmium block -> osmium
         ItemStackToChemicalRecipeBuilder.chemicalConversion(
-              DataGenIngredients.item().from(MekanismTags.Items.PROCESSED_RESOURCE_BLOCKS.get(PrimaryResource.OSMIUM)),
+              IngredientCreatorAccess.item().from(MekanismTags.Items.PROCESSED_RESOURCE_BLOCKS.get(PrimaryResource.OSMIUM)),
               MekanismChemicals.OSMIUM.asStack(1_800)
         ).build(consumer, Mekanism.rl(basePath + "osmium_from_block"));
         //Osmium ingot -> osmium
         ItemStackToChemicalRecipeBuilder.chemicalConversion(
-              DataGenIngredients.item().from(MekanismTags.Items.PROCESSED_RESOURCES.get(ResourceType.INGOT, PrimaryResource.OSMIUM)),
+              IngredientCreatorAccess.item().from(MekanismTags.Items.PROCESSED_RESOURCES.get(ResourceType.INGOT, PrimaryResource.OSMIUM)),
               MekanismChemicals.OSMIUM.asStack(200)
         ).build(consumer, Mekanism.rl(basePath + "osmium_from_ingot"));
         //Salt -> hydrogen chloride
         ItemStackToChemicalRecipeBuilder.chemicalConversion(
-              DataGenIngredients.item().from(MekanismTags.Items.DUSTS_SALT),
+              IngredientCreatorAccess.item().from(MekanismTags.Items.DUSTS_SALT),
               MekanismChemicals.HYDROGEN_CHLORIDE.asStack(2)
         ).build(consumer, Mekanism.rl(basePath + "salt_to_hydrogen_chloride"));
         //Sulfur -> sulfuric acid
         ItemStackToChemicalRecipeBuilder.chemicalConversion(
-              DataGenIngredients.item().from(MekanismTags.Items.DUSTS_SULFUR),
+              IngredientCreatorAccess.item().from(MekanismTags.Items.DUSTS_SULFUR),
               MekanismChemicals.SULFURIC_ACID.asStack(2)
         ).build(consumer, Mekanism.rl(basePath + "sulfur_to_sulfuric_acid"));
     }

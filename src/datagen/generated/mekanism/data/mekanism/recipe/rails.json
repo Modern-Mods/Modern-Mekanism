@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "#c:rods/wooden",
-    "O": "#c:ingots/osmium"
+    "#": {
+      "tag": "c:rods/wooden"
+    },
+    "O": {
+      "tag": "c:ingots/osmium"
+    }
   },
   "pattern": [
     "O O",

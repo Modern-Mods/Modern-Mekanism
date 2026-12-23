@@ -6,13 +6,13 @@ import it.unimi.dsi.fastutil.chars.CharOpenHashSet;
 import it.unimi.dsi.fastutil.chars.CharSet;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import mekanism.api.annotations.NothingNullByDefault;
-import mekanism.common.recipe.DataGenIngredients;
 import mekanism.common.recipe.pattern.RecipePattern;
 import mekanism.common.registration.impl.BlockRegistryObject;
 import net.minecraft.core.Holder;
 import net.minecraft.data.recipes.RecipeBuilder;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -62,7 +62,7 @@ public class ExtendedShapedRecipeBuilder extends BaseRecipeBuilder<ExtendedShape
     }
 
     public ExtendedShapedRecipeBuilder key(char symbol, TagKey<Item> tag) {
-        return key(symbol, DataGenIngredients.tag(tag));
+        return key(symbol, Ingredient.of(tag));
     }
 
     public ExtendedShapedRecipeBuilder key(char symbol, Item item) {
@@ -93,7 +93,7 @@ public class ExtendedShapedRecipeBuilder extends BaseRecipeBuilder<ExtendedShape
     }
 
     @Override
-    protected void validate(Identifier id) {
+    protected void validate(ResourceLocation id) {
         if (pattern.isEmpty()) {
             throw new IllegalStateException("No pattern is defined for shaped recipe " + id + "!");
         }
@@ -118,10 +118,11 @@ public class ExtendedShapedRecipeBuilder extends BaseRecipeBuilder<ExtendedShape
     @Override
     protected Recipe<?> asRecipe() {
         return wrapRecipe(new ShapedRecipe(
-              RecipeBuilder.createCraftingCommonInfo(this.showNotification),
-              RecipeBuilder.createCraftingBookInfo(this.category, this.group),
+              Objects.requireNonNullElse(this.group, ""),
+              RecipeBuilder.determineBookCategory(this.category),
               ShapedRecipePattern.of(this.key, this.pattern),
-              resultTemplate()
+              resultStack(),
+              this.showNotification
         ));
     }
 

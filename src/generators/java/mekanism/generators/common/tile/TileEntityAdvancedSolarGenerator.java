@@ -104,7 +104,7 @@ public class TileEntityAdvancedSolarGenerator extends TileEntitySolarGenerator i
         public AdvancedSolarCheck(Level world, BlockPos pos) {
             super(world, pos);
             //Recheck between every 10-30 ticks, to not end up checking each position each tick
-            recheckFrequency = Mth.nextInt(world.getRandom(), MekanismUtils.TICKS_PER_HALF_SECOND, MekanismUtils.TICKS_PER_HALF_SECOND + SharedConstants.TICKS_PER_SECOND);
+            recheckFrequency = Mth.nextInt(world.random, MekanismUtils.TICKS_PER_HALF_SECOND, MekanismUtils.TICKS_PER_HALF_SECOND + SharedConstants.TICKS_PER_SECOND);
         }
 
         @Override
@@ -132,7 +132,7 @@ public class TileEntityAdvancedSolarGenerator extends TileEntitySolarGenerator i
                 if (world.canSeeSky(above)) {
                     //If the spot above can see the sun, check to make sure we can see through the block there
                     BlockState state = world.getBlockState(above);
-                    canSeeSun = !state.liquid() && state.getLightDampening() <= 0;
+                    canSeeSun = !state.liquid() && state.getLightBlock(world, above) <= 0;
                 } else {
                     canSeeSun = false;
                 }

@@ -2,7 +2,6 @@
 	"credit": "Model by CyanideX",
 	"gui_light": "side",
 	"textures": {
-    "particle": "mekanismadditions:entity/balloon",
 		"1": "mekanismadditions:entity/balloon_string",
 		"all": "mekanismadditions:entity/balloon"
 	},

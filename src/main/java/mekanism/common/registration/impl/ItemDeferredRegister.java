@@ -1,7 +1,5 @@
 package mekanism.common.registration.impl;
 
-import java.util.Map;
-import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -14,23 +12,19 @@ import mekanism.common.item.ItemModule;
 import mekanism.common.registration.MekanismDeferredHolder;
 import mekanism.common.registration.MekanismDeferredRegister;
 import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponentMap;
-import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import org.jetbrains.annotations.NotNull;
@@ -56,22 +50,13 @@ public class ItemDeferredRegister extends MekanismDeferredRegister<Item> {
 
         bus.addListener(EventPriority.LOWEST, ModifyDefaultComponentsEvent.class, event -> forEntries(registryObject -> {
             if (ContainerType.anySupports(registryObject)) {
-                event.modify(registryObject, (components, context, item) -> {
-                    DataComponentPatch.Builder builder = DataComponentPatch.builder();
+                event.modify(registryObject, builder -> {
                     for (ContainerType<?, ?, ?> type : ContainerType.TYPES) {
                         type.addDefault(registryObject, builder);
-                    }
-                    for (Map.Entry<DataComponentType<?>, Optional<?>> entry : builder.build().entrySet()) {
-                        entry.getValue().ifPresent(value -> setUnchecked(components, entry.getKey(), value));
                     }
                 });
             }
         }));
-    }
-
-    @SuppressWarnings("unchecked")
-    private static <T> void setUnchecked(DataComponentMap.Builder components, DataComponentType<T> type, Object value) {
-        components.set(type, (T) value);
     }
 
     private void forEntries(Consumer<ItemRegistryObject<?>> consumer) {
@@ -79,7 +64,7 @@ public class ItemDeferredRegister extends MekanismDeferredRegister<Item> {
             //Note: All entries should be of this type
             if (entry instanceof ItemRegistryObject<?> registryObject) {
                 consumer.accept(registryObject);
-            } else if (!FMLEnvironment.isProduction()) {
+            } else if (!FMLEnvironment.production) {
                 throw new IllegalStateException("Expected entry to be an ItemRegistryObject");
             }
         }
@@ -113,22 +98,15 @@ public class ItemDeferredRegister extends MekanismDeferredRegister<Item> {
 
     public ItemRegistryObject<ItemModule> registerModule(ModuleRegistryObject<?> moduleDataSupplier, Rarity rarity) {
         //Note: We use the internal helper just in case we end up needing to know it is an ItemModule instead of just an Item somewhere
-        return register("module_" + moduleDataSupplier.getName(), id -> ModuleHelper.get().createModuleItem(() -> moduleDataSupplier, properties(id).rarity(rarity)));
-    }
-
-    /**
-     * Creates new item properties with the id of the item being registered set (required since 26.1).
-     */
-    public static Item.Properties properties(Identifier id) {
-        return new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id));
+        return register("module_" + moduleDataSupplier.getName(), () -> ModuleHelper.get().createModuleItem(() -> moduleDataSupplier, new Item.Properties().rarity(rarity)));
     }
 
     public <ITEM extends Item> ItemRegistryObject<ITEM> registerItem(String name, Function<Item.Properties, ITEM> sup) {
-        return register(name, id -> sup.apply(properties(id)));
+        return register(name, () -> sup.apply(new Item.Properties()));
     }
 
     public <ITEM extends Item> ItemRegistryObject<ITEM> registerUnburnable(String name, Function<Item.Properties, ITEM> sup) {
-        return register(name, id -> sup.apply(properties(id).fireResistant()));
+        return register(name, () -> sup.apply(new Item.Properties().fireResistant()));
     }
 
     @Override
@@ -137,16 +115,9 @@ public class ItemDeferredRegister extends MekanismDeferredRegister<Item> {
         return (ItemRegistryObject<ITEM>) super.register(name, sup);
     }
 
-    @Override
-    @SuppressWarnings("unchecked")
-    public <ITEM extends Item> ItemRegistryObject<ITEM> register(String name, Function<Identifier, ? extends ITEM> func) {
-        return (ItemRegistryObject<ITEM>) super.register(name, func);
-    }
-
-    public ItemRegistryObject<SpawnEggItem> registerSpawnEgg(MekanismDeferredHolder<EntityType<?>, ? extends EntityType<? extends Mob>> entityTypeProvider,
+    public ItemRegistryObject<DeferredSpawnEggItem> registerSpawnEgg(MekanismDeferredHolder<EntityType<?>, ? extends EntityType<? extends Mob>> entityTypeProvider,
           int primaryColor, int secondaryColor) {
-        return registerItem(entityTypeProvider.getName() + "_spawn_egg", props -> new SpawnEggItem(props.spawnEgg(entityTypeProvider.get())));
-        //TODO(port26): spawn egg colors (primaryColor/secondaryColor) are no longer part of the item, they have to be provided by the client item model tint (zone B/data)
+        return registerItem(entityTypeProvider.getName() + "_spawn_egg", props -> new DeferredSpawnEggItem(entityTypeProvider, primaryColor, secondaryColor, props));
     }
 
     public static class StrictProperties extends Item.Properties {

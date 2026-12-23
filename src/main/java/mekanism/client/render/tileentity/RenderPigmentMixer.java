@@ -1,7 +1,5 @@
 package mekanism.client.render.tileentity;
 
-import mekanism.client.render.MekanismRenderer;
-import mekanism.client.render.MekanismRenderType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.PoseStack.Pose;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -16,14 +14,15 @@ import mekanism.common.base.ProfilerConstants;
 import mekanism.common.block.attribute.Attribute;
 import mekanism.common.tile.machine.TileEntityPigmentMixer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.model.data.ModelData;
+import net.neoforged.neoforge.client.model.data.ModelData;
 import org.jetbrains.annotations.Nullable;
 
 @NothingNullByDefault
@@ -46,8 +45,10 @@ public class RenderPigmentMixer extends MekanismTileEntityRenderer<TileEntityPig
           ProfilerFiller profiler) {
         setupRenderer(tile, partialTick, matrix);
         Pose entry = matrix.last();
-        VertexConsumer buffer = renderer.getBuffer(MekanismRenderType.BLOCK_SOLID);
-        MekanismRenderer.putQuads(buffer, entry, MekanismModelCache.INSTANCE.PIGMENT_MIXER_SHAFT.getQuads(), light, overlayLight, -1);
+        VertexConsumer buffer = renderer.getBuffer(Sheets.solidBlockSheet());
+        for (BakedQuad quad : MekanismModelCache.INSTANCE.PIGMENT_MIXER_SHAFT.getQuads(tile.getLevel().random)) {
+            buffer.putBulkData(entry, quad, 1, 1, 1, 1, light, overlayLight);
+        }
         matrix.popPose();
     }
 
@@ -76,7 +77,7 @@ public class RenderPigmentMixer extends MekanismTileEntityRenderer<TileEntityPig
     public void renderWireFrame(BlockEntity tile, float partialTick, PoseStack matrix, VertexConsumer buffer) {
         if (tile instanceof TileEntityPigmentMixer mixer) {
             if (lines == null) {
-                lines = Outlines.extract(MekanismModelCache.INSTANCE.PIGMENT_MIXER_SHAFT.getQuads());
+                lines = Outlines.extract(MekanismModelCache.INSTANCE.PIGMENT_MIXER_SHAFT.getBakedModel(), null, tile.getLevel().random, ModelData.EMPTY, null);
             }
             setupRenderer(mixer, partialTick, matrix);
             Pose pose = matrix.last();

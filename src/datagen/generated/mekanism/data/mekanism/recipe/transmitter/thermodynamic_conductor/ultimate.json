@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": "#mekanism:alloys/atomic",
-    "P": "mekanism:elite_thermodynamic_conductor"
+    "A": {
+      "tag": "mekanism:alloys/atomic"
+    },
+    "P": {
+      "item": "mekanism:elite_thermodynamic_conductor"
+    }
   },
   "pattern": [
     "PPP",

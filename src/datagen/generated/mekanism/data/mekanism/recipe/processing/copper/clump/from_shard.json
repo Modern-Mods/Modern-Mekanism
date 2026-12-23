@@ -9,6 +9,7 @@
     "tag": "c:shards/copper"
   },
   "output": {
+    "count": 1,
     "id": "mekanism:clump_copper"
   },
   "per_tick_usage": true

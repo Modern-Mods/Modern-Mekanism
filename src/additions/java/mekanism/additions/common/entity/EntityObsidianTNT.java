@@ -1,7 +1,5 @@
 package mekanism.additions.common.entity;
 
-import net.minecraft.world.entity.EntityReference;
-import net.minecraft.world.entity.EntitySpawnReason;
 import mekanism.additions.common.config.MekanismAdditionsConfig;
 import mekanism.additions.common.registries.AdditionsBlocks;
 import mekanism.additions.common.registries.AdditionsEntityTypes;
@@ -14,6 +12,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.Level.ExplosionInteraction;
+import net.minecraft.world.phys.HitResult;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -27,18 +26,18 @@ public class EntityObsidianTNT extends PrimedTnt {
 
     @Nullable
     public static EntityObsidianTNT create(Level world, double x, double y, double z, @Nullable LivingEntity igniter) {
-        EntityObsidianTNT tnt = AdditionsEntityTypes.OBSIDIAN_TNT.get().create(world, EntitySpawnReason.TRIGGERED);
+        EntityObsidianTNT tnt = AdditionsEntityTypes.OBSIDIAN_TNT.get().create(world);
         if (tnt == null) {
             return null;
         }
         //From TNTEntity constructor
         tnt.setPos(x, y, z);
-        double d0 = world.getRandom().nextDouble() * Mth.TWO_PI;
+        double d0 = world.random.nextDouble() * Mth.TWO_PI;
         tnt.setDeltaMovement(-Math.sin(d0) * 0.02D, 0.2F, -Math.cos(d0) * 0.02D);
         tnt.xo = x;
         tnt.yo = y;
         tnt.zo = z;
-        tnt.owner = EntityReference.of(igniter);
+        tnt.owner = igniter;
         //End TNTEntity constructor
         return tnt;
     }
@@ -69,7 +68,7 @@ public class EntityObsidianTNT extends PrimedTnt {
     }
 
     @Override
-    public ItemStack getPickResult() {
+    public ItemStack getPickedResult(HitResult target) {
         return new ItemStack(AdditionsBlocks.OBSIDIAN_TNT);
     }
 }

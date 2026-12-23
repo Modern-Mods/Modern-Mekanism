@@ -1,7 +1,5 @@
 package mekanism.common.tile.machine;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.util.EnumSet;
@@ -44,6 +42,8 @@ import mekanism.common.util.WorldUtils;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -233,34 +233,34 @@ public class TileEntityFluidicPlenisher extends TileEntityMekanism implements IC
     }
 
     @Override
-    public void saveAdditional(ValueOutput nbtTags) {
-        super.saveAdditional(nbtTags);
+    public void saveAdditional(@NotNull CompoundTag nbtTags, @NotNull HolderLookup.Provider provider) {
+        super.saveAdditional(nbtTags, provider);
         nbtTags.putInt(SerializationConstants.PROGRESS, operatingTicks);
         nbtTags.putBoolean(SerializationConstants.FINISHED, finishedCalc);
         if (!activeNodes.isEmpty()) {
-            NBTUtils.writeBlockPositions(nbtTags, SerializationConstants.ACTIVE_NODES, activeNodes);
+            nbtTags.put(SerializationConstants.ACTIVE_NODES, NBTUtils.writeBlockPositions(activeNodes));
         }
         if (!usedNodes.isEmpty()) {
-            NBTUtils.writeBlockPositions(nbtTags, SerializationConstants.USED_NODES, usedNodes);
+            nbtTags.put(SerializationConstants.USED_NODES, NBTUtils.writeBlockPositions(usedNodes));
         }
     }
 
     @Override
-    public void loadAdditional(ValueInput nbt) {
-        super.loadAdditional(nbt);
-        operatingTicks = nbt.getIntOr(SerializationConstants.PROGRESS, 0);
-        finishedCalc = nbt.getBooleanOr(SerializationConstants.FINISHED, false);
+    public void loadAdditional(@NotNull CompoundTag nbt, @NotNull HolderLookup.Provider provider) {
+        super.loadAdditional(nbt, provider);
+        operatingTicks = nbt.getInt(SerializationConstants.PROGRESS);
+        finishedCalc = nbt.getBoolean(SerializationConstants.FINISHED);
         NBTUtils.readBlockPositions(nbt, SerializationConstants.ACTIVE_NODES, activeNodes);
         NBTUtils.readBlockPositions(nbt, SerializationConstants.USED_NODES, usedNodes);
     }
 
     @Override
     @Deprecated
-    public void removeComponentsFromTag(ValueOutput tag) {
+    public void removeComponentsFromTag(@NotNull CompoundTag tag) {
         super.removeComponentsFromTag(tag);
-        tag.discard(SerializationConstants.ACTIVE_NODES);
-        tag.discard(SerializationConstants.USED_NODES);
-        tag.discard(SerializationConstants.FINISHED);
+        tag.remove(SerializationConstants.ACTIVE_NODES);
+        tag.remove(SerializationConstants.USED_NODES);
+        tag.remove(SerializationConstants.FINISHED);
     }
 
     public void reset() {
@@ -272,7 +272,7 @@ public class TileEntityFluidicPlenisher extends TileEntityMekanism implements IC
     @Override
     public InteractionResult onSneakRightClick(Player player) {
         reset();
-        player.sendOverlayMessage(MekanismLang.PLENISHER_RESET.translate());
+        player.displayClientMessage(MekanismLang.PLENISHER_RESET.translate(), true);
         return InteractionResult.SUCCESS;
     }
 

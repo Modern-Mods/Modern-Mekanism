@@ -23,7 +23,7 @@ import mekanism.api.datamaps.chemical.attribute.IChemicalAttribute;
 import mekanism.api.providers.IChemicalProvider;
 import mekanism.api.radiation.IRadiationManager;
 import mekanism.api.text.TextComponentUtil;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Holder.Reference;
 import net.minecraft.core.HolderLookup;
@@ -37,7 +37,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Item.TooltipContext;
@@ -123,9 +123,9 @@ public class Chemical implements IChemicalProvider, IChemicalAttributeContainer<
         if (tag.isEmpty()) {
             return MekanismAPI.EMPTY_CHEMICAL_HOLDER;
         }
-        Optional<? extends RegistryLookup<Chemical>> chemicalLookup = lookupProvider.lookup(MekanismAPI.CHEMICAL_REGISTRY_NAME);
+        Optional<RegistryLookup<Chemical>> chemicalLookup = lookupProvider.lookup(MekanismAPI.CHEMICAL_REGISTRY_NAME);
         if (chemicalLookup.isPresent()) {
-            Identifier rl = Identifier.tryParse(tag);
+            ResourceLocation rl = ResourceLocation.tryParse(tag);
             if (rl != null) {
                 Optional<Reference<Chemical>> chemicalReference = chemicalLookup.get().get(ResourceKey.create(MekanismAPI.CHEMICAL_REGISTRY_NAME, rl));
                 if (chemicalReference.isPresent()) {
@@ -140,7 +140,7 @@ public class Chemical implements IChemicalProvider, IChemicalAttributeContainer<
     //TODO - 1.22: Figure out if we should we keep this cache or remove it?
     private final List<IChemicalAttribute> attributes = new ArrayList<>();
     private final List<IChemicalAttribute> attributesView = Collections.unmodifiableList(attributes);
-    private final Identifier iconLocation;
+    private final ResourceLocation iconLocation;
     private final int tint;
     private double radioactivity;
     private boolean hasAttributesWithValidation;
@@ -360,7 +360,7 @@ public class Chemical implements IChemicalProvider, IChemicalAttributeContainer<
      *
      * @return The resource location of the icon
      */
-    public Identifier getIcon() {
+    public ResourceLocation getIcon() {
         return iconLocation;
     }
 

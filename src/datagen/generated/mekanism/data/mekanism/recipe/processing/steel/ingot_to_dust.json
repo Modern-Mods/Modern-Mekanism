@@ -5,6 +5,7 @@
     "tag": "c:ingots/steel"
   },
   "output": {
+    "count": 1,
     "id": "mekanism:dust_steel"
   }
 }

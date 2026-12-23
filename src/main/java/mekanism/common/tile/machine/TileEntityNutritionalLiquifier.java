@@ -1,9 +1,5 @@
 package mekanism.common.tile.machine;
 
-import net.minecraft.world.item.component.UseRemainder;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import java.util.List;
 import mekanism.api.IContentsListener;
 import mekanism.api.RelativeSide;
@@ -33,7 +29,7 @@ import mekanism.common.integration.computer.SpecialComputerMethodWrapper.Compute
 import mekanism.common.integration.computer.SpecialComputerMethodWrapper.ComputerIInventorySlotWrapper;
 import mekanism.common.integration.computer.annotation.ComputerMethod;
 import mekanism.common.integration.computer.annotation.WrappingComputerMethod;
-import mekanism.common.util.ComputerConstants;
+import mekanism.common.integration.computer.computercraft.ComputerConstants;
 import mekanism.common.inventory.container.slot.SlotOverlay;
 import mekanism.common.inventory.slot.EnergyInventorySlot;
 import mekanism.common.inventory.slot.FluidInventorySlot;
@@ -53,6 +49,8 @@ import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.NBTUtils;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
@@ -142,7 +140,7 @@ public class TileEntityNutritionalLiquifier extends TileEntityProgressMachine<Ba
     }
 
     public static boolean isValidInput(ItemStack stack) {
-        FoodProperties food = stack.get(DataComponents.FOOD);
+        FoodProperties food = stack.getFoodProperties(null);
         //And only allow inserting foods that actually would provide paste
         return food != null && food.nutrition() > 0;
     }
@@ -196,16 +194,15 @@ public class TileEntityNutritionalLiquifier extends TileEntityProgressMachine<Ba
         if (stack.isEmpty()) {
             return null;
         }
-        FoodProperties food = stack.get(DataComponents.FOOD);
+        FoodProperties food = stack.getFoodProperties(null);
         if (food == null || food.nutrition() <= 0) {
             //If the food provides no healing don't allow consuming it as it won't provide any paste
             return null;
         }
-        UseRemainder remainder = stack.get(DataComponents.USE_REMAINDER);
         return new NutritionalLiquifierIRecipe(
               IngredientCreatorAccess.item().from(stack, 1),
               MekanismFluids.NUTRITIONAL_PASTE.asStack(food.nutrition() * 50),
-              remainder == null ? ItemStack.EMPTY : remainder.convertInto().create()
+              food.usingConvertsTo().orElse(ItemStack.EMPTY)
         );
     }
 
@@ -237,20 +234,22 @@ public class TileEntityNutritionalLiquifier extends TileEntityProgressMachine<Ba
         return lastPasteItem.getInternalStack();
     }
 
+    @NotNull
     @Override
-    public void writeReducedUpdateTag(ValueOutput updateTag) {
-        super.writeReducedUpdateTag(updateTag);
-        fluidTank.serialize(updateTag.child(SerializationConstants.FLUID));
+    public CompoundTag getReducedUpdateTag(@NotNull HolderLookup.Provider provider) {
+        CompoundTag updateTag = super.getReducedUpdateTag(provider);
+        updateTag.put(SerializationConstants.FLUID, fluidTank.serializeNBT(provider));
         if (lastPasteItem != null) {
-            updateTag.store(SerializationConstants.ITEM, ItemStack.CODEC, lastPasteItem.getInternalStack());
+            updateTag.put(SerializationConstants.ITEM, lastPasteItem.internalToNBT(provider));
         }
+        return updateTag;
     }
 
     @Override
-    public void handleUpdateTag(ValueInput tag) {
-        super.handleUpdateTag(tag);
-        tag.child(SerializationConstants.FLUID).ifPresent(fluidTank::deserialize);
-        NBTUtils.setItemStackOrEmpty(tag, SerializationConstants.ITEM, stack -> lastPasteItem = stack.isEmpty() ? null : HashedItem.raw(stack));
+    public void handleUpdateTag(@NotNull CompoundTag tag, @NotNull HolderLookup.Provider provider) {
+        super.handleUpdateTag(tag, provider);
+        NBTUtils.setCompoundIfPresent(tag, SerializationConstants.FLUID, nbt -> fluidTank.deserializeNBT(provider, nbt));
+        NBTUtils.setItemStackOrEmpty(provider, tag, SerializationConstants.ITEM, stack -> lastPasteItem = stack.isEmpty() ? null : HashedItem.raw(stack));
     }
 
     //Methods relating to IComputerTile

@@ -7,14 +7,15 @@ import mekanism.api.SerializationConstants;
 import mekanism.api.annotations.NothingNullByDefault;
 import mekanism.api.chemical.attribute.ChemicalAttributeValidator;
 import net.minecraft.core.Holder;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.common.util.ValueIOSerializable;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.neoforged.neoforge.common.util.INBTSerializable;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 @NothingNullByDefault
-public interface IChemicalTank extends ValueIOSerializable, IContentsListener {
+public interface IChemicalTank extends INBTSerializable<CompoundTag>, IContentsListener {
 
     /**
      * Returns the {@link ChemicalStack} in this tank.
@@ -347,14 +348,18 @@ public interface IChemicalTank extends ValueIOSerializable, IContentsListener {
     }
 
     @Override
-    default void serialize(ValueOutput output) {
+    default CompoundTag serializeNBT(HolderLookup.Provider provider) {
+        CompoundTag nbt = new CompoundTag();
         if (!isEmpty()) {
-            output.store(SerializationConstants.STORED, ChemicalStack.CODEC, getStack());
+            nbt.put(SerializationConstants.STORED, getStack().save(provider));
         }
+        return nbt;
     }
 
     @Override
-    default void deserialize(ValueInput input) {
-        input.read(SerializationConstants.STORED, ChemicalStack.OPTIONAL_CODEC).ifPresent(this::setStackUnchecked);
+    default void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+        if (nbt.contains(SerializationConstants.STORED, Tag.TAG_COMPOUND)) {
+            setStackUnchecked(ChemicalStack.parseOptional(provider, nbt.getCompound(SerializationConstants.STORED)));
+        }
     }
 }

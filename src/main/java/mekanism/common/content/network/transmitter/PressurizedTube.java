@@ -1,7 +1,5 @@
 package mekanism.common.content.network.transmitter;
 
-import java.util.Optional;
-import net.minecraft.nbt.NbtOps;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -36,6 +34,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.block.Block;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -152,9 +151,8 @@ public class PressurizedTube extends BufferedTransmitter<IChemicalHandler, Chemi
     @Override
     public void read(HolderLookup.Provider provider, @NotNull CompoundTag nbtTags) {
         super.read(provider, nbtTags);
-        Optional<ChemicalStack> storedShare = nbtTags.read(SerializationConstants.BOXED_CHEMICAL, ChemicalStack.OPTIONAL_CODEC, provider.createSerializationContext(NbtOps.INSTANCE));
-        if (storedShare.isPresent()) {
-            saveShare = storedShare.get();
+        if (nbtTags.contains(SerializationConstants.BOXED_CHEMICAL, Tag.TAG_COMPOUND)) {
+            saveShare = ChemicalStack.parseOptional(provider, nbtTags.getCompound(SerializationConstants.BOXED_CHEMICAL));
         } else {
             saveShare = ChemicalStack.EMPTY;
         }
@@ -175,7 +173,7 @@ public class PressurizedTube extends BufferedTransmitter<IChemicalHandler, Chemi
         if (saveShare.isEmpty()) {
             nbtTags.remove(SerializationConstants.BOXED_CHEMICAL);
         } else {
-            nbtTags.store(SerializationConstants.BOXED_CHEMICAL, ChemicalStack.CODEC, provider.createSerializationContext(NbtOps.INSTANCE), saveShare);
+            nbtTags.put(SerializationConstants.BOXED_CHEMICAL, saveShare.save(provider));
         }
         return nbtTags;
     }
@@ -300,8 +298,8 @@ public class PressurizedTube extends BufferedTransmitter<IChemicalHandler, Chemi
     protected void handleContentsUpdateTag(@NotNull ChemicalNetwork network, @NotNull CompoundTag tag, @NotNull HolderLookup.Provider provider) {
         super.handleContentsUpdateTag(network, tag, provider);
         NBTUtils.setFloatIfPresent(tag, SerializationConstants.SCALE, scale -> network.currentScale = scale);
-        if (tag.getString(SerializationConstants.CHEMICAL).isPresent()) {
-            network.setLastChemical(Chemical.parseOptionalHolder(provider, tag.getStringOr(SerializationConstants.CHEMICAL, "")));
+        if (tag.contains(SerializationConstants.CHEMICAL, Tag.TAG_STRING)) {
+            network.setLastChemical(Chemical.parseOptionalHolder(provider, tag.getString(SerializationConstants.CHEMICAL)));
         } else {
             network.setLastChemical(MekanismAPI.EMPTY_CHEMICAL_HOLDER);
         }

@@ -10,9 +10,6 @@ import mekanism.api.annotations.NothingNullByDefault;
 import mekanism.common.recipe.WrappedShapedRecipe;
 import mekanism.common.registries.MekanismRecipeSerializersInternal;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.server.MinecraftServer;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -26,17 +23,13 @@ public class MekanismShapedRecipe extends WrappedShapedRecipe {
     }
 
     @Override
-    public RecipeSerializer<ShapedRecipe> getSerializer() {
-        //Note: The super class restricts the generic type of the serializer, so we have to cast it
-        return (RecipeSerializer) MekanismRecipeSerializersInternal.MEK_DATA.get();
+    public RecipeSerializer<?> getSerializer() {
+        return MekanismRecipeSerializersInternal.MEK_DATA.get();
     }
 
     @Override
-    public ItemStack assemble(CraftingInput inv) {
-        ItemStack resultItem = getInternal().assemble(inv);
-        //TODO(port26): assemble no longer receives a registry provider, so we have to get it from the server (this recipe only ever gets assembled server side)
-        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
-        HolderLookup.Provider provider = server == null ? RegistryAccess.EMPTY : server.registryAccess();
+    public ItemStack assemble(CraftingInput inv, HolderLookup.Provider provider) {
+        ItemStack resultItem = getResultItem(provider);
         if (resultItem.isEmpty()) {
             return ItemStack.EMPTY;
         }

@@ -15,6 +15,7 @@
     }
   },
   "output": {
+    "count": 1,
     "id": "mekanismadditions:gray_glow_panel"
   },
   "per_tick_usage": false

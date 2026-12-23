@@ -1,7 +1,5 @@
 package mekanism.generators.common.tile.turbine;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import mekanism.api.SerializationConstants;
 import mekanism.common.tile.prefab.TileEntityInternalMultiblock;
 import mekanism.common.util.NBTUtils;
@@ -10,6 +8,8 @@ import mekanism.generators.common.content.turbine.TurbineMultiblockData;
 import mekanism.generators.common.registries.GeneratorsBlocks;
 import mekanism.generators.common.registries.GeneratorsItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -174,30 +174,32 @@ public class TileEntityTurbineRotor extends TileEntityInternalMultiblock impleme
     }
 
     @Override
-    public void loadAdditional(@NotNull ValueInput input) {
-        super.loadAdditional(input);
-        blades = input.getIntOr(SerializationConstants.BLADES, 0);
-        position = input.getIntOr(SerializationConstants.POSITION, 0);
+    public void loadAdditional(@NotNull CompoundTag nbt, @NotNull HolderLookup.Provider provider) {
+        super.loadAdditional(nbt, provider);
+        blades = nbt.getInt(SerializationConstants.BLADES);
+        position = nbt.getInt(SerializationConstants.POSITION);
         updateRadius();
     }
 
     @Override
-    public void saveAdditional(@NotNull ValueOutput nbtTags) {
-        super.saveAdditional(nbtTags);
+    public void saveAdditional(@NotNull CompoundTag nbtTags, @NotNull HolderLookup.Provider provider) {
+        super.saveAdditional(nbtTags, provider);
         nbtTags.putInt(SerializationConstants.BLADES, getHousedBlades());
         nbtTags.putInt(SerializationConstants.POSITION, getPosition());
     }
 
+    @NotNull
     @Override
-    public void writeReducedUpdateTag(@NotNull ValueOutput updateTag) {
-        super.writeReducedUpdateTag(updateTag);
+    public CompoundTag getReducedUpdateTag(@NotNull HolderLookup.Provider provider) {
+        CompoundTag updateTag = super.getReducedUpdateTag(provider);
         updateTag.putInt(SerializationConstants.BLADES, blades);
         updateTag.putInt(SerializationConstants.POSITION, position);
+        return updateTag;
     }
 
     @Override
-    public void handleUpdateTag(@NotNull ValueInput tag) {
-        super.handleUpdateTag(tag);
+    public void handleUpdateTag(@NotNull CompoundTag tag, @NotNull HolderLookup.Provider provider) {
+        super.handleUpdateTag(tag, provider);
         int prevBlades = blades;
         int prevPosition = position;
         NBTUtils.setIntIfPresent(tag, SerializationConstants.BLADES, value -> blades = value);

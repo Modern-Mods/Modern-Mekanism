@@ -5,6 +5,7 @@
     "item": "minecraft:nether_sprouts"
   },
   "output": {
+    "count": 1,
     "id": "mekanism:bio_fuel"
   }
 }

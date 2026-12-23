@@ -4,7 +4,6 @@ import java.util.Map;
 import mekanism.api.datagen.recipe.builder.ItemStackChemicalToItemStackRecipeBuilder;
 import mekanism.api.recipes.ingredients.ChemicalStackIngredient;
 import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess;
-import mekanism.common.recipe.DataGenIngredients;
 import mekanism.common.Mekanism;
 import mekanism.common.recipe.ISubRecipeProvider;
 import mekanism.common.registries.MekanismChemicals;
@@ -29,28 +28,28 @@ class ChemicalInjectorRecipeProvider implements ISubRecipeProvider {
         String basePath = "injecting/";
         //Brick -> clay ball
         ItemStackChemicalToItemStackRecipeBuilder.injecting(
-              DataGenIngredients.item().from(Tags.Items.BRICKS_NORMAL),
+              IngredientCreatorAccess.item().from(Tags.Items.BRICKS_NORMAL),
               IngredientCreatorAccess.chemicalStack().from(MekanismTags.Chemicals.WATER_VAPOR, 1),
               new ItemStack(Items.CLAY_BALL),
               true
         ).build(consumer, Mekanism.rl(basePath + "brick_to_clay_ball"));
         //Dirt -> mud
         ItemStackChemicalToItemStackRecipeBuilder.injecting(
-              DataGenIngredients.item().from(Items.DIRT),
+              IngredientCreatorAccess.item().from(Items.DIRT),
               IngredientCreatorAccess.chemicalStack().from(MekanismTags.Chemicals.WATER_VAPOR, 1),
               new ItemStack(Items.MUD),
               true
         ).build(consumer, Mekanism.rl(basePath + "dirt_to_mud"));
         //Gunpowder -> sulfur
         ItemStackChemicalToItemStackRecipeBuilder.injecting(
-              DataGenIngredients.item().from(Tags.Items.GUNPOWDERS),
+              IngredientCreatorAccess.item().from(Tags.Items.GUNPOWDERS),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.HYDROGEN_CHLORIDE, 1),
               MekanismItems.SULFUR_DUST.asStack(),
               true
         ).build(consumer, Mekanism.rl(basePath + "gunpowder_to_sulfur"));
         //Terracotta -> clay
         ItemStackChemicalToItemStackRecipeBuilder.injecting(
-              DataGenIngredients.item().from(Items.TERRACOTTA),
+              IngredientCreatorAccess.item().from(Items.TERRACOTTA),
               IngredientCreatorAccess.chemicalStack().from(MekanismTags.Chemicals.WATER_VAPOR, 1),
               new ItemStack(Items.CLAY),
               true
@@ -81,7 +80,7 @@ class ChemicalInjectorRecipeProvider implements ISubRecipeProvider {
 
     private void addChemicalInjectorConcreteRecipe(RecipeOutput consumer, String basePath, ItemLike powder, ItemLike concrete, String name) {
         ItemStackChemicalToItemStackRecipeBuilder.injecting(
-              DataGenIngredients.item().from(powder),
+              IngredientCreatorAccess.item().from(powder),
               IngredientCreatorAccess.chemicalStack().from(MekanismTags.Chemicals.WATER_VAPOR, 1),
               new ItemStack(concrete),
               true
@@ -108,7 +107,7 @@ class ChemicalInjectorRecipeProvider implements ISubRecipeProvider {
 
     private void addChemicalInjectorCoralRevivalRecipe(RecipeOutput consumer, String basePath, Item dead, Item living, int water) {
         ItemStackChemicalToItemStackRecipeBuilder.injecting(
-              DataGenIngredients.item().from(dead),
+              IngredientCreatorAccess.item().from(dead),
               IngredientCreatorAccess.chemicalStack().from(MekanismTags.Chemicals.WATER_VAPOR, water),
               new ItemStack(living),
               true
@@ -124,7 +123,7 @@ class ChemicalInjectorRecipeProvider implements ISubRecipeProvider {
         for (Map.Entry<Block, Block> entry : WeatheringCopper.NEXT_BY_BLOCK.get().entrySet()) {
             Block result = entry.getValue();
             ItemStackChemicalToItemStackRecipeBuilder.injecting(
-                  DataGenIngredients.item().from(entry.getKey()),
+                  IngredientCreatorAccess.item().from(entry.getKey()),
                   oxygen,
                   new ItemStack(result),
                   true

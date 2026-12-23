@@ -16,11 +16,10 @@ import mekanism.common.lib.Color;
 import mekanism.common.registries.MekanismModules;
 import mekanism.common.util.text.TextUtils;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.item.equipment.Equippable;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
@@ -51,18 +50,18 @@ class ColorSelection extends MiniElement<Integer> {
     }
 
     @Override
-    protected void renderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         int xTarget = getRelativeX() + OFFSET_X;
         int yTarget = getRelativeY() + OFFSET_Y;
         GuiUtils.drawOutline(guiGraphics, xTarget, yTarget, 18, 18, GuiTextField.SCREEN_COLOR.getAsInt());
         //Render the transparency grid inside it
-        GuiUtils.blit(guiGraphics, GuiColorWindow.TRANSPARENCY_GRID, xTarget + 1, yTarget + 1, 0, 0, 16, 16);
+        guiGraphics.blit(GuiColorWindow.TRANSPARENCY_GRID, xTarget + 1, yTarget + 1, 0, 0, 16, 16);
         //Draw color
         GuiUtils.fill(guiGraphics, xTarget + 1, yTarget + 1, 16, 16, data.get());
     }
 
     @Override
-    protected void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void renderForeground(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         int textColor = parent.screenTextColor();
         parent.drawScaledScrollingString(guiGraphics, description, xPos, yPos, TextAlignment.LEFT, textColor, OFFSET_X, 3, false, 0.8F);
         String hex;
@@ -83,11 +82,10 @@ class ColorSelection extends MiniElement<Integer> {
             IModule<?> currentModule = parent.getCurrentModule();
             if (armorPreview != null && data.name().equals(ModuleColorModulationUnit.COLOR) && currentModule != null) {
                 ItemStack stack = parent.getContainerStack().copy();
-                Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
-                if (equippable != null && equippable.slot().isArmor()) {
+                if (stack.getItem() instanceof ArmorItem armorItem) {
                     //Ensure the preview has been initialized
                     armorPreview.get();
-                    EquipmentSlot slot = equippable.slot();
+                    EquipmentSlot slot = armorItem.getEquipmentSlot();
                     //Replace the current preview with our copy
                     armorPreview.updatePreview(slot, stack);
                     updatePreviewColor = c -> {

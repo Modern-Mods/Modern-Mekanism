@@ -16,14 +16,14 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import mekanism.api.annotations.NothingNullByDefault;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.util.ExtraCodecs;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.jetbrains.annotations.NotNull;
@@ -116,14 +116,6 @@ public class SerializerHelper {
 
     private static final Consumer<String> ON_STACK_LOAD_ERROR = error -> MekanismAPI.logger.error("Tried to load invalid item: '{}'", error);
     /**
-     * Codec for an item stack with a constant count of one, serialized as just the item id and its component patch (this is the 1.21.1 {@code ItemStack.SINGLE_ITEM_CODEC} format,
-     * vanilla removed the codec in 26.1).
-     */
-    private static final Codec<ItemStack> SINGLE_ITEM_CODEC = RecordCodecBuilder.create(instance -> instance.group(
-          Item.CODEC_WITH_BOUND_COMPONENTS.fieldOf(SerializationConstants.ID).forGetter(ItemStack::typeHolder),
-          DataComponentPatch.CODEC.optionalFieldOf(SerializationConstants.COMPONENTS, DataComponentPatch.EMPTY).forGetter(ItemStack::getComponentsPatch)
-    ).apply(instance, (item, patch) -> new ItemStack(item, 1, patch)));
-    /**
      * Helper codec to deserialize an optional item stack and fall back to the empty stack if an error is encountered in deserialization.
      *
      * @since 10.7.9
@@ -136,7 +128,7 @@ public class SerializerHelper {
      *
      * @since 10.7.9
      */
-    public static final Codec<ItemStack> OPTIONAL_SINGLE_ITEM_CODEC =  ExtraCodecs.optionalEmptyMap(SINGLE_ITEM_CODEC)
+    public static final Codec<ItemStack> OPTIONAL_SINGLE_ITEM_CODEC =  ExtraCodecs.optionalEmptyMap(ItemStack.SINGLE_ITEM_CODEC)
           .xmap(stack -> stack.orElse(ItemStack.EMPTY), stack -> stack.isEmpty() ? Optional.empty() : Optional.of(stack));
     /**
      * Helper codec to deserialize an optional item stack with a constant count of one and fall back to the empty stack if an error is encountered in deserialization.
@@ -161,7 +153,7 @@ public class SerializerHelper {
      * @since 10.6.1
      */
     public static final Codec<ItemStack> OVERSIZED_ITEM_CODEC = Codec.lazyInitialized(() -> RecordCodecBuilder.create(instance -> instance.group(
-          Item.CODEC_WITH_BOUND_COMPONENTS.fieldOf(SerializationConstants.ID).forGetter(ItemStack::typeHolder),
+          ItemStack.ITEM_NON_AIR_CODEC.fieldOf(SerializationConstants.ID).forGetter(ItemStack::getItemHolder),
           ExtraCodecs.POSITIVE_INT.fieldOf(SerializationConstants.COUNT).orElse(1).forGetter(ItemStack::getCount),
           DataComponentPatch.CODEC.optionalFieldOf(SerializationConstants.COMPONENTS, DataComponentPatch.EMPTY).forGetter(ItemStack::getComponentsPatch)
     ).apply(instance, ItemStack::new)));
@@ -184,7 +176,7 @@ public class SerializerHelper {
           .orElse(ItemStack.EMPTY);
 
     /**
-     * Helper similar to saving with {@link ItemStack#CODEC} but with support for oversized stacks.
+     * Helper similar to {@link ItemStack#save(Provider)} but with support for oversized stacks.
      *
      * @since 10.6.1
      */
@@ -196,7 +188,7 @@ public class SerializerHelper {
     }
 
     /**
-     * Helper similar to parsing with {@link ItemStack#CODEC} but with support for oversized stacks.
+     * Helper similar to {@link ItemStack#parse(Provider, Tag)} but with support for oversized stacks.
      *
      * @since 10.6.1
      */
@@ -205,7 +197,7 @@ public class SerializerHelper {
     }
 
     /**
-     * Helper similar to parsing with {@link ItemStack#OPTIONAL_CODEC} but with support for oversized stacks.
+     * Helper similar to {@link ItemStack#parseOptional(Provider, CompoundTag)} but with support for oversized stacks.
      *
      * @since 10.6.1
      */

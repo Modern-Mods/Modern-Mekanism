@@ -1,25 +1,33 @@
 package mekanism.client.model;
 
-import java.util.function.BiConsumer;
-import net.minecraft.client.data.models.model.ModelInstance;
-import net.minecraft.resources.Identifier;
-import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.data.PackOutput;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.PackType;
+import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
+import net.neoforged.neoforge.client.model.generators.BlockModelProvider;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import org.jetbrains.annotations.NotNull;
 
-public abstract class BaseBlockModelProvider extends ModelWriter {
+public abstract class BaseBlockModelProvider extends BlockModelProvider {
 
-    public BaseBlockModelProvider(String modid, BiConsumer<Identifier, ModelInstance> output, ResourceManager resourceManager) {
-        super(modid, output, resourceManager);
+    public BaseBlockModelProvider(PackOutput output, String modid, ExistingFileHelper existingFileHelper) {
+        super(output, modid, existingFileHelper);
     }
 
-    public Identifier cubeAll(String name, Identifier texture) {
-        return model(name, mcLoc("block/cube_all"), "all", texture);
+    @NotNull
+    @Override
+    public String getName() {
+        return "Block model provider: " + modid;
     }
 
-    public Identifier cubeBottomTop(String name, Identifier side, Identifier bottom, Identifier top) {
-        return model(name, mcLoc("block/cube_bottom_top"), "side", side, "bottom", bottom, "top", top);
+    public BlockModelBuilder sideBottomTop(String name, ResourceLocation parent, ResourceLocation texture) {
+        return withExistingParent(name, parent)
+              .texture("side", texture)
+              .texture("bottom", texture)
+              .texture("top", texture);
     }
 
-    public Identifier sideBottomTop(String name, Identifier parent, Identifier texture) {
-        return model(name, parent, "side", texture, "bottom", texture, "top", texture);
+    public boolean textureExists(ResourceLocation texture) {
+        return existingFileHelper.exists(texture, PackType.CLIENT_RESOURCES, ".png", "textures");
     }
 }

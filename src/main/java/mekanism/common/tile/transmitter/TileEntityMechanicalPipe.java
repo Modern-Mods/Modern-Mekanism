@@ -1,6 +1,5 @@
 package mekanism.common.tile.transmitter;
 
-import net.minecraft.nbt.NbtOps;
 import java.util.Collections;
 import java.util.List;
 import mekanism.api.SerializationConstants;
@@ -85,7 +84,7 @@ public class TileEntityMechanicalPipe extends TileEntityTransmitter implements I
         CompoundTag updateTag = super.getUpdateTag(provider);
         if (getTransmitter().hasTransmitterNetwork()) {
             FluidNetwork network = getTransmitter().getTransmitterNetwork();
-            updateTag.store(SerializationConstants.FLUID, FluidStack.OPTIONAL_CODEC, provider.createSerializationContext(NbtOps.INSTANCE), network.lastFluid);
+            updateTag.put(SerializationConstants.FLUID, network.lastFluid.saveOptional(provider));
             updateTag.putFloat(SerializationConstants.SCALE, network.currentScale);
         }
         return updateTag;

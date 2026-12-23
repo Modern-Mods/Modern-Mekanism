@@ -11,7 +11,6 @@ import net.darkhax.curseforgegradle.TaskPublishCurseForge
 import net.darkhax.curseforgegradle.UploadArtifact
 import org.gradle.buildconfiguration.tasks.UpdateDaemonJvm
 
-
 import java.util.function.Consumer
 
 plugins {
@@ -35,18 +34,16 @@ tasks.named('updateDaemonJvm', UpdateDaemonJvm) {
     languageVersion = JavaLanguageVersion.of("${java_version}")
 }
 
-version = minecraft_version + "-" + mod_version + "-" + tag_lanzador
-group = mod_group_id
-
-base {
-    archivesName = mod_named
-}
-
-java {
-    toolchain {
-        languageVersion.set(JavaLanguageVersion.of("${java_version}"))
+idea {
+    module {
+        //Exclude directories from being managed
+        for (String excludeDirName : ['runs', 'out', 'logs', 'gradle']) {
+            excludeDirs.add(file(excludeDirName))
+        }
+        //Tell IDEA to always download sources/javadoc artifacts from maven.
+        downloadJavadoc = true
+        downloadSources = true
     }
-    withSourcesJar()
 }
 
 ext {
@@ -58,21 +55,8 @@ sourceSets {
     api {
         //The API has no resources
         resources.srcDirs = []
-        //EMI no tiene version para 26.1.2
-        java.exclude('mekanism/api/integration/emi/**')
     }
     main {
-        //Integraciones con mods que no tienen version para 26.1.2 (se excluyen de la compilacion, el codigo se conserva)
-        java.exclude(
-                'mekanism/common/integration/crafttweaker/**',//CraftTweaker (se reemplazara por KubeJS)
-                'mekanism/common/integration/computer/computercraft/**',//CC: Tweaked
-                'mekanism/common/integration/computer/opencomputers/**',//OpenComputers
-                'mekanism/common/integration/computer/opencomputers2/**',//OpenComputers 2
-                'mekanism/common/integration/energy/fluxnetworks/**',//Flux Networks
-                'mekanism/common/integration/energy/grandpower/**',//Grand Power
-                'mekanism/common/integration/gender/**',//Female Gender Mod
-                'mekanism/client/recipe_viewer/emi/**'//EMI
-        )
         resources {
             include('**/**')
             // copy everything else, but blender and bbmodel files.
@@ -129,14 +113,6 @@ setupExtraSourceSets(sourceSets.gameTest, false)
 // based on the primary added source set
 for (String name : secondaryModules) {
     def sourceSet = sourceSets.create(name)
-    if (name == 'generators') {
-        //EMI no tiene version para 26.1.2
-        sourceSet.java.exclude('mekanism/generators/client/recipe_viewer/emi/**')
-    }
-    if (name == 'tools') {
-        //Female Gender Mod no tiene version para 26.1.2
-        sourceSet.java.exclude('mekanism/tools/common/integration/gender/**')
-    }
     sourceSet.resources {
         //Add the generated module resources
         srcDirs += ["src/datagen/generated/mekanism${name}"]
@@ -202,15 +178,6 @@ SourceSet setupExtraSourceSet(SourceSet baseSourceSet, String extra) {
     def name = baseSourceSet.name
     def extraSourceSet = sourceSets.create(baseSourceSet.getTaskName(extra, null))
     extraSourceSet.java.srcDirs = ["src/${extra}/${name}/java"]
-    if (extra == 'datagen') {
-        //Compat de datagen de mods sin version para 26.1.2 (EMI, CraftTweaker, BWG): se excluye, sus JSON generados se conservan
-        extraSourceSet.java.exclude(
-                'mekanism/client/integration/emi/**',
-                'mekanism/*/client/integration/emi/**',
-                'mekanism/common/integration/crafttweaker/**',
-                'mekanism/common/recipe/compat/BWGRecipeProvider.java'
-        )
-    }
     //Resources folder for if we have anything get created by our annotation processors or in the case of game tests, for any nbt presets
     extraSourceSet.resources.srcDirs = ["src/${extra}/${name}/resources"]
     extraSourceSet.compileClasspath += project.sourceSets.api.output
@@ -278,6 +245,20 @@ def setupTasks(SourceSet sourceSet) {
         }
         tasks.named(extraSourceSet.compileJavaTaskName, JavaCompile) { setGroup('compile') }
     }
+}
+
+version = minecraft_version + "-" + mod_version + "-" + tag_lanzador
+group = mod_group_id
+
+base {
+    archivesName = mod_named
+}
+
+java {
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of("${java_version}"))
+    }
+    withSourcesJar()
 }
 
 final runsFolder = layout.projectDirectory.dir('runs')
@@ -393,7 +374,7 @@ neoForge {
             loadedMods.add(mods.mekanismtests)
         }
         data {
-            clientData()
+            data()
             gameDirectory.value(runsFolder.dir('data'))
             programArguments.addAll('--all', '--output', file('src/datagen/generated/').absolutePath,
                     '--mod', 'mekanism', '--existing', file('src/main/resources/').absolutePath)
@@ -441,10 +422,8 @@ repositories { RepositoryHandler handler ->
     exclusiveRepo(handler, 'https://maven.blamejared.com', filter -> {
         filter.includeGroupAndSubgroups('com.blamejared')
         filter.includeGroup('mezz.jei')
-        filter.includeGroup('net.mezzdev.config')//libreria de config que usa JEI
         filter.includeGroup('org.openzen.zencode')
     })
-    exclusiveRepo(handler, 'https://maven.shedaniel.me/', 'me.shedaniel', 'me.shedaniel.cloth', 'dev.architectury')//REI
     exclusiveRepo(handler, 'https://maven.terraformersmc.com/', 'dev.emi')
     exclusiveRepo(handler, 'https://maven.theillusivec4.top/', 'top.theillusivec4.curios')
     //TODO: Switch back to grabbing CTM from here instead of the mirror on modmaven once tterrag fixes his maven issues
@@ -457,6 +436,7 @@ repositories { RepositoryHandler handler ->
     exclusiveRepo(handler, 'https://maven.minecraftforge.net/releases/', 'com.github.glitchfiend')
     exclusiveRepo(handler, 'https://maven.michiyo.me/releases/', 'li.cil.oc')
     exclusiveRepo(handler, 'https://maven.thiakil.com', 'com.thiakil', 'moze_intel.projecte')
+    exclusiveRepo(handler, 'https://maven.parchmentmc.org/', 'org.parchmentmc.data')
     handler.exclusiveContent {
         it.forRepositories(handler.mavenCentral())
         it.filter {
@@ -486,64 +466,67 @@ dependencies {
     //We use https://github.com/jqwik-team/jqwik to allow for implementing property based testing
     testImplementation("net.jqwik:jqwik:${jqwik_version}")
 
-    // jei (recipe viewer: jei, rei o hybrid = jei + rei)
     compileOnly("mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}")
     if (recipe_viewer == 'jei' || recipe_viewer == 'hybrid') {
         localRuntime("mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}")
     }
 
-    // rei (solo se carga en el cliente de pruebas; Mekanism no tiene integracion con REI todavia)
-    if (recipe_viewer == 'rei' || recipe_viewer == 'hybrid') {
-        localRuntime("me.shedaniel:RoughlyEnoughItems-neoforge:${rei_version}")
-    }
-
-    //EMI (sin version para 26.1.2), CTM (se cambiara por Athena) y RRV: sin dependencia por ahora
-
-    // the one probe, jade y wthit: las tres APIs se compilan siempre, en el cliente de pruebas solo se carga la elegida con info_mod (jade por defecto)
-    compileOnly("mcjty.theoneprobe:theoneprobe:${top_version}:api")
-    compileOnly("curse.maven:jade-api-324717:${jade_api_id}")
-    compileOnly("mcp.mobius.waila:wthit-api:neo-${wthit_version}")
-    if (info_mod == 'top') {
-        localRuntime("mcjty.theoneprobe:theoneprobe:${top_version}")
-    } else if (info_mod == 'wthit') {
-        localRuntime("mcp.mobius.waila:wthit:neo-${wthit_version}")
-        //localRuntime('lol.bai:badpackets:neo-0.8.1')
+    compileOnly("dev.emi:emi-neoforge:${emi_version}+${minecraft_version}:api")
+    def emi = "dev.emi:emi-neoforge:${emi_version}+${minecraft_version}"
+    //TODO: Re-evaluate (https://github.com/emilyploszaj/emi/issues/537) might allow us to not have to do this
+    //Compile against full emi in datagen
+    datagenMainCompileOnly(emi)
+    if (recipe_viewer == 'emi' || recipe_viewer == 'hybrid') {
+        localRuntime(emi)
     } else {
-        localRuntime("curse.maven:jade-324717:${jade_id}")
+        //We still need it to load in datagen regardless of if we are using emi or a different viewer so that we can access EMI related objects
+        datagenMainRuntimeOnly(emi)
     }
 
-    // json things
+    localRuntime("team.chisel.ctm:CTM:${previous_minor_minecraft_version}-${ctm_version}")
+
+    compileOnly("mcjty.theoneprobe:theoneprobe:${top_version}:api")
+    localRuntime("mcjty.theoneprobe:theoneprobe:${top_version}")
+    compileOnly("curse.maven:jade-api-324717:${jade_api_id}")
+    localRuntime("curse.maven:jade-324717:${jade_id}")
+    compileOnly("mcp.mobius.waila:wthit-api:neo-${wthit_version}")
+    //localRuntime("mcp.mobius.waila:wthit:neo-${wthit_version}")
+    //localRuntime('lol.bai:badpackets:neo-0.8.1')
+
+    def crt = "com.blamejared.crafttweaker:CraftTweaker-neoforge-${minecraft_version}:${crafttweaker_version}"
+    compileOnly(crt)
+    localRuntime(crt)
+    def jeiTweaker = "com.blamejared.jeitweaker:JeiTweaker-forge-1.20.1:${jeitweaker_version}"
+    compileOnly(jeiTweaker)
+    //TODO: Re-enable when it updates
+    //localRuntime(jeiTweaker)
+
     compileOnly("dev.gigaherz.jsonthings:JsonThings-${minecraft_version}:${json_things_version}")
 
-    // CraftTweaker, JEI Tweaker, Recipe Stages, OpenComputers, OpenComputers 2, CC: Tweaked, Flux Networks y Female Gender Mod
-    // no tienen version para 26.1.2: no se agregan y sus integraciones estan excluidas de la compilacion (ver sourceSets)
-
     //Mods we have dependencies on but don't bother loading into the dev environment
-    // equivox (reemplaza a projecte)
-    compileOnly("curse.maven:equivox-1597601:${projecte_api_id}")
-    // grand power
-    // compileOnly("dev.technici4n:GrandPower:${grand_power_version}")
-    // curios api
+    compileOnly("curse.maven:projecte-api-226410:${projecte_api_id}")
+    compileOnly("curse.maven:flux-networks-248020:${flux_networks_id}")
+    compileOnly("dev.technici4n:GrandPower:${grand_power_version}")
     compileOnly("top.theillusivec4.curios:curios-neoforge:${curios_version}:api")
-    // framedblocks
+    compileOnly("com.blamejared.recipestages:RecipeStages:${recipe_stages_version}")
+    compileOnly("curse.maven:opencomputers2-437654:${oc2_id}")
+    compileOnly("li.cil.oc:opencomputers:${oc_version}:api")
+    compileOnly("cc.tweaked:cc-tweaked-${previous_minor_minecraft_version}-forge-api:${cc_tweaked_version}")
+    //localRuntime("cc.tweaked:cc-tweaked-${previous_minor_minecraft_version}-forge:${cc_tweaked_version}")
+    compileOnly("curse.maven:female-gender-forge-481655:${wildfire_gender_mod_id}")
     compileOnly("curse.maven:framedblocks-441647:${framedblocks_mod_id}")
 
     //Dependencies for data generators for mod compat reference
-    // ae2
     datagenMainImplementation("org.appliedenergistics:appliedenergistics2:${ae2_version}")
-    // glitchcore, terrablender y biomes o plenty
     datagenMainRuntimeOnly("com.github.glitchfiend:GlitchCore-neoforge:${minecraft_version}-${glitchcore_version}")
     datagenMainRuntimeOnly("com.github.glitchfiend:TerraBlender-neoforge:${minecraft_version}-${terrablender_version}")
     datagenMainImplementation("com.github.glitchfiend:BiomesOPlenty-neoforge:${minecraft_version}-${biomesoplenty_version}")
-    // geckolib
+    datagenMainRuntimeOnly("curse.maven:corgilib-693313:${corgilib_id}")
     datagenMainRuntimeOnly("curse.maven:geckolib-388172:${geckolib_id}")
-    // oh the trees you'll grow
     datagenMainRuntimeOnly("curse.maven:oh-the-trees-youll-grow-962544:${ohthetreesyoullgrow_id}")
-    // farmers delight (neoforged)
-    datagenMainImplementation("curse.maven:farmers-delight-neoforged-1782500:${farmers_delight_id}")
-    // equivox
-    datagenMainRuntimeOnly("curse.maven:equivox-1597601:${projecte_id}")
-    //CorgiLib y Oh The Biomes We've Gone: sin version para 26.1.2 (su compat de datagen queda excluida)
+    datagenMainImplementation("curse.maven:oh-the-biomes-weve-gone-1070751:${biomeswevegone_id}")
+    datagenMainImplementation("curse.maven:farmers-delight-398521:${farmers_delight_id}")
+    datagenMainRuntimeOnly("curse.maven:projecte-226410:${projecte_id}")
 
     //Note: Even though yaml ops defines a FMLModType we have to pretend FML doesn't know how to handle it due to a lib yaml ops bundles not defining it
     datagenNonMod("com.thiakil:yaml-ops:${yamlops_version}")
@@ -753,7 +736,7 @@ if (System.getenv('CURSEFORGE_KEY') != null || project.hasProperty('curseforgeKe
                     'biomes-o-plenty', 'oh-the-biomes-weve-gone',
                     //Misc
                     'applied-energistics-2', 'ctm', 'curios-continuation', 'dark-mode-everywhere', 'farmers-delight', 'female-gender-neoforge', 'flux-networks',
-                    'framedblocks', 'json-things', 'perviaminvenire', 'projecte', 'recipe-stages'
+                    'framedblocks', 'grandpower', 'json-things', 'perviaminvenire', 'projecte', 'recipe-stages'
             )
         }
 
@@ -867,17 +850,5 @@ def createSecondaryModrinthUpload(String output, String targetProjectId, TaskPro
             }
             logger.lifecycle('Updated Modrinth extension')
         }
-    }
-}
-
-idea {
-    module {
-        //Exclude directories from being managed
-        for (String excludeDirName : ['runs', 'out', 'logs', 'gradle']) {
-            excludeDirs.add(file(excludeDirName))
-        }
-        //Tell IDEA to always download sources/javadoc artifacts from maven.
-        downloadJavadoc = true
-        downloadSources = true
     }
 }

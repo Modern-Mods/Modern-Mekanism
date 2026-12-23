@@ -15,8 +15,9 @@ import mekanism.common.tile.interfaces.ITileFilterHolder;
 import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.RegistryUtils;
 import mekanism.common.util.text.InputValidator;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.jetbrains.annotations.NotNull;
@@ -70,10 +71,10 @@ public abstract class GuiModIDFilter<FILTER extends IModIDFilter<FILTER>, TILE e
                 if (ingredient instanceof ItemStack stack) {
                     return stack.isEmpty() ? null : MekanismUtils.getModId(stack);
                 }
-                Identifier registryName = null;
+                ResourceLocation registryName = null;
                 if (ingredient instanceof FluidStack stack) {
                     if (!stack.isEmpty()) {
-                        registryName = RegistryUtils.getName(stack.typeHolder());
+                        registryName = RegistryUtils.getName(stack.getFluidHolder());
                     }
                 } else if (ingredient instanceof ChemicalStack stack) {
                     if (!stack.isEmpty()) {
@@ -98,7 +99,7 @@ public abstract class GuiModIDFilter<FILTER extends IModIDFilter<FILTER>, TILE e
     @Override
     protected IClickable getSlotClickHandler() {
         return (element, mouseX, mouseY) -> {
-            if (!minecraft.hasShiftDown()) {
+            if (!Screen.hasShiftDown()) {
                 ItemStack stack = element.gui().getCarriedItem();
                 if (!stack.isEmpty()) {
                     setFilterName(MekanismUtils.getModId(stack.copyWithCount(1)), false);

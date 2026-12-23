@@ -1,7 +1,5 @@
 package mekanism.common.inventory.slot;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import java.util.Objects;
 import java.util.function.BiPredicate;
 import java.util.function.Consumer;
@@ -18,6 +16,8 @@ import mekanism.common.inventory.container.slot.ContainerSlotType;
 import mekanism.common.inventory.container.slot.InventoryContainerSlot;
 import mekanism.common.inventory.container.slot.SlotOverlay;
 import mekanism.common.inventory.warning.ISupportsWarning;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -316,16 +316,18 @@ public class BasicInventorySlot implements IInventorySlot {
      * @implNote Overwritten so that if we decide to change to returning a cached/copy of our stack in {@link #getStack()}, we can optimize out the copying.
      */
     @Override
-    public void serialize(ValueOutput output) {
+    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+        CompoundTag nbt = new CompoundTag();
         if (!isEmpty()) {
-            output.store(SerializationConstants.ITEM, SerializerHelper.OVERSIZED_ITEM_CODEC, current);
+            nbt.put(SerializationConstants.ITEM, SerializerHelper.saveOversized(provider, current));
         }
+        return nbt;
     }
 
     @Override
-    public void deserialize(ValueInput input) {
+    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
         //Set the stack in an unchecked way so that if it is no longer valid, we don't end up
         // crashing due to the stack not being valid
-        setStackUnchecked(input.read(SerializationConstants.ITEM, SerializerHelper.LENIENT_OVERSIZED_ITEM_OPTIONAL_CODEC).orElse(ItemStack.EMPTY));
+        setStackUnchecked(SerializerHelper.parseOversizedOptional(provider, nbt.getCompound(SerializationConstants.ITEM)));
     }
 }

@@ -15,6 +15,7 @@
     }
   },
   "output": {
+    "count": 1,
     "id": "mekanismadditions:brown_balloon"
   },
   "per_tick_usage": false

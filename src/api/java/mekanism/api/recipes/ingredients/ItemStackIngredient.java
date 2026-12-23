@@ -6,12 +6,12 @@ import java.util.Objects;
 import mekanism.api.MekanismAPI;
 import mekanism.api.SerializerHelper;
 import mekanism.api.annotations.NothingNullByDefault;
-import net.minecraft.core.HolderSet;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Ingredient.TagValue;
+import net.minecraft.world.item.crafting.Ingredient.Value;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import org.jetbrains.annotations.ApiStatus.Internal;
 import org.jetbrains.annotations.NotNull;
@@ -32,7 +32,7 @@ public final class ItemStackIngredient implements InputIngredient<@NotNull ItemS
      *
      * @since 10.6.0
      */
-    public static final Codec<ItemStackIngredient> CODEC = LegacyIngredientCodecs.SIZED_ITEM.xmap(ItemStackIngredient::new, ItemStackIngredient::ingredient);
+    public static final Codec<ItemStackIngredient> CODEC = SizedIngredient.FLAT_CODEC.xmap(ItemStackIngredient::new, ItemStackIngredient::ingredient);
     /**
      * A stream codec which can be used to encode and decode item stack ingredients over the network.
      *
@@ -54,6 +54,9 @@ public final class ItemStackIngredient implements InputIngredient<@NotNull ItemS
      */
     public static ItemStackIngredient of(SizedIngredient ingredient) {
         Objects.requireNonNull(ingredient, "ItemStackIngredients cannot be created from a null ingredient.");
+        if (ingredient.ingredient().isEmpty()) {
+            throw new IllegalArgumentException("ItemStackIngredients cannot be created using the empty ingredient.");
+        }
         return new ItemStackIngredient(ingredient);
     }
 
@@ -89,21 +92,24 @@ public final class ItemStackIngredient implements InputIngredient<@NotNull ItemS
 
     @Override
     public boolean hasNoMatchingInstances() {
-        return ingredient.ingredient().isEmpty();
+        return ingredient.ingredient().hasNoItems();
     }
 
     @Override
     public void logMissingTags() {
         if (hasNoMatchingInstances()) {
             Ingredient unsized = ingredient.ingredient();
-            if (unsized.isSimple() && !unsized.isCustom()) {
-                HolderSet<Item> values = unsized.getValues();
-                if (values instanceof HolderSet.Named<Item> named) {
-                    MekanismAPI.logger.error("Empty tag: {}", named.key());
-                } else if (values.size() == 0) {
+            if (unsized.isSimple()) {
+                if (unsized.isEmpty()) {
                     MekanismAPI.logger.error("Empty ingredient: {}", unsized);
                 } else {
-                    MekanismAPI.logger.warn("Unknown value: {}", values);
+                    for (Value ingredientValue : unsized.getValues()) {
+                        if (ingredientValue instanceof TagValue tagValue) {
+                            MekanismAPI.logger.error("Empty tag: {}", tagValue);
+                        } else {
+                            MekanismAPI.logger.warn("Unknown value: {}", ingredientValue);
+                        }
+                    }
                 }
             } else {
                 MekanismAPI.logger.error("Empty ItemStackIngredient: {}", SerializerHelper.stringify(Ingredient.CODEC, unsized));
@@ -116,8 +122,7 @@ public final class ItemStackIngredient implements InputIngredient<@NotNull ItemS
         if (this.representations == null) {
             //TODO: See if quark or whatever mods used to occasionally have empty stacks in their ingredients still do
             // if so we probably should filter them out of this
-            int count = ingredient.count();
-            this.representations = ingredient.ingredient().items().map(holder -> new ItemStack(holder, count)).toList();
+            this.representations = List.of(ingredient.getItems());
         }
         return representations;
     }

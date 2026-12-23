@@ -1,6 +1,5 @@
 package mekanism.client.gui.element.slot;
 
-import net.minecraft.client.input.MouseButtonEvent;
 import java.util.Optional;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.VirtualSlotContainerScreen;
@@ -9,8 +8,9 @@ import mekanism.common.inventory.container.IGUIWindow;
 import mekanism.common.inventory.container.slot.IVirtualSlot;
 import mekanism.common.inventory.container.slot.SlotOverlay;
 import mekanism.common.inventory.container.slot.VirtualInventoryContainerSlot;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.Rect2i;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -46,14 +46,14 @@ public class GuiVirtualSlot extends GuiSlot implements IRecipeViewerIngredientHe
     }
 
     @Override
-    protected void drawContents(@NotNull GuiGraphicsExtractor guiGraphics) {
+    protected void drawContents(@NotNull GuiGraphics guiGraphics) {
         if (virtualSlot != null) {
             ItemStack stack = virtualSlot.getStackToRender();
             if (!stack.isEmpty()) {
                 int xPos = relativeX + 1;
                 int yPos = relativeY + 1;
                 if (virtualSlot.shouldDrawOverlay()) {
-                    guiGraphics.fill(xPos, yPos, xPos + 16, yPos + 16, DEFAULT_HOVER_COLOR);
+                    guiGraphics.fill(RenderType.guiOverlay(), xPos, yPos, xPos + 16, yPos + 16, DEFAULT_HOVER_COLOR);
                 }
                 gui().renderItemWithOverlay(guiGraphics, stack, xPos, yPos, 1, virtualSlot.getTooltipOverride());
             }
@@ -61,10 +61,7 @@ public class GuiVirtualSlot extends GuiSlot implements IRecipeViewerIngredientHe
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        double mouseX = event.x();
-        double mouseY = event.y();
-        int button = event.button();
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (mouseX >= getX() && mouseY >= getY() && mouseX < getRight() && mouseY < getBottom()) {
             IGuiWrapper gui = gui();
             if (gui instanceof VirtualSlotContainerScreen<?> screen && virtualSlot != null) {
@@ -72,7 +69,7 @@ public class GuiVirtualSlot extends GuiSlot implements IRecipeViewerIngredientHe
                 return screen.slotClicked(virtualSlot.getSlot(), button);
             }
         }
-        return super.mouseClicked(event, doubleClick);
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override

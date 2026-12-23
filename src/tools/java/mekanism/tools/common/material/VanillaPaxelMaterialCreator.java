@@ -1,12 +1,15 @@
 package mekanism.tools.common.material;
 
-import net.minecraft.world.item.ToolMaterial;
+import java.util.List;
 import java.util.function.Supplier;
 import mekanism.api.annotations.NothingNullByDefault;
 import mekanism.common.config.IMekanismConfig;
 import mekanism.common.config.value.CachedFloatValue;
 import mekanism.common.config.value.CachedIntValue;
+import mekanism.tools.common.ToolsTags;
 import mekanism.tools.common.config.ToolsConfigTranslations.VanillaPaxelMaterialTranslations;
+import net.minecraft.world.item.Tiers;
+import net.minecraft.world.item.component.Tool;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 @NothingNullByDefault
@@ -58,7 +61,7 @@ public class VanillaPaxelMaterialCreator implements IPaxelMaterial {
             } else {
                 actualValue = (float) val;
             }
-            float baseDamage = getVanillaTier().attackDamageBonus();
+            float baseDamage = getVanillaTier().getAttackDamageBonus();
             return actualValue >= -baseDamage && actualValue <= Float.MAX_VALUE - baseDamage;
         }
         return false;
@@ -69,11 +72,11 @@ public class VanillaPaxelMaterialCreator implements IPaxelMaterial {
             if (validateDamageModifier(defaultModifier)) {
                 return defaultModifier;
             }
-            return (double) -getVanillaTier().attackDamageBonus();
+            return (double) -getVanillaTier().getAttackDamageBonus();
         };
     }
 
-    public ToolMaterial getVanillaTier() {
+    public Tiers getVanillaTier() {
         return fallback.getVanillaTier();
     }
 
@@ -106,9 +109,7 @@ public class VanillaPaxelMaterialCreator implements IPaxelMaterial {
         return paxelEnchantability.get();
     }
 
-    @Override
-    public ToolMaterial toPaxelMaterial() {
-        ToolMaterial tier = getVanillaTier();
-        return new ToolMaterial(tier.incorrectBlocksForDrops(), getPaxelDurability(), getPaxelEfficiency(), tier.attackDamageBonus(), getPaxelEnchantability(), tier.repairItems());
+    public Tool createToolProperties() {
+        return new Tool(List.of(Tool.Rule.deniesDrops(getVanillaTier().getIncorrectBlocksForDrops()), Tool.Rule.minesAndDrops(ToolsTags.Blocks.MINEABLE_WITH_PAXEL, getPaxelEfficiency())), 1.0F, 1);
     }
 }

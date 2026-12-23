@@ -3,10 +3,10 @@ package mekanism.common.integration.lookingat;
 import mekanism.client.gui.GuiUtils;
 import mekanism.client.gui.GuiUtils.TilingDirection;
 import mekanism.client.render.IFancyFontRenderer;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import mekanism.client.render.MekanismRenderer;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.ARGB;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -20,7 +20,7 @@ public abstract class LookingAtElement implements ILookingAtElement, IFancyFontR
         this.textColor = textColor;
     }
 
-    public void render(@NotNull GuiGraphicsExtractor guiGraphics, int x, int y) {
+    public void render(@NotNull GuiGraphics guiGraphics, int x, int y) {
         int width = getWidth();
         int height = getHeight();
         guiGraphics.fill(x, y, x + width - 1, y + 1, borderColor);
@@ -35,11 +35,11 @@ public abstract class LookingAtElement implements ILookingAtElement, IFancyFontR
                 GuiUtils.drawTiledSprite(guiGraphics, x + 1, y + 1, height - 2, scale, height - 2, icon,
                       16, 16, 0, TilingDirection.DOWN_RIGHT);
                 if (colored) {
-                    GuiUtils.resetColor(guiGraphics);
+                    MekanismRenderer.resetColor(guiGraphics);
                 }
             }
         }
-        drawScrollingString(guiGraphics, getText(), x, y + 3, TextAlignment.LEFT, ARGB.opaque(textColor), 4, false);
+        drawScrollingString(guiGraphics, getText(), x, y + 3, TextAlignment.LEFT, textColor, 4, false);
     }
 
     public int getWidth() {
@@ -62,7 +62,7 @@ public abstract class LookingAtElement implements ILookingAtElement, IFancyFontR
 
     public abstract Component getText();
 
-    protected boolean applyRenderColor(GuiGraphicsExtractor guiGraphics) {
+    protected boolean applyRenderColor(GuiGraphics guiGraphics) {
         return false;
     }
 }

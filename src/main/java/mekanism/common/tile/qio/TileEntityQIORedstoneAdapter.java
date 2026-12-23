@@ -1,8 +1,5 @@
 package mekanism.common.tile.qio;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.core.component.DataComponentGetter;
 import java.util.Optional;
 import mekanism.api.SerializationConstants;
 import mekanism.client.model.data.DataBasedModelLoader;
@@ -19,15 +16,17 @@ import mekanism.common.registries.MekanismDataComponents;
 import mekanism.common.util.NBTUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.model.data.ModelData;
+import net.neoforged.neoforge.client.model.data.ModelData;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -106,16 +105,16 @@ public class TileEntityQIORedstoneAdapter extends TileEntityQIOComponent {
             isEmitting = shouldEmit;
             needsUpdate = true;
             //Update redstone on sides except the back
-            level.updateNeighborsAtExceptFromFacing(getBlockPos(), getBlockState().getBlock(), getOppositeDirection(), null);
+            level.updateNeighborsAtExceptFromFacing(getBlockPos(), getBlockState().getBlock(), getOppositeDirection());
         }
         return needsUpdate;
     }
 
     @Override
-    public void writeSustainedData(ValueOutput dataMap) {
-        super.writeSustainedData(dataMap);
+    public void writeSustainedData(HolderLookup.Provider provider, CompoundTag dataMap) {
+        super.writeSustainedData(provider, dataMap);
         if (itemType != null) {
-            dataMap.store(SerializationConstants.SINGLE_ITEM, ItemStack.CODEC, itemType.getInternalStack());
+            dataMap.put(SerializationConstants.SINGLE_ITEM, itemType.internalToNBT(provider));
         }
         dataMap.putLong(SerializationConstants.AMOUNT, count);
         dataMap.putBoolean(SerializationConstants.FUZZY, fuzzy);
@@ -123,9 +122,9 @@ public class TileEntityQIORedstoneAdapter extends TileEntityQIOComponent {
     }
 
     @Override
-    public void readSustainedData(ValueInput dataMap) {
-        super.readSustainedData(dataMap);
-        NBTUtils.setItemStackIfPresent(dataMap, SerializationConstants.SINGLE_ITEM, item -> itemType = HashedItem.create(item));
+    public void readSustainedData(HolderLookup.Provider provider, @NotNull CompoundTag dataMap) {
+        super.readSustainedData(provider, dataMap);
+        NBTUtils.setItemStackIfPresent(provider, dataMap, SerializationConstants.SINGLE_ITEM, item -> itemType = HashedItem.create(item));
         NBTUtils.setLongIfPresent(dataMap, SerializationConstants.AMOUNT, value -> count = value);
         NBTUtils.setBooleanIfPresent(dataMap, SerializationConstants.FUZZY, value -> fuzzy = value);
         NBTUtils.setBooleanIfPresent(dataMap, SerializationConstants.INVERSE, value -> inverted = value);
@@ -140,16 +139,18 @@ public class TileEntityQIORedstoneAdapter extends TileEntityQIOComponent {
         return super.getModelData();
     }
 
+    @NotNull
     @Override
-    public void writeReducedUpdateTag(ValueOutput updateTag) {
-        super.writeReducedUpdateTag(updateTag);
+    public CompoundTag getReducedUpdateTag(@NotNull HolderLookup.Provider provider) {
+        CompoundTag updateTag = super.getReducedUpdateTag(provider);
         updateTag.putBoolean(SerializationConstants.EMITTING, isEmitting);
+        return updateTag;
     }
 
     @Override
-    public void handleUpdateTag(ValueInput tag) {
-        super.handleUpdateTag(tag);
-        boolean emitting = tag.getBooleanOr(SerializationConstants.EMITTING, false);
+    public void handleUpdateTag(@NotNull CompoundTag tag, @NotNull HolderLookup.Provider provider) {
+        super.handleUpdateTag(tag, provider);
+        boolean emitting = tag.getBoolean(SerializationConstants.EMITTING);
         if (isEmitting != emitting) {
             isEmitting = emitting;
             updateModelData();
@@ -166,9 +167,9 @@ public class TileEntityQIORedstoneAdapter extends TileEntityQIOComponent {
     }
 
     @Override
-    protected void applyImplicitComponents(@NotNull DataComponentGetter input) {
+    protected void applyImplicitComponents(@NotNull BlockEntity.DataComponentInput input) {
         super.applyImplicitComponents(input);
-        itemType = input.getOrDefault(MekanismDataComponents.ITEM_TARGET, Optional.<HashedItem>empty()).orElse(null);
+        itemType = input.getOrDefault(MekanismDataComponents.ITEM_TARGET, Optional.empty()).orElse(null);
         count = input.getOrDefault(MekanismDataComponents.LONG_AMOUNT, count);
         fuzzy = input.getOrDefault(MekanismDataComponents.FUZZY, fuzzy);
         inverted = input.getOrDefault(MekanismDataComponents.INVERSE, inverted);
@@ -222,9 +223,9 @@ public class TileEntityQIORedstoneAdapter extends TileEntityQIOComponent {
     }
 
     @ComputerMethod(requiresPublicSecurity = true)
-    void setTargetItem(Identifier itemName) throws ComputerException {
+    void setTargetItem(ResourceLocation itemName) throws ComputerException {
         validateSecurityIsPublic();
-        Item item = BuiltInRegistries.ITEM.getValue(itemName);
+        Item item = BuiltInRegistries.ITEM.get(itemName);
         if (item == Items.AIR) {
             throw new ComputerException("Target item '%s' could not be found. If you are trying to clear it consider using clearTargetItem instead.", itemName);
         }

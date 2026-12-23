@@ -129,11 +129,11 @@ public class TileEntitySolarNeutronActivator extends TileEntityRecipeMachine<Che
         }
         BlockPos pos = getBlockPos();
         Biome b = world.getBiomeManager().getBiome(pos).value();
-        needsRainCheck = b.getPrecipitationAt(pos, level.getSeaLevel()) != Precipitation.NONE;
+        needsRainCheck = b.getPrecipitationAt(pos) != Precipitation.NONE;
         // Consider the best temperature to be 0.8; biomes that are higher than that
         // will suffer an efficiency loss (semiconductors don't like heat); biomes that are cooler
         // get a boost. We scale the efficiency to around 30% so that it doesn't totally dominate
-        float tempEff = 0.3F * (0.8F - b.getTemperature(pos, level.getSeaLevel()));
+        float tempEff = 0.3F * (0.8F - b.getTemperature(pos));
 
         // Treat rainfall as a proxy for humidity; any humidity works as a drag on overall efficiency.
         // As with temperature, we scale it so that it doesn't overwhelm production. Note the signedness

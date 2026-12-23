@@ -3,11 +3,17 @@
   "category": "building",
   "key": {
     "#": {
-      "neoforge:ingredient_type": "neoforge:difference",
-      "base": "#mekanismadditions:plastic_fences/normal",
-      "subtracted": "mekanismadditions:black_plastic_fence"
+      "type": "neoforge:difference",
+      "base": {
+        "tag": "mekanismadditions:plastic_fences/normal"
+      },
+      "subtracted": {
+        "item": "mekanismadditions:black_plastic_fence"
+      }
     },
-    "D": "#c:dyes/black"
+    "D": {
+      "tag": "c:dyes/black"
+    }
   },
   "pattern": [
     " # ",

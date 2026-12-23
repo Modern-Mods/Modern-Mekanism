@@ -1,38 +1,21 @@
 package mekanism.tools.common.material;
 
-import net.minecraft.world.item.ToolMaterial;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.equipment.ArmorType;
+import java.util.List;
+import mekanism.tools.common.ToolsTags;
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Holder;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.level.block.Block;
 import org.jetbrains.annotations.NotNull;
 
-public interface BaseMekanismMaterial extends IPaxelMaterial {
+@MethodsReturnNonnullByDefault
+public interface BaseMekanismMaterial extends Tier, IPaxelMaterial {
 
     int getShieldDurability();
-
-    int getUses();
-
-    float getSpeed();
-
-    float getAttackDamageBonus();
-
-    int getEnchantmentValue();
-
-    TagKey<Block> getIncorrectBlocksForDrops();
-
-    TagKey<Item> getRepairTag();
-
-    default ToolMaterial toToolMaterial() {
-        return new ToolMaterial(getIncorrectBlocksForDrops(), getUses(), getSpeed(), getAttackDamageBonus(), getEnchantmentValue(), getRepairTag());
-    }
-
-    @Override
-    default ToolMaterial toPaxelMaterial() {
-        return new ToolMaterial(getIncorrectBlocksForDrops(), getPaxelDurability(), getPaxelEfficiency(), getAttackDamageBonus(), getPaxelEnchantability(), getRepairTag());
-    }
 
     default float getSwordDamage() {
         return 3;
@@ -104,7 +87,13 @@ public interface BaseMekanismMaterial extends IPaxelMaterial {
 
     Holder<SoundEvent> equipSound();
 
-    int getDefense(ArmorType type);
+    int getDefense(ArmorItem.Type type);
 
-    int getDurabilityForType(ArmorType type);
+    int getDurabilityForType(ArmorItem.Type type);
+
+    @Override
+    default Tool createToolProperties(@NotNull TagKey<Block> block) {
+        float speed = block == ToolsTags.Blocks.MINEABLE_WITH_PAXEL ? getPaxelEfficiency() : getSpeed();
+        return new Tool(List.of(Tool.Rule.deniesDrops(this.getIncorrectBlocksForDrops()), Tool.Rule.minesAndDrops(block, speed)), 1.0F, 1);
+    }
 }

@@ -2,10 +2,18 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "minecraft:bowl",
-    "C": "#c:circuits/basic",
-    "R": "#c:dusts/redstone",
-    "X": "mekanism:steel_casing"
+    "#": {
+      "item": "minecraft:bowl"
+    },
+    "C": {
+      "tag": "c:circuits/basic"
+    },
+    "R": {
+      "tag": "c:dusts/redstone"
+    },
+    "X": {
+      "item": "mekanism:steel_casing"
+    }
   },
   "pattern": [
     "RCR",
@@ -13,6 +21,7 @@
     "RCR"
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:nutritional_liquifier"
   }
 }

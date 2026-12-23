@@ -4,9 +4,9 @@ import mekanism.api.recipes.FluidToFluidRecipe;
 import mekanism.api.recipes.basic.BasicFluidToFluidRecipe;
 import mekanism.common.config.MekanismConfigTranslations;
 import mekanism.common.recipe.MekanismRecipeType;
-import com.yaskulsky.equivox.api.mapper.collector.IMappingCollector;
-import com.yaskulsky.equivox.api.mapper.recipe.RecipeTypeMapper;
-import com.yaskulsky.equivox.api.nss.NormalizedSimpleStack;
+import moze_intel.projecte.api.mapper.collector.IMappingCollector;
+import moze_intel.projecte.api.mapper.recipe.RecipeTypeMapper;
+import moze_intel.projecte.api.nss.NormalizedSimpleStack;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidStackLinkedSet;
 

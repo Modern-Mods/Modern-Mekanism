@@ -5,7 +5,7 @@ import mcjty.theoneprobe.api.IElementFactory;
 import mekanism.common.integration.lookingat.EnergyElement;
 import mekanism.common.integration.lookingat.LookingAtUtils;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public class TOPEnergyElement extends EnergyElement implements IElement {
 
@@ -26,7 +26,7 @@ public class TOPEnergyElement extends EnergyElement implements IElement {
         }
 
         @Override
-        public Identifier getId() {
+        public ResourceLocation getId() {
             return LookingAtUtils.ENERGY;
         }
     }

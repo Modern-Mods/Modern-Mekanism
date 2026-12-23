@@ -5,6 +5,7 @@
     "item": "minecraft:smooth_quartz_stairs"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:quartz_stairs"
   }
 }

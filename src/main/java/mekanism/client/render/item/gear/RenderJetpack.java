@@ -1,60 +1,44 @@
 package mekanism.client.render.item.gear;
 
-import com.mojang.serialization.codecs.RecordCodecBuilder;
-import com.mojang.serialization.Codec;
-import net.minecraft.client.renderer.special.SpecialModelRenderer;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.model.geom.EntityModelSet;
-import com.mojang.serialization.MapCodec;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import mekanism.client.model.ModelArmoredJetpack;
 import mekanism.client.model.ModelJetpack;
 import mekanism.client.render.item.MekanismISTER;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 public class RenderJetpack extends MekanismISTER {
 
+    public static final RenderJetpack RENDERER = new RenderJetpack(false);
+    public static final RenderJetpack ARMORED_RENDERER = new RenderJetpack(true);
 
     private final boolean armored;
     private ModelJetpack jetpack;
 
-    private RenderJetpack(EntityModelSet entityModels, boolean armored) {
+    private RenderJetpack(boolean armored) {
         this.armored = armored;
+    }
+
+    @Override
+    public void onResourceManagerReload(@NotNull ResourceManager resourceManager) {
         if (armored) {
-            jetpack = new ModelArmoredJetpack(entityModels);
+            jetpack = new ModelArmoredJetpack(getEntityModels());
         } else {
-            jetpack = new ModelJetpack(entityModels);
+            jetpack = new ModelJetpack(getEntityModels());
         }
     }
 
     @Override
-    protected void renderByItem(@NotNull ItemStack stack, @NotNull PoseStack matrix, @NotNull MultiBufferSource renderer, @NotNull SubmitNodeCollector collector,
-          int light, int overlayLight, boolean hasFoil) {
+    public void renderByItem(@NotNull ItemStack stack, @NotNull ItemDisplayContext displayContext, @NotNull PoseStack matrix, @NotNull MultiBufferSource renderer,
+          int light, int overlayLight) {
         matrix.pushPose();
         matrix.translate(0.5, 0.5, 0.5);
         matrix.mulPose(Axis.ZP.rotationDegrees(180));
-        jetpack.render(matrix, renderer, light, overlayLight, hasFoil);
+        jetpack.render(matrix, renderer, light, overlayLight, stack.hasFoil());
         matrix.popPose();
-    }
-
-    public record Unbaked(boolean armored) implements SpecialModelRenderer.Unbaked<ItemStack> {
-
-        public static final MapCodec<Unbaked> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-              Codec.BOOL.optionalFieldOf("armored", false).forGetter(Unbaked::armored)
-        ).apply(instance, Unbaked::new));
-
-        @NotNull
-        @Override
-        public MapCodec<Unbaked> type() {
-            return CODEC;
-        }
-
-        @Override
-        public RenderJetpack bake(@NotNull SpecialModelRenderer.BakingContext context) {
-            return new RenderJetpack(context.entityModelSet(), armored);
-        }
     }
 }

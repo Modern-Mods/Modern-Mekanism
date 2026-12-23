@@ -1,7 +1,5 @@
 package mekanism.common.inventory.slot;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import java.util.Objects;
 import java.util.function.BiPredicate;
 import java.util.function.Predicate;
@@ -14,6 +12,8 @@ import mekanism.api.functions.ConstantPredicates;
 import mekanism.common.capabilities.Capabilities;
 import mekanism.common.capabilities.merged.MergedTank;
 import mekanism.common.inventory.slot.chemical.ChemicalInventorySlot;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -106,22 +106,23 @@ public class HybridInventorySlot extends BasicInventorySlot implements IFluidHan
 
     @NotNull
     @Override
-    public void serialize(ValueOutput output) {
-        super.serialize(output);
+    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+        CompoundTag nbt = super.serializeNBT(provider);
         if (isDraining) {
-            output.putBoolean(SerializationConstants.DRAINING, true);
+            nbt.putBoolean(SerializationConstants.DRAINING, true);
         }
         if (isFilling) {
-            output.putBoolean(SerializationConstants.FILLING, true);
+            nbt.putBoolean(SerializationConstants.FILLING, true);
         }
+        return nbt;
     }
 
     @Override
-    public void deserialize(ValueInput input) {
+    public void deserializeNBT(HolderLookup.Provider provider, @NotNull CompoundTag nbt) {
         //Grab the booleans regardless if they are present as if they aren't that means they are false
-        isDraining = input.getBooleanOr(SerializationConstants.DRAINING, false);
-        isFilling = input.getBooleanOr(SerializationConstants.FILLING, false);
-        super.deserialize(input);
+        isDraining = nbt.getBoolean(SerializationConstants.DRAINING);
+        isFilling = nbt.getBoolean(SerializationConstants.FILLING);
+        super.deserializeNBT(provider, nbt);
     }
 
     public void drainChemicalTank() {

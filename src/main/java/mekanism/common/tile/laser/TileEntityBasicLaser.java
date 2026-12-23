@@ -1,12 +1,5 @@
 package mekanism.common.tile.laser;
 
-import net.minecraft.world.item.component.BlocksAttacks;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.entity.EquipmentSlot;
-import mekanism.common.util.EnumUtils;
-import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import java.util.Comparator;
 import java.util.List;
 import mekanism.api.Action;
@@ -36,6 +29,8 @@ import mekanism.common.util.WorldUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -63,6 +58,7 @@ import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import org.jetbrains.annotations.NotNull;
 
 //TODO - V11: Make the laser "shrink" the further distance it goes, If above a certain energy level and in water makes it make a bubble stream
@@ -125,7 +121,7 @@ public abstract class TileEntityBasicLaser extends TileEntityMekanism {
                         //If we have a smaller AABB than we started with, make sure the entity still is getting hit by the laser
                         // before we do any processing related to behavior when hit
                         continue;
-                    } else if (isImmuneToLaser(entity)) {
+                    } else if (entity.isInvulnerableTo(MekanismDamageTypes.LASER.source(level))) {
                         //The entity can absorb all the energy because they are immune to the damage
                         remainingEnergy = 0L;
                         //Update the position that the laser is going to
@@ -163,8 +159,7 @@ public abstract class TileEntityBasicLaser extends TileEntityMekanism {
                         //After our shield checks see if the armor the entity is wearing can dissipate or refract lasers
                         double dissipationPercent = 0;
                         double refractionPercent = 0;
-                        for (EquipmentSlot armorSlot : EnumUtils.ARMOR_SLOTS_FEET_FIRST) {
-                            ItemStack armor = livingEntity.getItemBySlot(armorSlot);
+                        for (ItemStack armor : livingEntity.getArmorSlots()) {
                             if (!armor.isEmpty()) {
                                 ILaserDissipation laserDissipation = armor.getCapability(Capabilities.LASER_DISSIPATION);
                                 if (laserDissipation != null) {
@@ -223,13 +218,13 @@ public abstract class TileEntityBasicLaser extends TileEntityMekanism {
                         }
                         int totemTimesUsed = -1;
                         if (entity instanceof ServerPlayer player) {
-                            MinecraftServer server = entity.level().getServer();
+                            MinecraftServer server = entity.getServer();
                             if (server != null && server.isHardcore()) {
                                 totemTimesUsed = player.getStats().getValue(Stats.ITEM_USED.get(Items.TOTEM_OF_UNDYING));
                             }
                         }
                         //Note: We add the laser damage type to bypass cooldown via tags so this will go off regardless of invulnerability timer
-                        boolean damaged = entity.hurtOrSimulate(MekanismDamageTypes.LASER.source(level), damage);
+                        boolean damaged = entity.hurt(MekanismDamageTypes.LASER.source(level), damage);
                         if (damaged) {
                             //If we damaged it
                             if (entity instanceof LivingEntity livingEntity) {
@@ -331,7 +326,7 @@ public abstract class TileEntityBasicLaser extends TileEntityMekanism {
     private void withFakePlayer(ServerLevel level, double x, double y, double z, BlockPos hitPos, BlockState hitState, Direction hitSide) {
         MekFakePlayer dummy = MekFakePlayer.setupFakePlayer(level, x, y, z);
         dummy.setEmulatingUUID(getOwnerUUID());//pretend to be the owner
-        BreakBlockEvent event = new BreakBlockEvent(level, hitPos, hitState, dummy);
+        BlockEvent.BreakEvent event = new BlockEvent.BreakEvent(level, hitPos, hitState, dummy);
         if (!NeoForge.EVENT_BUS.post(event).isCanceled()) {
             if (hitState.getBlock() instanceof TntBlock && hitState.isFlammable(level, hitPos, hitSide)) {
                 //Convert TNT that can be lit on fire into a tnt entity
@@ -355,49 +350,25 @@ public abstract class TileEntityBasicLaser extends TileEntityMekanism {
      */
     private float damageShield(Level level, LivingEntity livingEntity, Pos3D from, float damage) {
         DamageSource source = MekanismDamageTypes.LASER.source(level, from);
-        ItemStack blockingWith = livingEntity.getItemBlockingWith();
-        BlocksAttacks blocksAttacks = blockingWith == null ? null : blockingWith.get(DataComponents.BLOCKS_ATTACKS);
-        if (blocksAttacks == null) {
-            return 0;
-        }
-        Vec3 sourcePosition = source.getSourcePosition();
-        double angle = Math.PI;
-        if (sourcePosition != null) {
-            Vec3 vectorTo = sourcePosition.subtract(livingEntity.position());
-            vectorTo = new Vec3(vectorTo.x, 0, vectorTo.z).normalize();
-            angle = Math.acos(vectorTo.dot(Vec3.directionFromRotation(0, livingEntity.getYHeadRot())));
-        }
-        float blockable = blocksAttacks.resolveBlockedDamage(source, damage, angle);
-        if (blockable <= 0) {
-            return 0;
-        }
         //Absorb part of the damage based on the given absorption ratio
         DamageContainer damageContainer = new DamageContainer(source, damage);
         //Note: Even though we fire this even here manually, it doesn't cause issues with the damage pipeline
         // as if we do block damage, then we won't end up firing the normal pipeline
-        LivingShieldBlockEvent event = CommonHooks.onDamageBlock(livingEntity, damageContainer, blockable,
-              !blocksAttacks.bypassedBy().map(holders -> holders.contains(source.typeHolder())).orElse(false));
-        if (!event.getBlocked()) {
+        LivingShieldBlockEvent event = CommonHooks.onDamageBlock(livingEntity, damageContainer, livingEntity.isDamageSourceBlocked(source));
+        if (event.isCanceled() || !event.getBlocked()) {
             //Blocking was not allowed, return we didn't block any damage
             return 0;
         }
-        float damageBlocked = event.getBlockedDamage();
-        int shieldDamage = event.shieldDamage();
+        float shieldDamage = event.shieldDamage();
         if (shieldDamage > 0) {
             //Only damage the shield if the shield isn't setup to block damage for free
-            blocksAttacks.hurtBlockingItem(livingEntity.level(), blockingWith, livingEntity, livingEntity.getUsedItemHand(), damageBlocked, shieldDamage);
+            livingEntity.hurtCurrentlyUsedShield(shieldDamage);
         }
+        float damageBlocked = event.getBlockedDamage();
         if (livingEntity instanceof ServerPlayer player && damageBlocked > 0 && damageBlocked < 3.4028235E37F) {
             player.awardStat(Stats.DAMAGE_BLOCKED_BY_SHIELD, Math.round(damageBlocked * 10F));
         }
         return damageBlocked;
-    }
-
-    private boolean isImmuneToLaser(Entity entity) {
-        if (level instanceof ServerLevel serverLevel && entity instanceof LivingEntity livingEntity) {
-            return livingEntity.isInvulnerableTo(serverLevel, MekanismDamageTypes.LASER.source(level));
-        }
-        return entity.isInvulnerable();
     }
 
     private float getEnergyScale(long energy) {
@@ -408,7 +379,7 @@ public abstract class TileEntityBasicLaser extends TileEntityMekanism {
     private void sendLaserDataToPlayers(LaserParticleData data, Vec3 from) {
         if (!isRemote() && level instanceof ServerLevel serverWorld) {
             for (ServerPlayer player : serverWorld.players()) {
-                serverWorld.sendParticles(player, data, true, false, from.x, from.y, from.z, 1, 0, 0, 0, 0);
+                serverWorld.sendParticles(player, data, true, from.x, from.y, from.z, 1, 0, 0, 0, 0);
             }
         }
     }
@@ -442,33 +413,35 @@ public abstract class TileEntityBasicLaser extends TileEntityMekanism {
     }
 
     @Override
-    public void loadAdditional(ValueInput nbt) {
-        super.loadAdditional(nbt);
+    public void loadAdditional(@NotNull CompoundTag nbt, @NotNull HolderLookup.Provider provider) {
+        super.loadAdditional(nbt, provider);
         NBTUtils.setLegacyEnergyIfPresent(nbt, SerializationConstants.LAST_FIRED, value -> lastFired = value);
     }
 
     @Override
-    public void saveAdditional(ValueOutput nbtTags) {
-        super.saveAdditional(nbtTags);
+    public void saveAdditional(@NotNull CompoundTag nbtTags, @NotNull HolderLookup.Provider provider) {
+        super.saveAdditional(nbtTags, provider);
         nbtTags.putLong(SerializationConstants.LAST_FIRED, lastFired);
     }
 
     @Override
     @Deprecated
-    public void removeComponentsFromTag(ValueOutput tag) {
+    public void removeComponentsFromTag(@NotNull CompoundTag tag) {
         super.removeComponentsFromTag(tag);
-        tag.discard(SerializationConstants.LAST_FIRED);
+        tag.remove(SerializationConstants.LAST_FIRED);
     }
 
+    @NotNull
     @Override
-    public void writeReducedUpdateTag(ValueOutput updateTag) {
-        super.writeReducedUpdateTag(updateTag);
+    public CompoundTag getReducedUpdateTag(@NotNull HolderLookup.Provider provider) {
+        CompoundTag updateTag = super.getReducedUpdateTag(provider);
         updateTag.putLong(SerializationConstants.LAST_FIRED, lastFired);
+        return updateTag;
     }
 
     @Override
-    public void handleUpdateTag(ValueInput tag) {
-        super.handleUpdateTag(tag);
+    public void handleUpdateTag(@NotNull CompoundTag tag, @NotNull HolderLookup.Provider provider) {
+        super.handleUpdateTag(tag, provider);
         NBTUtils.setLongIfPresent(tag, SerializationConstants.LAST_FIRED, fired -> lastFired = fired);
     }
 

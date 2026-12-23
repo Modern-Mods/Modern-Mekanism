@@ -9,7 +9,7 @@ import mekanism.common.Mekanism;
 import mekanism.common.integration.crafttweaker.CrTConstants;
 import mekanism.common.integration.crafttweaker.content.CrTContentUtils;
 import mekanism.common.util.ChemicalUtil;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import org.jetbrains.annotations.Nullable;
 import org.openzen.zencode.java.ZenCodeType;
@@ -77,7 +77,7 @@ public class CrTChemicalBuilder {
      *
      * @param registryName Registry name for the chemical.
      */
-    protected void build(Identifier registryName) {
+    protected void build(ResourceLocation registryName) {
         Chemical chemical = ChemicalUtil.chemical(builder, colorRepresentation);
         CrTContentUtils.queueChemicalForRegistration(registryName, chemical);
     }
@@ -85,12 +85,12 @@ public class CrTChemicalBuilder {
     /**
      * Sets the tag that represents the ore that goes with this slurry {@link Chemical}.
      *
-     * @param oreTagLocation {@link Identifier} of the item tag representing the ore.
+     * @param oreTagLocation {@link ResourceLocation} of the item tag representing the ore.
      */
     @ZenCodeType.Method
     @SuppressWarnings("removal")
     @Deprecated(forRemoval = true, since = "10.7.11")
-    public CrTChemicalBuilder ore(Identifier oreTagLocation) {
+    public CrTChemicalBuilder ore(ResourceLocation oreTagLocation) {
         builder.ore(oreTagLocation);
         return this;
     }
@@ -125,7 +125,7 @@ public class CrTChemicalBuilder {
     /**
      * Creates a builder for registering a custom {@link Chemical}.
      *
-     * @param textureLocation If present the {@link Identifier} representing the texture this {@link Chemical} will use, otherwise defaults to our default Gas texture.
+     * @param textureLocation If present the {@link ResourceLocation} representing the texture this {@link Chemical} will use, otherwise defaults to our default Gas texture.
      *
      * @return A builder for creating a custom {@link Chemical}.
      *
@@ -133,7 +133,7 @@ public class CrTChemicalBuilder {
      * with {@link #tint(int)} due to the texture not needing tinting.
      */
     @ZenCodeType.Method
-    public static CrTChemicalBuilder builder(@ZenCodeType.Optional Identifier textureLocation) {
+    public static CrTChemicalBuilder builder(@ZenCodeType.Optional ResourceLocation textureLocation) {
         return new CrTChemicalBuilder(textureLocation == null ? ChemicalBuilder.builder() : ChemicalBuilder.builder(textureLocation));
     }
 

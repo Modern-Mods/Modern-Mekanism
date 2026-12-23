@@ -9,6 +9,7 @@
     "item": "minecraft:weathered_chiseled_copper"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:waxed_weathered_chiseled_copper"
   }
 }

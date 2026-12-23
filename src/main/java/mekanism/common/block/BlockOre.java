@@ -1,12 +1,11 @@
 package mekanism.common.block;
 
-import mekanism.common.registration.BlockIdContext;
 import mekanism.api.text.ILangEntry;
 import mekanism.common.Mekanism;
 import mekanism.common.block.interfaces.IHasDescription;
 import mekanism.common.block.states.BlockStateHelper;
 import mekanism.common.resource.ore.OreType;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -27,7 +26,7 @@ public class BlockOre extends Block implements IHasDescription {
     private String descriptionTranslationKey;
 
     public BlockOre(OreType ore) {
-        this(ore, BlockStateHelper.applyLightLevelAdjustments(BlockIdContext.properties().strength(3, 3).requiresCorrectToolForDrops()
+        this(ore, BlockStateHelper.applyLightLevelAdjustments(BlockBehaviour.Properties.of().strength(3, 3).requiresCorrectToolForDrops()
               .mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM)));
     }
 

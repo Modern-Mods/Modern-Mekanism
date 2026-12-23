@@ -9,6 +9,7 @@
     "item": "minecraft:sweet_berries"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:glow_berries"
   }
 }

@@ -9,6 +9,7 @@ import mekanism.common.config.MekanismConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -72,17 +73,17 @@ public class RadiationSource implements IRadiationSource {
 
     public CompoundTag serializeNBT() {
         CompoundTag tag = new CompoundTag();
-        tag.store(SerializationConstants.POS, BlockPos.CODEC, pos);
+        tag.put(SerializationConstants.POS, NbtUtils.writeBlockPos(pos));
         tag.putDouble(SerializationConstants.RADIATION, magnitude);
         return tag;
     }
 
     @Nullable
     public static RadiationSource deserializeNBT(CompoundTag nbt) {
-        Optional<BlockPos> blockPos = nbt.read(SerializationConstants.POS, BlockPos.CODEC);
+        Optional<BlockPos> blockPos = NbtUtils.readBlockPos(nbt, SerializationConstants.POS);
         if (blockPos.isEmpty()) {
             return null;
         }
-        return new RadiationSource(blockPos.get(), nbt.getDoubleOr(SerializationConstants.RADIATION, 0D));
+        return new RadiationSource(blockPos.get(), nbt.getDouble(SerializationConstants.RADIATION));
     }
 }

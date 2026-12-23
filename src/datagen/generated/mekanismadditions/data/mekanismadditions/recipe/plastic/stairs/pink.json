@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "#": "mekanismadditions:pink_plastic"
+    "#": {
+      "item": "mekanismadditions:pink_plastic"
+    }
   },
   "pattern": [
     "#  ",

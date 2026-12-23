@@ -2,11 +2,21 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "minecraft:blue_ice",
-    "A": "#c:alloys/elite",
-    "C": "#c:circuits/elite",
-    "H": "#c:pellets/polonium",
-    "P": "mekanism:module_base"
+    "#": {
+      "item": "minecraft:blue_ice"
+    },
+    "A": {
+      "tag": "c:alloys/elite"
+    },
+    "C": {
+      "tag": "c:circuits/elite"
+    },
+    "H": {
+      "tag": "c:pellets/polonium"
+    },
+    "P": {
+      "item": "mekanism:module_base"
+    }
   },
   "pattern": [
     "ACA",
@@ -14,6 +24,7 @@
     "HHH"
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:module_motorized_servo_unit"
   }
 }

@@ -1,6 +1,5 @@
 package mekanism.generators.common.content.fission;
 
-import net.minecraft.nbt.NbtOps;
 import com.mojang.datafixers.util.Either;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -57,6 +56,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -269,13 +269,15 @@ public class FissionReactorMultiblockData extends MultiblockData implements IVal
         NBTUtils.setChemicalStackIfPresent(provider, tag, SerializationConstants.CHEMICAL_STORED_ALT_2, wasteTank::setStack);
         readValves(tag);
         assemblies.clear();
-        ListTag list = tag.getListOrEmpty(SerializationConstants.ASSEMBLIES);
+        if (tag.contains(SerializationConstants.ASSEMBLIES, Tag.TAG_LIST)) {
+            ListTag list = tag.getList(SerializationConstants.ASSEMBLIES, Tag.TAG_COMPOUND);
             for (int i = 0; i < list.size(); i++) {
-                FormedAssembly assembly = FormedAssembly.read(list.getCompoundOrEmpty(i));
+                FormedAssembly assembly = FormedAssembly.read(list.getCompound(i));
                 if (assembly != null) {
                     assemblies.add(assembly);
                 }
             }
+        }
     }
 
     @Override
@@ -286,12 +288,12 @@ public class FissionReactorMultiblockData extends MultiblockData implements IVal
         tag.putFloat(SerializationConstants.SCALE_ALT_2, prevHeatedCoolantScale);
         tag.putFloat(SerializationConstants.SCALE_ALT_3, prevWasteScale);
         tag.putInt(SerializationConstants.VOLUME, getVolume());
-        tag.store(SerializationConstants.FLUID, FluidStack.OPTIONAL_CODEC, provider.createSerializationContext(NbtOps.INSTANCE), coolantTank.getFluidTank().getFluid());
-        tag.store(SerializationConstants.CHEMICAL, ChemicalStack.OPTIONAL_CODEC, provider.createSerializationContext(NbtOps.INSTANCE), fuelTank.getStack());
-        tag.store(SerializationConstants.CHEMICAL_STORED_ALT, ChemicalStack.OPTIONAL_CODEC, provider.createSerializationContext(NbtOps.INSTANCE), heatedCoolantTank.getStack());
-        tag.store(SerializationConstants.CHEMICAL_STORED_ALT_2, ChemicalStack.OPTIONAL_CODEC, provider.createSerializationContext(NbtOps.INSTANCE), wasteTank.getStack());
+        tag.put(SerializationConstants.FLUID, coolantTank.getFluidTank().getFluid().saveOptional(provider));
+        tag.put(SerializationConstants.CHEMICAL, fuelTank.getStack().saveOptional(provider));
+        tag.put(SerializationConstants.CHEMICAL_STORED_ALT, heatedCoolantTank.getStack().saveOptional(provider));
+        tag.put(SerializationConstants.CHEMICAL_STORED_ALT_2, wasteTank.getStack().saveOptional(provider));
         writeValves(tag);
-        ListTag list = new ListTag();
+        ListTag list = new ListTag(assemblies.size());
         for (FormedAssembly assembly : assemblies) {
             list.add(assembly.write());
         }
@@ -315,7 +317,7 @@ public class FissionReactorMultiblockData extends MultiblockData implements IVal
                 // if we still meet the requirements for a meltdown
                 setForceDisable(false);
                 createMeltdown(world);
-            } else if (world.getRandom().nextDouble() < (reactorDamage / MAX_DAMAGE) * MekanismGeneratorsConfig.generators.fissionMeltdownChance.get()) {
+            } else if (world.random.nextDouble() < (reactorDamage / MAX_DAMAGE) * MekanismGeneratorsConfig.generators.fissionMeltdownChance.get()) {
                 // Otherwise, if our chance is hit either create a meltdown if it is enabled in the config, or force disable the reactor
                 if (MekanismGeneratorsConfig.generators.fissionMeltdownsEnabled.get()) {
                     createMeltdown(world);

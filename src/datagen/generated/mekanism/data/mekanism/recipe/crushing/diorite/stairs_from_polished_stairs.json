@@ -5,6 +5,7 @@
     "item": "minecraft:polished_diorite_stairs"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:diorite_stairs"
   }
 }

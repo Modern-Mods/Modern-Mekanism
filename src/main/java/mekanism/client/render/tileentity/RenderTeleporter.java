@@ -1,6 +1,5 @@
 package mekanism.client.render.tileentity;
 
-import mekanism.client.render.MekanismRenderType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.EnumMap;
 import java.util.Map;
@@ -12,8 +11,9 @@ import mekanism.client.render.RenderResizableCuboid.FaceDisplay;
 import mekanism.common.base.ProfilerConstants;
 import mekanism.common.tile.TileEntityTeleporter;
 import mekanism.common.util.EnumUtils;
-import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
@@ -40,8 +40,8 @@ public class RenderTeleporter extends MekanismTileEntityRenderer<TileEntityTelep
 
     @Override
     protected void render(TileEntityTeleporter tile, float partialTick, PoseStack matrix, MultiBufferSource renderer, int light, int overlayLight, ProfilerFiller profiler) {
-        MekanismRenderer.renderObject(getOverlayModel(tile.frameDirection(), tile.frameRotated()), matrix.last(), renderer.getBuffer(MekanismRenderType.BLOCK_TRANSLUCENT),
-              MekanismRenderer.getColorARGB(tile.getColor(), 0.75F), LightCoordsUtil.FULL_BRIGHT, overlayLight, FaceDisplay.FRONT, getCamera(), tile.getBlockPos());
+        MekanismRenderer.renderObject(getOverlayModel(tile.frameDirection(), tile.frameRotated()), matrix, renderer.getBuffer(Sheets.translucentCullBlockSheet()),
+              MekanismRenderer.getColorARGB(tile.getColor(), 0.75F), LightTexture.FULL_BRIGHT, overlayLight, FaceDisplay.FRONT, getCamera(), tile.getBlockPos());
     }
 
     @Override
@@ -92,7 +92,7 @@ public class RenderTeleporter extends MekanismTileEntityRenderer<TileEntityTelep
     }
 
     @Override
-    public boolean shouldRenderOffScreen() {
+    public boolean shouldRenderOffScreen(TileEntityTeleporter tile) {
         return true;
     }
 

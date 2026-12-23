@@ -1,17 +1,11 @@
 package mekanism.common.item.gear;
 
-import net.minecraft.world.item.ItemInstance;
-import java.util.List;
-import java.util.function.Consumer;
-import mekanism.common.item.TooltipList;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.component.TooltipDisplay;
-
 import it.unimi.dsi.fastutil.objects.Object2IntArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Reference2BooleanArrayMap;
 import it.unimi.dsi.fastutil.objects.Reference2BooleanMap;
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Optional;
@@ -51,13 +45,15 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup.RegistryLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
@@ -89,14 +85,14 @@ import org.jetbrains.annotations.Nullable;
 
 public class ItemMekaTool extends ItemEnergized implements IRadialModuleContainerItem, IBlastingItem {
 
-    private static final Identifier RADIAL_ID = Mekanism.rl("meka_tool");
+    private static final ResourceLocation RADIAL_ID = Mekanism.rl("meka_tool");
 
     public ItemMekaTool(Properties properties) {
-        super(IModuleHelper.INSTANCE.applyModuleContainerProperties(properties.rarity(Rarity.EPIC).stacksTo(1)
+        super(IModuleHelper.INSTANCE.applyModuleContainerProperties(properties.rarity(Rarity.EPIC).setNoRepair().stacksTo(1)
               .component(DataComponents.TOOL, new Tool(List.of(
-                    Tool.Rule.deniesDrops(BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK).getOrThrow(MekanismTags.Blocks.INCORRECT_FOR_MEKA_TOOL)),
-                    new Tool.Rule(new AnyHolderSet<>(BuiltInRegistries.BLOCK), Optional.empty(), Optional.of(true))
-              ), 1, 0, true))
+                    Tool.Rule.deniesDrops(MekanismTags.Blocks.INCORRECT_FOR_MEKA_TOOL),
+                    new Tool.Rule(new AnyHolderSet<>(BuiltInRegistries.BLOCK.asLookup()), Optional.empty(), Optional.of(true))
+              ), 1, 0))
         ));
     }
 
@@ -106,8 +102,7 @@ public class ItemMekaTool extends ItemEnergized implements IRadialModuleContaine
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull Item.TooltipContext context, @NotNull TooltipDisplay display, @NotNull Consumer<Component> tooltipAdder, @NotNull TooltipFlag flag) {
-        List<Component> tooltip = TooltipList.of(tooltipAdder);
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull Item.TooltipContext context, @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
         if (MekKeyHandler.isKeyPressed(MekanismKeyHandler.detailsKey)) {
             addModuleDetails(stack, tooltip);
         } else {
@@ -117,10 +112,7 @@ public class ItemMekaTool extends ItemEnergized implements IRadialModuleContaine
     }
 
     @Override
-    public boolean canPerformAction(ItemInstance instance, ItemAbility action) {
-        if (!(instance instanceof ItemStack stack)) {
-            return false;
-        }
+    public boolean canPerformAction(ItemStack stack, ItemAbility action) {
         if (ItemAtomicDisassembler.ALWAYS_SUPPORTED_ACTIONS.contains(action)) {
             IModuleContainer container = moduleContainer(stack);
             return container != null && hasEnergyForDigAction(container, StorageUtils.getEnergyContainer(stack, 0));
@@ -170,11 +162,11 @@ public class ItemMekaTool extends ItemEnergized implements IRadialModuleContaine
     }
 
     @Override
-    public int getEnchantmentLevel(ItemInstance instance, Holder<Enchantment> enchantment) {
+    public int getEnchantmentLevel(ItemStack stack, Holder<Enchantment> enchantment) {
         //Enchantments in our data
-        IModuleContainer container = instance instanceof ItemStack stack ? IModuleHelper.INSTANCE.getModuleContainer(stack) : null;
+        IModuleContainer container = IModuleHelper.INSTANCE.getModuleContainer(stack);
         int moduleLevel = container == null ? 0 : container.getModuleEnchantmentLevel(enchantment);
-        return Math.max(moduleLevel, super.getEnchantmentLevel(instance, enchantment));
+        return Math.max(moduleLevel, super.getEnchantmentLevel(stack, enchantment));
     }
 
     @NotNull
@@ -264,7 +256,7 @@ public class ItemMekaTool extends ItemEnergized implements IRadialModuleContaine
             long energyRequired = getDestroyEnergy(modDestroyEnergy, state.getDestroySpeed(world, pos));
             energyContainer.extract(energyRequired, Action.EXECUTE, AutomationType.MANUAL);
             //AOE/vein mining handling
-            if (!world.isClientSide() && entity instanceof ServerPlayer player && !player.isCreative() &&
+            if (!world.isClientSide && entity instanceof ServerPlayer player && !player.isCreative() &&
                 energyContainer.extract(energyRequired, Action.SIMULATE, AutomationType.MANUAL) >= energyRequired) {
                 Map<BlockPos, BlockState> blocks = getBlastedBlocks(world, player, stack, pos, state);
                 blocks = blocks.isEmpty() && ModuleVeinMiningUnit.canVeinBlock(state) ? Map.of(pos, state) : blocks;
@@ -288,7 +280,7 @@ public class ItemMekaTool extends ItemEnergized implements IRadialModuleContaine
     }
 
     @Override
-    public void hurtEnemy(@NotNull ItemStack stack, @NotNull LivingEntity target, @NotNull LivingEntity attacker) {
+    public boolean hurtEnemy(@NotNull ItemStack stack, @NotNull LivingEntity target, @NotNull LivingEntity attacker) {
         IModule<ModuleAttackAmplificationUnit> attackAmplificationUnit = getEnabledModule(stack, MekanismModules.ATTACK_AMPLIFICATION_UNIT);
         if (attackAmplificationUnit != null) {
             //Note: We only have an energy cost if the damage is above base, so we can skip all those checks
@@ -304,6 +296,7 @@ public class ItemMekaTool extends ItemEnergized implements IRadialModuleContaine
                 }
             }
         }
+        return true;
     }
 
     @Override
@@ -377,7 +370,7 @@ public class ItemMekaTool extends ItemEnergized implements IRadialModuleContaine
 
     @NotNull
     @Override
-    public InteractionResult use(Level world, Player player, @NotNull InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(Level world, Player player, @NotNull InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (!world.isClientSide()) {
             IModule<ModuleTeleportationUnit> module = getEnabledModule(stack, MekanismModules.TELEPORTATION_UNIT);
@@ -390,12 +383,12 @@ public class ItemMekaTool extends ItemEnergized implements IRadialModuleContaine
                     if (isValidDestinationBlock(world, pos.above()) && isValidDestinationBlock(world, pos.above(2))) {
                         double distance = player.distanceToSqr(pos.getX(), pos.getY(), pos.getZ());
                         if (distance < 5) {
-                            return InteractionResult.PASS;
+                            return InteractionResultHolder.pass(stack);
                         }
                         IEnergyContainer energyContainer = StorageUtils.getEnergyContainer(stack, 0);
                         long energyNeeded = MathUtils.ceilToLong(MekanismConfig.gear.mekaToolEnergyUsageTeleport.get() * (distance / 10D));
                         if (energyContainer == null || energyContainer.getEnergy() < energyNeeded) {
-                            return InteractionResult.FAIL;
+                            return InteractionResultHolder.fail(stack);
                         }
                         double targetX = pos.getX() + 0.5;
                         double targetY = pos.getY() + 1.5;
@@ -403,7 +396,7 @@ public class ItemMekaTool extends ItemEnergized implements IRadialModuleContaine
                         MekanismTeleportEvent.MekaTool event = new MekanismTeleportEvent.MekaTool(player, targetX, targetY, targetZ, stack, result);
                         if (NeoForge.EVENT_BUS.post(event).isCanceled()) {
                             //Fail if the event was cancelled
-                            return InteractionResult.FAIL;
+                            return InteractionResultHolder.fail(stack);
                         }
                         //Note: We intentionally don't use the event's coordinates as we do not support changing the location the Meka-Tool is teleporting to
                         energyContainer.extract(energyNeeded, Action.EXECUTE, AutomationType.MANUAL);
@@ -415,12 +408,12 @@ public class ItemMekaTool extends ItemEnergized implements IRadialModuleContaine
                         player.resetFallDistance();
                         PacketUtils.sendToAllTracking(new PacketPortalFX(pos.above()), world, pos);
                         world.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_TELEPORT, SoundSource.PLAYERS);
-                        return InteractionResult.SUCCESS;
+                        return InteractionResultHolder.success(stack);
                     }
                 }
             }
         }
-        return InteractionResult.PASS;
+        return InteractionResultHolder.pass(stack);
     }
 
     private boolean isValidDestinationBlock(Level world, BlockPos pos) {
@@ -430,17 +423,27 @@ public class ItemMekaTool extends ItemEnergized implements IRadialModuleContaine
     }
 
     @Override
-    public boolean isPrimaryItemFor(@NotNull ItemStack stack, @NotNull Holder<Enchantment> enchantment) {
+    public boolean isEnchantable(@NotNull ItemStack stack) {
         return false;
+    }
+
+    @Override
+    public boolean isBookEnchantable(@NotNull ItemStack stack, @NotNull ItemStack book) {
+        return isEnchantable(stack) && super.isBookEnchantable(stack, book);
+    }
+
+    @Override
+    public boolean isPrimaryItemFor(@NotNull ItemStack stack, @NotNull Holder<Enchantment> enchantment) {
+        return isEnchantable(stack) && super.isPrimaryItemFor(stack, enchantment);
     }
 
     @Override
     public boolean supportsEnchantment(@NotNull ItemStack stack, @NotNull Holder<Enchantment> enchantment) {
-        return false;
+        return isEnchantable(stack) && super.supportsEnchantment(stack, enchantment);
     }
 
     @Override
-    public Identifier getRadialIdentifier() {
+    public ResourceLocation getRadialIdentifier() {
         return RADIAL_ID;
     }
 }

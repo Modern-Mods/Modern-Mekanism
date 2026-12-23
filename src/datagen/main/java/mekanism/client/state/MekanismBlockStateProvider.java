@@ -3,26 +3,26 @@ package mekanism.client.state;
 import java.util.Map;
 import mekanism.client.model.MekanismBlockModelProvider;
 import mekanism.common.Mekanism;
+import mekanism.common.block.attribute.Attribute;
 import mekanism.common.registries.MekanismBlocks;
 import mekanism.common.registries.MekanismFluids;
 import mekanism.common.resource.IResource;
 import mekanism.common.resource.ore.OreBlockType;
 import mekanism.common.resource.ore.OreType;
-import net.minecraft.client.data.models.blockstates.MultiVariantGenerator;
-import net.minecraft.client.data.models.blockstates.PropertyDispatch;
-import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.Identifier;
-import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
+import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
+import net.neoforged.neoforge.client.model.generators.ModelFile;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 public class MekanismBlockStateProvider extends BaseBlockStateProvider<MekanismBlockModelProvider> {
 
-    public MekanismBlockStateProvider(PackOutput output, ResourceManager resourceManager) {
-        super(output, Mekanism.MODID, resourceManager, MekanismBlockModelProvider::new);
+    public MekanismBlockStateProvider(PackOutput output, ExistingFileHelper existingFileHelper) {
+        super(output, Mekanism.MODID, existingFileHelper, MekanismBlockModelProvider::new);
     }
 
     @Override
@@ -31,18 +31,19 @@ public class MekanismBlockStateProvider extends BaseBlockStateProvider<MekanismB
 
         for (Map.Entry<IResource, ? extends Holder<Block>> entry : MekanismBlocks.PROCESSED_RESOURCE_BLOCKS.entrySet()) {
             String registrySuffix = entry.getKey().getRegistrySuffix();
-            Identifier texture = modLoc("block/block_" + registrySuffix);
-            Identifier file;
+            ResourceLocation texture = modLoc("block/block_" + registrySuffix);
+            ModelFile file;
             if (models().textureExists(texture)) {
                 //If we have an override we can just use a basic cube that has no color tints in it
                 file = models().cubeAll("block/storage/" + registrySuffix, texture);
             } else {
                 //If the texture does not exist fallback to the default texture and use a colorable base model
-                file = models().model("block/storage/" + registrySuffix, modLoc("block/colored_cube"), "all", modLoc("block/resource_block"));
+                file = models().withExistingParent("block/storage/" + registrySuffix, modLoc("block/colored_cube"))
+                      .texture("all", modLoc("block/resource_block"));
             }
             simpleBlock(entry.getValue(), file);
 
-            models().model("item/block_" + registrySuffix, file);
+            models().withExistingParent("item/block_" + registrySuffix, modLoc("block/storage/" + registrySuffix));
         }
         for (Map.Entry<OreType, OreBlockType> entry : MekanismBlocks.ORES.entrySet()) {
             String registrySuffix = entry.getKey().getResource().getRegistrySuffix();
@@ -51,38 +52,31 @@ public class MekanismBlockStateProvider extends BaseBlockStateProvider<MekanismB
             addOreBlock(oreBlockType.deepslate(), "block/deepslate_ore/" + registrySuffix);
         }
 
-        String barrelName = MekanismBlocks.PERSONAL_BARREL.getName();
-        Identifier barrelModel = models().cubeBottomTop("block/" + barrelName,
+        BlockModelBuilder barrelModel = models().cubeBottomTop(MekanismBlocks.PERSONAL_BARREL.getName(),
               Mekanism.rl("block/personal_barrel/side"),
               Mekanism.rl("block/personal_barrel/bottom"),
               Mekanism.rl("block/personal_barrel/top")
         );
-        Identifier openBarrel = models().model("block/" + barrelName + "_open", barrelModel, "top", Mekanism.rl("block/personal_barrel/top_open"));
-        blockState(MultiVariantGenerator.dispatch(MekanismBlocks.PERSONAL_BARREL.value())
-              .with(PropertyDispatch.initial(BlockStateProperties.FACING, BlockStateProperties.OPEN).generate((dir, open) -> rotated(open ? openBarrel : barrelModel,
-                    dir == Direction.DOWN ? 180 : dir.getAxis().isHorizontal() ? 90 : 0,
-                    dir.getAxis().isVertical() ? 0 : (((int) dir.toYRot()) + 180) % 360,
-                    false))));
+        BlockModelBuilder openBarrel = models().getBuilder(MekanismBlocks.PERSONAL_BARREL.getName() + "_open").parent(barrelModel)
+              .texture("top", Mekanism.rl("block/personal_barrel/top_open"));
+        directionalBlock(MekanismBlocks.PERSONAL_BARREL, state -> state.getValue(BlockStateProperties.OPEN) ? openBarrel : barrelModel);
         simpleBlockItem(MekanismBlocks.PERSONAL_BARREL, barrelModel);
 
-        String stabilizerName = MekanismBlocks.DIMENSIONAL_STABILIZER.getName();
-        Identifier stabilizerModel = models().cubeBottomTop("block/" + stabilizerName,
+        BlockModelBuilder stabilizerModel = models().cubeBottomTop(MekanismBlocks.DIMENSIONAL_STABILIZER.getName(),
               Mekanism.rl("block/dimensional_stabilizer/side"),
               Mekanism.rl("block/dimensional_stabilizer/bottom"),
               Mekanism.rl("block/dimensional_stabilizer/top")
         );
-        Identifier activeStabilizer = models().model("block/" + stabilizerName + "_active", stabilizerModel,
-              "top", Mekanism.rl("block/dimensional_stabilizer/top_active"),
-              "side", Mekanism.rl("block/dimensional_stabilizer/side_active"));
+        BlockModelBuilder activeStabilizer = models().getBuilder(MekanismBlocks.DIMENSIONAL_STABILIZER.getName() + "_active").parent(stabilizerModel)
+              .texture("top", Mekanism.rl("block/dimensional_stabilizer/top_active"))
+              .texture("side", Mekanism.rl("block/dimensional_stabilizer/side_active"));
         simpleBlockItem(MekanismBlocks.DIMENSIONAL_STABILIZER, stabilizerModel);
-        Block stabilizer = MekanismBlocks.DIMENSIONAL_STABILIZER.value();
-        BooleanProperty active = (BooleanProperty) stabilizer.getStateDefinition().getProperty("active");
-        blockState(MultiVariantGenerator.dispatch(stabilizer)
-              .with(PropertyDispatch.initial(active).generate(isActive -> variant(isActive ? activeStabilizer : stabilizerModel))));
+        getVariantBuilder(MekanismBlocks.DIMENSIONAL_STABILIZER)
+              .forAllStates(state -> new ConfiguredModel[]{new ConfiguredModel(Attribute.isActive(state) ? activeStabilizer : stabilizerModel)});
     }
 
     private void addOreBlock(Holder<Block> oreBlock, String path) {
-        Identifier file = models().cubeAll(path, modLoc("block/" + getPath(oreBlock)));
+        ModelFile file = models().cubeAll(path, modLoc("block/" + getPath(oreBlock)));
         simpleBlock(oreBlock, file);
         simpleBlockItem(oreBlock, file);
     }

@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "mekanism:ingot_bronze"
+    {
+      "item": "mekanism:ingot_bronze"
+    }
   ],
   "result": {
     "count": 9,

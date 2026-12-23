@@ -58,12 +58,12 @@ public class RadiationEntity implements IRadiationEntity {
             //Hurt randomly
             if (rand.nextBoolean()) {
                 if (entity instanceof ServerPlayer player) {
-                    MinecraftServer server = entity.level().getServer();
+                    MinecraftServer server = entity.getServer();
                     int totemTimesUsed = -1;
                     if (server != null && server.isHardcore()) {//Only allow totems to count on hardcore
                         totemTimesUsed = player.getStats().getValue(Stats.ITEM_USED.get(Items.TOTEM_OF_UNDYING));
                     }
-                    if (entity.hurtOrSimulate(MekanismDamageTypes.RADIATION.source(entity.level()), strength)) {
+                    if (entity.hurt(MekanismDamageTypes.RADIATION.source(entity.level()), strength)) {
                         //If the damage actually went through fire the trigger
                         boolean hardcoreTotem = totemTimesUsed != -1 && totemTimesUsed < player.getStats().getValue(Stats.ITEM_USED.get(Items.TOTEM_OF_UNDYING));
                         MekanismCriteriaTriggers.DAMAGE.value().trigger(player, MekanismDamageTypes.RADIATION, hardcoreTotem);

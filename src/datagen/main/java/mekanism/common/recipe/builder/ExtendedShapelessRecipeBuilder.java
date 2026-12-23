@@ -1,12 +1,12 @@
 package mekanism.common.recipe.builder;
 
+import java.util.Objects;
 import mekanism.api.annotations.NothingNullByDefault;
-import mekanism.common.recipe.DataGenIngredients;
 import mekanism.common.registration.impl.BlockRegistryObject;
 import net.minecraft.core.Holder;
 import net.minecraft.core.NonNullList;
 import net.minecraft.data.recipes.RecipeBuilder;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -34,7 +34,7 @@ public class ExtendedShapelessRecipeBuilder extends BaseRecipeBuilder<ExtendedSh
     }
 
     public ExtendedShapelessRecipeBuilder addIngredient(TagKey<Item> tag, int quantity) {
-        return addIngredient(DataGenIngredients.tag(tag), quantity);
+        return addIngredient(Ingredient.of(tag), quantity);
     }
 
     public ExtendedShapelessRecipeBuilder addIngredient(Item item) {
@@ -73,7 +73,7 @@ public class ExtendedShapelessRecipeBuilder extends BaseRecipeBuilder<ExtendedSh
     }
 
     @Override
-    protected void validate(Identifier id) {
+    protected void validate(ResourceLocation id) {
         if (ingredients.isEmpty()) {
             throw new IllegalStateException("Shapeless recipe '" + id + "' must have at least one ingredient!");
         }
@@ -82,9 +82,9 @@ public class ExtendedShapelessRecipeBuilder extends BaseRecipeBuilder<ExtendedSh
     @Override
     protected ShapelessRecipe asRecipe() {
         return new ShapelessRecipe(
-              RecipeBuilder.createCraftingCommonInfo(true),
-              RecipeBuilder.createCraftingBookInfo(this.category, this.group),
-              resultTemplate(),
+              Objects.requireNonNullElse(this.group, ""),
+              RecipeBuilder.determineBookCategory(this.category),
+              resultStack(),
               this.ingredients
         );
     }

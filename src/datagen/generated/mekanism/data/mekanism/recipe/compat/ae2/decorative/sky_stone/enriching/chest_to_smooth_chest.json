@@ -11,6 +11,7 @@
     "item": "ae2:sky_stone_chest"
   },
   "output": {
+    "count": 1,
     "id": "ae2:smooth_sky_stone_chest"
   }
 }

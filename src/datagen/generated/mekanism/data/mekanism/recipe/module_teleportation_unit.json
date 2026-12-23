@@ -2,10 +2,18 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "mekanism:teleportation_core",
-    "A": "#c:alloys/ultimate",
-    "H": "#c:pellets/antimatter",
-    "P": "mekanism:module_base"
+    "#": {
+      "item": "mekanism:teleportation_core"
+    },
+    "A": {
+      "tag": "c:alloys/ultimate"
+    },
+    "H": {
+      "tag": "c:pellets/antimatter"
+    },
+    "P": {
+      "item": "mekanism:module_base"
+    }
   },
   "pattern": [
     "A#A",
@@ -13,6 +21,7 @@
     "HHH"
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:module_teleportation_unit"
   }
 }

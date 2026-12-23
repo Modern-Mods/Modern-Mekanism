@@ -1,6 +1,5 @@
 package mekanism.client.gui.qio;
 
-import net.minecraft.client.input.KeyEvent;
 import com.google.common.collect.Sets;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.Collection;
@@ -32,8 +31,8 @@ import mekanism.common.inventory.container.QIOItemViewerContainer.ListSortType;
 import mekanism.common.inventory.container.QIOItemViewerContainer.SortDirection;
 import mekanism.common.lib.frequency.Frequency.FrequencyIdentity;
 import mekanism.common.util.text.TextUtils;
-import net.minecraft.util.Util;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.Util;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
@@ -55,8 +54,10 @@ public abstract class GuiQIOItemViewer<CONTAINER extends QIOItemViewerContainer>
     private boolean loadPinned = true;
 
     protected GuiQIOItemViewer(CONTAINER container, Inventory inv, Component title) {
-        super(container, inv, title, 16 + MekanismConfig.client.qioItemViewerSlotsX.get() * 18 + 18, QIOItemViewerContainer.SLOTS_START_Y + MekanismConfig.client.qioItemViewerSlotsY.get() * 18 + 96);
+        super(container, inv, title);
         this.inv = inv;
+        imageWidth = 16 + MekanismConfig.client.qioItemViewerSlotsX.get() * 18 + 18;
+        imageHeight = QIOItemViewerContainer.SLOTS_START_Y + MekanismConfig.client.qioItemViewerSlotsY.get() * 18 + 96;
         inventoryLabelY = imageHeight - 93;
         titleLabelY = 5;
         dynamicSlots = true;
@@ -112,7 +113,7 @@ public abstract class GuiQIOItemViewer<CONTAINER extends QIOItemViewerContainer>
     }
 
     @Override
-    protected void drawForegroundText(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void drawForegroundText(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY) {
         renderTitleText(guiGraphics);
         renderInventoryTextAndOther(guiGraphics, MekanismLang.LIST_SORT.translate(), imageWidth - searchDropdown.getRelativeX() - 5);
         drawScrollingString(guiGraphics, MekanismLang.LIST_SEARCH.translate(), 4, 31, TextAlignment.RIGHT, titleTextColor(), searchField.getRelativeX() - 4, 3, false);
@@ -133,7 +134,7 @@ public abstract class GuiQIOItemViewer<CONTAINER extends QIOItemViewerContainer>
             recreateViewer();
         } else if (wasOnRecipeViewer) {
             //When switching back to the QIO Item Viewer from a recipe viewer, we want to ensure that we update the current pause state
-            menu.pauseSorting(minecraft.hasShiftDown());
+            menu.pauseSorting(hasShiftDown());
         }
     }
 
@@ -206,29 +207,23 @@ public abstract class GuiQIOItemViewer<CONTAINER extends QIOItemViewerContainer>
     public abstract GuiQIOItemViewer<CONTAINER> recreate(CONTAINER container);
 
     @Override
-    public boolean keyPressed(KeyEvent event) {
-        int keyCode = event.key();
-        int scanCode = event.scancode();
-        int modifiers = event.modifiers();
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (keyCode == GLFW.GLFW_KEY_LEFT_SHIFT || keyCode == GLFW.GLFW_KEY_RIGHT_SHIFT) {
             menu.pauseSorting(true);
         }
-        return super.keyPressed(event);
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     @Override
-    public boolean keyReleased(KeyEvent event) {
-        int keyCode = event.key();
-        int scanCode = event.scancode();
-        int modifiers = event.modifiers();
+    public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
         //Note: We only want to unpause sorting if they aren't pressing shift. If they were pressing both shift keys and then released one
         // we want to make sure it stays paused. We just pass the value of if the other key is pressed and let the code that handles
         // pausing/unpausing on value change handle determining if we should stay paused
         if (keyCode == GLFW.GLFW_KEY_LEFT_SHIFT) {
-            menu.pauseSorting(InputConstants.isKeyDown(getMinecraft().getWindow(), GLFW.GLFW_KEY_RIGHT_SHIFT));
+            menu.pauseSorting(InputConstants.isKeyDown(getMinecraft().getWindow().getWindow(), GLFW.GLFW_KEY_RIGHT_SHIFT));
         } else if (keyCode == GLFW.GLFW_KEY_RIGHT_SHIFT) {
-            menu.pauseSorting(InputConstants.isKeyDown(getMinecraft().getWindow(), GLFW.GLFW_KEY_LEFT_SHIFT));
+            menu.pauseSorting(InputConstants.isKeyDown(getMinecraft().getWindow().getWindow(), GLFW.GLFW_KEY_LEFT_SHIFT));
         }
-        return super.keyReleased(event);
+        return super.keyReleased(keyCode, scanCode, modifiers);
     }
 }

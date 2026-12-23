@@ -9,6 +9,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
 
 public interface IValveHandler {
 
@@ -17,7 +19,7 @@ public interface IValveHandler {
         for (ValveData valveData : getValveData()) {
             if (valveData.activeTicks > 0) {
                 CompoundTag valveNBT = new CompoundTag();
-                valveNBT.store(SerializationConstants.POSITION, BlockPos.CODEC, valveData.location);
+                valveNBT.put(SerializationConstants.POSITION, NbtUtils.writeBlockPos(valveData.location));
                 NBTUtils.writeEnum(valveNBT, SerializationConstants.SIDE, valveData.side);
                 valves.add(valveNBT);
             }
@@ -27,15 +29,16 @@ public interface IValveHandler {
 
     default void readValves(CompoundTag updateTag) {
         getValveData().clear();
-        updateTag.getList(SerializationConstants.VALVE).ifPresent(valves -> {
+        if (updateTag.contains(SerializationConstants.VALVE, Tag.TAG_LIST)) {
+            ListTag valves = updateTag.getList(SerializationConstants.VALVE, Tag.TAG_COMPOUND);
             for (int i = 0; i < valves.size(); i++) {
-                CompoundTag valveNBT = valves.getCompoundOrEmpty(i);
+                CompoundTag valveNBT = valves.getCompound(i);
                 NBTUtils.setBlockPosIfPresent(valveNBT, SerializationConstants.POSITION, pos -> {
-                    Direction side = Direction.from3DDataValue(valveNBT.getIntOr(SerializationConstants.SIDE, 0));
+                    Direction side = Direction.from3DDataValue(valveNBT.getInt(SerializationConstants.SIDE));
                     getValveData().add(new ValveData(pos, side));
                 });
             }
-        });
+        }
     }
 
     default void triggerValveTransfer(IMultiblock<?> multiblock) {

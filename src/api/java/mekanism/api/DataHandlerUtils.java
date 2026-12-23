@@ -2,11 +2,10 @@ package mekanism.api;
 
 import java.util.List;
 import mekanism.api.annotations.NothingNullByDefault;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueInput.ValueInputList;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueOutput.ValueOutputList;
-import net.neoforged.neoforge.common.util.ValueIOSerializable;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.neoforged.neoforge.common.util.INBTSerializable;
 
 @NothingNullByDefault
 public class DataHandlerUtils {
@@ -15,48 +14,31 @@ public class DataHandlerUtils {
     }
 
     /**
-     * Helper to read and load a list of handler contents from the list with the given name in the given input. If the list is not present, nothing is loaded.
+     * Helper to read and load a list of handler contents from a {@link ListTag}
      */
-    public static void readContents(ValueInput input, String listName, List<? extends ValueIOSerializable> contents, String key) {
-        readContents(input.childrenListOrEmpty(listName), contents, key);
-    }
-
-    /**
-     * Helper to read and load a list of handler contents from a {@link ValueInputList}
-     */
-    public static void readContents(ValueInputList storedContents, List<? extends ValueIOSerializable> contents, String key) {
+    public static void readContents(HolderLookup.Provider provider, List<? extends INBTSerializable<CompoundTag>> contents, ListTag storedContents, String key) {
         int size = contents.size();
-        for (ValueInput tagCompound : storedContents) {
-            byte id = tagCompound.getByteOr(key, (byte) -1);
+        for (int tagCount = 0; tagCount < storedContents.size(); tagCount++) {
+            CompoundTag tagCompound = storedContents.getCompound(tagCount);
+            byte id = tagCompound.getByte(key);
             if (id >= 0 && id < size) {
-                contents.get(id).deserialize(tagCompound);
+                contents.get(id).deserializeNBT(provider, tagCompound);
             }
         }
     }
 
     /**
-     * Helper to save a list of handler contents to the list with the given name in the given output. If all the contents are empty, nothing is written.
+     * Helper to read and load a list of handler contents to a {@link ListTag}
      */
-    public static void writeContents(ValueOutput output, String listName, List<? extends ValueIOSerializable> contents, String key) {
-        ValueOutputList storedContents = output.childrenList(listName);
-        writeContents(storedContents, contents, key);
-        if (storedContents.isEmpty()) {
-            output.discard(listName);
-        }
-    }
-
-    /**
-     * Helper to save a list of handler contents to a {@link ValueOutputList}. Empty contents are skipped.
-     */
-    public static void writeContents(ValueOutputList storedContents, List<? extends ValueIOSerializable> contents, String key) {
+    public static ListTag writeContents(HolderLookup.Provider provider, List<? extends INBTSerializable<CompoundTag>> contents, String key) {
+        ListTag storedContents = new ListTag();
         for (int tank = 0; tank < contents.size(); tank++) {
-            ValueOutput tagCompound = storedContents.addChild();
-            contents.get(tank).serialize(tagCompound);
-            if (tagCompound.isEmpty()) {
-                storedContents.discardLast();
-            } else {
+            CompoundTag tagCompound = contents.get(tank).serializeNBT(provider);
+            if (!tagCompound.isEmpty()) {
                 tagCompound.putByte(key, (byte) tank);
+                storedContents.add(tagCompound);
             }
         }
+        return storedContents;
     }
 }

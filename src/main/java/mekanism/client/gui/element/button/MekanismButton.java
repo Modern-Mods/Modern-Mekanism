@@ -1,12 +1,10 @@
 package mekanism.client.gui.element.button;
 
-import net.minecraft.client.input.MouseButtonInfo;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import java.util.Objects;
 import mekanism.api.text.ILangEntry;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiElement;
+import net.minecraft.client.gui.navigation.CommonInputs;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -42,10 +40,7 @@ public class MekanismButton extends GuiElement {
     }
 
     @Override
-    public void onClick(MouseButtonEvent event, boolean doubleClick) {
-        double mouseX = event.x();
-        double mouseY = event.y();
-        int button = event.button();
+    public void onClick(double mouseX, double mouseY, int button) {
         if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
             onLeftClick.onClick(this, mouseX, mouseY);
         } else if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
@@ -56,23 +51,19 @@ public class MekanismButton extends GuiElement {
     }
 
     @Override
-    public boolean isValidClickButton(MouseButtonInfo info) {
-        int button = info.button();
+    public boolean isValidClickButton(int button) {
         //Only allow right-clicking if we have a right click behavior/action
         return button == GLFW.GLFW_MOUSE_BUTTON_LEFT || button == GLFW.GLFW_MOUSE_BUTTON_RIGHT && onRightClick != null;
     }
 
     @Override
-    public boolean keyPressed(KeyEvent event) {
-        int keyCode = event.key();
-        int scanCode = event.scancode();
-        int modifiers = event.modifiers();
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         //From AbstractButton with an additional check of validating that it is focused
-        if (this.active && this.visible && this.isFocused() && event.isSelection()) {
+        if (this.active && this.visible && this.isFocused() && CommonInputs.selected(keyCode)) {
             playDownSound(minecraft.getSoundManager());
             return onLeftClick.onClick(this, getButtonX() + getButtonWidth() / 2.0, getButtonY() + getButtonHeight() / 2.0);
         }
-        return super.keyPressed(event);
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
 }

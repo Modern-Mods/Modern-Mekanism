@@ -8,7 +8,7 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 
 public class OC2CapabilityHelper {
 
-    /*private static final BlockCapability<Device, @Nullable Direction> CAPABILITY = BlockCapability.createSided(Identifier.fromNamespaceAndPath(MekanismHooks.OC2_MOD_ID, name), Device.class);
+    /*private static final BlockCapability<Device, @Nullable Direction> CAPABILITY = BlockCapability.createSided(ResourceLocation.fromNamespaceAndPath(MekanismHooks.OC2_MOD_ID, name), Device.class);
     private static final ICapabilityProvider<?, @Nullable Direction, Device> PROVIDER = getProvider();
 
     private static <TILE extends CapabilityTileEntity & IComputerTile> ICapabilityProvider<TILE, @Nullable Direction, Device> getProvider() {

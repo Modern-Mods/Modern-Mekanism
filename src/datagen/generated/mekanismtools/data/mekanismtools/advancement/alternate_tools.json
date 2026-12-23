@@ -49,6 +49,7 @@
       "translate": "advancements.mekanismtools.alternate_tools.description"
     },
     "icon": {
+      "count": 1,
       "id": "mekanismtools:osmium_pickaxe"
     },
     "title": {

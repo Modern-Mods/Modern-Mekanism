@@ -2,10 +2,18 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "#c:dusts/gold",
-    "A": "#mekanism:alloys/infused",
-    "I": "#c:dusts/iron",
-    "O": "#c:dusts/osmium"
+    "#": {
+      "tag": "c:dusts/gold"
+    },
+    "A": {
+      "tag": "mekanism:alloys/infused"
+    },
+    "I": {
+      "tag": "c:dusts/iron"
+    },
+    "O": {
+      "tag": "c:dusts/osmium"
+    }
   },
   "pattern": [
     "AOA",
@@ -13,6 +21,7 @@
     "AOA"
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:electrolytic_core"
   }
 }

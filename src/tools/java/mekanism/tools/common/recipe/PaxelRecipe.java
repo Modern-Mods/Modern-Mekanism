@@ -4,6 +4,7 @@ import mekanism.api.annotations.NothingNullByDefault;
 import mekanism.api.math.MathUtils;
 import mekanism.common.recipe.WrappedShapedRecipe;
 import mekanism.tools.common.registries.ToolsRecipeSerializers;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -17,14 +18,13 @@ public class PaxelRecipe extends WrappedShapedRecipe {
     }
 
     @Override
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    public RecipeSerializer<ShapedRecipe> getSerializer() {
-        return (RecipeSerializer) ToolsRecipeSerializers.PAXEL.get();
+    public RecipeSerializer<?> getSerializer() {
+        return ToolsRecipeSerializers.PAXEL.get();
     }
 
     @Override
-    public ItemStack assemble(CraftingInput inv) {
-        ItemStack resultItem = getInternal().assemble(inv);
+    public ItemStack assemble(CraftingInput inv, HolderLookup.Provider provider) {
+        ItemStack resultItem = getResultItem(provider);
         if (resultItem.isEmpty()) {
             return ItemStack.EMPTY;
         }

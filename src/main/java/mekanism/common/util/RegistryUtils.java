@@ -7,8 +7,9 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import org.jetbrains.annotations.Nullable;
@@ -28,8 +29,11 @@ public class RegistryUtils {
     }
 
     public static <R> Optional<Holder.Reference<R>> getHolderById(CompoundTag nbt, Registry<R> registry) {
-        if (nbt != null) {
-            return nbt.getString(SerializationConstants.ID).map(Identifier::tryParse).flatMap(registry::get);
+        if (nbt != null && nbt.contains(SerializationConstants.ID, Tag.TAG_STRING)) {
+            ResourceLocation name = ResourceLocation.tryParse(nbt.getString(SerializationConstants.ID));
+            if (name != null) {
+                return registry.getHolder(name);
+            }
         }
         return Optional.empty();
     }
@@ -38,30 +42,30 @@ public class RegistryUtils {
         return BuiltInRegistries.BLOCK.getKey(element).getPath();
     }
 
-    public static <TYPE> Identifier getName(Holder<TYPE> element, DefaultedRegistry<TYPE> registry) {
+    public static <TYPE> ResourceLocation getName(Holder<TYPE> element, DefaultedRegistry<TYPE> registry) {
         ResourceKey<?> key = element.getKey();
         if (key == null) {
             return registry.getKey(element.value());
         }
-        return key.identifier();
+        return key.location();
     }
 
     @Nullable
-    public static Identifier getName(Holder<?> element) {
+    public static ResourceLocation getName(Holder<?> element) {
         ResourceKey<?> key = element.getKey();
-        return key == null ? null : key.identifier();
+        return key == null ? null : key.location();
     }
 
     @Nullable
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static Identifier getNameGeneric(Object element) {
+    public static ResourceLocation getNameGeneric(Object element) {
         if (element instanceof Holder<?> holder) {
             //If we have a holder, just redirect to trying to look up the name with it
             // As this method is mostly a fallback, we don't care if it fails to find a name if someone has a registry of holders for some reason
             return getName(holder);
         }
         for (Registry<?> registry : BuiltInRegistries.REGISTRY) {
-            Identifier name = ((Registry) registry).getKeyOrNull(element);
+            ResourceLocation name = ((Registry) registry).getKeyOrNull(element);
             if (name != null) {
                 return name;
             }

@@ -26,17 +26,25 @@ public class ScubaTankArmor implements ICustomArmor, ResourceManagerReloadListen
     }
 
     @Override
-    public void render(HumanoidModel<?> baseModel, @NotNull PoseStack matrix, @NotNull MultiBufferSource renderer,
+    public void render(HumanoidModel<? extends LivingEntity> baseModel, @NotNull PoseStack matrix, @NotNull MultiBufferSource renderer,
           int light, int overlayLight, float partialTicks, boolean hasEffect, LivingEntity entity, ItemStack stack) {
         if (!baseModel.body.visible) {
             //If the body model shouldn't show don't bother displaying it
             return;
         }
-        //TODO(port26): baby armor models are separate models now, so the baby scaling is not applied
-        renderTank(baseModel, matrix, renderer, light, overlayLight, hasEffect);
+        if (baseModel.young) {
+            matrix.pushPose();
+            float f1 = 1.0F / baseModel.babyBodyScale;
+            matrix.scale(f1, f1, f1);
+            matrix.translate(0.0D, baseModel.bodyYOffset / 16.0F, 0.0D);
+            renderTank(baseModel, matrix, renderer, light, overlayLight, hasEffect);
+            matrix.popPose();
+        } else {
+            renderTank(baseModel, matrix, renderer, light, overlayLight, hasEffect);
+        }
     }
 
-    private void renderTank(HumanoidModel<?> baseModel, @NotNull PoseStack matrix, @NotNull MultiBufferSource renderer, int light,
+    private void renderTank(HumanoidModel<? extends LivingEntity> baseModel, @NotNull PoseStack matrix, @NotNull MultiBufferSource renderer, int light,
           int overlayLight, boolean hasEffect) {
         matrix.pushPose();
         baseModel.body.translateAndRotate(matrix);

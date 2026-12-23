@@ -14,7 +14,6 @@ import mekanism.api.datagen.recipe.builder.ItemStackToChemicalRecipeBuilder;
 import mekanism.api.datagen.recipe.builder.ItemStackToItemStackRecipeBuilder;
 import mekanism.api.recipes.ingredients.ItemStackIngredient;
 import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess;
-import mekanism.common.recipe.DataGenIngredients;
 import mekanism.common.Mekanism;
 import mekanism.common.recipe.BaseRecipeProvider;
 import mekanism.common.recipe.ISubRecipeProvider;
@@ -55,20 +54,20 @@ class OreProcessingRecipeProvider implements ISubRecipeProvider {
         }
         //Raw Gold plus netherrack to nether gold ore
         CombinerRecipeBuilder.combining(
-              DataGenIngredients.item().from(Tags.Items.RAW_MATERIALS_GOLD, 8),
-              DataGenIngredients.item().from(Items.NETHERRACK),
+              IngredientCreatorAccess.item().from(Tags.Items.RAW_MATERIALS_GOLD, 8),
+              IngredientCreatorAccess.item().from(Items.NETHERRACK),
               new ItemStack(Items.NETHER_GOLD_ORE)
         ).build(consumer, Mekanism.rl(basePath + "gold/ore/nether_from_raw"));
 
         //Iron -> enriched iron
         ItemStackChemicalToItemStackRecipeBuilder.metallurgicInfusing(
-              DataGenIngredients.item().from(Tags.Items.INGOTS_IRON),
+              IngredientCreatorAccess.item().from(Tags.Items.INGOTS_IRON),
               IngredientCreatorAccess.chemicalStack().from(MekanismAPITags.Chemicals.CARBON, 10),
               MekanismItems.ENRICHED_IRON.asStack(),
               false
         ).build(consumer, Mekanism.rl(basePath + "iron/enriched"));
         ItemStackChemicalToItemStackRecipeBuilder.metallurgicInfusing(
-              DataGenIngredients.item().from(MekanismTags.Items.PROCESSED_RESOURCES.get(ResourceType.DUST, PrimaryResource.IRON)),
+              IngredientCreatorAccess.item().from(MekanismTags.Items.PROCESSED_RESOURCES.get(ResourceType.DUST, PrimaryResource.IRON)),
               IngredientCreatorAccess.chemicalStack().from(MekanismAPITags.Chemicals.CARBON, 10),
               MekanismItems.ENRICHED_IRON.asStack(),
               false
@@ -83,7 +82,7 @@ class OreProcessingRecipeProvider implements ISubRecipeProvider {
         addOreProcessingGemRecipes(consumer, basePath + "lapis_lazuli/", Items.LAPIS_ORE, Items.DEEPSLATE_LAPIS_ORE, Tags.Items.ORES_LAPIS,
               MekanismItems.LAPIS_LAZULI_DUST, MekanismTags.Items.DUSTS_LAPIS, Items.LAPIS_LAZULI, Tags.Items.GEMS_LAPIS, 12, 27, Tags.Items.COBBLESTONES_NORMAL);
         addOreProcessingGemRecipes(consumer, basePath + "quartz/", Items.NETHER_QUARTZ_ORE, null, Tags.Items.ORES_QUARTZ, MekanismItems.QUARTZ_DUST,
-              MekanismTags.Items.DUSTS_QUARTZ, Items.QUARTZ, Tags.Items.GEMS_QUARTZ, 2, 14, DataGenIngredients.item().from(Items.NETHERRACK));
+              MekanismTags.Items.DUSTS_QUARTZ, Items.QUARTZ, Tags.Items.GEMS_QUARTZ, 2, 14, IngredientCreatorAccess.item().from(Items.NETHERRACK));
         addRedstoneProcessingRecipes(consumer, basePath + "redstone/");
         addRefinedGlowstoneProcessingRecipes(consumer, basePath + "refined_glowstone/");
         addRefinedObsidianProcessingRecipes(consumer, basePath + "refined_obsidian/");
@@ -214,22 +213,22 @@ class OreProcessingRecipeProvider implements ISubRecipeProvider {
                   .build(consumer, Mekanism.rl(basePath + "raw_storage_blocks/from_raw"));
         }
 
-        ItemStackIngredient forOre = DataGenIngredients.item().from(rawTag, toOre);
+        ItemStackIngredient forOre = IngredientCreatorAccess.item().from(rawTag, toOre);
         // Ore from Dust
         CombinerRecipeBuilder.combining(
               forOre,
-              DataGenIngredients.item().from(Tags.Items.COBBLESTONES_NORMAL),
+              IngredientCreatorAccess.item().from(Tags.Items.COBBLESTONES_NORMAL),
               new ItemStack(ore)
         ).build(consumer, Mekanism.rl(basePath + "ore/from_raw"));
         // Deepslate Ore from Dust
         CombinerRecipeBuilder.combining(
               forOre,
-              DataGenIngredients.item().from(Tags.Items.COBBLESTONES_DEEPSLATE),
+              IngredientCreatorAccess.item().from(Tags.Items.COBBLESTONES_DEEPSLATE),
               new ItemStack(deepslateOre)
         ).build(consumer, Mekanism.rl(basePath + "ore/deepslate_from_raw"));
 
         //Dust from Ingot
-        ItemStackToItemStackRecipeBuilder.crushing(DataGenIngredients.item().from(ingotTag), new ItemStack(dust))
+        ItemStackToItemStackRecipeBuilder.crushing(IngredientCreatorAccess.item().from(ingotTag), new ItemStack(dust))
               .build(consumer, Mekanism.rl(basePath + "dust/from_ingot"));
 
         // Intermediate Steps
@@ -237,21 +236,21 @@ class OreProcessingRecipeProvider implements ISubRecipeProvider {
         RecipeProviderUtil.addSmeltingBlastingRecipes(consumer, BaseRecipeProvider.createIngredient(dust), ingot, dustExperience, 200,
               Mekanism.rl(basePath + "ingot/from_dust_blasting"), Mekanism.rl(basePath + "ingot/from_dust_smelting"));
         // Dust from Dirty Dust
-        ItemStackToItemStackRecipeBuilder.enriching(DataGenIngredients.item().from(dirtyDustTag), new ItemStack(dust))
+        ItemStackToItemStackRecipeBuilder.enriching(IngredientCreatorAccess.item().from(dirtyDustTag), new ItemStack(dust))
               .build(consumer, Mekanism.rl(basePath + "dust/from_dirty_dust"));
         // Dirty Dust from Clump
-        ItemStackToItemStackRecipeBuilder.crushing(DataGenIngredients.item().from(clumpTag), new ItemStack(dirtyDust))
+        ItemStackToItemStackRecipeBuilder.crushing(IngredientCreatorAccess.item().from(clumpTag), new ItemStack(dirtyDust))
               .build(consumer, Mekanism.rl(basePath + "dirty_dust/from_clump"));
         // Clump from Shard
         ItemStackChemicalToItemStackRecipeBuilder.purifying(
-              DataGenIngredients.item().from(shardTag),
+              IngredientCreatorAccess.item().from(shardTag),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.OXYGEN, 1),
               new ItemStack(clump),
               true
         ).build(consumer, Mekanism.rl(basePath + "clump/from_shard"));
         // Shard from Crystal
         ItemStackChemicalToItemStackRecipeBuilder.injecting(
-              DataGenIngredients.item().from(crystalTag),
+              IngredientCreatorAccess.item().from(crystalTag),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.HYDROGEN_CHLORIDE, 1),
               new ItemStack(shard),
               true
@@ -261,32 +260,32 @@ class OreProcessingRecipeProvider implements ISubRecipeProvider {
               .build(consumer, Mekanism.rl(basePath + "crystal/from_slurry"));
         // Clean Slurry from Dirty Slurry
         FluidChemicalToChemicalRecipeBuilder.washing(
-              DataGenIngredients.fluid().from(FluidTags.WATER, 5),
+              IngredientCreatorAccess.fluid().from(FluidTags.WATER, 5),
               IngredientCreatorAccess.chemicalStack().fromHolder(slurry, 1),
               new ChemicalStack(slurry.getCleanSlurry(), 1)
         ).build(consumer, Mekanism.rl(basePath + "slurry/clean"));
 
         // From ore
         // Dust
-        ItemStackToItemStackRecipeBuilder.enriching(DataGenIngredients.item().from(oreTag), new ItemStack(dust, 2))
+        ItemStackToItemStackRecipeBuilder.enriching(IngredientCreatorAccess.item().from(oreTag), new ItemStack(dust, 2))
               .build(consumer, Mekanism.rl(basePath + "dust/from_ore"));
         // Clump
         ItemStackChemicalToItemStackRecipeBuilder.purifying(
-              DataGenIngredients.item().from(oreTag),
+              IngredientCreatorAccess.item().from(oreTag),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.OXYGEN, 1),
               new ItemStack(clump, 3),
               true
         ).build(consumer, Mekanism.rl(basePath + "clump/from_ore"));
         // Shard
         ItemStackChemicalToItemStackRecipeBuilder.injecting(
-              DataGenIngredients.item().from(oreTag),
+              IngredientCreatorAccess.item().from(oreTag),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.HYDROGEN_CHLORIDE, 1),
               new ItemStack(shard, 4),
               true
         ).build(consumer, Mekanism.rl(basePath + "shard/from_ore"));
         // Dirty Slurry
         ChemicalDissolutionRecipeBuilder.dissolution(
-              DataGenIngredients.item().from(oreTag),
+              IngredientCreatorAccess.item().from(oreTag),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.SULFURIC_ACID, 1),
               new ChemicalStack(slurry, 1_000),
               true
@@ -294,25 +293,25 @@ class OreProcessingRecipeProvider implements ISubRecipeProvider {
 
         // From raw ore
         // Dust
-        ItemStackToItemStackRecipeBuilder.enriching(DataGenIngredients.item().from(rawTag, 3), new ItemStack(dust, 4))
+        ItemStackToItemStackRecipeBuilder.enriching(IngredientCreatorAccess.item().from(rawTag, 3), new ItemStack(dust, 4))
               .build(consumer, Mekanism.rl(basePath + "dust/from_raw_ore"));
         // Clump
         ItemStackChemicalToItemStackRecipeBuilder.purifying(
-              DataGenIngredients.item().from(rawTag),
+              IngredientCreatorAccess.item().from(rawTag),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.OXYGEN, 1),
               new ItemStack(clump, 2),
               true
         ).build(consumer, Mekanism.rl(basePath + "clump/from_raw_ore"));
         // Shard
         ItemStackChemicalToItemStackRecipeBuilder.injecting(
-              DataGenIngredients.item().from(rawTag, 3),
+              IngredientCreatorAccess.item().from(rawTag, 3),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.HYDROGEN_CHLORIDE, 1),
               new ItemStack(shard, 8),
               true
         ).build(consumer, Mekanism.rl(basePath + "shard/from_raw_ore"));
         // Dirty Slurry
         ChemicalDissolutionRecipeBuilder.dissolution(
-              DataGenIngredients.item().from(rawTag, 3),
+              IngredientCreatorAccess.item().from(rawTag, 3),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.SULFURIC_ACID, 1),
               new ChemicalStack(slurry, 2_000),
               true
@@ -320,25 +319,25 @@ class OreProcessingRecipeProvider implements ISubRecipeProvider {
 
         // From raw ore block
         // Dust
-        ItemStackToItemStackRecipeBuilder.enriching(DataGenIngredients.item().from(rawBlockTag), new ItemStack(dust, 12))
+        ItemStackToItemStackRecipeBuilder.enriching(IngredientCreatorAccess.item().from(rawBlockTag), new ItemStack(dust, 12))
               .build(consumer, Mekanism.rl(basePath + "dust/from_raw_block"));
         // Clump
         ItemStackChemicalToItemStackRecipeBuilder.purifying(
-              DataGenIngredients.item().from(rawBlockTag),
+              IngredientCreatorAccess.item().from(rawBlockTag),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.OXYGEN, 2),
               new ItemStack(clump, 18),
               true
         ).build(consumer, Mekanism.rl(basePath + "clump/from_raw_block"));
         // Shard
         ItemStackChemicalToItemStackRecipeBuilder.injecting(
-              DataGenIngredients.item().from(rawBlockTag),
+              IngredientCreatorAccess.item().from(rawBlockTag),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.HYDROGEN_CHLORIDE, 2),
               new ItemStack(shard, 24),
               true
         ).build(consumer, Mekanism.rl(basePath + "shard/from_raw_block"));
         // Dirty Slurry
         ChemicalDissolutionRecipeBuilder.dissolution(
-              DataGenIngredients.item().from(rawBlockTag),
+              IngredientCreatorAccess.item().from(rawBlockTag),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.SULFURIC_ACID, 2),
               new ChemicalStack(slurry, 6_000),
               true
@@ -348,30 +347,30 @@ class OreProcessingRecipeProvider implements ISubRecipeProvider {
     private void addCoalOreProcessingRecipes(RecipeOutput consumer, String basePath) {
         //from dust
         ItemStackToItemStackRecipeBuilder.enriching(
-              DataGenIngredients.item().from(MekanismTags.Items.DUSTS_COAL),
+              IngredientCreatorAccess.item().from(MekanismTags.Items.DUSTS_COAL),
               new ItemStack(Items.COAL)
         ).build(consumer, Mekanism.rl(basePath + "from_dust"));
         //from ore
         ItemStackToItemStackRecipeBuilder.enriching(
-              DataGenIngredients.item().from(Tags.Items.ORES_COAL),
+              IngredientCreatorAccess.item().from(Tags.Items.ORES_COAL),
               new ItemStack(Items.COAL, 2)
         ).build(consumer, Mekanism.rl(basePath + "from_ore"));
         //to dust
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Items.COAL),
+              IngredientCreatorAccess.item().from(Items.COAL),
               MekanismItems.COAL_DUST.asStack()
         ).build(consumer, Mekanism.rl(basePath + "to_dust"));
-        ItemStackIngredient forOre = DataGenIngredients.item().from(MekanismTags.Items.DUSTS_COAL, 8);
+        ItemStackIngredient forOre = IngredientCreatorAccess.item().from(MekanismTags.Items.DUSTS_COAL, 8);
         //to ore
         CombinerRecipeBuilder.combining(
               forOre,
-              DataGenIngredients.item().from(Tags.Items.COBBLESTONES_NORMAL),
+              IngredientCreatorAccess.item().from(Tags.Items.COBBLESTONES_NORMAL),
               new ItemStack(Items.COAL_ORE)
         ).build(consumer, Mekanism.rl(basePath + "to_ore"));
         //to deepslate ore
         CombinerRecipeBuilder.combining(
               forOre,
-              DataGenIngredients.item().from(Tags.Items.COBBLESTONES_DEEPSLATE),
+              IngredientCreatorAccess.item().from(Tags.Items.COBBLESTONES_DEEPSLATE),
               new ItemStack(Items.DEEPSLATE_COAL_ORE)
         ).build(consumer, Mekanism.rl(basePath + "to_deepslate_ore"));
     }
@@ -379,27 +378,27 @@ class OreProcessingRecipeProvider implements ISubRecipeProvider {
     private void addOreProcessingGemRecipes(RecipeOutput consumer, String basePath, ItemLike ore, @Nullable ItemLike deepslateOre, TagKey<Item> oreTag,
           Holder<Item> dust, TagKey<Item> dustTag, ItemLike gem, TagKey<Item> gemTag, int fromOre, int toOre, TagKey<Item> combineType) {
         addOreProcessingGemRecipes(consumer, basePath, ore, deepslateOre, oreTag, dust, dustTag, gem, gemTag, fromOre, toOre,
-              DataGenIngredients.item().from(combineType));
+              IngredientCreatorAccess.item().from(combineType));
     }
 
     private void addOreProcessingGemRecipes(RecipeOutput consumer, String basePath, ItemLike ore, @Nullable ItemLike deepslateOre, TagKey<Item> oreTag,
           Holder<Item> dust, TagKey<Item> dustTag, ItemLike gem, TagKey<Item> gemTag, int fromOre, int toOre, ItemStackIngredient combineType) {
         //from dust
         ItemStackToItemStackRecipeBuilder.enriching(
-              DataGenIngredients.item().from(dustTag),
+              IngredientCreatorAccess.item().from(dustTag),
               new ItemStack(gem)
         ).build(consumer, Mekanism.rl(basePath + "from_dust"));
         //from ore
         ItemStackToItemStackRecipeBuilder.enriching(
-              DataGenIngredients.item().from(oreTag),
+              IngredientCreatorAccess.item().from(oreTag),
               new ItemStack(gem, fromOre)
         ).build(consumer, Mekanism.rl(basePath + "from_ore"));
         //to dust
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(gemTag),
+              IngredientCreatorAccess.item().from(gemTag),
               new ItemStack(dust)
         ).build(consumer, Mekanism.rl(basePath + "to_dust"));
-        ItemStackIngredient forOre = DataGenIngredients.item().from(dustTag, toOre);
+        ItemStackIngredient forOre = IngredientCreatorAccess.item().from(dustTag, toOre);
         //to ore
         CombinerRecipeBuilder.combining(
               forOre,
@@ -410,7 +409,7 @@ class OreProcessingRecipeProvider implements ISubRecipeProvider {
             //to deepslate ore
             CombinerRecipeBuilder.combining(
                   forOre,
-                  DataGenIngredients.item().from(Tags.Items.COBBLESTONES_DEEPSLATE),
+                  IngredientCreatorAccess.item().from(Tags.Items.COBBLESTONES_DEEPSLATE),
                   new ItemStack(deepslateOre)
             ).build(consumer, Mekanism.rl(basePath + "to_deepslate_ore"));
         }
@@ -419,22 +418,22 @@ class OreProcessingRecipeProvider implements ISubRecipeProvider {
     private void addNetheriteProcessingRecipes(RecipeOutput consumer, String basePath) {
         //Ancient Debris to Dirty Netherite Scrap
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Tags.Items.ORES_NETHERITE_SCRAP),
+              IngredientCreatorAccess.item().from(Tags.Items.ORES_NETHERITE_SCRAP),
               MekanismItems.DIRTY_NETHERITE_SCRAP.asStack(3)
         ).build(consumer, Mekanism.rl(basePath + "ancient_debris_to_dirty_scrap"));
         //Dirty Netherite Scrap to Netherite Scrap
         ItemStackToItemStackRecipeBuilder.enriching(
-              DataGenIngredients.item().from(MekanismItems.DIRTY_NETHERITE_SCRAP),
+              IngredientCreatorAccess.item().from(MekanismItems.DIRTY_NETHERITE_SCRAP),
               new ItemStack(Items.NETHERITE_SCRAP)
         ).build(consumer, Mekanism.rl(basePath + "dirty_scrap_to_scrap"));
         //Ancient Debris to Netherite Scrap
         ItemStackToItemStackRecipeBuilder.enriching(
-              DataGenIngredients.item().from(Tags.Items.ORES_NETHERITE_SCRAP),
+              IngredientCreatorAccess.item().from(Tags.Items.ORES_NETHERITE_SCRAP),
               new ItemStack(Items.NETHERITE_SCRAP, 2)
         ).build(consumer, Mekanism.rl(basePath + "ancient_debris_to_scrap"));
         //Netherite scrap to netherite dust
         ItemStackChemicalToItemStackRecipeBuilder.metallurgicInfusing(
-              DataGenIngredients.item().from(Items.NETHERITE_SCRAP, 4),
+              IngredientCreatorAccess.item().from(Items.NETHERITE_SCRAP, 4),
               IngredientCreatorAccess.chemicalStack().from(MekanismAPITags.Chemicals.GOLD, 40),
               MekanismItems.NETHERITE_DUST.asStack(),
               false
@@ -444,14 +443,14 @@ class OreProcessingRecipeProvider implements ISubRecipeProvider {
               Mekanism.rl(basePath + "ingot_from_dust_blasting"), Mekanism.rl(basePath + "ingot_from_dust_smelting"));
         //Netherite Ingot to Netherite Dust
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(Tags.Items.INGOTS_NETHERITE),
+              IngredientCreatorAccess.item().from(Tags.Items.INGOTS_NETHERITE),
               MekanismItems.NETHERITE_DUST.asStack()
         ).build(consumer, Mekanism.rl(basePath + "ingot_to_dust"));
         //Netherite Dust to Ancient Debris
         // Note: We only require two dust as that is equivalent to 8 scrap
         CombinerRecipeBuilder.combining(
-              DataGenIngredients.item().from(MekanismTags.Items.DUSTS_NETHERITE, 2),
-              DataGenIngredients.item().from(Items.BASALT),
+              IngredientCreatorAccess.item().from(MekanismTags.Items.DUSTS_NETHERITE, 2),
+              IngredientCreatorAccess.item().from(Items.BASALT),
               new ItemStack(Items.ANCIENT_DEBRIS)
         ).build(consumer, Mekanism.rl(basePath + "dust_to_ancient_debris"));
     }
@@ -460,14 +459,14 @@ class OreProcessingRecipeProvider implements ISubRecipeProvider {
         //Dust
         //from infusing
         ItemStackChemicalToItemStackRecipeBuilder.metallurgicInfusing(
-              DataGenIngredients.item().from(MekanismTags.Items.PROCESSED_RESOURCES.get(ResourceType.DUST, PrimaryResource.COPPER), 3),
+              IngredientCreatorAccess.item().from(MekanismTags.Items.PROCESSED_RESOURCES.get(ResourceType.DUST, PrimaryResource.COPPER), 3),
               IngredientCreatorAccess.chemicalStack().from(MekanismAPITags.Chemicals.TIN, 10),
               MekanismItems.BRONZE_DUST.asStack(4),
               false
         ).build(consumer, Mekanism.rl(basePath + "dust/from_infusing"));
         //from ingot
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(MekanismTags.Items.INGOTS_BRONZE),
+              IngredientCreatorAccess.item().from(MekanismTags.Items.INGOTS_BRONZE),
               MekanismItems.BRONZE_DUST.asStack()
         ).build(consumer, Mekanism.rl(basePath + "dust/from_ingot"));
         //Ingot
@@ -480,7 +479,7 @@ class OreProcessingRecipeProvider implements ISubRecipeProvider {
               Mekanism.rl(basePath + "ingot/from_dust_blasting"), Mekanism.rl(basePath + "ingot/from_dust_smelting"));
         //from infusing
         ItemStackChemicalToItemStackRecipeBuilder.metallurgicInfusing(
-              DataGenIngredients.item().from(Tags.Items.INGOTS_COPPER, 3),
+              IngredientCreatorAccess.item().from(Tags.Items.INGOTS_COPPER, 3),
               IngredientCreatorAccess.chemicalStack().from(MekanismAPITags.Chemicals.TIN, 10),
               MekanismItems.BRONZE_INGOT.asStack(4),
               false
@@ -496,20 +495,20 @@ class OreProcessingRecipeProvider implements ISubRecipeProvider {
     private void addRedstoneProcessingRecipes(RecipeOutput consumer, String basePath) {
         //from ore
         ItemStackToItemStackRecipeBuilder.enriching(
-              DataGenIngredients.item().from(Tags.Items.ORES_REDSTONE),
+              IngredientCreatorAccess.item().from(Tags.Items.ORES_REDSTONE),
               new ItemStack(Items.REDSTONE, 12)
         ).build(consumer, Mekanism.rl(basePath + "from_ore"));
-        ItemStackIngredient forOre = DataGenIngredients.item().from(Tags.Items.DUSTS_REDSTONE, 16);
+        ItemStackIngredient forOre = IngredientCreatorAccess.item().from(Tags.Items.DUSTS_REDSTONE, 16);
         //to ore
         CombinerRecipeBuilder.combining(
               forOre,
-              DataGenIngredients.item().from(Tags.Items.COBBLESTONES_NORMAL),
+              IngredientCreatorAccess.item().from(Tags.Items.COBBLESTONES_NORMAL),
               new ItemStack(Items.REDSTONE_ORE)
         ).build(consumer, Mekanism.rl(basePath + "to_ore"));
         //to deepslate ore
         CombinerRecipeBuilder.combining(
               forOre,
-              DataGenIngredients.item().from(Tags.Items.COBBLESTONES_DEEPSLATE),
+              IngredientCreatorAccess.item().from(Tags.Items.COBBLESTONES_DEEPSLATE),
               new ItemStack(Items.DEEPSLATE_REDSTONE_ORE)
         ).build(consumer, Mekanism.rl(basePath + "to_deepslate_ore"));
     }
@@ -522,7 +521,7 @@ class OreProcessingRecipeProvider implements ISubRecipeProvider {
               .build(consumer, Mekanism.rl(basePath + "ingot/from_block"));
         //from dust
         ItemStackChemicalToItemStackRecipeBuilder.compressing(
-              DataGenIngredients.item().from(Tags.Items.DUSTS_GLOWSTONE),
+              IngredientCreatorAccess.item().from(Tags.Items.DUSTS_GLOWSTONE),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.OSMIUM, 1),
               MekanismItems.REFINED_GLOWSTONE_INGOT.asStack(),
               true
@@ -535,7 +534,7 @@ class OreProcessingRecipeProvider implements ISubRecipeProvider {
               .build(consumer, Mekanism.rl(basePath + "ingot/from_nuggets"));
         //Ingot -> dust
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(MekanismTags.Items.INGOTS_REFINED_GLOWSTONE),
+              IngredientCreatorAccess.item().from(MekanismTags.Items.INGOTS_REFINED_GLOWSTONE),
               new ItemStack(Items.GLOWSTONE_DUST)
         ).build(consumer, Mekanism.rl(basePath + "ingot_to_dust"));
     }
@@ -544,12 +543,12 @@ class OreProcessingRecipeProvider implements ISubRecipeProvider {
         //Dust
         //from ingot
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(MekanismTags.Items.INGOTS_REFINED_OBSIDIAN),
+              IngredientCreatorAccess.item().from(MekanismTags.Items.INGOTS_REFINED_OBSIDIAN),
               MekanismItems.REFINED_OBSIDIAN_DUST.asStack()
         ).build(consumer, Mekanism.rl(basePath + "dust/from_ingot"));
         //from obsidian dust
         ItemStackChemicalToItemStackRecipeBuilder.metallurgicInfusing(
-              DataGenIngredients.item().from(MekanismTags.Items.DUSTS_OBSIDIAN),
+              IngredientCreatorAccess.item().from(MekanismTags.Items.DUSTS_OBSIDIAN),
               IngredientCreatorAccess.chemicalStack().from(MekanismAPITags.Chemicals.DIAMOND, 10),
               MekanismItems.REFINED_OBSIDIAN_DUST.asStack(),
               false
@@ -561,7 +560,7 @@ class OreProcessingRecipeProvider implements ISubRecipeProvider {
               .build(consumer, Mekanism.rl(basePath + "ingot/from_block"));
         //from dust
         ItemStackChemicalToItemStackRecipeBuilder.compressing(
-              DataGenIngredients.item().from(MekanismTags.Items.DUSTS_REFINED_OBSIDIAN),
+              IngredientCreatorAccess.item().from(MekanismTags.Items.DUSTS_REFINED_OBSIDIAN),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.OSMIUM, 1),
               MekanismItems.REFINED_OBSIDIAN_INGOT.asStack(),
               true
@@ -591,14 +590,14 @@ class OreProcessingRecipeProvider implements ISubRecipeProvider {
               .build(consumer, Mekanism.rl(basePath + "ingot/from_nuggets"));
         //Enriched iron -> dust
         ItemStackChemicalToItemStackRecipeBuilder.metallurgicInfusing(
-              DataGenIngredients.item().from(MekanismItems.ENRICHED_IRON),
+              IngredientCreatorAccess.item().from(MekanismItems.ENRICHED_IRON),
               IngredientCreatorAccess.chemicalStack().from(MekanismAPITags.Chemicals.CARBON, 10),
               MekanismItems.STEEL_DUST.asStack(),
               false
         ).build(consumer, Mekanism.rl(basePath + "enriched_iron_to_dust"));
         //Ingot -> dust
         ItemStackToItemStackRecipeBuilder.crushing(
-              DataGenIngredients.item().from(MekanismTags.Items.INGOTS_STEEL),
+              IngredientCreatorAccess.item().from(MekanismTags.Items.INGOTS_STEEL),
               MekanismItems.STEEL_DUST.asStack()
         ).build(consumer, Mekanism.rl(basePath + "ingot_to_dust"));
     }
@@ -617,25 +616,25 @@ class OreProcessingRecipeProvider implements ISubRecipeProvider {
     private void addUraniumRecipes(RecipeOutput consumer, String basePath) {
         //yellow cake
         ItemStackToItemStackRecipeBuilder.enriching(
-              DataGenIngredients.item().from(MekanismTags.Items.PROCESSED_RESOURCES.get(ResourceType.INGOT, PrimaryResource.URANIUM)),
+              IngredientCreatorAccess.item().from(MekanismTags.Items.PROCESSED_RESOURCES.get(ResourceType.INGOT, PrimaryResource.URANIUM)),
               MekanismItems.YELLOW_CAKE_URANIUM.asStack(2)
         ).build(consumer, Mekanism.rl(basePath + "yellow_cake_uranium"));
         //hydrofluoric acid
         ChemicalDissolutionRecipeBuilder.dissolution(
-              DataGenIngredients.item().from(MekanismTags.Items.GEMS_FLUORITE),
+              IngredientCreatorAccess.item().from(MekanismTags.Items.GEMS_FLUORITE),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.SULFURIC_ACID, 1),
               MekanismChemicals.HYDROFLUORIC_ACID.asStack(1_000),
               true
         ).build(consumer, Mekanism.rl(basePath + "hydrofluoric_acid"));
         ChemicalDissolutionRecipeBuilder.dissolution(
-              DataGenIngredients.item().from(MekanismTags.Items.STORAGE_BLOCKS_FLUORITE),
+              IngredientCreatorAccess.item().from(MekanismTags.Items.STORAGE_BLOCKS_FLUORITE),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.SULFURIC_ACID, 9),
               MekanismChemicals.HYDROFLUORIC_ACID.asStack(9_000),
               true
         ).build(consumer, Mekanism.rl(basePath + "hydrofluoric_acid_from_block"));
         //uranium oxide
         ItemStackToChemicalRecipeBuilder.oxidizing(
-              DataGenIngredients.item().from(MekanismItems.YELLOW_CAKE_URANIUM),
+              IngredientCreatorAccess.item().from(MekanismItems.YELLOW_CAKE_URANIUM),
               MekanismChemicals.URANIUM_OXIDE.asStack(250)
         ).build(consumer, Mekanism.rl(basePath + "uranium_oxide"));
         //uranium hexafluoride
@@ -651,14 +650,14 @@ class OreProcessingRecipeProvider implements ISubRecipeProvider {
         ).build(consumer, Mekanism.rl(basePath + "fissile_fuel"));
         //fissile fuel reprocessing (IMPORTANT)
         ItemStackChemicalToItemStackRecipeBuilder.injecting(
-              DataGenIngredients.item().from(MekanismTags.Items.PELLETS_PLUTONIUM),
+              IngredientCreatorAccess.item().from(MekanismTags.Items.PELLETS_PLUTONIUM),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.HYDROGEN_CHLORIDE, 1),
               MekanismItems.REPROCESSED_FISSILE_FRAGMENT.asStack(4),
               true
         ).build(consumer, Mekanism.rl(basePath + "reprocessing/from_plutonium"));
         //fragment -> fuel
         ItemStackToChemicalRecipeBuilder.oxidizing(
-              DataGenIngredients.item().from(MekanismItems.REPROCESSED_FISSILE_FRAGMENT),
+              IngredientCreatorAccess.item().from(MekanismItems.REPROCESSED_FISSILE_FRAGMENT),
               MekanismChemicals.FISSILE_FUEL.asStack(2_000)
         ).build(consumer, Mekanism.rl(basePath + "reprocessing/to_fuel"));
     }

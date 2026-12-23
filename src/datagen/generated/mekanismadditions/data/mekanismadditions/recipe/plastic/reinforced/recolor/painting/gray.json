@@ -15,6 +15,7 @@
     }
   },
   "output": {
+    "count": 1,
     "id": "mekanismadditions:gray_reinforced_plastic"
   },
   "per_tick_usage": false

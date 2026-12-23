@@ -9,6 +9,7 @@
     "tag": "c:raw_materials/tin"
   },
   "output": {
+    "count": 1,
     "id": "mekanism:tin_ore"
   }
 }

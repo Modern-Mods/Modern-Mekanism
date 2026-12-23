@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "#c:raw_materials/osmium",
-    "P": "mekanism:raw_osmium"
+    "#": {
+      "tag": "c:raw_materials/osmium"
+    },
+    "P": {
+      "item": "mekanism:raw_osmium"
+    }
   },
   "pattern": [
     "###",
@@ -11,6 +15,7 @@
     "###"
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:block_raw_osmium"
   }
 }

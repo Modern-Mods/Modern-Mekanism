@@ -1,8 +1,5 @@
 package mekanism.common.block.basic;
 
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.ScheduledTickAccess;
-import net.minecraft.world.level.LevelReader;
 import mekanism.common.block.attribute.Attribute;
 import mekanism.common.block.prefab.BlockTile.BlockTileModel;
 import mekanism.common.content.blocktype.Machine;
@@ -16,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -54,9 +52,9 @@ public class BlockLogisticalSorter extends BlockTileModel<TileEntityLogisticalSo
 
     @NotNull
     @Override
-    protected BlockState updateShape(BlockState state, @NotNull LevelReader world, @NotNull ScheduledTickAccess ticks, @NotNull BlockPos pos, @NotNull Direction dir,
-          @NotNull BlockPos neighborPos, @NotNull BlockState facingState, @NotNull RandomSource random) {
-        if (world instanceof Level level && !level.isClientSide()) {
+    protected BlockState updateShape(BlockState state, @NotNull Direction dir, @NotNull BlockState facingState, @NotNull LevelAccessor world, @NotNull BlockPos pos,
+          @NotNull BlockPos neighborPos) {
+        if (!world.isClientSide()) {
             TileEntityLogisticalSorter sorter = WorldUtils.getTileEntity(TileEntityLogisticalSorter.class, world, pos);
             Direction opposite = dir.getOpposite();
             if (sorter != null && !sorter.hasConnectedInventory() && InventoryUtils.isItemHandler(sorter.getLevel(), neighborPos, opposite)) {
@@ -64,6 +62,6 @@ public class BlockLogisticalSorter extends BlockTileModel<TileEntityLogisticalSo
                 state = sorter.getBlockState();
             }
         }
-        return super.updateShape(state, world, ticks, pos, dir, neighborPos, facingState, random);
+        return super.updateShape(state, dir, facingState, world, pos, neighborPos);
     }
 }

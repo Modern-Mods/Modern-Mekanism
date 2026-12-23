@@ -3,7 +3,7 @@ package mekanism.common.integration.projecte;
 import java.util.concurrent.CompletableFuture;
 import mekanism.common.Mekanism;
 import mekanism.common.registries.MekanismItems;
-import com.yaskulsky.equivox.api.data.CustomConversionProvider;
+import moze_intel.projecte.api.data.CustomConversionProvider;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.data.PackOutput;

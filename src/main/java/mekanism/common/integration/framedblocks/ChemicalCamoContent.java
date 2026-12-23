@@ -9,7 +9,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.BlockAndLightGetter;
+import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.LevelReader;
@@ -18,27 +18,27 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.MapColor;
-import net.minecraft.util.TriState;
+import net.neoforged.neoforge.common.util.TriState;
 import org.jetbrains.annotations.Nullable;
-import io.github.xfacthd.framedblocks.api.camo.CamoContentClientHandler;
-import io.github.xfacthd.framedblocks.api.camo.CamoContent;
-import io.github.xfacthd.framedblocks.api.camo.resource.ResourceCamoContent;
+import xfacthd.framedblocks.api.camo.CamoClientHandler;
+import xfacthd.framedblocks.api.camo.CamoContent;
 
-final class ChemicalCamoContent extends ResourceCamoContent<ChemicalResource, ChemicalCamoContent> {
+final class ChemicalCamoContent extends CamoContent<ChemicalCamoContent> {
 
+    private final Holder<Chemical> chemicalHolder;
     private final MapColor mapColor;
 
     ChemicalCamoContent(Holder<Chemical> chemicalHolder) {
-        super(new ChemicalResource(chemicalHolder));
-        this.mapColor = FluidDeferredRegister.getClosestColor(getChemicalHolder().value().getColorRepresentation());
+        this.chemicalHolder = chemicalHolder;
+        this.mapColor = FluidDeferredRegister.getClosestColor(this.chemicalHolder.value().getColorRepresentation());
     }
 
     Holder<Chemical> getChemicalHolder() {
-        return resource.chemical();
+        return chemicalHolder;
     }
 
     @Override
-    public boolean propagatesSkylightDown() {
+    public boolean propagatesSkylightDown(BlockGetter level, BlockPos pos) {
         return true;
     }
 
@@ -63,11 +63,6 @@ final class ChemicalCamoContent extends ResourceCamoContent<ChemicalResource, Ch
     }
 
     @Override
-    public boolean isIgnitedByLava(BlockGetter level, BlockPos pos, Direction side) {
-        return false;
-    }
-
-    @Override
     public float getShadeBrightness(BlockGetter level, BlockPos pos, float frameShade) {
         return 1F;
     }
@@ -89,7 +84,7 @@ final class ChemicalCamoContent extends ResourceCamoContent<ChemicalResource, Ch
     }
 
     @Override
-    public boolean shouldDisplayFluidOverlay(BlockAndLightGetter level, BlockPos pos, FluidState fluidState) {
+    public boolean shouldDisplayFluidOverlay(BlockAndTintGetter level, BlockPos pos, FluidState fluidState) {
         return true;
     }
 
@@ -115,12 +110,17 @@ final class ChemicalCamoContent extends ResourceCamoContent<ChemicalResource, Ch
     }
 
     @Override
-    public Integer getBeaconColorMultiplier(LevelReader levelReader, BlockPos pos, BlockPos beaconPos) {
-        return getChemicalHolder().value().getColorRepresentation();
+    public int getTintColor(BlockAndTintGetter blockAndTintGetter, BlockPos pos, int tintIdx) {
+        return chemicalHolder.value().getTint();
     }
 
     @Override
-    public boolean isSolid() {
+    public Integer getBeaconColorMultiplier(LevelReader levelReader, BlockPos pos, BlockPos beaconPos) {
+        return chemicalHolder.value().getColorRepresentation();
+    }
+
+    @Override
+    public boolean isSolid(BlockGetter level, BlockPos pos) {
         return false;
     }
 
@@ -140,50 +140,50 @@ final class ChemicalCamoContent extends ResourceCamoContent<ChemicalResource, Ch
     }
 
     @Override
-    public boolean isOccludedBy(BlockState adjState, BlockGetter level, BlockPos pos, BlockPos adjPos, Direction side) {
-        return adjState.isSolidRender();
+    public boolean isOccludedBy(BlockState adjState, BlockGetter level, BlockPos pos, BlockPos adjPos) {
+        return adjState.isSolidRender(level, pos);
     }
 
     @Override
-    public boolean isOccludedBy(CamoContent<?> adjCamo, BlockGetter level, BlockPos pos, BlockPos adjPos, Direction side) {
-        return adjCamo.isSolid() || equals(adjCamo);
+    public boolean isOccludedBy(CamoContent<?> adjCamo, BlockGetter level, BlockPos pos, BlockPos adjPos) {
+        return adjCamo.isSolid(level, pos) || equals(adjCamo);
     }
 
     @Override
-    public boolean occludes(BlockState adjState, BlockGetter level, BlockPos pos, BlockPos adjPos, Direction side) {
+    public boolean occludes(BlockState adjState, BlockGetter level, BlockPos pos, BlockPos adjPos) {
         return false;
     }
 
     @Override
     public ParticleOptions makeRunningLandingParticles(BlockPos pos) {
-        return new ChemicalParticleOptions(getChemicalHolder());
+        return new ChemicalParticleOptions(chemicalHolder);
     }
 
     @Override
     public String getCamoId() {
-        return getChemicalHolder().getRegisteredName();
+        return chemicalHolder.getRegisteredName();
     }
 
     @Override
     public MutableComponent getCamoName() {
-        return TextComponentUtil.build(getChemicalHolder());
+        return TextComponentUtil.build(chemicalHolder);
     }
 
     @Override
-    public CamoContentClientHandler<ChemicalCamoContent> getClientHandler() {
+    public CamoClientHandler<ChemicalCamoContent> getClientHandler() {
         return ChemicalCamoClientHandler.INSTANCE;
     }
 
     @Override
     public int hashCode() {
-        return getChemicalHolder().hashCode();
+        return chemicalHolder.hashCode();
     }
 
     @Override
     public boolean equals(Object obj) {
         if (obj == this) return true;
         if (obj == null || obj.getClass() != ChemicalCamoContent.class) return false;
-        return getChemicalHolder().is(((ChemicalCamoContent) obj).getChemicalHolder());
+        return chemicalHolder.is(((ChemicalCamoContent) obj).chemicalHolder);
     }
 
     @Override

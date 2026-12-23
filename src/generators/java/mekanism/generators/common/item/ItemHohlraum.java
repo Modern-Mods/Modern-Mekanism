@@ -1,7 +1,5 @@
 package mekanism.generators.common.item;
 
-import net.minecraft.world.item.component.TooltipDisplay;
-import mekanism.common.item.TooltipList;
 import java.util.List;
 import java.util.function.Consumer;
 import mekanism.api.chemical.ChemicalStack;
@@ -28,9 +26,7 @@ public class ItemHohlraum extends Item implements ICustomCreativeTabContents {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull Item.TooltipContext context, @NotNull TooltipDisplay display, @NotNull Consumer<Component> tooltipAdder,
-          @NotNull TooltipFlag flag) {
-        List<Component> tooltip = TooltipList.of(tooltipAdder);
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull Item.TooltipContext context, @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
         IChemicalHandler gasHandlerItem = Capabilities.CHEMICAL.getCapability(stack);
         if (gasHandlerItem != null && gasHandlerItem.getChemicalTanks() > 0) {
             //Validate something didn't go terribly wrong, and we actually do have the tank we expect to have

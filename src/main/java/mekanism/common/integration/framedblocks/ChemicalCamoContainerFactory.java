@@ -14,11 +14,7 @@ import mekanism.common.capabilities.Capabilities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Holder.Reference;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.transfer.access.ItemAccess;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
@@ -26,10 +22,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
-import io.github.xfacthd.framedblocks.api.camo.CamoContainerFactory;
-import io.github.xfacthd.framedblocks.api.camo.TriggerRegistrar;
-import io.github.xfacthd.framedblocks.api.util.CamoMessageVerbosity;
-import io.github.xfacthd.framedblocks.api.util.ConfigView;
+import xfacthd.framedblocks.api.camo.CamoContainerFactory;
+import xfacthd.framedblocks.api.camo.TriggerRegistrar;
+import xfacthd.framedblocks.api.util.CamoMessageVerbosity;
+import xfacthd.framedblocks.api.util.ConfigView;
 
 final class ChemicalCamoContainerFactory extends CamoContainerFactory<ChemicalCamoContainer> {
 
@@ -44,14 +40,14 @@ final class ChemicalCamoContainerFactory extends CamoContainerFactory<ChemicalCa
     private static final Component MSG_HAS_SPECIAL_HANDLING = MekanismLang.FRAMEDBLOCKS_CAMO_HAS_SPECIAL_HANDLING.translate();
 
     @Override
-    protected void writeToNetwork(ValueOutput output, ChemicalCamoContainer camo) {
+    protected void writeToNetwork(CompoundTag tag, ChemicalCamoContainer camo) {
         Holder<Chemical> chemical = camo.getChemicalHolder();
-        output.putInt(SerializationConstants.CHEMICAL, MekanismAPI.CHEMICAL_REGISTRY.getId(chemical.value()));
+        tag.putInt(SerializationConstants.CHEMICAL, MekanismAPI.CHEMICAL_REGISTRY.getId(chemical.value()));
     }
 
     @Override
-    protected ChemicalCamoContainer readFromNetwork(ValueInput input) {
-        Optional<Reference<Chemical>> holder = MekanismAPI.CHEMICAL_REGISTRY.get(input.getIntOr(SerializationConstants.CHEMICAL, -1));
+    protected ChemicalCamoContainer readFromNetwork(CompoundTag tag) {
+        Optional<Reference<Chemical>> holder = MekanismAPI.CHEMICAL_REGISTRY.getHolder(tag.getInt(SerializationConstants.CHEMICAL));
         //noinspection OptionalIsPresent
         if (holder.isPresent()) {
             return new ChemicalCamoContainer(holder.get());
@@ -61,12 +57,7 @@ final class ChemicalCamoContainerFactory extends CamoContainerFactory<ChemicalCa
 
     @Override
     @Nullable
-    public ChemicalCamoContainer applyCamo(Level level, BlockPos pos, Player player, ItemAccess access) {
-        //Our chemical handlers mutate the stack they are for, so work on a copy and then swap the stored item for it
-        ItemStack stack = access.getResource().toStack();
-        if (stack.isEmpty()) {
-            return null;
-        }
+    public ChemicalCamoContainer applyCamo(Level level, BlockPos pos, Player player, ItemStack stack) {
         IChemicalHandler handler = Capabilities.CHEMICAL.getCapability(stack);
         if (handler == null || handler.getChemicalTanks() <= 0) {
             return null;
@@ -87,7 +78,6 @@ final class ChemicalCamoContainerFactory extends CamoContainerFactory<ChemicalCa
 
                 if (!level.isClientSide()) {
                     handler.extractChemical(tank, FramedBlocksIntegration.Constants.CHEMICAL_AMOUNT, Action.EXECUTE);
-                    replaceStack(access, stack);
                 }
             }
 
@@ -97,8 +87,7 @@ final class ChemicalCamoContainerFactory extends CamoContainerFactory<ChemicalCa
     }
 
     @Override
-    public boolean removeCamo(Level level, BlockPos pos, Player player, ItemAccess access, ChemicalCamoContainer camo) {
-        ItemStack stack = access.getResource().toStack();
+    public boolean removeCamo(Level level, BlockPos pos, Player player, ItemStack stack, ChemicalCamoContainer camo) {
         if (stack.isEmpty()) {
             return false;
         }
@@ -118,18 +107,9 @@ final class ChemicalCamoContainerFactory extends CamoContainerFactory<ChemicalCa
             }
             if (!level.isClientSide()) {
                 handler.insertChemical(chemical, Action.EXECUTE);
-                replaceStack(access, stack);
             }
         }
         return true;
-    }
-
-    private static void replaceStack(ItemAccess access, ItemStack result) {
-        try (Transaction transaction = Transaction.openRoot()) {
-            if (access.exchange(ItemResource.of(result), 1, transaction) == 1) {
-                transaction.commit();
-            }
-        }
     }
 
     private static boolean isValidForHandler(IChemicalHandler handler, ChemicalStack chemical) {

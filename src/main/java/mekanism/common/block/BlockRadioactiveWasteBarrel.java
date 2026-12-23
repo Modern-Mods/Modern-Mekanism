@@ -45,6 +45,6 @@ public class BlockRadioactiveWasteBarrel extends BlockTileModel<TileEntityRadioa
             }
             player.sendSystemMessage(text);
         }
-        return InteractionResult.SUCCESS;
+        return InteractionResult.sidedSuccess(world.isClientSide);
     }
 }

@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "mekanism:block_refined_glowstone"
+    {
+      "item": "mekanism:block_refined_glowstone"
+    }
   ],
   "result": {
     "count": 9,

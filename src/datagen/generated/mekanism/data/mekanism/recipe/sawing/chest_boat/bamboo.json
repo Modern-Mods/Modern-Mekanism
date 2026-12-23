@@ -5,10 +5,12 @@
     "item": "minecraft:bamboo_chest_raft"
   },
   "main_output": {
+    "count": 1,
     "id": "minecraft:bamboo_raft"
   },
   "secondary_chance": 1.0,
   "secondary_output": {
+    "count": 1,
     "id": "minecraft:chest"
   }
 }

@@ -1,24 +1,7 @@
 package mekanism.client;
 
-import com.google.common.reflect.TypeToken;
-import java.util.List;
-import mekanism.client.render.item.block.RenderDriveArrayItem;
-import mekanism.client.render.item.block.RenderRobitItem;
-import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
-import net.minecraft.world.entity.player.PlayerModelType;
-import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
-import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
-import mekanism.client.model.baked.DigitalMinerBakedModel;
-import mekanism.client.model.baked.DriveArrayBakedModel;
-import mekanism.client.model.data.DataBasedBakedModel;
-import mekanism.client.model.energycube.EnergyCubeBakedModel;
-import mekanism.client.render.obj.TransmitterBakedModel;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.neoforged.neoforge.client.event.ModelEvent;
-import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
-import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
-import mekanism.client.gui.GuiPipelines;
+import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.Maps;
 import com.google.common.collect.Table.Cell;
 import java.util.HashMap;
 import java.util.Map;
@@ -106,8 +89,13 @@ import mekanism.client.model.ModelJetpack;
 import mekanism.client.model.ModelScubaMask;
 import mekanism.client.model.ModelScubaTank;
 import mekanism.client.model.ModelTransporterBox;
+import mekanism.client.model.baked.DigitalMinerBakedModel;
+import mekanism.client.model.baked.DriveArrayBakedModel;
+import mekanism.client.model.baked.ExtensionBakedModel.LightedBakedModel;
 import mekanism.client.model.data.DataBasedModelLoader;
 import mekanism.client.model.energycube.EnergyCubeModelLoader;
+import mekanism.client.model.robit.RobitBakedModel;
+import mekanism.client.model.robit.RobitModel;
 import mekanism.client.particle.JetpackFlameParticle;
 import mekanism.client.particle.JetpackSmokeParticle;
 import mekanism.client.particle.LaserParticle;
@@ -115,14 +103,14 @@ import mekanism.client.particle.RadiationParticle;
 import mekanism.client.particle.ScubaBubbleParticle;
 import mekanism.client.render.RenderPropertiesProvider;
 import mekanism.client.render.RenderPropertiesProvider.MekCustomArmorRenderProperties;
+import mekanism.client.render.RenderPropertiesProvider.MekRenderProperties;
 import mekanism.client.render.RenderTickHandler;
-import mekanism.client.render.armor.MekaSuitModelHider;
 import mekanism.client.render.armor.FreeRunnerArmor;
 import mekanism.client.render.armor.JetpackArmor;
-import mekanism.client.render.armor.MekaSuitRenderer;
+import mekanism.client.render.armor.MekaSuitArmor;
 import mekanism.client.render.armor.ScubaMaskArmor;
 import mekanism.client.render.armor.ScubaTankArmor;
-import mekanism.client.render.entity.FlameEntityRenderer;
+import mekanism.client.render.entity.RenderFlame;
 import mekanism.client.render.entity.RenderRobit;
 import mekanism.client.render.hud.MekaSuitEnergyLevel;
 import mekanism.client.render.hud.MekanismHUD;
@@ -132,6 +120,7 @@ import mekanism.client.render.item.MekaSuitBarDecorator;
 import mekanism.client.render.item.TransmitterTypeDecorator;
 import mekanism.client.render.item.block.RenderEnergyCubeItem;
 import mekanism.client.render.item.block.RenderFluidTankItem;
+import mekanism.client.render.item.block.RenderRobitItem;
 import mekanism.client.render.item.gear.RenderAtomicDisassembler;
 import mekanism.client.render.item.gear.RenderFlameThrower;
 import mekanism.client.render.item.gear.RenderFreeRunners;
@@ -139,6 +128,7 @@ import mekanism.client.render.item.gear.RenderJetpack;
 import mekanism.client.render.item.gear.RenderScubaMask;
 import mekanism.client.render.item.gear.RenderScubaTank;
 import mekanism.client.render.layer.MekanismArmorLayer;
+import mekanism.client.render.layer.MekanismElytraLayer;
 import mekanism.client.render.obj.TransmitterLoader;
 import mekanism.client.render.tileentity.RenderBin;
 import mekanism.client.render.tileentity.RenderDigitalMiner;
@@ -169,6 +159,7 @@ import mekanism.common.item.ItemConfigurationCard;
 import mekanism.common.item.ItemConfigurator;
 import mekanism.common.item.ItemConfigurator.ConfiguratorMode;
 import mekanism.common.item.block.machine.ItemBlockFluidTank;
+import mekanism.common.lib.FieldReflectionHelper;
 import mekanism.common.lib.radiation.ClientRadiation;
 import mekanism.common.registration.INamedEntry;
 import mekanism.common.registration.impl.BlockRegistryObject;
@@ -189,12 +180,22 @@ import mekanism.common.tile.qio.TileEntityQIOComponent;
 import mekanism.common.tile.transmitter.TileEntityLogisticalTransporter;
 import mekanism.common.util.WorldUtils;
 import net.minecraft.SharedConstants;
-import net.minecraft.util.Util;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.Util;
+import net.minecraft.util.Mth;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.layers.ElytraLayer;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -210,11 +211,10 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent.BakingCompleted;
 import net.neoforged.neoforge.client.event.ModelEvent.ModifyBakingResult;
-import net.neoforged.neoforge.client.event.ModelEvent.RegisterStandalone;
-import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional;
+import net.neoforged.neoforge.client.event.ModelEvent.RegisterGeometryLoaders;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
-import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
-import net.neoforged.neoforge.client.event.RegisterTextureAtlasesEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
@@ -222,13 +222,18 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.model.SeparateTransformsModel;
 import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.NotNull;
 
 @EventBusSubscriber(modid = Mekanism.MODID, value = Dist.CLIENT)
 public class ClientRegistration {
 
-    private static final Map<Identifier, CustomModelRegistryObject> customModels = new ConcurrentHashMap<>();
+    private static final FieldReflectionHelper<SeparateTransformsModel.Baked, BakedModel> SEPARATE_PERSPECTIVE_BASE_MODEL =
+          new FieldReflectionHelper<>(SeparateTransformsModel.Baked.class, "baseModel", () -> null);
+    private static final FieldReflectionHelper<SeparateTransformsModel.Baked, ImmutableMap<ItemDisplayContext, BakedModel>> SEPARATE_PERSPECTIVE_PERSPECTIVES =
+          new FieldReflectionHelper<>(SeparateTransformsModel.Baked.class, "perspectives", ImmutableMap::of);
+    private static final Map<ResourceLocation, CustomModelRegistryObject> customModels = new ConcurrentHashMap<>();
 
     @SubscribeEvent
     public static void init(FMLClientSetupEvent event) {
@@ -245,7 +250,10 @@ public class ClientRegistration {
         moduleHelper.addMekaSuitModuleModelSpec("elytra", MekanismModules.ELYTRA_UNIT, EquipmentSlot.CHEST, LivingEntity::isFallFlying);
 
         event.enqueueWork(() -> {
-            //TODO(port26): PENDIENTE: fluids used to be set to a translucent render layer (ItemBlockRenderTypes#setRenderLayer), FluidModel has its own layer now
+            //Set fluids to a translucent render layer
+            for (Holder<Fluid> fluid : MekanismFluids.FLUIDS.getFluidEntries()) {
+                ItemBlockRenderTypes.setRenderLayer(fluid.value(), RenderType.translucent());
+            }
             ClientRegistrationUtil.setPropertyOverride(MekanismBlocks.CARDBOARD_BOX.getItemHolder(), Mekanism.rl("storage"),
                   (stack, world, entity, seed) -> stack.has(MekanismDataComponents.BLOCK_DATA) ? 1 : 0);
 
@@ -287,7 +295,7 @@ public class ClientRegistration {
                     //Fallback to the vanilla check in case any mods like quark are making vanilla actually make use of the entity
                     canFly = stack.getDamageValue() < stack.getMaxDamage() - 1;
                 } else {
-                    canFly = LivingEntity.canGlideUsing(stack, EquipmentSlot.CHEST);
+                    canFly = MekanismItems.HDPE_REINFORCED_ELYTRA.get().canElytraFly(stack, entity);
                 }
                 return canFly ? 0.0F : 1.0F;
             });
@@ -295,16 +303,8 @@ public class ClientRegistration {
 
         addCustomModel(MekanismBlocks.QIO_DRIVE_ARRAY, (orig, evt) -> new DriveArrayBakedModel(orig));
         addCustomModel(MekanismBlocks.DIGITAL_MINER, (orig, evt) -> new DigitalMinerBakedModel(orig));
-    }
 
-    @SubscribeEvent
-    public static void registerRangeProperties(RegisterRangeSelectItemModelPropertyEvent event) {
-        event.register(Mekanism.rl("override"), ClientRegistrationUtil.OverrideProperty.MAP_CODEC);
-    }
-
-    @SubscribeEvent
-    public static void registerRenderPipelines(RegisterRenderPipelinesEvent event) {
-        GuiPipelines.register(event);
+        addLitModel(MekanismItems.MEKA_TOOL);
     }
 
     @SubscribeEvent
@@ -326,7 +326,7 @@ public class ClientRegistration {
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         //Register entity rendering handlers
         event.registerEntityRenderer(MekanismEntityTypes.ROBIT.get(), RenderRobit::new);
-        event.registerEntityRenderer(MekanismEntityTypes.FLAME.get(), FlameEntityRenderer::new);
+        event.registerEntityRenderer(MekanismEntityTypes.FLAME.get(), RenderFlame::new);
 
         //Register TileEntityRenderers
         ClientRegistrationUtil.bindTileEntityRenderer(event, RenderThermoelectricBoiler::new, MekanismTileEntityTypes.BOILER_CASING, MekanismTileEntityTypes.BOILER_VALVE);
@@ -377,19 +377,13 @@ public class ClientRegistration {
     }
 
     @SubscribeEvent
-    public static void registerTextureAtlases(RegisterTextureAtlasesEvent event) {
+    public static void registerClientReloadListeners(RegisterClientReloadListenersEvent event) {
         //Robit Texture Atlas
-        RobitSpriteUploader.registerAtlas(event);
-    }
-
-    @SubscribeEvent
-    public static void registerFluidModels(RegisterFluidModelsEvent event) {
-        ClientRegistrationUtil.registerFluidModels(event, MekanismFluids.FLUIDS);
-    }
-
-    @SubscribeEvent
-    public static void registerClientReloadListeners(AddClientReloadListenersEvent event) {
+        event.registerReloadListener(new RobitSpriteUploader(Minecraft.getInstance().getTextureManager()));
         ClientRegistrationUtil.registerClientReloadListeners(event,
+              //ISTERs
+              RenderEnergyCubeItem.RENDERER, RenderJetpack.ARMORED_RENDERER, RenderAtomicDisassembler.RENDERER, RenderFlameThrower.RENDERER, RenderFreeRunners.RENDERER,
+              RenderFreeRunners.ARMORED_RENDERER, RenderJetpack.RENDERER, RenderScubaMask.RENDERER, RenderScubaTank.RENDERER,
               //Custom Armor
               JetpackArmor.ARMORED_JETPACK, JetpackArmor.JETPACK, FreeRunnerArmor.ARMORED_FREE_RUNNERS, FreeRunnerArmor.FREE_RUNNERS, ScubaMaskArmor.SCUBA_MASK,
               ScubaTankArmor.SCUBA_TANK
@@ -479,25 +473,23 @@ public class ClientRegistration {
     }
 
     @SubscribeEvent
-    public static void registerModelLoaders(ModelEvent.RegisterLoaders event) {
+    public static void registerModelLoaders(RegisterGeometryLoaders event) {
         event.register(Mekanism.rl("data_based"), DataBasedModelLoader.INSTANCE);
         event.register(Mekanism.rl("energy_cube"), EnergyCubeModelLoader.INSTANCE);
+        event.register(Mekanism.rl("robit"), RobitModel.Loader.INSTANCE);
         event.register(Mekanism.rl("transmitter"), TransmitterLoader.INSTANCE);
     }
 
     @SubscribeEvent
-    public static void registerAdditionalModels(RegisterStandalone event) {
+    public static void registerAdditionalModels(RegisterAdditional event) {
         MekanismModelCache.INSTANCE.setup(event);
     }
 
     @SubscribeEvent
     public static void onModelBake(ModifyBakingResult event) {
-        event.getBakingResult().blockStateModels().replaceAll((state, model) -> {
-            //ModernFix first calls this with a null model to find out which entries we change, and only replaces the ones where it throws or returns something
-            Objects.requireNonNull(model);
-            BlockStateModel wrapped = DataBasedBakedModel.wrap(EnergyCubeBakedModel.wrap(TransmitterBakedModel.wrap(model)));
-            CustomModelRegistryObject obj = customModels.get(BuiltInRegistries.BLOCK.getKey(state.getBlock()));
-            return obj == null ? wrapped : obj.createModel(wrapped, event);
+        event.getModels().replaceAll((rl, model) -> {
+            CustomModelRegistryObject obj = customModels.get(rl.id());
+            return obj == null ? model : obj.createModel(model, event);
         });
     }
 
@@ -516,10 +508,10 @@ public class ClientRegistration {
     }
 
     @SubscribeEvent
-    public static void registerBlockColorHandlers(RegisterColorHandlersEvent.BlockTintSources event) {
+    public static void registerBlockColorHandlers(RegisterColorHandlersEvent.Block event) {
         ClientRegistrationUtil.registerBlockColorHandler(event, (state, world, pos, tintIndex) -> {
                   if (tintIndex == 1) {
-                      BaseTier tier = Attribute.getBaseTier(state.getBlock().builtInRegistryHolder());
+                      BaseTier tier = Attribute.getBaseTier(state.getBlockHolder());
                       if (tier != null) {
                           return tier.getPackedColor();
                       }
@@ -560,13 +552,7 @@ public class ClientRegistration {
     }
 
     @SubscribeEvent
-    public static void registerItemTintSources(RegisterColorHandlersEvent.ItemTintSources event) {
-        //Item tints are declared in the item definitions (assets/mekanism/items) using this type, it redirects to the handlers registered below
-        event.register(Mekanism.rl("handler"), ClientRegistrationUtil.MekanismItemTintSource.MAP_CODEC);
-        registerItemColorHandlers(event);
-    }
-
-    private static void registerItemColorHandlers(RegisterColorHandlersEvent.ItemTintSources event) {
+    public static void registerItemColorHandlers(RegisterColorHandlersEvent.Item event) {
         ClientRegistrationUtil.registerItemColorHandler(event, (stack, tintIndex) -> {
                   Item item = stack.getItem();
                   if (tintIndex == 1 && item instanceof ItemBlockFluidTank tank) {
@@ -575,6 +561,18 @@ public class ClientRegistration {
                   return -1;
               }, MekanismBlocks.BASIC_FLUID_TANK, MekanismBlocks.ADVANCED_FLUID_TANK, MekanismBlocks.ELITE_FLUID_TANK, MekanismBlocks.ULTIMATE_FLUID_TANK,
               MekanismBlocks.CREATIVE_FLUID_TANK);
+        //Body of the robit item uses the tint of the robit it was picked up from (tint index 0 is only used by the robit item model)
+        ClientRegistrationUtil.registerItemColorHandler(event, (stack, tintIndex) -> {
+            if (tintIndex != 0) {
+                return -1;
+            }
+            if ("jeb_".equals(RobitBakedModel.getLowerName(stack))) {
+                //Same rainbow as the robit entity named like that
+                return 0xFF000000 | Mth.hsvToRgb((Util.getMillis() / 50F / 100F) % 1F, 1, 1);
+            }
+            return stack.getOrDefault(MekanismDataComponents.ROBIT_TINT_ENABLED, false) ?
+                   0xFF000000 | stack.getOrDefault(MekanismDataComponents.ROBIT_TINT_COLOR, 0xFFFFFF) : -1;
+        }, MekanismItems.ROBIT);
         ClientRegistrationUtil.registerBucketColorHandler(event, MekanismFluids.FLUIDS);
         for (Cell<ResourceType, PrimaryResource, ItemRegistryObject<Item>> item : MekanismItems.PROCESSED_RESOURCES.cellSet()) {
             int tint = item.getColumnKey().getTint();
@@ -614,18 +612,25 @@ public class ClientRegistration {
 
     @SubscribeEvent
     public static void registerClientExtensions(RegisterClientExtensionsEvent event) {
-        event.registerItem(new MekCustomArmorRenderProperties(JetpackArmor.ARMORED_JETPACK), MekanismItems.ARMORED_JETPACK);
-        event.registerItem(new MekCustomArmorRenderProperties(JetpackArmor.JETPACK), MekanismItems.JETPACK);
-        event.registerItem(new MekCustomArmorRenderProperties(FreeRunnerArmor.ARMORED_FREE_RUNNERS), MekanismItems.ARMORED_FREE_RUNNERS);
-        event.registerItem(new MekCustomArmorRenderProperties(FreeRunnerArmor.FREE_RUNNERS), MekanismItems.FREE_RUNNERS);
-        event.registerItem(new MekCustomArmorRenderProperties(ScubaMaskArmor.SCUBA_MASK), MekanismItems.SCUBA_MASK);
-        event.registerItem(new MekCustomArmorRenderProperties(ScubaTankArmor.SCUBA_TANK), MekanismItems.SCUBA_TANK);
+        event.registerItem(new MekCustomArmorRenderProperties(RenderJetpack.ARMORED_RENDERER, JetpackArmor.ARMORED_JETPACK), MekanismItems.ARMORED_JETPACK);
+        event.registerItem(new MekCustomArmorRenderProperties(RenderJetpack.RENDERER, JetpackArmor.JETPACK), MekanismItems.JETPACK);
+        event.registerItem(new MekCustomArmorRenderProperties(RenderFreeRunners.ARMORED_RENDERER, FreeRunnerArmor.ARMORED_FREE_RUNNERS), MekanismItems.ARMORED_FREE_RUNNERS);
+        event.registerItem(new MekCustomArmorRenderProperties(RenderFreeRunners.RENDERER, FreeRunnerArmor.FREE_RUNNERS), MekanismItems.FREE_RUNNERS);
+        event.registerItem(new MekCustomArmorRenderProperties(RenderScubaMask.RENDERER, ScubaMaskArmor.SCUBA_MASK), MekanismItems.SCUBA_MASK);
+        event.registerItem(new MekCustomArmorRenderProperties(RenderScubaTank.RENDERER, ScubaTankArmor.SCUBA_TANK), MekanismItems.SCUBA_TANK);
+        event.registerItem(new MekRenderProperties(RenderAtomicDisassembler.RENDERER), MekanismItems.ATOMIC_DISASSEMBLER);
+        event.registerItem(new MekRenderProperties(RenderFlameThrower.RENDERER), MekanismItems.FLAMETHROWER);
+        event.registerItem(new MekRenderProperties(RenderRobitItem.RENDERER), MekanismItems.ROBIT);
 
-        event.registerItem(MekaSuitRenderer.HELMET, MekanismItems.MEKASUIT_HELMET);
-        event.registerItem(MekaSuitRenderer.BODYARMOR, MekanismItems.MEKASUIT_BODYARMOR);
-        event.registerItem(MekaSuitRenderer.PANTS, MekanismItems.MEKASUIT_PANTS);
-        event.registerItem(MekaSuitRenderer.BOOTS, MekanismItems.MEKASUIT_BOOTS);
+        event.registerItem(MekaSuitArmor.HELMET, MekanismItems.MEKASUIT_HELMET);
+        event.registerItem(MekaSuitArmor.BODYARMOR, MekanismItems.MEKASUIT_BODYARMOR);
+        event.registerItem(MekaSuitArmor.PANTS, MekanismItems.MEKASUIT_PANTS);
+        event.registerItem(MekaSuitArmor.BOOTS, MekanismItems.MEKASUIT_BOOTS);
 
+        ClientRegistrationUtil.registerItemExtensions(event, new MekRenderProperties(RenderEnergyCubeItem.RENDERER), MekanismBlocks.BASIC_ENERGY_CUBE,
+              MekanismBlocks.ADVANCED_ENERGY_CUBE, MekanismBlocks.ELITE_ENERGY_CUBE, MekanismBlocks.ULTIMATE_ENERGY_CUBE, MekanismBlocks.CREATIVE_ENERGY_CUBE);
+        ClientRegistrationUtil.registerItemExtensions(event, new MekRenderProperties(RenderFluidTankItem.RENDERER), MekanismBlocks.BASIC_FLUID_TANK,
+              MekanismBlocks.ADVANCED_FLUID_TANK, MekanismBlocks.ELITE_FLUID_TANK, MekanismBlocks.ULTIMATE_FLUID_TANK, MekanismBlocks.CREATIVE_FLUID_TANK);
 
         event.registerBlock(RenderPropertiesProvider.boundingParticles(), MekanismBlocks.BOUNDING_BLOCK);
         ClientRegistrationUtil.registerBlockExtensions(event, MekanismBlocks.BLOCKS);
@@ -634,63 +639,79 @@ public class ClientRegistration {
 
     @SubscribeEvent
     public static void addLayers(EntityRenderersEvent.AddLayers event) {
-        //Add our own custom armor layer to the various player renderers
-        for (PlayerModelType skin : event.getSkins()) {
-            if (event.getPlayerRenderer(skin) instanceof LivingEntityRenderer<?, ?, ?> renderer) {
-                addCustomLayers(EntityType.PLAYER, renderer);
+        //Add our own custom armor and elytra layer to the various player renderers
+        for (PlayerSkin.Model skin : event.getSkins()) {
+            //Note: We expect this to always be an instanceof PlayerRenderer, but we just bother checking if it is a LivingEntityRenderer
+            if (event.getSkin(skin) instanceof LivingEntityRenderer<?, ?> renderer) {
+                addCustomLayers(EntityType.PLAYER, renderer, event.getContext());
             }
         }
-        //Add our own custom armor layer to everything that has an armor layer
-        //Note: This includes any modded mobs that have vanilla's HumanoidArmorLayer added to them
-        //Note: The HDPE elytra is handled by vanilla's wings layer via its equipment asset
+        //Add our own custom armor and elytra layer to everything that has an armor layer
+        //Note: This includes any modded mobs that have vanilla's HumanoidArmorLayer or ElytraLayer added to them
         for (EntityType<?> entityType : event.getEntityTypes()) {
-            if (event.getRenderer(entityType) instanceof LivingEntityRenderer<?, ?, ?> renderer) {
-                addCustomLayers(entityType, renderer);
+            if (event.getRenderer(entityType) instanceof LivingEntityRenderer<?, ?> renderer) {
+                addCustomLayers(entityType, renderer, event.getContext());
             }
         }
     }
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    private static void addCustomLayers(@NotNull EntityType<?> type, @NotNull LivingEntityRenderer renderer) {
-        for (Object layerRenderer : (List<?>) renderer.layers) {
-            //Only allow an exact class match, so we don't add to modded entities that only have a modded extended armor layer
+    private static <LIVING extends LivingEntity, MODEL extends EntityModel<LIVING>> void addCustomLayers(@NotNull EntityType<?> type,
+          @NotNull LivingEntityRenderer<LIVING, MODEL> renderer, @NotNull EntityRendererProvider.Context context) {
+        int layerTypes = 2;
+        Map<String, RenderLayer<LIVING, MODEL>> layersToAdd = new HashMap<>(layerTypes);
+        for (RenderLayer<LIVING, MODEL> layerRenderer : renderer.layers) {
             //Validate against the layer render being null, as it seems like some mods do stupid things and add in null layers
-            if (layerRenderer != null && layerRenderer.getClass() == HumanoidArmorLayer.class) {
-                renderer.addLayer(new MekanismArmorLayer(renderer));
-                MekaSuitModelHider.track(renderer.getModel());
-                Mekanism.logger.debug("Added Mekanism Armor Layer to entity of type: {}", Util.getRegisteredName(BuiltInRegistries.ENTITY_TYPE, type));
-                break;
+            if (layerRenderer != null) {
+                //Only allow an exact class match, so we don't add to modded entities that only have a modded extended armor or elytra layer
+                Class<?> layerClass = layerRenderer.getClass();
+                if (layerClass == HumanoidArmorLayer.class) {
+                    //Note: We know that the MODEL is actually an instance of HumanoidModel, or there wouldn't be a
+                    //noinspection unchecked,rawtypes
+                    layersToAdd.put("Armor", new MekanismArmorLayer(renderer, (HumanoidArmorLayer<LIVING, ?, ?>) layerRenderer, context.getModelManager()));
+                    if (layersToAdd.size() == layerTypes) {
+                        break;
+                    }
+                } else if (layerClass == ElytraLayer.class) {
+                    layersToAdd.put("Elytra", new MekanismElytraLayer<>(renderer, context.getModelSet()));
+                    if (layersToAdd.size() == layerTypes) {
+                        break;
+                    }
+                }
             }
         }
-    }
-
-    @SubscribeEvent
-    public static void registerRenderStateModifiers(RegisterRenderStateModifiersEvent event) {
-        event.registerEntityModifier(new TypeToken<LivingEntityRenderer<LivingEntity, LivingEntityRenderState, ?>>() {},
-              (LivingEntity entity, LivingEntityRenderState state) -> state.setRenderData(MekanismArmorLayer.ENTITY, entity));
-    }
-
-    @SubscribeEvent
-    public static void registerSpecialModelRenderers(RegisterSpecialModelRendererEvent event) {
-        event.register(Mekanism.rl("atomic_disassembler"), RenderAtomicDisassembler.Unbaked.CODEC);
-        event.register(Mekanism.rl("drive_array"), RenderDriveArrayItem.Unbaked.CODEC);
-        event.register(Mekanism.rl("energy_cube"), RenderEnergyCubeItem.Unbaked.CODEC);
-        event.register(Mekanism.rl("flamethrower"), RenderFlameThrower.Unbaked.CODEC);
-        event.register(Mekanism.rl("fluid_tank"), RenderFluidTankItem.Unbaked.CODEC);
-        event.register(Mekanism.rl("free_runners"), RenderFreeRunners.Unbaked.CODEC);
-        event.register(Mekanism.rl("jetpack"), RenderJetpack.Unbaked.CODEC);
-        event.register(Mekanism.rl("robit"), RenderRobitItem.Unbaked.CODEC);
-        event.register(Mekanism.rl("scuba_mask"), RenderScubaMask.Unbaked.CODEC);
-        event.register(Mekanism.rl("scuba_tank"), RenderScubaTank.Unbaked.CODEC);
+        if (!layersToAdd.isEmpty()) {
+            String entityName = Util.getRegisteredName(BuiltInRegistries.ENTITY_TYPE, type);
+            for (Map.Entry<String, RenderLayer<LIVING, MODEL>> entry : layersToAdd.entrySet()) {
+                renderer.addLayer(entry.getValue());
+                Mekanism.logger.debug("Added Mekanism {} Layer to entity of type: {}", entry.getKey(), entityName);
+            }
+        }
     }
 
     public static void addCustomModel(INamedEntry provider, CustomModelRegistryObject object) {
         customModels.put(provider.getId(), object);
     }
 
+    public static void addLitModel(INamedEntry... entries) {
+        for (INamedEntry namedEntry : entries) {
+            addCustomModel(namedEntry, (orig, evt) -> lightBakedModel(orig));
+        }
+    }
+
+    private static BakedModel lightBakedModel(BakedModel orig) {
+        if (orig instanceof SeparateTransformsModel.Baked separatePerspectiveModel) {
+            //Transform inner components of the separate perspective model and then return the original model
+            SEPARATE_PERSPECTIVE_BASE_MODEL.transformValue(separatePerspectiveModel, Objects::nonNull, ClientRegistration::lightBakedModel);
+            SEPARATE_PERSPECTIVE_PERSPECTIVES.transformValue(separatePerspectiveModel, v -> !v.isEmpty(), org -> ImmutableMap.copyOf(Maps.transformValues(org,
+                  ClientRegistration::lightBakedModel)));
+            return orig;
+        }
+        return new LightedBakedModel(orig);
+    }
+
     @FunctionalInterface
     public interface CustomModelRegistryObject {
 
-        BlockStateModel createModel(BlockStateModel original, ModifyBakingResult event);
+        BakedModel createModel(BakedModel original, ModifyBakingResult event);
     }
 }

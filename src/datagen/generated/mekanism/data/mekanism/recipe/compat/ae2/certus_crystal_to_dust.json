@@ -11,6 +11,7 @@
     "tag": "c:gems/certus_quartz"
   },
   "output": {
+    "count": 1,
     "id": "ae2:certus_quartz_dust"
   }
 }

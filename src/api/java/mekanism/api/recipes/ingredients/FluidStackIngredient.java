@@ -6,14 +6,12 @@ import java.util.Objects;
 import mekanism.api.MekanismAPI;
 import mekanism.api.SerializerHelper;
 import mekanism.api.annotations.NothingNullByDefault;
-import net.minecraft.core.HolderSet;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
-import net.neoforged.neoforge.fluids.crafting.SimpleFluidIngredient;
+import net.neoforged.neoforge.fluids.crafting.TagFluidIngredient;
 import org.jetbrains.annotations.ApiStatus.Internal;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -33,7 +31,7 @@ public final class FluidStackIngredient implements InputIngredient<@NotNull Flui
      *
      * @since 10.6.0
      */
-    public static final Codec<FluidStackIngredient> CODEC = LegacyIngredientCodecs.SIZED_FLUID.xmap(FluidStackIngredient::new, FluidStackIngredient::ingredient);
+    public static final Codec<FluidStackIngredient> CODEC = SizedFluidIngredient.FLAT_CODEC.xmap(FluidStackIngredient::new, FluidStackIngredient::ingredient);
     /**
      * A stream codec which can be used to encode and decode fluid stack ingredients over the network.
      *
@@ -55,6 +53,9 @@ public final class FluidStackIngredient implements InputIngredient<@NotNull Flui
      */
     public static FluidStackIngredient of(SizedFluidIngredient ingredient) {
         Objects.requireNonNull(ingredient, "FluidStackIngredients cannot be created from a null ingredient.");
+        if (ingredient.ingredient().isEmpty()) {
+            throw new IllegalArgumentException("FluidStackIngredients cannot be created using the empty ingredient.");
+        }
         return new FluidStackIngredient(ingredient);
     }
 
@@ -90,15 +91,15 @@ public final class FluidStackIngredient implements InputIngredient<@NotNull Flui
 
     @Override
     public boolean hasNoMatchingInstances() {
-        return ingredient.ingredient().fluids().isEmpty();
+        return ingredient.ingredient().hasNoFluids();
     }
 
     @Override
     public void logMissingTags() {
         if (hasNoMatchingInstances()) {
             FluidIngredient fluidIngredient = ingredient.ingredient();
-            if (fluidIngredient instanceof SimpleFluidIngredient simple && simple.fluidSet() instanceof HolderSet.Named<Fluid> named) {
-                MekanismAPI.logger.error("Empty tag: {}", named.key());
+            if (fluidIngredient instanceof TagFluidIngredient tagged) {
+                MekanismAPI.logger.error("Empty tag: {}", tagged.tag());
             } else {
                 MekanismAPI.logger.error("Empty FluidStackIngredient: {}", SerializerHelper.stringify(FluidIngredient.CODEC, fluidIngredient));
             }
@@ -108,8 +109,7 @@ public final class FluidStackIngredient implements InputIngredient<@NotNull Flui
     @Override
     public List<@NotNull FluidStack> getRepresentations() {
         if (this.representations == null) {
-            int amount = ingredient.amount();
-            this.representations = ingredient.ingredient().fluids().stream().map(holder -> new FluidStack(holder, amount)).toList();
+            this.representations = List.of(ingredient.getFluids());
         }
         return representations;
     }

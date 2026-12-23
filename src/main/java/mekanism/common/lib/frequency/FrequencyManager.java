@@ -218,12 +218,12 @@ public class FrequencyManager<FREQ extends Frequency> {
         @Override
         public void load(@NotNull CompoundTag nbtTags, @NotNull HolderLookup.Provider provider) {
             NBTUtils.setUUIDIfPresent(nbtTags, SerializationConstants.OWNER_UUID, uuid -> loadedOwner = uuid);
-            ListTag list = nbtTags.getListOrEmpty(SerializationConstants.FREQUENCY_LIST);
+            ListTag list = nbtTags.getList(SerializationConstants.FREQUENCY_LIST, Tag.TAG_COMPOUND);
             loadedFrequencies = new HashList<>();
             Codec<FREQ> codec = frequencyType.codec();
             RegistryOps<Tag> registryOps = provider.createSerializationContext(NbtOps.INSTANCE);
             for (int i = 0; i < list.size(); i++) {
-                DataResult<FREQ> parsed = codec.parse(registryOps, list.getCompoundOrEmpty(i));
+                DataResult<FREQ> parsed = codec.parse(registryOps, list.getCompound(i));
                 parsed.ifSuccess(loadedFrequencies::add);
                 parsed.ifError(error -> Mekanism.logger.warn("Failed to deserialize frequency: {}", error.message()));
             }
@@ -233,7 +233,7 @@ public class FrequencyManager<FREQ extends Frequency> {
         @Override
         public CompoundTag save(@NotNull CompoundTag nbtTags, @NotNull HolderLookup.Provider provider) {
             if (ownerUUID != null) {
-                NBTUtils.writeUUID(nbtTags, SerializationConstants.OWNER_UUID, ownerUUID);
+                nbtTags.putUUID(SerializationConstants.OWNER_UUID, ownerUUID);
             }
             Codec<FREQ> codec = frequencyType.codec();
             RegistryOps<Tag> registryOps = provider.createSerializationContext(NbtOps.INSTANCE);

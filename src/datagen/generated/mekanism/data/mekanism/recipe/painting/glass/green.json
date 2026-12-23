@@ -15,6 +15,7 @@
     }
   },
   "output": {
+    "count": 1,
     "id": "minecraft:green_stained_glass"
   },
   "per_tick_usage": false

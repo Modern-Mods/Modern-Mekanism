@@ -1,6 +1,5 @@
 package mekanism.client.gui.item;
 
-import net.minecraft.client.input.MouseButtonEvent;
 import java.util.Set;
 import mekanism.api.text.ILangEntry;
 import mekanism.client.gui.GuiMekanism;
@@ -12,7 +11,7 @@ import mekanism.client.gui.element.slot.SlotType;
 import mekanism.common.MekanismLang;
 import mekanism.common.inventory.GuiComponents.IDropdownEnum;
 import mekanism.common.inventory.container.item.DictionaryContainer;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
@@ -29,7 +28,8 @@ public class GuiDictionary extends GuiMekanism<DictionaryContainer> {
     private DictionaryTagType currentType = DictionaryTagType.ITEM;
 
     public GuiDictionary(DictionaryContainer container, Inventory inv, Component title) {
-        super(container, inv, title, DEFAULT_IMAGE_WIDTH, DEFAULT_IMAGE_HEIGHT + 5);
+        super(container, inv, title);
+        imageHeight += 5;
         inventoryLabelY = imageHeight - 96;
         titleLabelY = 5;
         dynamicSlots = true;
@@ -59,18 +59,15 @@ public class GuiDictionary extends GuiMekanism<DictionaryContainer> {
     }
 
     @Override
-    protected void drawForegroundText(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void drawForegroundText(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY) {
         renderTitleTextWithOffset(guiGraphics, target.getRelativeRight());
         renderInventoryTextAndOther(guiGraphics, MekanismLang.DICTIONARY_TAG_TYPE.translate(), imageWidth - dropdown.getRelativeX() - 5);
         super.drawForegroundText(guiGraphics, mouseX, mouseY);
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        double mouseX = event.x();
-        double mouseY = event.y();
-        int button = event.button();
-        if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && minecraft.hasShiftDown() && !target.hasTarget()) {
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && hasShiftDown() && !target.hasTarget()) {
             Slot slot = getSlotUnderMouse();
             if (slot != null) {
                 ItemStack stack = slot.getItem();
@@ -80,7 +77,7 @@ public class GuiDictionary extends GuiMekanism<DictionaryContainer> {
                 }
             }
         }
-        return super.mouseClicked(event, doubleClick);
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     public enum DictionaryTagType implements IDropdownEnum<DictionaryTagType> {

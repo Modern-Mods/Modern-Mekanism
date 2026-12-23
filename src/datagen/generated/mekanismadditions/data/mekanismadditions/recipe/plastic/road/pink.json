@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "#": "mekanismadditions:pink_slick_plastic",
-    "S": "#c:sands"
+    "#": {
+      "item": "mekanismadditions:pink_slick_plastic"
+    },
+    "S": {
+      "tag": "c:sands"
+    }
   },
   "pattern": [
     "SSS",

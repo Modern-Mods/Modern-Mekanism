@@ -5,8 +5,6 @@ import java.util.Map;
 import java.util.function.Function;
 import mekanism.api.datagen.recipe.builder.ItemStackChemicalToItemStackRecipeBuilder;
 import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess;
-import mekanism.common.recipe.RecipeProviderUtil;
-import mekanism.common.recipe.DataGenIngredients;
 import mekanism.api.text.EnumColor;
 import mekanism.common.Mekanism;
 import mekanism.common.recipe.BaseRecipeProvider;
@@ -24,6 +22,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.block.BannerBlock;
 
 class PaintingRecipeProvider implements ISubRecipeProvider {
 
@@ -105,7 +104,7 @@ class PaintingRecipeProvider implements ISubRecipeProvider {
         addRecoloringRecipes(consumer, MekanismTags.Items.COLORABLE_CONCRETE_POWDER, eightAtATime, CONCRETE_POWDER,
               basePath + "concrete_powder/");
         //TODO: Eventually we may want to consider taking patterns into account
-        addRecoloringRecipes(consumer, MekanismTags.Items.COLORABLE_BANNERS, oneAtATime, RecipeProviderUtil::bannerByColor, basePath + "banner/");
+        addRecoloringRecipes(consumer, MekanismTags.Items.COLORABLE_BANNERS, oneAtATime, BannerBlock::byColor, basePath + "banner/");
     }
 
     private static void addDyeRecipes(RecipeOutput consumer, String basePath) {
@@ -130,7 +129,7 @@ class PaintingRecipeProvider implements ISubRecipeProvider {
 
     private static void addDyeRecipe(RecipeOutput consumer, EnumColor color, Item dye, String basePath) {
         ItemStackChemicalToItemStackRecipeBuilder.painting(
-              DataGenIngredients.item().from(MekanismItems.DYE_BASE),
+              IngredientCreatorAccess.item().from(MekanismItems.DYE_BASE),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.PIGMENT_COLOR_LOOKUP.get(color), PigmentExtractingRecipeProvider.DYE_RATE),
               new ItemStack(dye),
               false
@@ -154,7 +153,7 @@ class PaintingRecipeProvider implements ISubRecipeProvider {
 
     private static void addRecoloringRecipe(RecipeOutput consumer, EnumColor color, TagKey<Item> input, Holder<Item> result, long rate, String basePath) {
         ItemStackChemicalToItemStackRecipeBuilder.painting(
-              DataGenIngredients.item().from(BaseRecipeProvider.difference(input, result)),
+              IngredientCreatorAccess.item().from(BaseRecipeProvider.difference(input, result)),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.PIGMENT_COLOR_LOOKUP.get(color), rate),
               new ItemStack(result),
               false

@@ -5,6 +5,7 @@
     "item": "mekanism:dirty_netherite_scrap"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:netherite_scrap"
   }
 }

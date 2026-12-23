@@ -38,8 +38,10 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.animal.cow.AbstractCow;
+import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BucketItem;
@@ -112,14 +114,14 @@ public class ItemBlockFluidTank extends ItemBlockTooltip<BlockTile<?, ?>> implem
         if (getMode(stack) && !entity.isBaby()) {
             Level level = player.level();
             if (ItemSecurityUtils.get().tryClaimItem(level, player, stack)) {
-                return InteractionResult.SUCCESS;
+                return InteractionResult.sidedSuccess(level.isClientSide);
             } else if (!IItemSecurityUtils.INSTANCE.canAccessOrDisplayError(player, stack)) {
                 return InteractionResult.FAIL;
             } else if (stack.getCount() > 1) {
                 //Skip if the item is stacked
                 return InteractionResult.PASS;
             }
-            if (entity instanceof AbstractCow || entity instanceof Goat) {
+            if (entity instanceof Cow || entity instanceof Goat) {
                 IExtendedFluidTank fluidTank = getExtendedFluidTank(stack);
                 //Get the fluid tank for the stack
                 if (fluidTank == null) {
@@ -129,8 +131,8 @@ public class ItemBlockFluidTank extends ItemBlockTooltip<BlockTile<?, ?>> implem
                 FluidStack milk = new FluidStack(NeoForgeMod.MILK.get(), FluidType.BUCKET_VOLUME);
                 //Try to insert the fluid
                 if (fluidTank.insert(milk, Action.EXECUTE, AutomationType.MANUAL).getAmount() < FluidType.BUCKET_VOLUME) {
-                    player.playSound(entity instanceof AbstractCow ? SoundEvents.COW_MILK : SoundEvents.GOAT_MILK, 1.0F, 1.0F);
-                    return InteractionResult.SUCCESS;
+                    player.playSound(entity instanceof Cow ? SoundEvents.COW_MILK : SoundEvents.GOAT_MILK, 1.0F, 1.0F);
+                    return InteractionResult.sidedSuccess(level.isClientSide);
                 }
                 //Fail if we can't insert any
                 return InteractionResult.FAIL;
@@ -148,16 +150,16 @@ public class ItemBlockFluidTank extends ItemBlockTooltip<BlockTile<?, ?>> implem
 
     @NotNull
     @Override
-    public InteractionResult use(@NotNull Level world, Player player, @NotNull InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(@NotNull Level world, Player player, @NotNull InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (getMode(stack)) {
             if (ItemSecurityUtils.get().tryClaimItem(world, player, stack)) {
-                return InteractionResult.SUCCESS;
+                return InteractionResultHolder.sidedSuccess(stack, world.isClientSide);
             } else if (!IItemSecurityUtils.INSTANCE.canAccessOrDisplayError(player, stack)) {
-                return InteractionResult.FAIL;
+                return InteractionResultHolder.fail(stack);
             } else if (stack.getCount() > 1) {
                 //Skip if the item is stacked
-                return InteractionResult.PASS;
+                return InteractionResultHolder.pass(stack);
             }
             //TODO: At some point maybe try to reduce the duplicate code between this and the dispense behavior
             BlockHitResult result = getPlayerPOVHitResult(world, player, player.isShiftKeyDown() ? ClipContext.Fluid.NONE : ClipContext.Fluid.SOURCE_ONLY);
@@ -165,16 +167,16 @@ public class ItemBlockFluidTank extends ItemBlockTooltip<BlockTile<?, ?>> implem
             if (result.getType() == Type.BLOCK) {
                 BlockPos pos = result.getBlockPos();
                 if (!world.mayInteract(player, pos)) {
-                    return InteractionResult.FAIL;
+                    return InteractionResultHolder.fail(stack);
                 }
                 IExtendedFluidTank fluidTank = getExtendedFluidTank(stack);
                 if (fluidTank == null) {
                     //If something went wrong, and we don't have a fluid tank fail
-                    return InteractionResult.FAIL;
+                    return InteractionResultHolder.fail(stack);
                 }
                 if (!player.isShiftKeyDown()) {
                     if (!player.mayUseItemAt(pos, result.getDirection(), stack)) {
-                        return InteractionResult.FAIL;
+                        return InteractionResultHolder.fail(stack);
                     }
                     //Note: we get the block state from the world so that we can get the proper block in case it is fluid logged
                     BlockState blockState = world.getBlockState(pos);
@@ -191,7 +193,7 @@ public class ItemBlockFluidTank extends ItemBlockTooltip<BlockTile<?, ?>> implem
                             ItemStack pickedUpStack = bucketPickup.pickupBlock(player, world, pos, blockState);
                             if (pickedUpStack.isEmpty()) {
                                 //If the fluid can't be picked up, pass on doing anything
-                                return InteractionResult.PASS;
+                                return InteractionResultHolder.pass(stack);
                             } else if (pickedUpStack.getItem() instanceof BucketItem bucket) {
                                 //This isn't the best validation check given it may not return a bucket, but it is good enough for now
                                 fluid = bucket.content;
@@ -200,8 +202,8 @@ public class ItemBlockFluidTank extends ItemBlockTooltip<BlockTile<?, ?>> implem
                                 fluidStack = new FluidStack(fluid, FluidType.BUCKET_VOLUME);
                                 if (!validFluid(fluidTank, fluidStack)) {
                                     Mekanism.logger.warn("Fluid removed without successfully picking up. Fluid {} at {} in {} was valid, but after picking up was {}.",
-                                          fluidState.getType(), pos, world.dimension().identifier(), fluid);
-                                    return InteractionResult.FAIL;
+                                          fluidState.getType(), pos, world.dimension().location(), fluid);
+                                    return InteractionResultHolder.fail(stack);
                                 }
                             }
                             sound = bucketPickup.getPickupSound(blockState);
@@ -211,14 +213,14 @@ public class ItemBlockFluidTank extends ItemBlockTooltip<BlockTile<?, ?>> implem
                             //Play the bucket fill sound
                             WorldUtils.playFillSound(player, world, pos, fluidStack, sound.orElse(null));
                             world.gameEvent(player, GameEvent.FLUID_PICKUP, pos);
-                            return InteractionResult.SUCCESS;
+                            return InteractionResultHolder.success(stack);
                         }
-                        return InteractionResult.FAIL;
+                        return InteractionResultHolder.fail(stack);
                     }
                 } else {
                     if (fluidTank.extract(FluidType.BUCKET_VOLUME, Action.SIMULATE, AutomationType.MANUAL).getAmount() < FluidType.BUCKET_VOLUME
                         || !player.mayUseItemAt(pos.relative(result.getDirection()), result.getDirection(), stack)) {
-                        return InteractionResult.FAIL;
+                        return InteractionResultHolder.fail(stack);
                     }
                     if (WorldUtils.tryPlaceContainedLiquid(player, world, pos, fluidTank.getFluid(), result.getDirection())) {
                         if (!player.isCreative()) {
@@ -226,12 +228,12 @@ public class ItemBlockFluidTank extends ItemBlockTooltip<BlockTile<?, ?>> implem
                             MekanismUtils.logMismatchedStackSize(fluidTank.shrinkStack(FluidType.BUCKET_VOLUME, Action.EXECUTE), FluidType.BUCKET_VOLUME);
                         }
                         world.gameEvent(player, GameEvent.FLUID_PLACE, pos);
-                        return InteractionResult.SUCCESS;
+                        return InteractionResultHolder.success(stack);
                     }
                 }
             }
         }
-        return InteractionResult.PASS;
+        return InteractionResultHolder.pass(stack);
     }
 
     //Used after simulation to insert the stack rather than just using the insert method to properly handle cases
@@ -333,7 +335,7 @@ public class ItemBlockFluidTank extends ItemBlockTooltip<BlockTile<?, ?>> implem
                             fluidStack = new FluidStack(fluid, FluidType.BUCKET_VOLUME);
                             if (!validFluid(fluidTank, fluidStack)) {
                                 Mekanism.logger.warn("Fluid removed without successfully picking up. Fluid {} at {} in {} was valid, but after picking up was {}.",
-                                      fluidState.getType(), pos, world.dimension().identifier(), fluid);
+                                      fluidState.getType(), pos, world.dimension().location(), fluid);
                                 //If we can't insert or extract it, then eject the stack similar to how vanilla does for buckets
                                 return super.execute(source, stack);
                             }
@@ -379,12 +381,12 @@ public class ItemBlockFluidTank extends ItemBlockTooltip<BlockTile<?, ?>> implem
 
             @NotNull
             @Override
-            protected InteractionResult interact(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Player player,
+            protected ItemInteractionResult interact(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Player player,
                   @NotNull InteractionHand hand, @NotNull ItemStack stack, @NotNull IExtendedFluidTank fluidTank) {
                 FluidStack fluidStack = fluidTank.getFluid();
                 BlockState endState = getState(fluidStack);
                 if (endState != null && fluidTank.extract(FluidType.BUCKET_VOLUME, Action.SIMULATE, AutomationType.MANUAL).getAmount() >= FluidType.BUCKET_VOLUME) {
-                    if (!level.isClientSide()) {
+                    if (!level.isClientSide) {
                         if (!player.isCreative()) {
                             //Manually shrink in case bucket volume is greater than tank input/output rate limit
                             MekanismUtils.logMismatchedStackSize(fluidTank.shrinkStack(FluidType.BUCKET_VOLUME, Action.EXECUTE), FluidType.BUCKET_VOLUME);
@@ -398,15 +400,15 @@ public class ItemBlockFluidTank extends ItemBlockTooltip<BlockTile<?, ?>> implem
                         }
                         level.gameEvent(null, GameEvent.FLUID_PLACE, pos);
                     }
-                    return InteractionResult.SUCCESS;
+                    return ItemInteractionResult.sidedSuccess(level.isClientSide);
                 }
-                return InteractionResult.TRY_WITH_EMPTY_HAND;
+                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             }
         };
 
         @NotNull
         @Override
-        public final InteractionResult interact(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Player player,
+        public final ItemInteractionResult interact(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Player player,
               @NotNull InteractionHand hand, @NotNull ItemStack stack) {
             if (stack.getCount() == 1 && stack.getItem() instanceof ItemBlockFluidTank tank && tank.getMode(stack)) {
                 //If the fluid tank is in bucket mode allow for it to act as a bucket
@@ -414,16 +416,16 @@ public class ItemBlockFluidTank extends ItemBlockTooltip<BlockTile<?, ?>> implem
                 //Get the fluid tank for the stack
                 if (fluidTank == null) {
                     //If there isn't one then there is something wrong with the stack, treat it as a normal stack and skip
-                    return InteractionResult.TRY_WITH_EMPTY_HAND;
+                    return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
                 }
                 return interact(state, level, pos, player, hand, stack, fluidTank);
             }
             //Otherwise skip
-            return InteractionResult.TRY_WITH_EMPTY_HAND;
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
 
         @NotNull
-        protected abstract InteractionResult interact(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Player player,
+        protected abstract ItemInteractionResult interact(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Player player,
               @NotNull InteractionHand hand, @NotNull ItemStack stack, @NotNull IExtendedFluidTank fluidTank);
     }
 
@@ -432,14 +434,14 @@ public class ItemBlockFluidTank extends ItemBlockTooltip<BlockTile<?, ?>> implem
         public static final BasicDrainCauldronInteraction WATER = new BasicDrainCauldronInteraction(Fluids.WATER) {
             @NotNull
             @Override
-            protected InteractionResult interact(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Player player,
+            protected ItemInteractionResult interact(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Player player,
                   @NotNull InteractionHand hand, @NotNull ItemStack stack, @NotNull IExtendedFluidTank fluidTank) {
                 if (state.getValue(LayeredCauldronBlock.LEVEL) == 3) {
                     //When emptying a water cauldron make sure it is full and just ignore handling of partial transfers
                     // as while we can handle them, they come with the added complication of deciding what value to give bottles
                     return super.interact(state, level, pos, player, hand, stack, fluidTank);
                 }
-                return InteractionResult.TRY_WITH_EMPTY_HAND;
+                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             }
         };
         public static final BasicDrainCauldronInteraction LAVA = new BasicDrainCauldronInteraction(Fluids.LAVA);
@@ -452,13 +454,13 @@ public class ItemBlockFluidTank extends ItemBlockTooltip<BlockTile<?, ?>> implem
 
         @NotNull
         @Override
-        protected InteractionResult interact(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Player player,
+        protected ItemInteractionResult interact(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Player player,
               @NotNull InteractionHand hand, @NotNull ItemStack stack, @NotNull IExtendedFluidTank fluidTank) {
             FluidStack fluidStack = new FluidStack(type, FluidType.BUCKET_VOLUME);
             FluidStack remainder = fluidTank.insert(fluidStack, Action.SIMULATE, AutomationType.MANUAL);
             if (remainder.isEmpty()) {
                 //We can fit all the fluid we would be removing
-                if (!level.isClientSide()) {
+                if (!level.isClientSide) {
                     if (!player.isCreative()) {
                         ((ItemBlockFluidTank) stack.getItem()).uncheckedGrow(fluidTank, fluidStack);
                     }
@@ -471,9 +473,9 @@ public class ItemBlockFluidTank extends ItemBlockTooltip<BlockTile<?, ?>> implem
                     }
                     level.gameEvent(null, GameEvent.FLUID_PICKUP, pos);
                 }
-                return InteractionResult.SUCCESS;
+                return ItemInteractionResult.sidedSuccess(level.isClientSide);
             }
-            return InteractionResult.TRY_WITH_EMPTY_HAND;
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
     }
 }

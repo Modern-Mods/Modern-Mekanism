@@ -8,14 +8,14 @@ import mekanism.common.lib.Color;
 import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.MekanismUtils.ResourceType;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.ARGB;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
 import org.jetbrains.annotations.NotNull;
 
 public class GuiElementHolder extends GuiScalableElement {
 
-    public static final Identifier HOLDER = MekanismUtils.getResource(ResourceType.GUI, "element_holder.png");
+    public static final ResourceLocation HOLDER = MekanismUtils.getResource(ResourceType.GUI, "element_holder.png");
     public static final int HOLDER_SIZE = 32;
     private static int BACKGROUND_COLOR = 0xFF787878;
 
@@ -24,12 +24,12 @@ public class GuiElementHolder extends GuiScalableElement {
     }
 
     @Override
-    public void renderWidget(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void renderWidget(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
         renderBackgroundTexture(guiGraphics, getResource(), sideWidth, sideHeight);
     }
 
     @Override
-    public void drawBackground(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void drawBackground(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
     }
 
     public static int getBackgroundColor() {
@@ -41,8 +41,8 @@ public class GuiElementHolder extends GuiScalableElement {
         // get it from the texture
         try (InputStream stream = Minecraft.getInstance().getResourceManager().open(HOLDER);
              NativeImage image = NativeImage.read(stream)) {
-            int argb = image.getPixel(HOLDER_SIZE + 1, HOLDER_SIZE + 1);
-            if (ARGB.alpha(argb) == 0) {
+            int argb = Color.argbToFromABGR(image.getPixelRGBA(HOLDER_SIZE + 1, HOLDER_SIZE + 1));
+            if (FastColor.ARGB32.alpha(argb) == 0) {
                 //Don't allow fully transparent colors, fallback to default color.
                 // Mark as null for now so that it can default to the proper color
                 argb = 0xFF787878;

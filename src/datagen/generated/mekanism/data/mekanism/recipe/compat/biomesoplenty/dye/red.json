@@ -7,8 +7,16 @@
   ],
   "type": "mekanism:enriching",
   "input": {
-    "count": 1,
-    "item": "biomesoplenty:waterlily"
+    "type": "neoforge:compound",
+    "children": [
+      {
+        "item": "biomesoplenty:rose"
+      },
+      {
+        "item": "biomesoplenty:waterlily"
+      }
+    ],
+    "count": 1
   },
   "output": {
     "count": 2,

@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "#c:ingots/uranium",
-    "P": "mekanism:ingot_uranium"
+    "#": {
+      "tag": "c:ingots/uranium"
+    },
+    "P": {
+      "item": "mekanism:ingot_uranium"
+    }
   },
   "pattern": [
     "###",
@@ -11,6 +15,7 @@
     "###"
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:block_uranium"
   }
 }

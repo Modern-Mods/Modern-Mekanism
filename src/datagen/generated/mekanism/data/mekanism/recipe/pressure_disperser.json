@@ -2,9 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "minecraft:iron_bars",
-    "A": "#mekanism:alloys/infused",
-    "S": "#c:ingots/steel"
+    "#": {
+      "item": "minecraft:iron_bars"
+    },
+    "A": {
+      "tag": "mekanism:alloys/infused"
+    },
+    "S": {
+      "tag": "c:ingots/steel"
+    }
   },
   "pattern": [
     "S#S",
@@ -12,6 +18,7 @@
     "S#S"
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:pressure_disperser"
   }
 }

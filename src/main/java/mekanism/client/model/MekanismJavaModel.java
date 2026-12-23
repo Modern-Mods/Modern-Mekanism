@@ -16,24 +16,23 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
-import net.minecraft.util.Unit;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 
-public abstract class MekanismJavaModel extends Model<Unit> {
+public abstract class MekanismJavaModel extends Model {
 
-    public MekanismJavaModel(ModelPart root, Function<Identifier, RenderType> renderType) {
-        super(root, renderType);
+    public MekanismJavaModel(Function<ResourceLocation, RenderType> renderType) {
+        super(renderType);
     }
 
     protected static VertexConsumer getVertexConsumer(@NotNull MultiBufferSource renderer, @NotNull RenderType renderType, boolean hasEffect) {
-        return ItemFeatureRenderer.getFoilBuffer(renderer, renderType, false, hasEffect);
+        return ItemRenderer.getFoilBufferDirect(renderer, renderType, false, hasEffect);
     }
 
     protected static void setRotation(ModelPart model, float x, float y, float z) {
@@ -103,14 +102,10 @@ public abstract class MekanismJavaModel extends Model<Unit> {
         Set<Line> lines = new HashSet<>();
         for (Cube cube : cubes) {
             for (ModelPart.Polygon quad : cube.polygons) {
-                ModelPart.Vertex vertex0 = quad.vertices()[0];
-                v0.set(vertex0.worldX(), vertex0.worldY(), vertex0.worldZ());
-                ModelPart.Vertex vertex1 = quad.vertices()[1];
-                v1.set(vertex1.worldX(), vertex1.worldY(), vertex1.worldZ());
-                ModelPart.Vertex vertex2 = quad.vertices()[2];
-                v2.set(vertex2.worldX(), vertex2.worldY(), vertex2.worldZ());
-                ModelPart.Vertex vertex3 = quad.vertices()[3];
-                v3.set(vertex3.worldX(), vertex3.worldY(), vertex3.worldZ());
+                quad.vertices[0].pos.div(16, v0);
+                quad.vertices[1].pos.div(16, v1);
+                quad.vertices[2].pos.div(16, v2);
+                quad.vertices[3].pos.div(16, v3);
                 lines.add(Line.from(v0, v1));
                 lines.add(Line.from(v1, v2));
                 lines.add(Line.from(v2, v3));

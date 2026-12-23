@@ -5,6 +5,7 @@
     "item": "minecraft:andesite_slab"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:polished_andesite_slab"
   }
 }

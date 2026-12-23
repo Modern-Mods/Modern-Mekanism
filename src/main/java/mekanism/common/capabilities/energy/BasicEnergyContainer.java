@@ -1,7 +1,5 @@
 package mekanism.common.capabilities.energy;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import com.google.common.base.Preconditions;
 import java.util.Objects;
 import java.util.function.Predicate;
@@ -13,6 +11,8 @@ import mekanism.api.annotations.NothingNullByDefault;
 import mekanism.api.energy.IEnergyContainer;
 import mekanism.api.functions.ConstantPredicates;
 import mekanism.common.util.NBTUtils;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Range;
@@ -165,14 +165,16 @@ public class BasicEnergyContainer implements IEnergyContainer {
      * @implNote Overwritten so that if we decide to change to returning a cached/copy of our value in {@link #getEnergy()}, we can optimize out the copying.
      */
     @Override
-    public void serialize(ValueOutput output) {
+    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+        CompoundTag nbt = new CompoundTag();
         if (!isEmpty()) {
-            output.putLong(SerializationConstants.STORED, stored);
+            nbt.putLong(SerializationConstants.STORED, stored);
         }
+        return nbt;
     }
 
     @Override
-    public void deserialize(ValueInput input) {
-        NBTUtils.setLegacyEnergyIfPresent(input, SerializationConstants.STORED, this::setEnergy);
+    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+        NBTUtils.setLegacyEnergyIfPresent(nbt, SerializationConstants.STORED, this::setEnergy);
     }
 }

@@ -1,11 +1,5 @@
 package mekanism.common.entity;
 
-import com.mojang.serialization.JavaOps;
-import mekanism.common.Mekanism;
-import net.neoforged.neoforge.attachment.AttachmentHolder;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import java.util.Optional;
 import mekanism.common.config.MekanismConfig;
 import mekanism.common.item.gear.ItemFlamethrower.FlamethrowerMode;
@@ -57,6 +51,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.BlockSnapshot;
 import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 import net.neoforged.neoforge.event.EventHooks;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -71,7 +66,7 @@ public class EntityFlame extends Projectile implements IEntityWithComplexSpawn {
 
     @Nullable
     public static EntityFlame create(Level level, LivingEntity owner, InteractionHand hand, FlamethrowerMode mode) {
-        EntityFlame flame = MekanismEntityTypes.FLAME.get().create(level, EntitySpawnReason.TRIGGERED);
+        EntityFlame flame = MekanismEntityTypes.FLAME.get().create(level);
         if (flame == null) {
             return null;
         }
@@ -159,7 +154,7 @@ public class EntityFlame extends Projectile implements IEntityWithComplexSpawn {
         Direction hitSide = blockRayTrace.getDirection();
         BlockState hitState = level().getBlockState(hitPos);
         boolean hitFluid = !hitState.getFluidState().isEmpty();
-        if (!level().isClientSide() && MekanismConfig.general.aestheticWorldDamage.get() && !hitFluid) {
+        if (!level().isClientSide && MekanismConfig.general.aestheticWorldDamage.get() && !hitFluid) {
             FlamethrowerMode mode = getData(MekanismAttachmentTypes.FLAMETHROWER_MODE);
             if (mode == FlamethrowerMode.HEAT) {
                 Entity owner = getOwner();
@@ -224,7 +219,7 @@ public class EntityFlame extends Projectile implements IEntityWithComplexSpawn {
             Level level = level();
             Optional<RecipeHolder<SmeltingRecipe>> recipe = MekanismRecipeType.getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(stack), level);
             if (recipe.isPresent()) {
-                ItemStack result = recipe.get().value().assemble(new SingleRecipeInput(stack));
+                ItemStack result = recipe.get().value().getResultItem(level.registryAccess());
                 item.setItem(result.copyWithCount(result.getCount() * stack.getCount()));
                 item.tickCount = 0;
                 spawnParticlesAt(item.blockPosition());
@@ -250,12 +245,12 @@ public class EntityFlame extends Projectile implements IEntityWithComplexSpawn {
             return;
         }
         if (recipe.isPresent()) {
-            if (!level().isClientSide()) {
-                if (NeoForge.EVENT_BUS.post(new BreakBlockEvent(level(), blockPos, hitState, shooter)).isCanceled()) {
+            if (!level().isClientSide) {
+                if (NeoForge.EVENT_BUS.post(new BlockEvent.BreakEvent(level(), blockPos, hitState, shooter)).isCanceled()) {
                     //We can't break the block exit
                     return;
                 }
-                ItemStack result = recipe.get().value().assemble(new SingleRecipeInput(stack));
+                ItemStack result = recipe.get().value().getResultItem(level().registryAccess());
                 if (!(result.getItem() instanceof BlockItem) || !tryPlace(shooter, blockPos, hitSide, Block.byItem(result.getItem()).defaultBlockState())) {
                     level().removeBlock(blockPos, false);
                     ItemEntity item = new ItemEntity(level(), blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, result.copy());
@@ -271,7 +266,7 @@ public class EntityFlame extends Projectile implements IEntityWithComplexSpawn {
     private void burn(Entity entity) {
         if (!(entity instanceof ItemEntity) || MekanismConfig.gear.flamethrowerDestroyItems.get()) {
             //Only actually burn the entity if it is not an item, or we allow destroying items
-            if (entity.hurtOrSimulate(MekanismDamageTypes.FLAMETHROWER.source(registryAccess(), this, getOwner()), DAMAGE)) {
+            if (entity.hurt(MekanismDamageTypes.FLAMETHROWER.source(registryAccess(), this, getOwner()), DAMAGE)) {
                 //Mirror flame enchant of igniting for 5 seconds
                 entity.igniteForSeconds(5);
             }
@@ -290,16 +285,6 @@ public class EntityFlame extends Projectile implements IEntityWithComplexSpawn {
             world.sendParticles(ParticleTypes.SMOKE, pos.getX() + (random.nextFloat() - 0.5), pos.getY() + (random.nextFloat() - 0.5),
                   pos.getZ() + (random.nextFloat() - 0.5), 3, 0, 0, 0, 0);
         }
-    }
-
-    @Override
-    protected void readAdditionalSaveData(@NotNull ValueInput input) {
-        super.readAdditionalSaveData(input);
-        //Note: 1.21.1 stored the mode attachment as a plain string instead of a compound
-        input.child(AttachmentHolder.ATTACHMENTS_NBT_KEY)
-              .flatMap(attachments -> attachments.getString(Mekanism.MODID + ":flamethrower_mode"))
-              .flatMap(name -> FlamethrowerMode.CODEC.parse(JavaOps.INSTANCE, name).result())
-              .ifPresent(mode -> setData(MekanismAttachmentTypes.FLAMETHROWER_MODE, mode));
     }
 
     @Override

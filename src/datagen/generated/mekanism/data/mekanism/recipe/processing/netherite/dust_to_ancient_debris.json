@@ -9,6 +9,7 @@
     "tag": "c:dusts/netherite"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:ancient_debris"
   }
 }

@@ -1,7 +1,5 @@
 package mekanism.common.content.network.transmitter;
 
-import net.minecraft.core.UUIDUtil;
-import java.util.Optional;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumSet;
@@ -28,6 +26,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -442,7 +441,7 @@ public abstract class Transmitter<ACCEPTOR, NETWORK extends DynamicNetwork<ACCEP
         updateTag.putIntArray(SerializationConstants.CONNECTION, getRawConnections());
         //Transmitter
         if (hasTransmitterNetwork()) {
-            NBTUtils.writeUUID(updateTag, SerializationConstants.NETWORK, getTransmitterNetwork().getUUID());
+            updateTag.putUUID(SerializationConstants.NETWORK, getTransmitterNetwork().getUUID());
         }
         return updateTag;
     }
@@ -470,9 +469,8 @@ public abstract class Transmitter<ACCEPTOR, NETWORK extends DynamicNetwork<ACCEP
         }
 
         //Transmitter
-        Optional<UUID> storedNetwork = tag.read(SerializationConstants.NETWORK, UUIDUtil.CODEC);
-        if (storedNetwork.isPresent()) {
-            UUID networkID = storedNetwork.get();
+        if (tag.hasUUID(SerializationConstants.NETWORK)) {
+            UUID networkID = tag.getUUID(SerializationConstants.NETWORK);
             if (hasTransmitterNetwork() && getTransmitterNetwork().getUUID().equals(networkID)) {
                 //Nothing needs to be done to update the client network
                 return refreshModelData;
@@ -502,7 +500,7 @@ public abstract class Transmitter<ACCEPTOR, NETWORK extends DynamicNetwork<ACCEP
     }
 
     public void read(HolderLookup.Provider provider, @NotNull CompoundTag nbtTags) {
-        redstoneReactive = nbtTags.getBooleanOr(SerializationConstants.REDSTONE, false);
+        redstoneReactive = nbtTags.getBoolean(SerializationConstants.REDSTONE);
         NBTUtils.setByteIfPresent(nbtTags, SerializationConstants.CURRENT_CONNECTIONS, connections -> currentTransmitterConnections = connections);
         NBTUtils.setByteIfPresent(nbtTags, SerializationConstants.CURRENT_ACCEPTORS, acceptors -> acceptorCache.currentAcceptorConnections = acceptors);
         readRawConnections(nbtTags);
@@ -526,11 +524,12 @@ public abstract class Transmitter<ACCEPTOR, NETWORK extends DynamicNetwork<ACCEP
     }
 
     private void readRawConnections(CompoundTag tag) {
-        tag.getIntArray(SerializationConstants.CONNECTION).ifPresent(raw -> {
+        if (tag.contains(SerializationConstants.CONNECTION, Tag.TAG_INT_ARRAY)) {
+            int[] raw = tag.getIntArray(SerializationConstants.CONNECTION);
             for (int i = 0; i < raw.length && i < EnumUtils.DIRECTIONS.length; i++) {
                 setConnectionTypeRaw(EnumUtils.DIRECTIONS[i], ConnectionType.BY_ID.apply(raw[i]));
             }
-        });
+        }
     }
 
     private void recheckRedstone() {
@@ -717,7 +716,7 @@ public abstract class Transmitter<ACCEPTOR, NETWORK extends DynamicNetwork<ACCEP
             redstoneReactive = !redstoneReactive;
             refreshConnections();
             notifyTileChange();
-            player.sendOverlayMessage(MekanismLang.REDSTONE_SENSITIVITY.translateColored(EnumColor.GRAY, EnumColor.INDIGO, OnOff.of(redstoneReactive)));
+            player.displayClientMessage(MekanismLang.REDSTONE_SENSITIVITY.translateColored(EnumColor.GRAY, EnumColor.INDIGO, OnOff.of(redstoneReactive)), true);
         }
         return InteractionResult.SUCCESS;
     }

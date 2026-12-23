@@ -8,7 +8,7 @@ import mekanism.common.registration.impl.TileEntityTypeDeferredRegister.BlockEnt
 import mekanism.common.tile.TileEntityBoundingBlock;
 import mekanism.common.tile.base.CapabilityTileEntity;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.capabilities.BlockCapability;
 import net.neoforged.neoforge.capabilities.ICapabilityProvider;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
@@ -17,7 +17,7 @@ import org.jetbrains.annotations.Nullable;
 public final class OCEnvironmentHelper {
 
     private static final BlockCapability<Environment, Direction> ENVIRONMENT_CAPABILITY = BlockCapability.createSided(
-          Identifier.fromNamespaceAndPath("opencomputers", "environment"), Environment.class);
+          ResourceLocation.fromNamespaceAndPath("opencomputers", "environment"), Environment.class);
     private static final ICapabilityProvider<?, @Nullable Direction, Environment> PROVIDER = getProvider();
 
     private static <TILE extends CapabilityTileEntity & IComputerTile>

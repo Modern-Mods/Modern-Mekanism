@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "#c:ingots/lead",
-    "P": "mekanism:ingot_lead"
+    "#": {
+      "tag": "c:ingots/lead"
+    },
+    "P": {
+      "item": "mekanism:ingot_lead"
+    }
   },
   "pattern": [
     "###",
@@ -11,6 +15,7 @@
     "###"
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:block_lead"
   }
 }

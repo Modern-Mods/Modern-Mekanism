@@ -26,7 +26,7 @@ import mekanism.common.tile.qio.TileEntityQIODriveArray.DriveStatus;
 import mekanism.common.util.UnitDisplayUtils.MeasurementUnit;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.ArmorItem;
 
 public class EnumUtils {
 
@@ -37,10 +37,6 @@ public class EnumUtils {
      * Cached collection of armor slot positions from EquipmentSlotType. DO NOT MODIFY THIS LIST.
      */
     public static final EquipmentSlot[] ARMOR_SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
-    /**
-     * Armor slots in the order of the player inventory (feet first)
-     */
-    public static final EquipmentSlot[] ARMOR_SLOTS_FEET_FIRST = {EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD};
 
     /**
      * Cached collection of hand slot positions from EquipmentSlotType. DO NOT MODIFY THIS LIST.
@@ -187,5 +183,5 @@ public class EnumUtils {
     /**
      * Cached value of {@link ArmorItem.Type#values()}. DO NOT MODIFY THIS LIST.
      */
-    public static final ArmorType[] ARMOR_TYPES = ArmorType.values();
+    public static final ArmorItem.Type[] ARMOR_TYPES = ArmorItem.Type.values();
 }

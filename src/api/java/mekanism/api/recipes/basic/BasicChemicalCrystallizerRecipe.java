@@ -1,6 +1,5 @@
 package mekanism.api.recipes.basic;
 
-import net.minecraft.world.item.ItemStackTemplate;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -20,41 +19,36 @@ import org.jetbrains.annotations.NotNull;
 public class BasicChemicalCrystallizerRecipe extends ChemicalCrystallizerRecipe {
 
     protected final ChemicalStackIngredient input;
-    protected final ItemStackTemplate output;
+    protected final ItemStack output;
 
     /**
      * @param input  Input.
      * @param output Output.
      */
     public BasicChemicalCrystallizerRecipe(ChemicalStackIngredient input, ItemStack output) {
-        this(input, RecipeTemplates.require(output, "Output"));
-    }
-
-    /**
-     * @param input  Input.
-     * @param output Output.
-     */
-    public BasicChemicalCrystallizerRecipe(ChemicalStackIngredient input, ItemStackTemplate output) {
         this.input = Objects.requireNonNull(input, "Input cannot be null.");
         Objects.requireNonNull(output, "Output cannot be null.");
-        this.output = output;
+        if (output.isEmpty()) {
+            throw new IllegalArgumentException("Output cannot be empty.");
+        }
+        this.output = output.copy();
     }
 
     @Contract(value = "_ -> new", pure = true)
     @Override
     public ItemStack getOutput(ChemicalStack input) {
-        return output.create();
+        return output.copy();
     }
 
     @NotNull
     @Override
     public ItemStack getResultItem(@NotNull HolderLookup.Provider provider) {
-        return output.create();
+        return output.copy();
     }
 
     @Override
     public List<ItemStack> getOutputDefinition() {
-        return Collections.singletonList(output.create());
+        return Collections.singletonList(output);
     }
 
     @Override
@@ -78,14 +72,7 @@ public class BasicChemicalCrystallizerRecipe extends ChemicalCrystallizerRecipe 
      * @return the uncopied output definition
      */
     public ItemStack getOutputRaw() {
-        return output.create();
-    }
-
-    /**
-     * For Serializer use.
-     */
-    public ItemStackTemplate getOutputTemplate() {
-        return output;
+        return this.output;
     }
 
     @Override
@@ -101,13 +88,14 @@ public class BasicChemicalCrystallizerRecipe extends ChemicalCrystallizerRecipe 
             return false;
         }
         BasicChemicalCrystallizerRecipe other = (BasicChemicalCrystallizerRecipe) o;
-        return input.equals(other.input) && output.equals(other.output);
+        return input.equals(other.input) && ItemStack.matches(output, other.output);
     }
 
     @Override
     public int hashCode() {
         int hash = input.hashCode();
-        hash = 31 * hash + output.hashCode();
+        hash = 31 * hash + ItemStack.hashItemAndComponents(output);
+        hash = 31 * hash + output.getCount();
         return hash;
     }
 }

@@ -1,13 +1,8 @@
 package mekanism.common.item;
 
-import net.minecraft.world.item.ItemInstance;
-import java.util.List;
-import java.util.function.Consumer;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.component.TooltipDisplay;
-
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
+import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.function.IntFunction;
@@ -49,9 +44,10 @@ import mekanism.common.util.WorldUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionResult;
@@ -83,9 +79,8 @@ public class ItemConfigurator extends Item implements IRadialModeItem<Configurat
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull Item.TooltipContext context, @NotNull TooltipDisplay display, @NotNull Consumer<Component> tooltipAdder, @NotNull TooltipFlag flag) {
-        List<Component> tooltip = TooltipList.of(tooltipAdder);
-        super.appendHoverText(stack, context, display, tooltipAdder, flag);
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull Item.TooltipContext context, @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
+        super.appendHoverText(stack, context, tooltip, flag);
         tooltip.add(MekanismLang.STATE.translateColored(EnumColor.PINK, getMode(stack)));
     }
 
@@ -96,10 +91,7 @@ public class ItemConfigurator extends Item implements IRadialModeItem<Configurat
     }
 
     @Override
-    public boolean canPerformAction(@NotNull ItemInstance instance, @NotNull ItemAbility action) {
-        if (!(instance instanceof ItemStack stack)) {
-            return super.canPerformAction(instance, action);
-        }
+    public boolean canPerformAction(@NotNull ItemStack stack, @NotNull ItemAbility action) {
         if (action == MekanismItemAbilities.WRENCH_CONFIGURE) {
             return getMode(stack).isConfigurating();
         } else if (action == MekanismItemAbilities.WRENCH_CONFIGURE_CHEMICALS) {
@@ -119,7 +111,7 @@ public class ItemConfigurator extends Item implements IRadialModeItem<Configurat
         } else if (action == MekanismItemAbilities.WRENCH_ROTATE) {
             return getMode(stack) == ConfiguratorMode.ROTATE;
         }
-        return super.canPerformAction(instance, action);
+        return super.canPerformAction(stack, action);
     }
 
     @NotNull
@@ -127,7 +119,7 @@ public class ItemConfigurator extends Item implements IRadialModeItem<Configurat
     public InteractionResult useOn(UseOnContext context) {
         Player player = context.getPlayer();
         Level world = context.getLevel();
-        if (!world.isClientSide() && player != null) {
+        if (!world.isClientSide && player != null) {
             BlockPos pos = context.getClickedPos();
             Direction side = context.getClickedFace();
             ItemStack stack = context.getItemInHand();
@@ -141,16 +133,16 @@ public class ItemConfigurator extends Item implements IRadialModeItem<Configurat
                         RelativeSide relativeSide = RelativeSide.fromDirections(config.getDirection(), side);
                         DataType dataType = info.getDataType(relativeSide);
                         if (!player.isShiftKeyDown()) {
-                            player.sendOverlayMessage(MekanismLang.CONFIGURATOR_VIEW_MODE.translateColored(EnumColor.GRAY, transmissionType, dataType.getColor(),
-                                  dataType, dataType.getColor().getColoredName()));
+                            player.displayClientMessage(MekanismLang.CONFIGURATOR_VIEW_MODE.translateColored(EnumColor.GRAY, transmissionType, dataType.getColor(),
+                                  dataType, dataType.getColor().getColoredName()), true);
                         } else if (!IBlockSecurityUtils.INSTANCE.canAccessOrDisplayError(player, world, pos, tile)) {
                             return InteractionResult.FAIL;
                         } else {
                             DataType old = dataType;
                             dataType = info.incrementDataType(relativeSide);
                             if (dataType != old) {
-                                player.sendOverlayMessage(MekanismLang.CONFIGURATOR_TOGGLE_MODE.translateColored(EnumColor.GRAY, transmissionType, dataType.getColor(),
-                                      dataType, dataType.getColor().getColoredName()));
+                                player.displayClientMessage(MekanismLang.CONFIGURATOR_TOGGLE_MODE.translateColored(EnumColor.GRAY, transmissionType, dataType.getColor(),
+                                      dataType, dataType.getColor().getColoredName()), true);
                                 config.getConfig().sideChanged(transmissionType, relativeSide);
                             }
                         }
@@ -272,9 +264,9 @@ public class ItemConfigurator extends Item implements IRadialModeItem<Configurat
         private final TransmissionType transmissionType;
         private final EnumColor color;
         private final boolean configurating;
-        private final Identifier icon;
+        private final ResourceLocation icon;
 
-        ConfiguratorMode(ILangEntry langEntry, @Nullable TransmissionType transmissionType, EnumColor color, boolean configurating, @Nullable Identifier icon) {
+        ConfiguratorMode(ILangEntry langEntry, @Nullable TransmissionType transmissionType, EnumColor color, boolean configurating, @Nullable ResourceLocation icon) {
             this.serializedName = name().toLowerCase(Locale.ROOT);
             this.langEntry = langEntry;
             this.transmissionType = transmissionType;
@@ -323,7 +315,7 @@ public class ItemConfigurator extends Item implements IRadialModeItem<Configurat
 
         @NotNull
         @Override
-        public Identifier icon() {
+        public ResourceLocation icon() {
             return icon;
         }
 

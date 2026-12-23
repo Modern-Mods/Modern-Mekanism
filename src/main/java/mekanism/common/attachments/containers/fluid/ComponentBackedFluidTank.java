@@ -1,7 +1,5 @@
 package mekanism.common.attachments.containers.fluid;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import java.util.function.BiPredicate;
 import java.util.function.IntSupplier;
 import java.util.function.Predicate;
@@ -12,6 +10,8 @@ import mekanism.api.annotations.NothingNullByDefault;
 import mekanism.api.fluid.IExtendedFluidTank;
 import mekanism.common.attachments.containers.ComponentBackedContainer;
 import mekanism.common.attachments.containers.ContainerType;
+import net.minecraft.core.HolderLookup.Provider;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
@@ -197,11 +197,13 @@ public class ComponentBackedFluidTank extends ComponentBackedContainer<FluidStac
     }
 
     @Override
-    public void serialize(ValueOutput output) {
+    public CompoundTag serializeNBT(Provider provider) {
+        CompoundTag nbt = new CompoundTag();
         FluidStack stored = getFluid();
         if (!stored.isEmpty()) {
-            output.store(SerializationConstants.STORED, FluidStack.CODEC, stored);
+            nbt.put(SerializationConstants.STORED, stored.save(provider));
         }
+        return nbt;
     }
 
     @Override

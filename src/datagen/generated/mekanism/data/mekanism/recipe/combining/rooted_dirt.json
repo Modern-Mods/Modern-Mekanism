@@ -9,6 +9,7 @@
     "item": "minecraft:hanging_roots"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:rooted_dirt"
   }
 }

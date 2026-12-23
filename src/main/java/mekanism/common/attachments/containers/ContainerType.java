@@ -1,7 +1,5 @@
 package mekanism.common.attachments.containers;
 
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.core.component.DataComponentGetter;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
@@ -34,14 +32,12 @@ import mekanism.common.attachments.containers.heat.ComponentBackedHeatHandler;
 import mekanism.common.attachments.containers.item.AttachedItems;
 import mekanism.common.attachments.containers.item.ComponentBackedItemHandler;
 import mekanism.common.capabilities.Capabilities;
-import mekanism.common.capabilities.IItemCapabilityHolder;
-import mekanism.common.capabilities.adapter.ItemAccessFluidHandlerBridge;
-import mekanism.common.capabilities.adapter.ItemAccessItemHandler;
+import mekanism.common.capabilities.IMultiTypeCapability;
 import mekanism.common.config.IMekanismConfig;
 import mekanism.common.integration.energy.EnergyCompatUtils;
 import mekanism.common.registries.MekanismDataComponents;
 import mekanism.common.tile.base.TileEntityMekanism;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -49,13 +45,10 @@ import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.util.ProblemReporter;
-import net.minecraft.world.level.storage.TagValueInput;
-import net.minecraft.world.level.storage.TagValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueInput.ValueInputList;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.resources.Identifier;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -63,15 +56,13 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.ICapabilityProvider;
 import net.neoforged.neoforge.capabilities.ItemCapability;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.common.util.ValueIOSerializable;
+import net.neoforged.neoforge.common.util.INBTSerializable;
 import net.neoforged.neoforge.common.util.Lazy;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
-import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import org.jetbrains.annotations.Nullable;
 
 @NothingNullByDefault
-public class ContainerType<CONTAINER extends ValueIOSerializable, ATTACHED extends IAttachedContainers<?, ATTACHED>,
+public class ContainerType<CONTAINER extends INBTSerializable<CompoundTag>, ATTACHED extends IAttachedContainers<?, ATTACHED>,
       HANDLER extends ComponentBackedHandler<?, CONTAINER, ATTACHED>> {
 
     private static final List<ContainerType<?, ?, ?>> TYPES_INTERNAL = new ArrayList<>();
@@ -98,30 +89,38 @@ public class ContainerType<CONTAINER extends ValueIOSerializable, ATTACHED exten
           TileEntityMekanism::getChemicalTanks, TileEntityMekanism::collectChemicalTanks, TileEntityMekanism::applyChemicalTanks, TileEntityMekanism::canHandleChemicals) {
         @SuppressWarnings("removal")
         @Override//TODO - 1.22: remove backcompat, incl getLegacyX methods
-        public void readFrom(ValueInput input, TileEntityMekanism tile) {
-            if (input.childrenList(getTag()).isPresent()) {
+        public void readFrom(HolderLookup.Provider provider, CompoundTag tag, TileEntityMekanism tile) {
+            if (tag.contains(getTag(), Tag.TAG_LIST)) {
                 //has already saved with new format
-                super.readFrom(input, getContainers(tile));
+                super.readFrom(provider, tag, getContainers(tile));
             } else {
-                input.childrenList(SerializationConstants.GAS_TANKS).ifPresent(list -> read(tile.getLegacyGasTanks(), list));
-                input.childrenList(SerializationConstants.INFUSION_TANKS).ifPresent(list -> read(tile.getLegacyInfuseTanks(), list));
-                input.childrenList(SerializationConstants.PIGMENT_TANKS).ifPresent(list -> read(tile.getLegacyPigmentTanks(), list));
-                input.childrenList(SerializationConstants.SLURRY_TANKS).ifPresent(list -> read(tile.getLegacySlurryTanks(), list));
+                if (tag.contains(SerializationConstants.GAS_TANKS)) {
+                    read(provider, tile.getLegacyGasTanks(), tag.getList(SerializationConstants.GAS_TANKS, Tag.TAG_COMPOUND));
+                }
+                if (tag.contains(SerializationConstants.INFUSION_TANKS)) {
+                    read(provider, tile.getLegacyInfuseTanks(), tag.getList(SerializationConstants.INFUSION_TANKS, Tag.TAG_COMPOUND));
+                }
+                if (tag.contains(SerializationConstants.PIGMENT_TANKS)) {
+                    read(provider, tile.getLegacyPigmentTanks(), tag.getList(SerializationConstants.PIGMENT_TANKS, Tag.TAG_COMPOUND));
+                }
+                if (tag.contains(SerializationConstants.SLURRY_TANKS)) {
+                    read(provider, tile.getLegacySlurryTanks(), tag.getList(SerializationConstants.SLURRY_TANKS, Tag.TAG_COMPOUND));
+                }
             }
         }
 
         @SuppressWarnings("removal")
         @Override//TODO - 1.22: remove backcompat. this one only for NON TileEntityMekanism
-        public void readFrom(ValueInput input, List<IChemicalTank> containers) {
-            if (input.childrenList(getTag()).isPresent()) {
+        public void readFrom(HolderLookup.Provider provider, CompoundTag tag, List<IChemicalTank> containers) {
+            if (tag.contains(getTag(), Tag.TAG_LIST)) {
                 //has already saved with new format
-                super.readFrom(input, containers);
+                super.readFrom(provider, tag, containers);
             } else {
                 //this should be safe, as only one of them should have data per type
-                read(containers, input.childrenListOrEmpty(SerializationConstants.GAS_TANKS));
-                read(containers, input.childrenListOrEmpty(SerializationConstants.INFUSION_TANKS));
-                read(containers, input.childrenListOrEmpty(SerializationConstants.PIGMENT_TANKS));
-                read(containers, input.childrenListOrEmpty(SerializationConstants.SLURRY_TANKS));
+                read(provider, containers, tag.getList(SerializationConstants.GAS_TANKS, Tag.TAG_COMPOUND));
+                read(provider, containers, tag.getList(SerializationConstants.INFUSION_TANKS, Tag.TAG_COMPOUND));
+                read(provider, containers, tag.getList(SerializationConstants.PIGMENT_TANKS, Tag.TAG_COMPOUND));
+                read(provider, containers, tag.getList(SerializationConstants.SLURRY_TANKS, Tag.TAG_COMPOUND));
             }
         }
     };
@@ -148,14 +147,14 @@ public class ContainerType<CONTAINER extends ValueIOSerializable, ATTACHED exten
     private final CopyToTile<CONTAINER, ATTACHED> copyToTile;
     private final DeferredHolder<DataComponentType<?>, DataComponentType<ATTACHED>> component;
     @Nullable
-    private final IItemCapabilityHolder capability;
+    private final IMultiTypeCapability<? super HANDLER, ?> capability;
     private final Predicate<TileEntityMekanism> canHandle;
     private final ATTACHED emptyAttachment;
     private final String containerTag;
     protected final String containerKey;
 
     private ContainerType(DeferredHolder<DataComponentType<?>, DataComponentType<ATTACHED>> component, String containerTag, String containerKey,
-          HandlerConstructor<HANDLER> handlerConstructor, @Nullable IItemCapabilityHolder capability, ATTACHED emptyAttachment,
+          HandlerConstructor<HANDLER> handlerConstructor, @Nullable IMultiTypeCapability<? super HANDLER, ?> capability, ATTACHED emptyAttachment,
           BiFunction<TileEntityMekanism, @Nullable Direction, List<CONTAINER>> containersFromTile, CopyFromTile<CONTAINER, ATTACHED> copyFromTile,
           CopyToTile<CONTAINER, ATTACHED> copyToTile, Predicate<TileEntityMekanism> canHandle) {
         TYPES_INTERNAL.add(this);
@@ -175,7 +174,7 @@ public class ContainerType<CONTAINER extends ValueIOSerializable, ATTACHED exten
         return component;
     }
 
-    public Identifier getComponentName() {
+    public ResourceLocation getComponentName() {
         return component.getId();
     }
 
@@ -196,15 +195,7 @@ public class ContainerType<CONTAINER extends ValueIOSerializable, ATTACHED exten
 
     public void registerItemCapabilities(RegisterCapabilitiesEvent event, Item item, boolean exposeWhenStacked, IMekanismConfig... requiredConfigs) {
         if (capability != null) {
-            if (capability == Capabilities.ITEM) {
-                event.registerItem(Capabilities.ITEM.item(), (stack, access) -> canExpose(access.getAmount(), exposeWhenStacked, requiredConfigs)
-                      ? new ItemAccessItemHandler(access, copy -> (IItemHandler) createHandler(copy)) : null, item);
-            } else if (capability == Capabilities.FLUID) {
-                event.registerItem(Capabilities.FLUID.item(), (stack, access) -> canExpose(access.getAmount(), exposeWhenStacked, requiredConfigs)
-                      ? new ItemAccessFluidHandlerBridge(access, copy -> (IFluidHandlerItem) createHandler(copy)) : null, item);
-            } else {
-                event.registerItem((ItemCapability) capability.item(), getCapabilityProvider(exposeWhenStacked, requiredConfigs), item);
-            }
+            event.registerItem((ItemCapability) capability.item(), getCapabilityProvider(exposeWhenStacked, requiredConfigs), item);
         }
     }
 
@@ -288,10 +279,6 @@ public class ContainerType<CONTAINER extends ValueIOSerializable, ATTACHED exten
         return (stack, context) -> hasRequiredConfigs(requiredConfigs) ? createHandler(stack) : null;
     }
 
-    private static boolean canExpose(int amount, boolean exposeWhenStacked, IMekanismConfig... requiredConfigs) {
-        return (exposeWhenStacked || amount == 1) && hasRequiredConfigs(requiredConfigs);
-    }
-
     private static boolean hasRequiredConfigs(IMekanismConfig... requiredConfigs) {
         for (IMekanismConfig requiredConfig : requiredConfigs) {
             if (!requiredConfig.isLoaded()) {
@@ -326,46 +313,39 @@ public class ContainerType<CONTAINER extends ValueIOSerializable, ATTACHED exten
         return false;
     }
 
-    protected void read(List<CONTAINER> containers, ValueInputList storedContainers) {
-        DataHandlerUtils.readContents(storedContainers, containers, containerKey);
+    private ListTag save(HolderLookup.Provider provider, List<CONTAINER> containers) {
+        return DataHandlerUtils.writeContents(provider, containers, containerKey);
     }
 
-    public void saveTo(ValueOutput output, TileEntityMekanism tile) {
-        saveTo(output, getContainers(tile));
+    protected void read(HolderLookup.Provider provider, List<CONTAINER> containers, @Nullable ListTag storedContainers) {
+        if (storedContainers != null) {
+            DataHandlerUtils.readContents(provider, containers, storedContainers, containerKey);
+        }
     }
 
-    public void saveTo(ValueOutput output, List<CONTAINER> containers) {
-        DataHandlerUtils.writeContents(output, containerTag, containers, containerKey);
+    public void saveTo(HolderLookup.Provider provider, CompoundTag tag, TileEntityMekanism tile) {
+        saveTo(provider, tag, getContainers(tile));
     }
 
     public void saveTo(HolderLookup.Provider provider, CompoundTag tag, List<CONTAINER> containers) {
-        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, provider);
-        saveTo(output, containers);
-        tag.merge(output.buildResult());
+        ListTag serialized = save(provider, containers);
+        if (!serialized.isEmpty()) {
+            tag.put(containerTag, serialized);
+        }
+    }
+
+    public void readFrom(HolderLookup.Provider provider, CompoundTag tag, TileEntityMekanism tile) {
+        readFrom(provider, tag, getContainers(tile));
     }
 
     public void readFrom(HolderLookup.Provider provider, CompoundTag tag, List<CONTAINER> containers) {
-        readFrom(TagValueInput.create(ProblemReporter.DISCARDING, provider, tag), containers);
-    }
-
-    public void readFrom(ValueInput input, TileEntityMekanism tile) {
-        readFrom(input, getContainers(tile));
-    }
-
-    public void readFrom(ValueInput input, List<CONTAINER> containers) {
-        read(containers, input.childrenListOrEmpty(containerTag));
-    }
-
-    private void copyContainers(HolderLookup.Provider provider, List<CONTAINER> from, List<CONTAINER> to) {
-        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, provider);
-        saveTo(output, from);
-        read(to, TagValueInput.create(ProblemReporter.DISCARDING, provider, output.buildResult()).childrenListOrEmpty(containerTag));
+        read(provider, containers, tag.getList(containerTag, Tag.TAG_COMPOUND));
     }
 
     public void copyToStack(HolderLookup.Provider provider, List<CONTAINER> containers, ItemStack stack) {
         HANDLER handler = createHandler(stack);
         if (handler != null) {
-            copyContainers(provider, containers, handler.getContainers());
+            read(provider, handler.getContainers(), save(provider, containers));
             //TODO - 1.21: FIX the getattached here?
             stack.set(component, handler.getAttached());
             if (stack.getCount() > 1) {
@@ -374,7 +354,7 @@ public class ContainerType<CONTAINER extends ValueIOSerializable, ATTACHED exten
         }
     }
 
-    public void copyToTile(TileEntityMekanism tile, DataComponentGetter input) {
+    public void copyToTile(TileEntityMekanism tile, BlockEntity.DataComponentInput input) {
         ATTACHED attachedData = input.get(component);
         if (attachedData != null) {
             copyToTile.copy(tile, input, getContainers(tile), attachedData);
@@ -384,7 +364,7 @@ public class ContainerType<CONTAINER extends ValueIOSerializable, ATTACHED exten
     public void copyFromStack(HolderLookup.Provider provider, ItemStack stack, List<CONTAINER> containers) {
         HANDLER handler = createHandler(stack);
         if (handler != null) {
-            copyContainers(provider, handler.getContainers(), containers);
+            read(provider, containers, save(provider, handler.getContainers()));
         }
     }
 
@@ -413,13 +393,13 @@ public class ContainerType<CONTAINER extends ValueIOSerializable, ATTACHED exten
     }
 
     @FunctionalInterface
-    public interface CopyToTile<CONTAINER extends ValueIOSerializable, ATTACHED extends IAttachedContainers<?, ATTACHED>> {
+    public interface CopyToTile<CONTAINER extends INBTSerializable<CompoundTag>, ATTACHED extends IAttachedContainers<?, ATTACHED>> {
 
-        void copy(TileEntityMekanism tile, DataComponentGetter input, List<CONTAINER> containers, ATTACHED attachedData);
+        void copy(TileEntityMekanism tile, BlockEntity.DataComponentInput input, List<CONTAINER> containers, ATTACHED attachedData);
     }
 
     @FunctionalInterface
-    public interface CopyFromTile<CONTAINER extends ValueIOSerializable, ATTACHED extends IAttachedContainers<?, ATTACHED>> {
+    public interface CopyFromTile<CONTAINER extends INBTSerializable<CompoundTag>, ATTACHED extends IAttachedContainers<?, ATTACHED>> {
 
         @Nullable
         ATTACHED copy(TileEntityMekanism tile, DataComponentMap.Builder builder, List<CONTAINER> containers);

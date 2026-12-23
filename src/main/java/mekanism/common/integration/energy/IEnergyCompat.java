@@ -2,19 +2,15 @@ package mekanism.common.integration.energy;
 
 import mekanism.api.annotations.NothingNullByDefault;
 import mekanism.api.energy.IStrictEnergyHandler;
+import mekanism.common.capabilities.MultiTypeCapability;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.EntityCapability;
 import net.neoforged.neoforge.capabilities.ICapabilityProvider;
-import net.neoforged.neoforge.capabilities.ItemCapability;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import org.jetbrains.annotations.Nullable;
 
 @NothingNullByDefault
@@ -39,7 +35,7 @@ public interface IEnergyCompat {
      *
      * @return The capability this compat is integrating with.
      */
-    IEnergyCapability getCapability();
+    MultiTypeCapability<?> getCapability();
 
     /**
      * Wraps a capability provider that provides an {@link IStrictEnergyHandler} as a one that provides the capability this energy compat is for.
@@ -49,24 +45,6 @@ public interface IEnergyCompat {
      * @return A capability provider that provides this energy compat's capability.
      */
     <OBJECT, CONTEXT> ICapabilityProvider<OBJECT, CONTEXT, ?> getProviderAs(ICapabilityProvider<OBJECT, CONTEXT, IStrictEnergyHandler> provider);
-
-    /**
-     * Registers this compat's item capability for the given item.
-     */
-    @SuppressWarnings("unchecked")
-    default void registerItem(RegisterCapabilitiesEvent event, Item item, ICapabilityProvider<ItemStack, Void, IStrictEnergyHandler> provider) {
-        event.registerItem((ItemCapability<Object, Void>) getCapability().item(), (ICapabilityProvider<ItemStack, Void, Object>) (ICapabilityProvider<ItemStack, Void, ?>) getProviderAs(provider), item);
-    }
-
-    /**
-     * Registers this compat's entity capability for the given entity type.
-     */
-    @SuppressWarnings("unchecked")
-    default <ENTITY extends Entity> void registerEntity(RegisterCapabilitiesEvent event, EntityType<ENTITY> entityType,
-          ICapabilityProvider<? super ENTITY, ?, IStrictEnergyHandler> provider) {
-        event.registerEntity((EntityCapability<Object, Object>) getCapability().entity(), entityType,
-              (ICapabilityProvider<? super ENTITY, Object, Object>) (ICapabilityProvider<?, ?, ?>) getProviderAs(provider));
-    }
 
     /**
      * Wraps a strict energy handler in a wrapper that matches this compat's capability.

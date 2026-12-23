@@ -5,6 +5,7 @@
     "tag": "c:gunpowders"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:flint"
   }
 }

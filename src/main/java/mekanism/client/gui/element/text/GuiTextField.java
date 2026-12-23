@@ -1,11 +1,6 @@
 package mekanism.client.gui.element.text;
 
-import net.minecraft.client.input.MouseButtonInfo;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
-import mekanism.client.gui.GuiUtils;
-import org.joml.Matrix3x2fStack;
+import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.function.Consumer;
 import java.util.function.IntSupplier;
 import java.util.function.UnaryOperator;
@@ -18,9 +13,10 @@ import mekanism.client.gui.element.button.MekanismImageButton;
 import mekanism.common.lib.Color;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -190,48 +186,44 @@ public class GuiTextField extends GuiElement {
     }
 
     @Override
-    protected boolean isValidClickButton(MouseButtonInfo info) {
-        int button = info.button();
-        return super.isValidClickButton(info) || textField.isValidClickButton(info);
+    protected boolean isValidClickButton(int button) {
+        return super.isValidClickButton(button) || textField.isValidClickButton(button);
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        double mouseX = event.x();
-        double mouseY = event.y();
-        int button = event.button();
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
         double scaledX = mouseX;
         // figure out the proper mouse placement based on text scaling
         if (textScale != 1.0F && scaledX > textField.getX()) {
             scaledX = textField.getX() + (scaledX - textField.getX()) / textScale;
         }
-        if (textField.mouseClicked(new MouseButtonEvent(scaledX, mouseY, event.buttonInfo()), doubleClick)) {
+        if (textField.mouseClicked(scaledX, mouseY, button)) {
             return true;
         }
-        return super.isValidClickButton(event.buttonInfo()) && super.mouseClicked(event, doubleClick);
+        return super.isValidClickButton(button) && super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
-    public void drawBackground(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void drawBackground(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
         super.drawBackground(guiGraphics, mouseX, mouseY, partialTicks);
         backgroundType.render(this, guiGraphics);
-        Matrix3x2fStack pose = guiGraphics.pose();
-        pose.pushMatrix();
+        PoseStack pose = guiGraphics.pose();
+        pose.pushPose();
         //Translate to the top left before attempting to render the text field as vanilla renders widgets from the top left
-        pose.translate(-getGuiLeft(), -getGuiTop());
+        pose.translate(-getGuiLeft(), -getGuiTop(), 0);
         if (textScale == 1F) {
-            textField.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+            textField.render(guiGraphics, mouseX, mouseY, partialTicks);
         } else {
             // hacky. we should write our own renderer at some point.
             float reverse = (1 - textScale) / textScale;
-            pose.scale(textScale, textScale);
+            pose.scale(textScale, textScale, textScale);
             //Note: We use 4 instead of half line height (4.5) as text fields use 8 for calculating text positioning
-            pose.translate(textField.getX() * reverse, (textField.getY() + 4) * reverse);
-            textField.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+            pose.translate(textField.getX() * reverse, (textField.getY() + 4) * reverse, 0);
+            textField.render(guiGraphics, mouseX, mouseY, partialTicks);
         }
-        pose.popMatrix();
+        pose.popPose();
         if (iconType != null) {
-            GuiUtils.blit(guiGraphics, iconType.getIcon(), relativeX + 2, relativeY + (height / 2) - Mth.ceil(iconType.getHeight() / 2F), 0, 0, iconType.getWidth(), iconType.getHeight(), iconType.getWidth(), iconType.getHeight());
+            guiGraphics.blit(iconType.getIcon(), relativeX + 2, relativeY + (height / 2) - Mth.ceil(iconType.getHeight() / 2F), 0, 0, iconType.getWidth(), iconType.getHeight(), iconType.getWidth(), iconType.getHeight());
         }
     }
 
@@ -252,10 +244,7 @@ public class GuiTextField extends GuiElement {
     }
 
     @Override
-    public boolean keyPressed(KeyEvent event) {
-        int keyCode = event.key();
-        int scanCode = event.scancode();
-        int modifiers = event.modifiers();
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (canWrite()) {
             if (keyCode == GLFW.GLFW_KEY_ESCAPE || keyCode == GLFW.GLFW_KEY_TAB) {
                 //Manually handle hitting escape to make the whole interface go away
@@ -267,7 +256,7 @@ public class GuiTextField extends GuiElement {
                     enterHandler.run();
                 }
                 return true;
-            } else if (event.isPaste()) {
+            } else if (Screen.isPaste(keyCode)) {
                 //Manual handling of textField#keyPressed for pasting so that we can filter things as needed
                 String text = Minecraft.getInstance().keyboardHandler.getClipboard();
                 if (pasteTransformer != null) {
@@ -294,27 +283,25 @@ public class GuiTextField extends GuiElement {
                 }
                 textField.insertText(text);
             } else {
-                textField.keyPressed(event);
+                textField.keyPressed(keyCode, scanCode, modifiers);
             }
             return true;
         }
-        return super.keyPressed(event);
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     @Override
-    public boolean charTyped(CharacterEvent event) {
-        char c = (char) event.codepoint();
-        int keyCode = 0;
+    public boolean charTyped(char c, int keyCode) {
         if (canWrite()) {
             if (inputTransformer != null) {
                 c = inputTransformer.applyAsChar(c);
             }
             if (inputValidator == null || inputValidator.test(c)) {
-                return textField.charTyped(new CharacterEvent(c));
+                return textField.charTyped(c, keyCode);
             }
             return false;
         }
-        return super.charTyped(event);
+        return super.charTyped(c, keyCode);
     }
 
     public String getText() {
@@ -330,11 +317,11 @@ public class GuiTextField extends GuiElement {
     }
 
     public void setTextColor(int color) {
-        textField.setTextColor(GuiUtils.withAlpha(color));
+        textField.setTextColor(color);
     }
 
     public void setTextColorUneditable(int color) {
-        textField.setTextColorUneditable(GuiUtils.withAlpha(color));
+        textField.setTextColorUneditable(color);
     }
 
     public void setEditable(boolean enabled) {
@@ -379,21 +366,17 @@ public class GuiTextField extends GuiElement {
         }
 
         @Override
-        public boolean isValidClickButton(MouseButtonInfo info) {
-        int button = info.button();
-            return super.isValidClickButton(info) || button == GLFW.GLFW_MOUSE_BUTTON_RIGHT;
+        public boolean isValidClickButton(int button) {
+            return super.isValidClickButton(button) || button == GLFW.GLFW_MOUSE_BUTTON_RIGHT;
         }
 
         @Override
-        public void onClick(MouseButtonEvent event, boolean doubleClick) {
-            double mouseX = event.x();
-            double mouseY = event.y();
-            int button = event.button();
+        public void onClick(double mouseX, double mouseY, int button) {
             if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
                 //Allow clearing on right click
                 setValue("");
             } else {
-                super.onClick(event, doubleClick);
+                super.onClick(mouseX, mouseY, button);
             }
         }
 

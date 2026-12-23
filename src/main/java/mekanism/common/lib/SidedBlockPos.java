@@ -1,6 +1,5 @@
 package mekanism.common.lib;
 
-import java.util.Optional;
 import it.unimi.dsi.fastutil.longs.LongList;
 import mekanism.api.SerializationConstants;
 import mekanism.common.content.transporter.TransporterPathfinder.Destination;
@@ -9,6 +8,8 @@ import mekanism.common.util.WorldUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
 import org.jetbrains.annotations.Nullable;
 
 public record SidedBlockPos(long pos, Direction side) {
@@ -22,13 +23,16 @@ public record SidedBlockPos(long pos, Direction side) {
 
     @Nullable
     public static SidedBlockPos deserialize(CompoundTag tag) {
-        Optional<Integer> side = tag.getInt(SerializationConstants.SIDE);
-        if (side.isPresent()) {
-            //old version stored it as a block pos int array
-            long pos = tag.read(SerializationConstants.POSITION, BlockPos.CODEC).map(BlockPos::asLong)
-                  .orElseGet(() -> tag.getLong(SerializationConstants.POSITION).orElse(Long.MAX_VALUE));
+        if (tag.contains(SerializationConstants.SIDE, Tag.TAG_INT)) {
+            long pos = Long.MAX_VALUE;
+            if (tag.contains(SerializationConstants.POSITION, Tag.TAG_INT_ARRAY)) {
+                //old version
+                pos = NbtUtils.readBlockPos(tag, SerializationConstants.POSITION).map(BlockPos::asLong).orElse(Long.MAX_VALUE);
+            } else if (tag.contains(SerializationConstants.POSITION, Tag.TAG_LONG)) {
+                pos = tag.getLong(SerializationConstants.POSITION);
+            }
             if (pos != Long.MAX_VALUE) {
-                return new SidedBlockPos(pos, Direction.from3DDataValue(side.get()));
+                return new SidedBlockPos(pos, Direction.from3DDataValue(tag.getInt(SerializationConstants.SIDE)));
             }
         }
         return null;

@@ -2,13 +2,16 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "mekanism:hdpe_rod"
+    "#": {
+      "item": "mekanism:hdpe_rod"
+    }
   },
   "pattern": [
     "#",
     "#"
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:hdpe_stick"
   }
 }

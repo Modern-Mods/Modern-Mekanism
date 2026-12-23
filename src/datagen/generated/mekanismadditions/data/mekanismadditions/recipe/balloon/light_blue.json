@@ -2,9 +2,15 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "#c:leathers",
-    "#c:strings",
-    "#c:dyes/light_blue"
+    {
+      "tag": "c:leathers"
+    },
+    {
+      "tag": "c:strings"
+    },
+    {
+      "tag": "c:dyes/light_blue"
+    }
   ],
   "result": {
     "count": 2,

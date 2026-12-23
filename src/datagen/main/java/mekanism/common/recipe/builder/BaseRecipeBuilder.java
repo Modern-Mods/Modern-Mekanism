@@ -6,7 +6,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 @NothingNullByDefault
@@ -42,7 +42,7 @@ public abstract class BaseRecipeBuilder<BUILDER extends BaseRecipeBuilder<BUILDE
         build(recipeOutput, result);
     }
 
-    protected ItemStackTemplate resultTemplate() {
-        return new ItemStackTemplate(result, count);
+    protected ItemStack resultStack() {
+        return new ItemStack(result.value(), count);
     }
 }

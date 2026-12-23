@@ -9,6 +9,7 @@
     "item": "minecraft:cut_copper"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:waxed_cut_copper"
   }
 }

@@ -1,14 +1,14 @@
 package mekanism.common.attachments.containers.heat;
 
-import com.mojang.serialization.Codec;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import mekanism.api.SerializationConstants;
 import mekanism.api.annotations.NothingNullByDefault;
 import mekanism.api.heat.HeatAPI;
 import mekanism.api.heat.IHeatCapacitor;
 import mekanism.common.attachments.containers.ComponentBackedContainer;
 import mekanism.common.attachments.containers.ContainerType;
+import net.minecraft.core.HolderLookup.Provider;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
 
 @NothingNullByDefault
@@ -114,18 +114,30 @@ public class ComponentBackedHeatCapacitor extends ComponentBackedContainer<HeatC
     }
 
     @Override
-    public void serialize(ValueOutput output) {
+    public CompoundTag serializeNBT(Provider provider) {
+        CompoundTag nbt = new CompoundTag();
         HeatCapacitorData data = getData();
         if (data.heat().isPresent()) {
-            output.putDouble(SerializationConstants.STORED, data.heat().getAsDouble());
+            nbt.putDouble(SerializationConstants.STORED, data.heat().getAsDouble());
         }
-        output.putDouble(SerializationConstants.HEAT_CAPACITY, data.capacity());
+        nbt.putDouble(SerializationConstants.HEAT_CAPACITY, data.capacity());
+        return nbt;
     }
 
     @Override
-    public void deserialize(ValueInput input) {
-        double capacity = input.read(SerializationConstants.HEAT_CAPACITY, Codec.DOUBLE).orElse(defaultData.capacity());
-        HeatCapacitorData data = input.read(SerializationConstants.STORED, Codec.DOUBLE).map(stored -> new HeatCapacitorData(stored, capacity)).orElseGet(() -> new HeatCapacitorData(capacity));
+    public void deserializeNBT(Provider provider, CompoundTag nbt) {
+        double capacity;
+        HeatCapacitorData data;
+        if (nbt.contains(SerializationConstants.HEAT_CAPACITY, Tag.TAG_DOUBLE)) {
+            capacity = nbt.getDouble(SerializationConstants.HEAT_CAPACITY);
+        } else {
+            capacity = defaultData.capacity();
+        }
+        if (nbt.contains(SerializationConstants.STORED, Tag.TAG_DOUBLE)) {
+            data = new HeatCapacitorData(nbt.getDouble(SerializationConstants.STORED), capacity);
+        } else {
+            data = new HeatCapacitorData(capacity);
+        }
         setContents(getAttached(), data);
     }
 }

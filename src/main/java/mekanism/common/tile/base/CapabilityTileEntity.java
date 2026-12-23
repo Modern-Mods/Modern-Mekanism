@@ -1,9 +1,7 @@
 package mekanism.common.tile.base;
 
 import java.util.Collection;
-import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.function.BiFunction;
 import mekanism.api.chemical.IChemicalHandler;
 import mekanism.api.heat.IHeatHandler;
@@ -11,9 +9,6 @@ import mekanism.common.block.attribute.Attribute;
 import mekanism.common.block.attribute.AttributeHasBounding;
 import mekanism.common.capabilities.Capabilities;
 import mekanism.common.capabilities.CapabilityCache;
-import mekanism.common.capabilities.adapter.EnergyStorageAdapter;
-import mekanism.common.capabilities.adapter.FluidHandlerAdapter;
-import mekanism.common.capabilities.adapter.ItemHandlerAdapter;
 import mekanism.common.capabilities.resolver.ICapabilityResolver;
 import mekanism.common.capabilities.resolver.manager.ICapabilityHandlerManager;
 import mekanism.common.registration.impl.TileEntityTypeRegistryObject;
@@ -25,10 +20,6 @@ import net.neoforged.neoforge.capabilities.BlockCapability;
 import net.neoforged.neoforge.capabilities.ICapabilityProvider;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.energy.IEnergyStorage;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
-import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -37,8 +28,8 @@ public abstract class CapabilityTileEntity extends TileEntityUpdateable {
     //Note: The below providers assume that the capability if supported has been added by either addCapabilityResolver or addCapabilityResolvers
     public static final ICapabilityProvider<CapabilityTileEntity, @Nullable Direction, IChemicalHandler> CHEMICAL_HANDLER_PROVIDER = basicCapabilityProvider(Capabilities.CHEMICAL.block());
     public static final ICapabilityProvider<CapabilityTileEntity, @Nullable Direction, IHeatHandler> HEAT_HANDLER_PROVIDER = basicCapabilityProvider(Capabilities.HEAT);
-    public static final ICapabilityProvider<CapabilityTileEntity, @Nullable Direction, ResourceHandler<ItemResource>> ITEM_HANDLER_PROVIDER = basicCapabilityProvider(Capabilities.ITEM.block());
-    public static final ICapabilityProvider<CapabilityTileEntity, @Nullable Direction, ResourceHandler<FluidResource>> FLUID_HANDLER_PROVIDER = basicCapabilityProvider(Capabilities.FLUID.block());
+    public static final ICapabilityProvider<CapabilityTileEntity, @Nullable Direction, IItemHandler> ITEM_HANDLER_PROVIDER = basicCapabilityProvider(Capabilities.ITEM.block());
+    public static final ICapabilityProvider<CapabilityTileEntity, @Nullable Direction, IFluidHandler> FLUID_HANDLER_PROVIDER = basicCapabilityProvider(Capabilities.FLUID.block());
 
     public static <CAP> ICapabilityProvider<CapabilityTileEntity, @Nullable Direction, CAP> basicCapabilityProvider(BlockCapability<CAP, @Nullable Direction> capability) {
         return (tile, context) -> {
@@ -46,7 +37,7 @@ public abstract class CapabilityTileEntity extends TileEntityUpdateable {
                 return null;
             }
             ICapabilityResolver<@Nullable Direction> resolver = tile.capabilityCache.getResolver(capability);
-            return resolver == null ? null : tile.adaptCapability(capability, resolver.resolve(capability, context));
+            return resolver == null ? null : resolver.resolve(capability, context);
         };
     }
 
@@ -57,34 +48,15 @@ public abstract class CapabilityTileEntity extends TileEntityUpdateable {
             if (capabilityCache.isCapabilityDisabled(capability, context)) {
                 return null;
             }
-            return ((CapabilityTileEntity) tile).adaptCapability(capability,
-                  capabilityCache.getResolver(capability, () -> resolverGetter.apply(tile, capability)).resolve(capability, context));
+            return capabilityCache.getResolver(capability, () -> resolverGetter.apply(tile, capability))
+                  .resolve(capability, context);
         };
     }
 
     private final CapabilityCache capabilityCache = new CapabilityCache();
-    //Cache adapters so that the same legacy handler always shares the same transaction state
-    private final Map<Object, Object> adapters = new IdentityHashMap<>();
 
     public CapabilityTileEntity(TileEntityTypeRegistryObject<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
-    }
-
-    /**
-     * Converts the internal legacy handlers into the types the NeoForge capabilities expect.
-     */
-    @Nullable
-    public <CAP> CAP adaptCapability(BlockCapability<CAP, ?> capability, @Nullable Object handler) {
-        if (handler == null) {
-            return null;
-        } else if (capability == Capabilities.ITEM.block() && handler instanceof IItemHandler itemHandler) {
-            return (CAP) adapters.computeIfAbsent(itemHandler, ignored -> new ItemHandlerAdapter(itemHandler));
-        } else if (capability == Capabilities.FLUID.block() && handler instanceof IFluidHandler fluidHandler) {
-            return (CAP) adapters.computeIfAbsent(fluidHandler, ignored -> new FluidHandlerAdapter(fluidHandler));
-        } else if (capability == Capabilities.ENERGY.block() && handler instanceof IEnergyStorage storage) {
-            return (CAP) adapters.computeIfAbsent(storage, ignored -> new EnergyStorageAdapter(storage));
-        }
-        return (CAP) handler;
     }
 
     protected final void addCapabilityResolvers(List<ICapabilityHandlerManager<?>> capabilityHandlerManagers) {
@@ -111,7 +83,6 @@ public abstract class CapabilityTileEntity extends TileEntityUpdateable {
         //Clear our internal cached capability instances and then invalidate the capabilities to the world
         // that way when queried from the invalidation listener we will ensure we can provide the up to date instance
         capabilityCache.invalidateAll();
-        adapters.clear();
         invalidateCapabilities();
         if (level != null) {
             BlockState state = getBlockState();
@@ -131,7 +102,6 @@ public abstract class CapabilityTileEntity extends TileEntityUpdateable {
         //Note: Clear the backing caps before letting super invalidate as then if anything somehow queries us in their invalidation listeners
         // they will get the proper non cached data
         capabilityCache.invalidateAll();
-        adapters.clear();
         super.setRemoved();
     }
 
@@ -140,7 +110,6 @@ public abstract class CapabilityTileEntity extends TileEntityUpdateable {
         //Note: Clear the backing caps before letting super invalidate as then if anything somehow queries us in their invalidation listeners
         // they will get the proper non cached data
         capabilityCache.invalidateAll();
-        adapters.clear();
         super.clearRemoved();
     }
 

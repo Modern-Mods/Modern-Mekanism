@@ -11,10 +11,10 @@ import mekanism.client.render.RenderTickHandler.LazyRender;
 import mekanism.common.base.ProfilerConstants;
 import mekanism.common.tile.TileEntityEnergyCube;
 import mekanism.common.util.MekanismUtils;
-import net.minecraft.world.phys.Vec3;
-import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.client.Camera;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.phys.Vec3;
@@ -37,17 +37,17 @@ public class RenderEnergyCube extends ModelTileEntityRenderer<TileEntityEnergyCu
         BaseTier baseTier = tile.getTier().getBaseTier();
         RenderTickHandler.addTransparentRenderer(new LazyRender() {
             @Override
-            public void render(Vec3 camera, VertexConsumer buffer, PoseStack poseStack, int renderTick, float partialTick, ProfilerFiller profiler) {
+            public void render(Camera camera, VertexConsumer buffer, PoseStack poseStack, int renderTick, float partialTick, ProfilerFiller profiler) {
                 float ticks = renderTick + partialTick;
                 float scaledTicks = 4 * ticks;
                 poseStack.pushPose();
-                Vec3 offset = renderPos.subtract(camera);
+                Vec3 offset = renderPos.subtract(camera.getPosition());
                 poseStack.translate(offset.x, offset.y, offset.z);
                 poseStack.scale(0.4F, 0.4F, 0.4F);
                 poseStack.translate(0, Math.sin(Math.toRadians(3 * ticks)) / 7, 0);
                 poseStack.mulPose(Axis.YP.rotationDegrees(scaledTicks));
                 poseStack.mulPose(coreVec.rotationDegrees(36F + scaledTicks));
-                model.render(poseStack, buffer, LightCoordsUtil.FULL_BRIGHT, overlayLight, baseTier, energyScale);
+                model.render(poseStack, buffer, LightTexture.FULL_BRIGHT, overlayLight, baseTier, energyScale);
                 poseStack.popPose();
             }
 

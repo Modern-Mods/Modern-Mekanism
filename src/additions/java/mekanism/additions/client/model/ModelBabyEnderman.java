@@ -1,40 +1,39 @@
 package mekanism.additions.client.model;
 
-import java.util.Set;
-import mekanism.additions.common.MekanismAdditions;
-import net.minecraft.client.model.BabyModelTransform;
-import net.minecraft.client.model.geom.ModelLayerLocation;
+import java.util.List;
+import mekanism.additions.common.entity.baby.EntityBabyEnderman;
+import net.minecraft.client.model.EndermanModel;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.model.monster.enderman.EndermanModel;
-import net.minecraft.client.renderer.entity.state.EndermanRenderState;
 import org.jetbrains.annotations.NotNull;
 
-public class ModelBabyEnderman extends EndermanModel<EndermanRenderState> {
-
-    public static final ModelLayerLocation ENDERMAN_LAYER = new ModelLayerLocation(MekanismAdditions.rl("baby_enderman"), "main");
-
-    private static final float HEAD_SCALE = 0.75F;
-
-    public static LayerDefinition createBabyLayer() {
-        //Note: The "hat" (the jaw) is a child of the head so gets scaled with it
-        return EndermanModel.createBodyLayer().apply(new BabyModelTransform(true, 16.0F, 0.0F, 2.0F, 2.0F, 24.0F, Set.of("head")));
-    }
+public class ModelBabyEnderman extends EndermanModel<EntityBabyEnderman> {
 
     public ModelBabyEnderman(ModelPart part) {
         super(part);
     }
 
+    @NotNull
     @Override
-    public void setupAnim(@NotNull EndermanRenderState state) {
-        super.setupAnim(state);
+    protected Iterable<ModelPart> headParts() {
+        //Make the "hat" (the jaw) be part of the head for scaling purposes
+        return List.of(this.head, this.hat);
+    }
+
+    @NotNull
+    @Override
+    protected Iterable<ModelPart> bodyParts() {
+        return List.of(this.body, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
+    }
+
+    @Override
+    public void setupAnim(@NotNull EntityBabyEnderman enderman, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+        super.setupAnim(enderman, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
         //Shift the head and the "hat" (jaw) be in the proper place for baby endermen
-        if (state.isCreepy) {
-            //Undo the adult offset, and then shift the head when angry to only the third the distance it goes up when it is an adult
-            head.y += 5.0F + 1.67F * HEAD_SCALE;
-            hat.y = 3.33F;
-        } else {
-            head.y += 5.0F * HEAD_SCALE;
+        head.y += 5.0F;
+        hat.y += 5.0F;
+        if (creepy) {
+            //Shift the head when angry to only the third the distance it goes up when it is an adult
+            head.y += 1.67F;
         }
     }
 }

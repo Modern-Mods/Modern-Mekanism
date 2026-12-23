@@ -3,11 +3,17 @@
   "category": "building",
   "key": {
     "#": {
-      "neoforge:ingredient_type": "neoforge:difference",
-      "base": "#mekanismadditions:plastic_blocks/slick",
-      "subtracted": "mekanismadditions:purple_slick_plastic"
+      "type": "neoforge:difference",
+      "base": {
+        "tag": "mekanismadditions:plastic_blocks/slick"
+      },
+      "subtracted": {
+        "item": "mekanismadditions:purple_slick_plastic"
+      }
     },
-    "D": "#c:dyes/purple"
+    "D": {
+      "tag": "c:dyes/purple"
+    }
   },
   "pattern": [
     " # ",

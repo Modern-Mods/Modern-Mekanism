@@ -5,6 +5,7 @@
     "item": "minecraft:cobbled_deepslate_slab"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:polished_deepslate_slab"
   }
 }

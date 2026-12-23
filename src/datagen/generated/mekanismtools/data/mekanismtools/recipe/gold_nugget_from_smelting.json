@@ -3,8 +3,11 @@
   "category": "misc",
   "cookingtime": 200,
   "experience": 0.1,
-  "ingredient": "mekanismtools:gold_paxel",
+  "ingredient": {
+    "item": "mekanismtools:gold_paxel"
+  },
   "result": {
+    "count": 1,
     "id": "minecraft:gold_nugget"
   }
 }

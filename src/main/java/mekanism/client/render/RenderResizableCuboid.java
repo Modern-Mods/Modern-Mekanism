@@ -5,11 +5,12 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Arrays;
 import mekanism.client.render.MekanismRenderer.Model3D;
 import mekanism.common.util.EnumUtils;
+import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.Direction.AxisDirection;
-import net.minecraft.util.ARGB;
+import net.minecraft.util.FastColor.ARGB32;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -35,16 +36,16 @@ public class RenderResizableCuboid {
     private RenderResizableCuboid() {
     }
 
-    public static void renderCube(Model3D cube, PoseStack.Pose pose, VertexConsumer buffer, int argb, int light, int overlay, FaceDisplay faceDisplay, Vec3 camPos,
+    public static void renderCube(Model3D cube, PoseStack matrix, VertexConsumer buffer, int argb, int light, int overlay, FaceDisplay faceDisplay, Camera camera,
           @Nullable Vec3 renderPos) {
         Arrays.fill(combinedARGB, argb);
-        renderCube(cube, pose, buffer, combinedARGB, light, overlay, faceDisplay, camPos, renderPos);
+        renderCube(cube, matrix, buffer, combinedARGB, light, overlay, faceDisplay, camera, renderPos);
     }
 
     /**
      * @implNote Based off of Tinker's
      */
-    public static void renderCube(Model3D cube, PoseStack.Pose pose, VertexConsumer buffer, int[] colors, int light, int overlay, FaceDisplay faceDisplay, Vec3 camPos,
+    public static void renderCube(Model3D cube, PoseStack matrix, VertexConsumer buffer, int[] colors, int light, int overlay, FaceDisplay faceDisplay, Camera camera,
           @Nullable Vec3 renderPos) {
         TextureAtlasSprite[] sprites = new TextureAtlasSprite[6];
         int axisToRender = 0;
@@ -53,6 +54,7 @@ public class RenderResizableCuboid {
         if (renderPos != null && faceDisplay != FaceDisplay.BOTH) {
             //If we know the position this model is based around in the world, and we aren't displaying both faces
             // then calculate to see if we can skip rendering any faces due to the camera not facing them
+            Vec3 camPos = camera.getPosition();
             Vec3 minPos = renderPos.add(cube.minX, cube.minY, cube.minZ);
             Vec3 maxPos = renderPos.add(cube.maxX, cube.maxY, cube.maxZ);
             for (Direction direction : EnumUtils.DIRECTIONS) {
@@ -111,11 +113,11 @@ public class RenderResizableCuboid {
         float[] yBounds = getBlockBounds(yDelta, minY, maxY);
         float[] zBounds = getBlockBounds(zDelta, minZ, maxZ);
 
-
-
-
-        Matrix4f matrix4f = new Matrix4f(pose.pose()).translate(xShift, yShift, zShift);
-        NormalData normal = new NormalData(pose.normal(), NORMAL, faceDisplay);
+        matrix.pushPose();
+        matrix.translate(xShift, yShift, zShift);
+        PoseStack.Pose lastMatrix = matrix.last();
+        Matrix4f matrix4f = lastMatrix.pose();
+        NormalData normal = new NormalData(lastMatrix.normal(), NORMAL, faceDisplay);
 
         if ((axisToRender & X_AXIS_MASK) != 0) {
             renderSideXAxis(buffer, colors, light, overlay, faceDisplay, xDelta, yDelta, zDelta, sprites, yBounds, zBounds, xBounds, matrix4f, normal);
@@ -127,6 +129,7 @@ public class RenderResizableCuboid {
             renderSideZAxis(buffer, colors, light, overlay, faceDisplay, xDelta, yDelta, zDelta, sprites, yBounds, zBounds, xBounds, matrix4f, normal);
         }
 
+        matrix.popPose();
     }
 
     private static void renderSideZAxis(VertexConsumer buffer, int[] colors, int light, int overlay, FaceDisplay faceDisplay, int xDelta, int yDelta, int zDelta, TextureAtlasSprite[] sprites, float[] yBounds, float[] zBounds, float[] xBounds, Matrix4f matrix4f, NormalData normal) {
@@ -143,14 +146,14 @@ public class RenderResizableCuboid {
         int colorNorth = colors[Direction.NORTH.ordinal()];
         int colorSouth = colors[Direction.SOUTH.ordinal()];
 
-        int redNorth = ARGB.red(colorNorth);
-        int greenNorth = ARGB.green(colorNorth);
-        int blueNorth = ARGB.blue(colorNorth);
-        int alphaNorth = ARGB.alpha(colorNorth);
-        int redSouth = ARGB.red(colorSouth);
-        int greenSouth = ARGB.green(colorSouth);
-        int blueSouth = ARGB.blue(colorSouth);
-        int alphaSouth = ARGB.alpha(colorSouth);
+        int redNorth = ARGB32.red(colorNorth);
+        int greenNorth = ARGB32.green(colorNorth);
+        int blueNorth = ARGB32.blue(colorNorth);
+        int alphaNorth = ARGB32.alpha(colorNorth);
+        int redSouth = ARGB32.red(colorSouth);
+        int greenSouth = ARGB32.green(colorSouth);
+        int blueSouth = ARGB32.blue(colorSouth);
+        int alphaSouth = ARGB32.alpha(colorSouth);
 
         // render each side
         for (int y = 0; y <= yDelta; y += 1) {
@@ -246,14 +249,14 @@ public class RenderResizableCuboid {
 
         int westColor = colors[Direction.WEST.ordinal()];
         int eastColor = colors[Direction.EAST.ordinal()];
-        int redWest = ARGB.red(westColor);
-        int greenWest = ARGB.green(westColor);
-        int blueWest = ARGB.blue(westColor);
-        int alphaWest = ARGB.alpha(westColor);
-        int redEast = ARGB.red(eastColor);
-        int greenEast = ARGB.green(eastColor);
-        int blueEast = ARGB.blue(eastColor);
-        int alphaEast = ARGB.alpha(eastColor);
+        int redWest = ARGB32.red(westColor);
+        int greenWest = ARGB32.green(westColor);
+        int blueWest = ARGB32.blue(westColor);
+        int alphaWest = ARGB32.alpha(westColor);
+        int redEast = ARGB32.red(eastColor);
+        int greenEast = ARGB32.green(eastColor);
+        int blueEast = ARGB32.blue(eastColor);
+        int alphaEast = ARGB32.alpha(eastColor);
 
         // render each side
         for (int y = 0; y <= yDelta; y += 1) {
@@ -344,14 +347,14 @@ public class RenderResizableCuboid {
 
         int downColor = colors[Direction.DOWN.ordinal()];
         int upColor = colors[Direction.UP.ordinal()];
-        int redUp = ARGB.red(upColor);
-        int greenUp = ARGB.green(upColor);
-        int blueUp = ARGB.blue(upColor);
-        int alphaUp = ARGB.alpha(upColor);
-        int redDown = ARGB.red(downColor);
-        int greenDown = ARGB.green(downColor);
-        int blueDown = ARGB.blue(downColor);
-        int alphaDown = ARGB.alpha(downColor);
+        int redUp = ARGB32.red(upColor);
+        int greenUp = ARGB32.green(upColor);
+        int blueUp = ARGB32.blue(upColor);
+        int alphaUp = ARGB32.alpha(upColor);
+        int redDown = ARGB32.red(downColor);
+        int greenDown = ARGB32.green(downColor);
+        int blueDown = ARGB32.blue(downColor);
+        int alphaDown = ARGB32.alpha(downColor);
 
         // render each side
         for (int z = 0; z <= zDelta; z += 1) {

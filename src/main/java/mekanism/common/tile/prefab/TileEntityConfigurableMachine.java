@@ -1,7 +1,5 @@
 package mekanism.common.tile.prefab;
 
-import mekanism.common.tile.component.ITileComponent;
-import java.util.List;
 import mekanism.common.block.attribute.Attribute;
 import mekanism.common.block.attribute.AttributeSideConfig;
 import mekanism.common.tile.base.TileEntityMekanism;
@@ -39,14 +37,16 @@ public abstract class TileEntityConfigurableMachine extends TileEntityMekanism i
     @Override
     public CompoundTag getConfigurationData(HolderLookup.Provider provider, Player player) {
         CompoundTag data = super.getConfigurationData(provider, player);
-        data.merge(ITileComponent.saveToTag(provider, List.of(configComponent, ejectorComponent)));
+        configComponent.write(data, provider);
+        ejectorComponent.write(data, provider);
         return data;
     }
 
     @Override
     public void setConfigurationData(HolderLookup.Provider provider, Player player, CompoundTag data) {
         super.setConfigurationData(provider, player, data);
-        ITileComponent.loadFromTag(provider, data, List.of(configComponent, ejectorComponent));
+        configComponent.read(data, provider);
+        ejectorComponent.read(data, provider);
     }
 
     @Override

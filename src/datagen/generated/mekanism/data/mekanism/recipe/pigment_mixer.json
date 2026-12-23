@@ -2,10 +2,18 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "mekanism:hdpe_rod",
-    "A": "#mekanism:alloys/reinforced",
-    "C": "#c:circuits/elite",
-    "X": "mekanism:steel_casing"
+    "#": {
+      "item": "mekanism:hdpe_rod"
+    },
+    "A": {
+      "tag": "mekanism:alloys/reinforced"
+    },
+    "C": {
+      "tag": "c:circuits/elite"
+    },
+    "X": {
+      "item": "mekanism:steel_casing"
+    }
   },
   "pattern": [
     "ACA",
@@ -13,6 +21,7 @@
     "ACA"
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:pigment_mixer"
   }
 }

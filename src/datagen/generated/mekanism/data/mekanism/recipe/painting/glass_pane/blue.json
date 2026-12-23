@@ -15,6 +15,7 @@
     }
   },
   "output": {
+    "count": 1,
     "id": "minecraft:blue_stained_glass_pane"
   },
   "per_tick_usage": false

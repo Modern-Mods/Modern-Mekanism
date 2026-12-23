@@ -66,12 +66,12 @@ public class FissionReactorCache extends MultiblockCache<FissionReactorMultibloc
     @Override
     public void load(HolderLookup.Provider provider, CompoundTag nbtTags) {
         super.load(provider, nbtTags);
-        reactorDamage = nbtTags.getDoubleOr(SerializationConstants.REACTOR_DAMAGE, 0);
+        reactorDamage = nbtTags.getDouble(SerializationConstants.REACTOR_DAMAGE);
         NBTUtils.setDoubleIfPresent(nbtTags, SerializationConstants.INJECTION_RATE, value -> rateLimit = value);
-        burnRemaining = nbtTags.getDoubleOr(SerializationConstants.BURN_TIME, 0);
-        partialWaste = nbtTags.getDoubleOr(SerializationConstants.PARTIAL_WASTE, 0);
-        forceDisable = nbtTags.getBooleanOr(SerializationConstants.DISABLED, false);
-        active = nbtTags.getBooleanOr(SerializationConstants.ACTIVE, false);
+        burnRemaining = nbtTags.getDouble(SerializationConstants.BURN_TIME);
+        partialWaste = nbtTags.getDouble(SerializationConstants.PARTIAL_WASTE);
+        forceDisable = nbtTags.getBoolean(SerializationConstants.DISABLED);
+        active = nbtTags.getBoolean(SerializationConstants.ACTIVE);
     }
 
     @Override

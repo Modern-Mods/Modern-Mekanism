@@ -1,6 +1,5 @@
 package mekanism.client.gui.element.window.filter.transporter;
 
-import net.minecraft.client.Minecraft;
 import java.util.function.BiConsumer;
 import java.util.function.UnaryOperator;
 import mekanism.api.text.EnumColor;
@@ -22,8 +21,9 @@ import mekanism.common.util.MekanismUtils.ResourceType;
 import mekanism.common.util.TransporterUtils;
 import mekanism.common.util.text.BooleanStateDisplay.OnOff;
 import mekanism.common.util.text.InputValidator;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.item.Item;
 
 public interface GuiSorterFilterHelper extends GuiFilterHelper<TileEntityLogisticalSorter>, IFancyFontRenderer, ContainerEventHandler {
@@ -43,7 +43,7 @@ public interface GuiSorterFilterHelper extends GuiFilterHelper<TileEntityLogisti
         childAdder.apply(new GuiSlot(SlotType.NORMAL, gui, slotX, colorSlotY));
         childAdder.apply(new ColorButton(gui, slotX + 1, colorSlotY + 1, 16, 16, () -> getFilter().color, (element, mouseX, mouseY) -> {
             SorterFilter<?> filter = getFilter();
-            filter.color = Minecraft.getInstance().hasShiftDown() ? null : TransporterUtils.increment(filter.color);
+            filter.color = Screen.hasShiftDown() ? null : TransporterUtils.increment(filter.color);
             return true;
         }, (element, mouseX, mouseY) -> {
             SorterFilter<?> filter = getFilter();
@@ -80,7 +80,7 @@ public interface GuiSorterFilterHelper extends GuiFilterHelper<TileEntityLogisti
         return new GuiSorterFilerSelect(gui, tile);
     }
 
-    default void renderSorterForeground(GuiGraphicsExtractor guiGraphics) {
+    default void renderSorterForeground(GuiGraphics guiGraphics) {
         SorterFilter<?> filter = getFilter();
         int screenEnd = 30 + getScreenWidth();
         drawScrollingString(guiGraphics, OnOff.of(filter.allowDefault).getTextComponent(), 159, 20, TextAlignment.LEFT, titleTextColor(), getXSize() - 161, 2, false);

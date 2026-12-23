@@ -12,17 +12,17 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.ARGB;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 
 public class ModelIndustrialAlarm extends MekanismJavaModel {
 
     public static final ModelLayerLocation ALARM_LAYER = new ModelLayerLocation(Mekanism.rl("industrial_alarm"), "main");
-    private static final Identifier TEXTURE_ACTIVE = MekanismUtils.getResource(ResourceType.RENDER, "industrial_alarm_active.png");
+    private static final ResourceLocation TEXTURE_ACTIVE = MekanismUtils.getResource(ResourceType.RENDER, "industrial_alarm_active.png");
 
     private static final ModelPartData BULB = new ModelPartData("bulb", CubeListBuilder.create()
           .texOffs(16, 0)
@@ -43,18 +43,16 @@ public class ModelIndustrialAlarm extends MekanismJavaModel {
     private final ModelPart aura;
 
     public ModelIndustrialAlarm(EntityModelSet entityModelSet) {
-        this(entityModelSet.bakeLayer(ALARM_LAYER));
-    }
-
-    private ModelIndustrialAlarm(ModelPart root) {
-        super(root, MekanismRenderType.ALARM);
+        super(MekanismRenderType.ALARM);
+        ModelPart root = entityModelSet.bakeLayer(ALARM_LAYER);
         bulb = BULB.getFromRoot(root);
         lightBox = LIGHT_BOX.getFromRoot(root);
         aura = AURA.getFromRoot(root);
     }
 
-    public void renderModel(@NotNull PoseStack matrix, @NotNull VertexConsumer vertexBuilder, int light, int overlayLight, int color) {
-        render(matrix, vertexBuilder, LightCoordsUtil.FULL_BRIGHT, overlayLight, color, 0);
+    @Override
+    public void renderToBuffer(@NotNull PoseStack matrix, @NotNull VertexConsumer vertexBuilder, int light, int overlayLight, int color) {
+        render(matrix, vertexBuilder, LightTexture.FULL_BRIGHT, overlayLight, color, 0);
     }
 
     public RenderType getRenderType() {
@@ -66,7 +64,7 @@ public class ModelIndustrialAlarm extends MekanismJavaModel {
         setRotation(aura, 0, yRot, 0);
         setRotation(bulb, 0, yRot, 0);
         float bulbAlpha = 0.3F + (Math.abs(((rotation * 2) % 360) - 180F) / 180F) * 0.7F;
-        int bulbColor = ARGB.color(ARGB.as8BitChannel(bulbAlpha), color);
+        int bulbColor = FastColor.ARGB32.color(FastColor.as8BitChannel(bulbAlpha), color);
         bulb.render(matrix, vertexBuilder, light, overlayLight, bulbColor);
         lightBox.render(matrix, vertexBuilder, light, overlayLight, color);
         aura.render(matrix, vertexBuilder, light, overlayLight, bulbColor);

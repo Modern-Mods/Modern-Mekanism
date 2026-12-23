@@ -184,7 +184,7 @@ public class FrequencyType<FREQ extends Frequency> {
     }
 
     public static <FREQ extends Frequency> FrequencyType<FREQ> load(CompoundTag tag) {
-        return (FrequencyType<FREQ>) registryMap.get(tag.getStringOr(SerializationConstants.TYPE, ""));
+        return (FrequencyType<FREQ>) registryMap.get(tag.getString(SerializationConstants.TYPE));
     }
 
     public static void clear() {

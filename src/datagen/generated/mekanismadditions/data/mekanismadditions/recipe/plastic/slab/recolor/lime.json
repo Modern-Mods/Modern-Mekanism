@@ -3,11 +3,17 @@
   "category": "building",
   "key": {
     "#": {
-      "neoforge:ingredient_type": "neoforge:difference",
-      "base": "#mekanismadditions:plastic_slabs/normal",
-      "subtracted": "mekanismadditions:lime_plastic_slab"
+      "type": "neoforge:difference",
+      "base": {
+        "tag": "mekanismadditions:plastic_slabs/normal"
+      },
+      "subtracted": {
+        "item": "mekanismadditions:lime_plastic_slab"
+      }
     },
-    "D": "#c:dyes/lime"
+    "D": {
+      "tag": "c:dyes/lime"
+    }
   },
   "pattern": [
     " # ",

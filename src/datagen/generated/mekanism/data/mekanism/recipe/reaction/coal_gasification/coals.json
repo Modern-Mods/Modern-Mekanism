@@ -18,6 +18,7 @@
     "tag": "minecraft:coals"
   },
   "item_output": {
+    "count": 1,
     "id": "mekanism:dust_sulfur"
   }
 }

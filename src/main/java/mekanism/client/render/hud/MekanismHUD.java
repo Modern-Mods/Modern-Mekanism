@@ -1,9 +1,6 @@
 package mekanism.client.render.hud;
 
-import net.neoforged.neoforge.items.IItemHandler;
-import org.joml.Matrix3x2fStack;
-import org.joml.Matrix3x2f;
-import net.neoforged.neoforge.client.gui.GuiLayer;
+import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import java.util.List;
 import mekanism.api.gear.IModuleContainer;
@@ -18,15 +15,18 @@ import mekanism.common.tags.MekanismTags;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.LayeredDraw;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix4f;
 
-public class MekanismHUD implements GuiLayer {
+public class MekanismHUD implements LayeredDraw.Layer {
 
     public static final MekanismHUD INSTANCE = new MekanismHUD();
     private static final EquipmentSlot[] EQUIPMENT_ORDER = {EquipmentSlot.OFFHAND, EquipmentSlot.MAINHAND, EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS,
@@ -52,7 +52,7 @@ public class MekanismHUD implements GuiLayer {
     }
 
     @Override
-    public void render(@NotNull GuiGraphicsExtractor graphics, @NotNull DeltaTracker delta) {
+    public void render(@NotNull GuiGraphics graphics, @NotNull DeltaTracker delta) {
         Minecraft minecraft = Minecraft.getInstance();
         Player player = minecraft.player;
         if (player != null && !player.isSpectator() && !minecraft.options.hideGui && MekanismConfig.client.enableHUD.get()) {
@@ -91,9 +91,9 @@ public class MekanismHUD implements GuiLayer {
                 int start = (renderStrings.size() * 2) + (count * 9);
                 int y = yScale - start;
                 maxTextHeight = (int) (y * hudScale);
-                Matrix3x2fStack pose = graphics.pose();
-                pose.pushMatrix();
-                pose.scale(hudScale, hudScale);
+                PoseStack pose = graphics.pose();
+                pose.pushPose();
+                pose.scale(hudScale, hudScale, hudScale);
 
                 int backgroundColor = minecraft.options.getBackgroundColor(0.0F);
                 if (backgroundColor != 0) {
@@ -112,7 +112,7 @@ public class MekanismHUD implements GuiLayer {
                     GuiUtils.drawBackdrop(graphics, Minecraft.getInstance(), x, y, maxTextWidth, maxTextHeight, 0xFFFFFFFF);
                 }
 
-                Matrix3x2f matrix = new Matrix3x2f(pose);
+                Matrix4f matrix = new Matrix4f(pose.last().pose());
                 for (List<Component> group : renderStrings) {
                     for (Component text : group) {
                         int textWidth = font.width(text);
@@ -124,7 +124,7 @@ public class MekanismHUD implements GuiLayer {
                     }
                     y += 2;
                 }
-                pose.popMatrix();
+                pose.popPose();
             }
 
             if (player.getItemBySlot(EquipmentSlot.HEAD).is(MekanismTags.Items.MEKASUIT_HUD_RENDERER)) {
@@ -138,6 +138,8 @@ public class MekanismHUD implements GuiLayer {
                 for (DelayedString delayedDraw : delayedDraws) {
                     delayedDraw.draw(graphics, font);
                 }
+                //Flush once at the end of the draws
+                graphics.flush();
             }
         }
     }
@@ -158,18 +160,14 @@ public class MekanismHUD implements GuiLayer {
         void add(IItemHUDProvider hudProvider, List<Component> existing, Player player, ItemStack stack, EquipmentSlot slot);
     }
 
-    public record DelayedString(Matrix3x2f matrix, Component component, float x, float y, int color, boolean dropShadow) {
+    public record DelayedString(Matrix4f matrix, Component component, float x, float y, int color, boolean dropShadow) {
 
-        public DelayedString(Matrix3x2fStack pose, Component component, float x, float y, int color, boolean dropShadow) {
-            this(new Matrix3x2f(pose), component, x, y, color, dropShadow);
+        public DelayedString(PoseStack pose, Component component, float x, float y, int color, boolean dropShadow) {
+            this(new Matrix4f(pose.last().pose()), component, x, y, color, dropShadow);
         }
 
-        public void draw(GuiGraphicsExtractor graphics, Font font) {
-            Matrix3x2fStack pose = graphics.pose();
-            pose.pushMatrix();
-            pose.set(matrix);
-            GuiUtils.drawStringNoFlush(graphics, font, component, x, y, color, dropShadow);
-            pose.popMatrix();
+        public void draw(GuiGraphics graphics, Font font) {
+            GuiUtils.drawStringNoFlush(graphics, matrix, font, component, x, y, color, dropShadow);
         }
     }
 }

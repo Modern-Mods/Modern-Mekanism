@@ -1,6 +1,5 @@
 package mekanism.common.network;
 
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import java.util.ArrayList;
@@ -144,7 +143,7 @@ public class PacketUtils {
      * @param message - the message to send
      */
     public static <MSG extends CustomPacketPayload> boolean sendToServer(MSG message) {
-        ClientPacketDistributor.sendToServer(message);
+        PacketDistributor.sendToServer(message);
         return true;
     }
 
@@ -153,7 +152,7 @@ public class PacketUtils {
     }
 
     public static <MSG extends CustomPacketPayload> void sendToAllTracking(MSG message, Level world, BlockPos pos) {
-        PacketDistributor.sendToPlayersTrackingChunk((ServerLevel) world, ChunkPos.containing(pos), message);
+        PacketDistributor.sendToPlayersTrackingChunk((ServerLevel) world, new ChunkPos(pos), message);
     }
 
     /**

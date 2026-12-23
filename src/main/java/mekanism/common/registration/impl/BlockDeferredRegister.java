@@ -11,13 +11,10 @@ import mekanism.common.block.attribute.Attributes.AttributeSecurity;
 import mekanism.common.block.interfaces.IHasDescription;
 import mekanism.common.block.states.BlockStateHelper;
 import mekanism.common.item.block.ItemBlockTooltip;
-import mekanism.common.registration.BlockIdContext;
 import mekanism.common.registration.DoubleDeferredRegister;
 import mekanism.common.registries.MekanismDataComponents;
 import mekanism.common.tile.interfaces.IRedstoneControl.RedstoneControl;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -25,26 +22,13 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 
 public class BlockDeferredRegister extends DoubleDeferredRegister<Block, Item> {
 
-    private final String modid;
-
     public BlockDeferredRegister(String modid) {
         //Note: We use our own deferred register so that we also can automatically attach any capability aware items we register
         super(modid, Registries.BLOCK, new ItemDeferredRegister(modid));
-        this.modid = modid;
     }
 
-    @Override
-    protected <P extends Block> Supplier<? extends P> wrapPrimary(String name, Supplier<? extends P> primarySupplier) {
-        ResourceKey<Block> id = ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(modid, name));
-        return () -> BlockIdContext.withId(id, primarySupplier);
-    }
-
-    private Item.Properties itemProperties(String name) {
-        return new Item.Properties().setId(ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(modid, name))).useBlockDescriptionPrefix();
-    }
-
-    public BlockRegistryObject<Block, BlockItem> registerSimple(String name, Supplier<BlockBehaviour.Properties> properties) {
-        return register(name, () -> new Block(BlockStateHelper.applyLightLevelAdjustments(properties.get())), BlockItem::new);
+    public BlockRegistryObject<Block, BlockItem> register(String name, BlockBehaviour.Properties properties) {
+        return register(name, () -> new Block(BlockStateHelper.applyLightLevelAdjustments(properties)), BlockItem::new);
     }
 
     public <BLOCK extends Block> BlockRegistryObject<BLOCK, BlockItem> register(String name, Supplier<? extends BLOCK> blockSupplier) {
@@ -58,7 +42,7 @@ public class BlockDeferredRegister extends DoubleDeferredRegister<Block, Item> {
     public <BLOCK extends Block, ITEM extends BlockItem> BlockRegistryObject<BLOCK, ITEM> register(String name, Supplier<? extends BLOCK> blockSupplier,
           BiFunction<BLOCK, Item.Properties, ITEM> itemCreator) {
         return registerAdvanced(name, blockSupplier, block -> {
-            Item.Properties properties = itemProperties(name);
+            Item.Properties properties = new Item.Properties();
             if (Attribute.has(block, AttributeSecurity.class)) {
                 properties.component(MekanismDataComponents.SECURITY, SecurityMode.PUBLIC);
             }

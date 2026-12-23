@@ -1,17 +1,20 @@
 package mekanism.client.render.lib;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+import java.util.Arrays;
 import java.util.function.Consumer;
+import mekanism.api.annotations.NothingNullByDefault;
 import mekanism.common.lib.Color;
-import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.Vec3i;
-import net.minecraft.client.resources.model.sprite.Material;
-import net.minecraft.util.ARGB;
-import net.neoforged.neoforge.client.model.quad.MutableQuad;
+import net.neoforged.neoforge.client.model.pipeline.QuadBakingVertexConsumer;
 import org.joml.Vector3f;
 
 public class Quad {
@@ -37,23 +40,14 @@ public class Quad {
     }
 
     public Quad(BakedQuad quad) {
-        MutableQuad mutable = new MutableQuad().setFrom(quad);
-        side = mutable.direction();
-        sprite = mutable.sprite();
-        tintIndex = mutable.tintIndex();
-        shade = mutable.shade();
-        hasAmbientOcclusion = mutable.hasAmbientOcclusion();
-        int emission = mutable.lightEmission() << 4;
-        vertices = new Vertex[4];
-        for (int i = 0; i < vertices.length; i++) {
-            Vertex vertex = new Vertex().pos(mutable.copyPosition(i)).normal(mutable.copyNormal(i));
-            int color = mutable.color(i);
-            vertex.color(ARGB.red(color), ARGB.green(color), ARGB.blue(color), ARGB.alpha(color));
-            vertex.texRaw(mutable.u(i), mutable.v(i));
-            vertex.overlay(OverlayTexture.NO_WHITE_U, OverlayTexture.WHITE_OVERLAY_V);
-            vertex.lightRaw(emission, emission);
-            vertices[i] = vertex;
-        }
+        side = quad.getDirection();
+        sprite = quad.getSprite();
+        tintIndex = quad.getTintIndex();
+        shade = quad.isShade();
+        hasAmbientOcclusion = quad.hasAmbientOcclusion();
+        BakedQuadUnpacker unpacker = new BakedQuadUnpacker();
+        unpacker.putBulkData(new PoseStack().last(), quad, 1, 1, 1, 1, 0, OverlayTexture.NO_OVERLAY, true);
+        vertices = unpacker.getVertices();
     }
 
     public TextureAtlasSprite getTexture() {
@@ -115,24 +109,16 @@ public class Quad {
     }
 
     public BakedQuad bake() {
-        MutableQuad quad = new MutableQuad()
-              .setSprite(new Material.Baked(sprite, false))
-              .setDirection(side)
-              .setTintIndex(tintIndex)
-              .setShade(shade)
-              .setAmbientOcclusion(hasAmbientOcclusion);
-        int light = 0;
-        for (int i = 0; i < vertices.length; i++) {
-            Vertex vertex = vertices[i];
-            Vector3f pos = vertex.getPos();
-            Vector3f normal = vertex.getNormal();
-            quad.setPosition(i, pos.x, pos.y, pos.z);
-            quad.setUv(i, vertex.getTexU(), vertex.getTexV());
-            quad.setNormal(i, normal.x, normal.y, normal.z);
-            quad.setColor(i, vertex.getRed(), vertex.getGreen(), vertex.getBlue(), vertex.getAlpha());
-            light = Math.max(light, Math.max(vertex.getRawLightU(), vertex.getRawLightV()));
+        QuadBakingVertexConsumer quadBaker = new QuadBakingVertexConsumer();
+        quadBaker.setSprite(sprite);
+        quadBaker.setDirection(side);
+        quadBaker.setTintIndex(tintIndex);
+        quadBaker.setShade(shade);
+        quadBaker.setHasAmbientOcclusion(hasAmbientOcclusion);
+        for (Vertex vertex : vertices) {
+            vertex.write(quadBaker);
         }
-        return quad.setLightEmission(Math.min(light >> 4, 15)).toBakedQuad();
+        return quadBaker.bakeQuad();
     }
 
     public Quad copy() {
@@ -149,6 +135,69 @@ public class Quad {
             flipped[i] = vertices[i].flip();
         }
         return new Quad(sprite, side.getOpposite(), flipped, tintIndex, shade, hasAmbientOcclusion);
+    }
+
+    @NothingNullByDefault
+    private static class BakedQuadUnpacker implements VertexConsumer {
+
+        private final Vertex[] vertices = new Vertex[4];
+        private boolean building = false;
+        private int vertexIndex = 0;
+
+        public Vertex[] getVertices() {
+            if (!building || ++vertexIndex != 4) {
+                throw new IllegalStateException("Not enough vertices available. Vertices in buffer: " + vertexIndex);
+            }
+            return vertices;
+        }
+
+        @Override
+        public VertexConsumer addVertex(float x, float y, float z) {
+            if (building) {
+                if (++vertexIndex > 4) {
+                    throw new IllegalStateException("Expected quad export after fourth vertex");
+                }
+            }
+            building = true;
+            vertices[vertexIndex] = new Vertex().pos(new Vector3f(x, y, z));
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setColor(int red, int green, int blue, int alpha) {
+            vertices[vertexIndex].color(red, green, blue, alpha);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv(float u, float v) {
+            vertices[vertexIndex].texRaw(u, v);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv1(int u, int v) {
+            vertices[vertexIndex].overlay(u, v);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv2(int u, int v) {
+            vertices[vertexIndex].lightRaw(u, v);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setNormal(float x, float y, float z) {
+            vertices[vertexIndex].normal(x, y, z);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer misc(VertexFormatElement element, int... rawData) {
+            vertices[vertexIndex].misc(element, Arrays.copyOf(rawData, rawData.length));
+            return this;
+        }
     }
 
     public static class Builder {
@@ -173,7 +222,7 @@ public class Quad {
         }
 
         public Builder light(int light) {
-            return light(LightCoordsUtil.block(light), LightCoordsUtil.sky(light));
+            return light(LightTexture.block(light), LightTexture.sky(light));
         }
 
         public Builder light(int u, int v) {
@@ -237,7 +286,7 @@ public class Quad {
             start = start.mul(scale, scale, scale, new Vector3f());
             Vector3f end;
             if (side.getAxis().isHorizontal()) {
-                Vec3i normal = side.getUnitVec3i();
+                Vec3i normal = side.getNormal();
                 end = start.add(normal.getZ() * width * scale, 0, normal.getX() * width * scale, new Vector3f());
                 if (side.getAxis() == Axis.X) {
                     //Wind vertices in a different order so that it faces the correct direction

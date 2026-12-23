@@ -9,6 +9,7 @@
     "tag": "c:shards/iron"
   },
   "output": {
+    "count": 1,
     "id": "mekanism:clump_iron"
   },
   "per_tick_usage": true

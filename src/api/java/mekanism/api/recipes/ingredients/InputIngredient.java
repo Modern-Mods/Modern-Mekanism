@@ -2,11 +2,13 @@ package mekanism.api.recipes.ingredients;
 
 import java.util.List;
 import java.util.function.Predicate;
+import net.minecraft.MethodsReturnNonnullByDefault;
 import org.jetbrains.annotations.NotNull;
 
 /**
  * Interface describing the base methods common to all inputs of our recipes.
  */
+@MethodsReturnNonnullByDefault
 public interface InputIngredient<TYPE> extends Predicate<TYPE> {
 
     /**

@@ -1,10 +1,6 @@
 package mekanism.common.item;
 
 import java.util.List;
-import java.util.function.Consumer;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.component.TooltipDisplay;
-
 import mekanism.api.Upgrade;
 import mekanism.api.text.APILang;
 import mekanism.api.text.EnumColor;
@@ -15,6 +11,7 @@ import mekanism.common.item.interfaces.IUpgradeItem;
 import mekanism.common.tile.component.TileComponentUpgrade;
 import mekanism.common.tile.interfaces.IUpgradeTile;
 import mekanism.common.util.WorldUtils;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -36,8 +33,7 @@ public class ItemUpgrade extends Item implements IUpgradeItem {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull Item.TooltipContext context, @NotNull TooltipDisplay display, @NotNull Consumer<Component> tooltipAdder, @NotNull TooltipFlag flag) {
-        List<Component> tooltip = TooltipList.of(tooltipAdder);
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull Item.TooltipContext context, @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
         if (MekKeyHandler.isKeyPressed(MekanismKeyHandler.detailsKey)) {
             Upgrade upgradeType = getUpgradeType(stack);
             tooltip.add(upgradeType.getDescription());
@@ -65,13 +61,13 @@ public class ItemUpgrade extends Item implements IUpgradeItem {
                     ItemStack stack = context.getItemInHand();
                     Upgrade type = getUpgradeType(stack);
                     if (component.supports(type)) {
-                        if (!world.isClientSide()) {
+                        if (!world.isClientSide) {
                             int added = component.addUpgrades(type, stack.getCount());
                             if (added > 0) {
                                 stack.shrink(added);
                             }
                         }
-                        return InteractionResult.SUCCESS;
+                        return InteractionResult.sidedSuccess(world.isClientSide);
                     }
                 }
             }

@@ -1,8 +1,5 @@
 package mekanism.common.entity;
 
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -84,13 +81,17 @@ import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializer;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -117,10 +118,11 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathType;
-import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.model.data.ModelData;
-import net.neoforged.neoforge.model.data.ModelProperty;
+import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.client.model.data.ModelProperty;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import org.jetbrains.annotations.NotNull;
@@ -133,14 +135,17 @@ public class EntityRobit extends PathfinderMob implements IRobit, IMekanismInven
         return createMobAttributes().add(Attributes.MAX_HEALTH, 1.0D).add(Attributes.MOVEMENT_SPEED, 0.3F);
     }
 
-    public static final ModelProperty<Identifier> SKIN_TEXTURE_PROPERTY = new ModelProperty<>();
+    public static final ModelProperty<ResourceLocation> SKIN_TEXTURE_PROPERTY = new ModelProperty<>();
+    /**
+     * Used by the item model to tint the body of the robit (the entity applies the tint when rendering instead).
+     */
+    public static final ModelProperty<Boolean> TINTED_PROPERTY = new ModelProperty<>();
 
     private static <T> EntityDataAccessor<T> define(EntityDataSerializer<T> dataSerializer) {
         return SynchedEntityData.defineId(EntityRobit.class, dataSerializer);
     }
 
-    //Note: Not registered as the ticket is never persisted
-    private static final TicketType ROBIT_CHUNK_UNLOAD = new TicketType(SharedConstants.TICKS_PER_SECOND, TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION);
+    private static final TicketType<Integer> ROBIT_CHUNK_UNLOAD = TicketType.create("robit_chunk_unload", Integer::compareTo, SharedConstants.TICKS_PER_SECOND);
     private static final EntityDataAccessor<UUID> OWNER_UUID = define(MekanismDataSerializers.UUID.value());
     //TODO: Ensure this properly updates if the user's name changes but uuid is the same
     private static final EntityDataAccessor<String> OWNER_NAME = define(EntityDataSerializers.STRING);
@@ -208,7 +213,7 @@ public class EntityRobit extends PathfinderMob implements IRobit, IMekanismInven
         recipeCacheLookupMonitor = new RecipeCacheLookupMonitor<>(this);
         // Choose a random offset to check for all errors. We do this to ensure that not every tile tries to recheck errors for every
         // recipe the same tick and thus create uneven spikes of CPU usage
-        int checkOffset = level().getRandom().nextInt(TileEntityRecipeMachine.RECIPE_CHECK_FREQUENCY);
+        int checkOffset = level().random.nextInt(TileEntityRecipeMachine.RECIPE_CHECK_FREQUENCY);
         recheckAllRecipeErrors = () -> !playersUsing.isEmpty() && level().getGameTime() % TileEntityRecipeMachine.RECIPE_CHECK_FREQUENCY == checkOffset;
         IContentsListener recipeCacheUnpauseListener = () -> {
             onContentsChanged();
@@ -242,7 +247,7 @@ public class EntityRobit extends PathfinderMob implements IRobit, IMekanismInven
 
     @Nullable
     public static EntityRobit create(Level world, double x, double y, double z) {
-        EntityRobit robit = MekanismEntityTypes.ROBIT.get().create(world, EntitySpawnReason.TRIGGERED);
+        EntityRobit robit = MekanismEntityTypes.ROBIT.get().create(world);
         if (robit == null) {
             return null;
         }
@@ -278,7 +283,7 @@ public class EntityRobit extends PathfinderMob implements IRobit, IMekanismInven
     protected void defineSynchedData(@NotNull SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         //Default before it has a brief chance to get set the owner to mekanism's fake player
-        builder.define(OWNER_UUID, Mekanism.gameProfile.id());
+        builder.define(OWNER_UUID, Mekanism.gameProfile.getId());
         builder.define(OWNER_NAME, "");
         builder.define(SECURITY, SecurityMode.PUBLIC);
         builder.define(FOLLOW, false);
@@ -297,11 +302,11 @@ public class EntityRobit extends PathfinderMob implements IRobit, IMekanismInven
 
     @Override
     public void onRemovedFromLevel() {
-        if (level() != null && !level().isClientSide() && getFollowing() && getOwner() != null) {
+        if (level() != null && !level().isClientSide && getFollowing() && getOwner() != null) {
             //If this robit is currently following its owner and is being removed from the world (due to chunk unloading)
             // register a ticket that loads the chunk for a second, so that it has time to have its following check run again
             // (as it runs every 10 ticks, half a second), and then teleport to the owner.
-            ((ServerLevel) level()).getChunkSource().addTicketWithRadius(ROBIT_CHUNK_UNLOAD, ChunkPos.containing(blockPosition()), 2);
+            ((ServerLevel) level()).getChunkSource().addRegionTicket(ROBIT_CHUNK_UNLOAD, new ChunkPos(blockPosition()), 2, getId());
         }
         super.onRemovedFromLevel();
     }
@@ -309,7 +314,7 @@ public class EntityRobit extends PathfinderMob implements IRobit, IMekanismInven
     @Override
     public void tick() {
         Level level = level();
-        if (!level.isClientSide()) {
+        if (!level.isClientSide) {
             if (homeLocation == null) {
                 discard();
                 return;
@@ -319,7 +324,7 @@ public class EntityRobit extends PathfinderMob implements IRobit, IMekanismInven
                 if (level.dimension() == homeLocation.dimension()) {
                     serverWorld = level;
                 } else {
-                    MinecraftServer server = level.getServer();
+                    MinecraftServer server = getServer();
                     serverWorld = server == null ? null : server.getLevel(homeLocation.dimension());
                 }
                 BlockPos homePos = homeLocation.pos();
@@ -335,7 +340,7 @@ public class EntityRobit extends PathfinderMob implements IRobit, IMekanismInven
 
     @Override
     public void baseTick() {
-        if (!level().isClientSide()) {
+        if (!level().isClientSide) {
             if (getFollowing()) {
                 Player owner = getOwner();
                 if (owner != null && distanceToSqr(owner) > 4 && !getNavigation().isDone() && !energyContainer.isEmpty()) {
@@ -346,7 +351,7 @@ public class EntityRobit extends PathfinderMob implements IRobit, IMekanismInven
 
         super.baseTick();
 
-        if (!level().isClientSide()) {
+        if (!level().isClientSide) {
             if (getDropPickup()) {
                 collectItems();
             }
@@ -360,7 +365,7 @@ public class EntityRobit extends PathfinderMob implements IRobit, IMekanismInven
 
             if (!isDefaultSkinManuallySelected() && HolidayManager.hasRobitSkinsToday() && getSkin() == MekanismRobitSkins.BASE) {
                 //Randomize the robit's skin
-                setSkin(HolidayManager.getRandomBaseSkin(level().getRandom()), null);
+                setSkin(HolidayManager.getRandomBaseSkin(level().random), null);
             }
         }
     }
@@ -419,7 +424,7 @@ public class EntityRobit extends PathfinderMob implements IRobit, IMekanismInven
             ServerLevel newWorld = ((ServerLevel) this.level()).getServer().getLevel(event.getTargetDimension());
             if (newWorld != null) {
                 Vec3 destination = event.getTarget();
-                teleport(new TeleportTransition(newWorld, destination, Vec3.ZERO, getYRot(), getXRot(), TeleportTransition.DO_NOTHING));
+                changeDimension(new DimensionTransition(newWorld, destination, Vec3.ZERO, getYRot(), getXRot(), DimensionTransition.DO_NOTHING));
             }
         }
     }
@@ -430,21 +435,21 @@ public class EntityRobit extends PathfinderMob implements IRobit, IMekanismInven
 
     @NotNull
     @Override
-    public InteractionResult interact(@NotNull Player player, @NotNull InteractionHand hand, @NotNull Vec3 location) {
+    public InteractionResult interactAt(@NotNull Player player, @NotNull Vec3 vec, @NotNull InteractionHand hand) {
         if (!IEntitySecurityUtils.INSTANCE.canAccessOrDisplayError(player, this)) {
             return InteractionResult.FAIL;
         } else if (player.isShiftKeyDown()) {
             ItemStack stack = player.getItemInHand(hand);
             if (!stack.isEmpty() && stack.getItem() instanceof ItemConfigurator) {
-                if (!level().isClientSide()) {
+                if (!level().isClientSide) {
                     drop();
                 }
                 discard();
                 player.swing(hand);
                 return InteractionResult.SUCCESS;
             }
-            return super.interact(player, hand, location);
-        } else if (!level().isClientSide()) {
+            return InteractionResult.PASS;
+        } else if (!level().isClientSide) {
             MenuProvider provider = MekanismContainerTypes.MAIN_ROBIT.getProvider(MekanismLang.ROBIT, this, true);
             if (provider != null) {
                 gameEvent(GameEvent.ENTITY_INTERACT, player);
@@ -452,7 +457,7 @@ public class EntityRobit extends PathfinderMob implements IRobit, IMekanismInven
                 player.openMenu(provider, buf -> buf.writeVarInt(getId()));
             }
         }
-        return InteractionResult.SUCCESS;
+        return InteractionResult.sidedSuccess(level().isClientSide);
     }
 
     private ItemStack getItemVariant() {
@@ -500,15 +505,22 @@ public class EntityRobit extends PathfinderMob implements IRobit, IMekanismInven
     }
 
     @Override
-    public void addAdditionalSaveData(@NotNull ValueOutput nbtTags) {
+    public void addAdditionalSaveData(@NotNull CompoundTag nbtTags) {
         super.addAdditionalSaveData(nbtTags);
-        NBTUtils.writeUUID(nbtTags, SerializationConstants.OWNER_UUID, getOwnerUUID());
+        HolderLookup.Provider provider = registryAccess();
+        nbtTags.putUUID(SerializationConstants.OWNER_UUID, getOwnerUUID());
         NBTUtils.writeEnum(nbtTags, SerializationConstants.SECURITY_MODE, getSecurityMode());
         nbtTags.putBoolean(SerializationConstants.FOLLOW, getFollowing());
         nbtTags.putBoolean(SerializationConstants.PICKUP_DROPS, getDropPickup());
-        nbtTags.storeNullable(SerializationConstants.HOME_LOCATION, GlobalPos.CODEC, homeLocation);
-        ContainerType.ITEM.saveTo(nbtTags, getInventorySlots(null));
-        ContainerType.ENERGY.saveTo(nbtTags, getEnergyContainers(null));
+        if (homeLocation != null) {
+            Optional<Tag> result = GlobalPos.CODEC.encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), homeLocation).result();
+            //noinspection OptionalIsPresent - Capturing lambda
+            if (result.isPresent()) {
+                nbtTags.put(SerializationConstants.HOME_LOCATION, result.get());
+            }
+        }
+        ContainerType.ITEM.saveTo(provider, nbtTags, getInventorySlots(null));
+        ContainerType.ENERGY.saveTo(provider, nbtTags, getEnergyContainers(null));
         nbtTags.putInt(SerializationConstants.PROGRESS, getOperatingTicks());
         NBTUtils.writeResourceKey(nbtTags, SerializationConstants.SKIN, getSkin());
         nbtTags.putBoolean(SerializationConstants.ROBIT_TINT_ENABLED, isTinted());
@@ -518,20 +530,21 @@ public class EntityRobit extends PathfinderMob implements IRobit, IMekanismInven
     }
 
     @Override
-    public void readAdditionalSaveData(@NotNull ValueInput nbtTags) {
+    public void readAdditionalSaveData(@NotNull CompoundTag nbtTags) {
         super.readAdditionalSaveData(nbtTags);
+        HolderLookup.Provider provider = registryAccess();
         NBTUtils.setUUIDIfPresent(nbtTags, SerializationConstants.OWNER_UUID, this::setOwnerUUID);
         NBTUtils.setEnumIfPresent(nbtTags, SerializationConstants.SECURITY_MODE, SecurityMode.BY_ID, this::setSecurityMode);
-        setFollowing(nbtTags.getBooleanOr(SerializationConstants.FOLLOW, false));
-        setDropPickup(nbtTags.getBooleanOr(SerializationConstants.PICKUP_DROPS, false));
-        nbtTags.read(SerializationConstants.HOME_LOCATION, GlobalPos.CODEC).ifPresent(home -> homeLocation = home);
-        ContainerType.ITEM.readFrom(nbtTags, getInventorySlots(null));
-        ContainerType.ENERGY.readFrom(nbtTags, getEnergyContainers(null));
-        progress = nbtTags.getIntOr(SerializationConstants.PROGRESS, 0);
+        setFollowing(nbtTags.getBoolean(SerializationConstants.FOLLOW));
+        setDropPickup(nbtTags.getBoolean(SerializationConstants.PICKUP_DROPS));
+        NBTUtils.setCompoundIfPresent(nbtTags, SerializationConstants.HOME_LOCATION, home -> homeLocation = GlobalPos.CODEC.parse(provider.createSerializationContext(NbtOps.INSTANCE), home).result().orElse(null));
+        ContainerType.ITEM.readFrom(provider, nbtTags, getInventorySlots(null));
+        ContainerType.ENERGY.readFrom(provider, nbtTags, getEnergyContainers(null));
+        progress = nbtTags.getInt(SerializationConstants.PROGRESS);
         NBTUtils.setResourceKeyIfPresentElse(nbtTags, SerializationConstants.SKIN, MekanismAPI.ROBIT_SKIN_REGISTRY_NAME, skin -> setSkin(skin, null),
               () -> setSkin(MekanismRobitSkins.BASE, null));
-        setTint(nbtTags.getBooleanOr(SerializationConstants.ROBIT_TINT_ENABLED, false), nbtTags.getIntOr(SerializationConstants.ROBIT_TINT_COLOR, 0xFFFFFF),
-              nbtTags.getBooleanOr(SerializationConstants.ROBIT_EYE_TINT_ENABLED, false), nbtTags.getIntOr(SerializationConstants.ROBIT_EYE_TINT_COLOR, 0xFFFFFF));
+        setTint(nbtTags.getBoolean(SerializationConstants.ROBIT_TINT_ENABLED), nbtTags.contains(SerializationConstants.ROBIT_TINT_COLOR, Tag.TAG_INT) ? nbtTags.getInt(SerializationConstants.ROBIT_TINT_COLOR) : 0xFFFFFF,
+              nbtTags.getBoolean(SerializationConstants.ROBIT_EYE_TINT_ENABLED), nbtTags.contains(SerializationConstants.ROBIT_EYE_TINT_COLOR, Tag.TAG_INT) ? nbtTags.getInt(SerializationConstants.ROBIT_EYE_TINT_COLOR) : 0xFFFFFF);
     }
 
     @Override
@@ -593,7 +606,7 @@ public class EntityRobit extends PathfinderMob implements IRobit, IMekanismInven
 
     @Override
     public void onSecurityChanged(@NotNull SecurityMode old, @NotNull SecurityMode mode) {
-        if (!level().isClientSide()) {
+        if (!level().isClientSide) {
             EntitySecurityUtils.get().securityChanged(playersUsing, this, old, mode);
         }
     }
@@ -681,7 +694,7 @@ public class EntityRobit extends PathfinderMob implements IRobit, IMekanismInven
     }
 
     @Override
-    public ItemStack getPickResult() {
+    public ItemStack getPickedResult(@NotNull HitResult target) {
         return getItemVariant();
     }
 
@@ -726,7 +739,7 @@ public class EntityRobit extends PathfinderMob implements IRobit, IMekanismInven
     }
 
     public ContainerLevelAccess getWorldPosCallable() {
-        if (level().isClientSide()) {
+        if (level().isClientSide) {
             //Note: Mojang just uses a null level access for containers on the client side. We mirror this here so that
             // we don't play multiple sounds when taking items out of the robit's repair screen
             return ContainerLevelAccess.NULL;
@@ -829,26 +842,26 @@ public class EntityRobit extends PathfinderMob implements IRobit, IMekanismInven
     /**
      * @apiNote Only call on the client.
      */
-    private Identifier getModelTexture() {
-        Registry<RobitSkin> robitSkins = level().registryAccess().lookupOrThrow(MekanismAPI.ROBIT_SKIN_REGISTRY_NAME);
+    private ResourceLocation getModelTexture() {
+        Registry<RobitSkin> robitSkins = level().registryAccess().registryOrThrow(MekanismAPI.ROBIT_SKIN_REGISTRY_NAME);
         ResourceKey<RobitSkin> skinKey = getSkin();
         Optional<RobitSkin> optionalSkin = robitSkins.getOptional(skinKey);
         RobitSkin skin;
         if (optionalSkin.isPresent()) {
             skin = optionalSkin.get();
         } else {
-            Mekanism.logger.error("Unknown Robit Skin: {}; resetting skin to base.", skinKey.identifier());
+            Mekanism.logger.error("Unknown Robit Skin: {}; resetting skin to base.", skinKey.location());
             setSkin(skinKey = MekanismRobitSkins.BASE, null);
-            skin = robitSkins.getValueOrThrow(skinKey);
+            skin = robitSkins.getOrThrow(skinKey);
         }
-        List<Identifier> textures = skin.textures();
+        List<ResourceLocation> textures = skin.textures();
         if (textures.isEmpty()) {
             //Note: Should not really happen but in case a custom impl has no textures handle it
             textureIndex = 0;
             if (skinKey != MekanismRobitSkins.BASE) {
-                Mekanism.logger.error("Robit Skin: {}, has no textures; resetting skin to base.", skinKey.identifier());
+                Mekanism.logger.error("Robit Skin: {}, has no textures; resetting skin to base.", skinKey.location());
                 setSkin(skinKey = MekanismRobitSkins.BASE, null);
-                skin = robitSkins.getValueOrThrow(skinKey);
+                skin = robitSkins.getOrThrow(skinKey);
             }
             if (skin.textures().isEmpty()) {
                 //This should not happen but if it does throw a cleaner error than a stack overflow

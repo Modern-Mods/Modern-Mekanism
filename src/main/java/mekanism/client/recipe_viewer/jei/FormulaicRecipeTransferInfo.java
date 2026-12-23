@@ -1,11 +1,11 @@
 package mekanism.client.recipe_viewer.jei;
 
-import mezz.jei.api.recipe.types.IRecipeType;
 import java.util.List;
 import java.util.Optional;
 import mekanism.client.recipe_viewer.RVTransferUtils;
 import mekanism.common.inventory.container.tile.FormulaicAssemblicatorContainer;
 import mezz.jei.api.constants.RecipeTypes;
+import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.transfer.IRecipeTransferInfo;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
@@ -25,7 +25,7 @@ public class FormulaicRecipeTransferInfo implements IRecipeTransferInfo<Formulai
     }
 
     @Override
-    public IRecipeType<RecipeHolder<CraftingRecipe>> getRecipeType() {
+    public RecipeType<RecipeHolder<CraftingRecipe>> getRecipeType() {
         return RecipeTypes.CRAFTING;
     }
 

@@ -5,6 +5,7 @@
     "item": "minecraft:granite_stairs"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:polished_granite_stairs"
   }
 }

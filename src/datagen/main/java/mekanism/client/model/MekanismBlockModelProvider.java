@@ -1,14 +1,17 @@
 package mekanism.client.model;
 
-import java.util.function.BiConsumer;
 import mekanism.common.Mekanism;
-import net.minecraft.client.data.models.model.ModelInstance;
-import net.minecraft.resources.Identifier;
-import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.data.PackOutput;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 public class MekanismBlockModelProvider extends BaseBlockModelProvider {
 
-    public MekanismBlockModelProvider(BiConsumer<Identifier, ModelInstance> output, ResourceManager resourceManager) {
-        super(Mekanism.MODID, output, resourceManager);
+    public MekanismBlockModelProvider(PackOutput output, ExistingFileHelper existingFileHelper) {
+        super(output, Mekanism.MODID, existingFileHelper);
+    }
+
+    @Override
+    protected void registerModels() {
+
     }
 }

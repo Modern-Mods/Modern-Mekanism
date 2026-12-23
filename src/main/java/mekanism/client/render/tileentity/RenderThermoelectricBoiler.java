@@ -1,6 +1,5 @@
 package mekanism.client.render.tileentity;
 
-import mekanism.client.render.MekanismRenderType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import mekanism.api.annotations.NothingNullByDefault;
@@ -10,6 +9,7 @@ import mekanism.common.base.ProfilerConstants;
 import mekanism.common.content.boiler.BoilerMultiblockData;
 import mekanism.common.tile.multiblock.TileEntityBoilerCasing;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -28,7 +28,7 @@ public class RenderThermoelectricBoiler extends MultiblockTileEntityRenderer<Boi
         BlockPos pos = tile.getBlockPos();
         VertexConsumer buffer = null;
         if (!multiblock.waterTank.isEmpty()) {
-            buffer = renderer.getBuffer(MekanismRenderType.BLOCK_TRANSLUCENT);
+            buffer = renderer.getBuffer(Sheets.translucentCullBlockSheet());
             int height = multiblock.upperRenderLocation.getY() - 1 - multiblock.renderLocation.getY();
             if (height > 0) {
                 FluidRenderData data = RenderData.Builder.create(multiblock.waterTank.getFluid())
@@ -42,7 +42,7 @@ public class RenderThermoelectricBoiler extends MultiblockTileEntityRenderer<Boi
             int height = multiblock.renderLocation.getY() + multiblock.height() - 2 - multiblock.upperRenderLocation.getY();
             if (height > 0) {
                 if (buffer == null) {
-                    buffer = renderer.getBuffer(MekanismRenderType.BLOCK_TRANSLUCENT);
+                    buffer = renderer.getBuffer(Sheets.translucentCullBlockSheet());
                 }
                 RenderData data = RenderData.Builder.create(multiblock.steamTank.getStack())
                       .of(multiblock)

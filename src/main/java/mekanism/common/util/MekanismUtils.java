@@ -1,12 +1,9 @@
 package mekanism.common.util;
 
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.server.players.NameAndId;
-import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.mojang.authlib.GameProfile;
 import it.unimi.dsi.fastutil.longs.Long2DoubleArrayMap;
 import it.unimi.dsi.fastutil.longs.Long2DoubleMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
@@ -56,7 +53,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stat;
 import net.minecraft.stats.Stats;
@@ -88,8 +85,10 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.util.thread.EffectiveSide;
 import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.common.EffectCures;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.UsernameCache;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -149,7 +148,7 @@ public final class MekanismUtils {
 
     @Nullable
     public static Player tryGetClientPlayer() {
-        if (FMLEnvironment.getDist().isClient()) {
+        if (FMLEnvironment.dist.isClient()) {
             return MekanismClient.tryGetClientPlayer();
         }
         //Note: Ideally we would have some way to get which player is in question on the server
@@ -165,7 +164,7 @@ public final class MekanismUtils {
     @NotNull
     public static String getModId(@NotNull ItemStack stack) {
         Item item = stack.getItem();
-        String modid = item.getCreatorModId(RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY), stack);
+        String modid = item.getCreatorModId(stack);
         if (modid == null) {
             Mekanism.logger.error("Unexpected null registry name for item of class type: {}", item.getClass().getSimpleName());
             return "";
@@ -408,14 +407,14 @@ public final class MekanismUtils {
     }
 
     /**
-     * Gets a Identifier with a defined resource type and name.
+     * Gets a ResourceLocation with a defined resource type and name.
      *
      * @param type - type of resource to retrieve
-     * @param name - simple name of file to retrieve as a Identifier
+     * @param name - simple name of file to retrieve as a ResourceLocation
      *
-     * @return the corresponding Identifier
+     * @return the corresponding ResourceLocation
      */
-    public static Identifier getResource(ResourceType type, String name) {
+    public static ResourceLocation getResource(ResourceType type, String name) {
         return Mekanism.rl(type.getPrefix() + name);
     }
 
@@ -597,9 +596,9 @@ public final class MekanismUtils {
         }
         String ret = UsernameCache.getLastKnownUsername(uuid);
         if (ret == null && !warnedFails.contains(uuid) && EffectiveSide.get().isServer()) { // see if MC/Yggdrasil knows about it?!
-            Optional<NameAndId> gp = ServerLifecycleHooks.getCurrentServer().services().nameToIdCache().get(uuid);
+            Optional<GameProfile> gp = ServerLifecycleHooks.getCurrentServer().getProfileCache().get(uuid);
             if (gp.isPresent()) {
-                ret = gp.get().name();
+                ret = gp.get().getName();
             }
         }
         if (ret == null && !warnedFails.contains(uuid)) {
@@ -614,18 +613,18 @@ public final class MekanismUtils {
      */
     public static void speedUpEffectSafely(LivingEntity entity, MobEffectInstance effectInstance) {
         if (effectInstance.getDuration() > 0) {
-            MobEffectInstance hidden = effectInstance.hiddenEffect;
-            //Note: Ticks the duration down and swaps to the hidden effect if needed, without applying the effect
-            effectInstance.tickClient();
-            if (hidden != null && effectInstance.hiddenEffect != hidden) {
+            int remainingDuration = effectInstance.tickDownDuration();
+            if (remainingDuration == 0 && effectInstance.hiddenEffect != null) {
+                effectInstance.setDetailsFrom(effectInstance.hiddenEffect);
+                effectInstance.hiddenEffect = effectInstance.hiddenEffect.hiddenEffect;
                 onChangedPotionEffect(entity, effectInstance, true);
             }
         }
     }
 
     public static boolean shouldSpeedUpEffect(MobEffectInstance effectInstance) {
-        //TODO(port26): Effect cures no longer exist (milk clears every effect), so only validate it isn't blacklisted by the modpack
-        return !effectInstance.getEffect().is(MekanismAPITags.MobEffects.SPEED_UP_BLACKLIST);
+        //Only allow speeding up effects that can be sped up by milk. Also validate it isn't blacklisted by the modpack
+        return effectInstance.getCures().contains(EffectCures.MILK) && !effectInstance.getEffect().is(MekanismAPITags.MobEffects.SPEED_UP_BLACKLIST);
     }
 
     /**
@@ -633,13 +632,13 @@ public final class MekanismUtils {
      */
     private static void onChangedPotionEffect(LivingEntity entity, MobEffectInstance effectInstance, boolean reapply) {
         entity.effectsDirty = true;
-        if (reapply && !entity.level().isClientSide()) {
+        if (reapply && !entity.level().isClientSide) {
             MobEffect effect = effectInstance.getEffect().value();
             effect.removeAttributeModifiers(entity.getAttributes());
             effect.addAttributeModifiers(entity.getAttributes(), effectInstance.getAmplifier());
             entity.refreshDirtyAttributes();
         }
-        if (!entity.level().isClientSide()) {
+        if (!entity.level().isClientSide) {
             entity.sendEffectToPassengers(effectInstance);
         }
         if (entity instanceof ServerPlayer player) {
@@ -796,7 +795,7 @@ public final class MekanismUtils {
                                 // if we are floating above the bottom we don't take the area below us into account
                                 actualFluidHeight = fluidY - Math.max(bb.minY, y);
                             }
-                            details.heights.merge(ChunkPos.pack(x, z), actualFluidHeight, Double::sum);
+                            details.heights.merge(ChunkPos.asLong(x, z), actualFluidHeight, Double::sum);
                         }
                     }
                 }
@@ -836,7 +835,7 @@ public final class MekanismUtils {
                 // block hardness values in a modded context
                 continue;
             }
-            BreakBlockEvent event = CommonHooks.fireBlockBreak(world, player.gameMode.getGameModeForPlayer(), player, foundPos, targetState);
+            BlockEvent.BreakEvent event = CommonHooks.fireBlockBreak(world, player.gameMode.getGameModeForPlayer(), player, foundPos, targetState);
             if (event.isCanceled()) {
                 //If we can't actually break the block continue (this allows mods to stop us from vein mining into protected land)
                 continue;
@@ -850,7 +849,7 @@ public final class MekanismUtils {
             targetState = targetState.getBlock().playerWillDestroy(world, foundPos, targetState, player);
             Block block = targetState.getBlock();
             //Remove the block
-            if (targetState.onDestroyedByPlayer(world, foundPos, player, player.getMainHandItem(), true, fluidState)) {
+            if (targetState.onDestroyedByPlayer(world, foundPos, player, true, fluidState)) {
                 block.destroy(world, foundPos, targetState);
                 //Harvest the block allowing it to handle block drops, incrementing block mined count, and adding exhaustion
                 block.playerDestroy(world, player, foundPos, targetState, tileEntity, stack);

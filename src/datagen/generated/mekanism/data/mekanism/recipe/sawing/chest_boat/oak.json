@@ -5,10 +5,12 @@
     "item": "minecraft:oak_chest_boat"
   },
   "main_output": {
+    "count": 1,
     "id": "minecraft:oak_boat"
   },
   "secondary_chance": 1.0,
   "secondary_output": {
+    "count": 1,
     "id": "minecraft:chest"
   }
 }

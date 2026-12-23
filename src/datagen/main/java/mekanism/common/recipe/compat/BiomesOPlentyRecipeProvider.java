@@ -6,7 +6,7 @@ import mekanism.api.annotations.NothingNullByDefault;
 import mekanism.api.datagen.recipe.builder.ItemStackToChemicalRecipeBuilder;
 import mekanism.api.datagen.recipe.builder.ItemStackToItemStackRecipeBuilder;
 import mekanism.api.recipes.ingredients.ItemStackIngredient;
-import mekanism.common.recipe.DataGenIngredients;
+import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess;
 import mekanism.api.text.EnumColor;
 import mekanism.common.Mekanism;
 import mekanism.common.recipe.RecipeProviderUtil;
@@ -89,14 +89,14 @@ public class BiomesOPlentyRecipeProvider extends CompatRecipeProvider {
         //Brown
         largeDye(consumer, basePath, Items.BROWN_DYE, EnumColor.BROWN, BOPBlocks.CATTAIL);
         //Red
-        dye(consumer, basePath, Items.RED_DYE, EnumColor.RED, BOPBlocks.WATERLILY);//TODO(port26): BOP removed its rose
+        dye(consumer, basePath, Items.RED_DYE, EnumColor.RED, BOPBlocks.ROSE, BOPBlocks.WATERLILY);
         //Green
         dye(consumer, basePath, Items.GREEN_DYE, EnumColor.DARK_GREEN, BOPBlocks.TINY_CACTUS);
         //Purple
         dye(consumer, basePath, Items.PURPLE_DYE, EnumColor.PURPLE, BOPBlocks.VIOLET, BOPBlocks.LAVENDER);
         largeDye(consumer, basePath, Items.PURPLE_DYE, EnumColor.PURPLE, BOPBlocks.TALL_LAVENDER);
         //Magenta
-        dye(consumer, basePath, Items.MAGENTA_DYE, EnumColor.PINK, BOPBlocks.PURPLE_WILDFLOWERS);
+        dye(consumer, basePath, Items.MAGENTA_DYE, EnumColor.PINK, BOPBlocks.WILDFLOWER);
         //Orange
         dye(consumer, basePath, Items.ORANGE_DYE, EnumColor.ORANGE, BOPBlocks.ORANGE_COSMOS, BOPBlocks.BURNING_BLOSSOM);
         //Pink
@@ -118,7 +118,7 @@ public class BiomesOPlentyRecipeProvider extends CompatRecipeProvider {
     }
 
     private void dye(RecipeOutput consumer, String basePath, ItemLike output, EnumColor color, Block... inputs) {
-        ItemStackIngredient inputIngredient = DataGenIngredients.item().from(inputs);
+        ItemStackIngredient inputIngredient = IngredientCreatorAccess.item().from(inputs);
         ItemStackToItemStackRecipeBuilder.enriching(
                     inputIngredient,
                     new ItemStack(output, 2)
@@ -134,7 +134,7 @@ public class BiomesOPlentyRecipeProvider extends CompatRecipeProvider {
     }
 
     private void largeDye(RecipeOutput consumer, String basePath, ItemLike output, EnumColor color, Block... inputs) {
-        ItemStackIngredient inputIngredient = DataGenIngredients.item().from(inputs);
+        ItemStackIngredient inputIngredient = IngredientCreatorAccess.item().from(inputs);
         ItemStackToItemStackRecipeBuilder.enriching(
                     inputIngredient,
                     new ItemStack(output, 4)

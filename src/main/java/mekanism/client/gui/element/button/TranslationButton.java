@@ -1,12 +1,11 @@
 package mekanism.client.gui.element.button;
 
-import mekanism.client.gui.GuiUtils;
 import java.util.function.Supplier;
 import mekanism.api.text.EnumColor;
 import mekanism.api.text.ILangEntry;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.render.MekanismRenderer;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -26,15 +25,15 @@ public class TranslationButton extends MekanismButton {
     }
 
     @Override
-    public void drawBackground(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void drawBackground(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
         if (colorSupplier == null) {
-            GuiUtils.resetColor(guiGraphics);
+            MekanismRenderer.resetColor(guiGraphics);
             super.drawBackground(guiGraphics, mouseX, mouseY, partialTicks);
             return;
         }
-        GuiUtils.color(guiGraphics, colorSupplier.get());
+        MekanismRenderer.color(guiGraphics, colorSupplier.get());
         super.drawBackground(guiGraphics, mouseX, mouseY, partialTicks);
-        GuiUtils.resetColor(guiGraphics);
+        MekanismRenderer.resetColor(guiGraphics);
     }
 
     @Override

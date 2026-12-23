@@ -1,8 +1,5 @@
 package mekanism.client.render.lib.effect;
 
-import java.util.function.Consumer;
-import java.util.function.BiConsumer;
-import java.util.ArrayList;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
@@ -49,23 +46,7 @@ public class BoltRenderer {
 
     public void render(float partialTicks, PoseStack matrixStack, MultiBufferSource bufferIn, @Nullable Vec3 cameraPos) {
         VertexConsumer buffer = bufferIn.getBuffer(MekanismRenderType.MEK_LIGHTNING);
-        render(partialTicks, matrixStack.last().pose(), buffer, cameraPos);
-    }
-
-    /**
-     * Ticks the bolts and gets the vertices (four per quad) of all currently visible bolts, for callers that have to submit them later such as GUIs.
-     */
-    public List<BoltVertex> collectVertices(float partialTicks) {
-        List<BoltVertex> vertices = new ArrayList<>();
-        forEachBolt(partialTicks, (bolt, timestamp) -> bolt.collect(timestamp, null, vertices::add));
-        return vertices;
-    }
-
-    public void render(float partialTicks, Matrix4f matrix, VertexConsumer buffer, @Nullable Vec3 cameraPos) {
-        forEachBolt(partialTicks, (bolt, timestamp) -> bolt.render(matrix, buffer, timestamp, cameraPos));
-    }
-
-    private void forEachBolt(float partialTicks, BiConsumer<BoltInstance, Timestamp> consumer) {
+        Matrix4f matrix = matrixStack.last().pose();
         Timestamp timestamp = new Timestamp(minecraft.level.getGameTime(), partialTicks);
         boolean refresh = timestamp.isPassed(refreshTimestamp, (1 / REFRESH_TIME));
         if (refresh) {
@@ -83,7 +64,7 @@ public class BoltRenderer {
                     data.addBolt(new BoltInstance(data.lastBolt, timestamp), timestamp, random);
                 }
                 for (BoltInstance bolt : data.bolts) {
-                    consumer.accept(bolt, timestamp);
+                    bolt.render(matrix, buffer, timestamp, cameraPos);
                 }
 
                 if (data.bolts.isEmpty() && timestamp.isPassed(data.lastUpdateTimestamp, MAX_OWNER_TRACK_TIME)) {
@@ -118,9 +99,6 @@ public class BoltRenderer {
         }
     }
 
-    public record BoltVertex(float x, float y, float z, float r, float g, float b, float a) {
-    }
-
     public static class BoltOwnerData {
 
         private final Set<BoltInstance> bolts = new ObjectOpenHashSet<>();
@@ -149,17 +127,13 @@ public class BoltRenderer {
         }
 
         public void render(Matrix4f matrix, VertexConsumer buffer, Timestamp timestamp, @Nullable Vec3 cameraPos) {
-            collect(timestamp, cameraPos, v -> buffer.addVertex(matrix, v.x(), v.y(), v.z()).setColor(v.r(), v.g(), v.b(), v.a()));
-        }
-
-        private void collect(Timestamp timestamp, @Nullable Vec3 cameraPos, Consumer<BoltVertex> consumer) {
             float lifeScale = timestamp.subtract(createdTimestamp).value() / bolt.getLifespan();
             RenderBounds bounds = bolt.getFadeFunction().getRenderBounds(renderQuads.size(), lifeScale);
             for (int i = bounds.start(); i < bounds.end(); i++) {
                 for (Vec3 v : renderQuads.get(i).getVecs()) {
                     Vec3 shiftedVertex = cameraPos == null ? v : v.subtract(cameraPos);
-                    consumer.accept(new BoltVertex((float) shiftedVertex.x, (float) shiftedVertex.y, (float) shiftedVertex.z,
-                          bolt.getColor().r(), bolt.getColor().g(), bolt.getColor().b(), bolt.getColor().a()));
+                    buffer.addVertex(matrix, (float) shiftedVertex.x, (float) shiftedVertex.y, (float) shiftedVertex.z)
+                          .setColor(bolt.getColor().r(), bolt.getColor().g(), bolt.getColor().b(), bolt.getColor().a());
                 }
             }
         }

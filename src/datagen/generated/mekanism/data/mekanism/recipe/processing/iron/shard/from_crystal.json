@@ -9,6 +9,7 @@
     "tag": "c:crystals/iron"
   },
   "output": {
+    "count": 1,
     "id": "mekanism:shard_iron"
   },
   "per_tick_usage": true

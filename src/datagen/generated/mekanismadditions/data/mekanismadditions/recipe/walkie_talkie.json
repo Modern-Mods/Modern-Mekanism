@@ -2,9 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": "#c:circuits/basic",
-    "O": "#c:ingots/osmium",
-    "S": "#c:ingots/steel"
+    "C": {
+      "tag": "c:circuits/basic"
+    },
+    "O": {
+      "tag": "c:ingots/osmium"
+    },
+    "S": {
+      "tag": "c:ingots/steel"
+    }
   },
   "pattern": [
     "  O",
@@ -12,6 +18,7 @@
     " S "
   ],
   "result": {
+    "count": 1,
     "id": "mekanismadditions:walkie_talkie"
   }
 }

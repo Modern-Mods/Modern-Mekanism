@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "I": "#c:ingots/steel"
+    "I": {
+      "tag": "c:ingots/steel"
+    }
   },
   "pattern": [
     "I I",
@@ -10,6 +12,7 @@
     "III"
   ],
   "result": {
+    "count": 1,
     "id": "mekanismtools:steel_chestplate"
   }
 }

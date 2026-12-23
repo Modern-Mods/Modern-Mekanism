@@ -2,10 +2,18 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "D": "#c:dyes/purple",
-    "G": "#c:dusts/glowstone",
-    "H": "mekanism:hdpe_sheet",
-    "P": "#c:glass_panes"
+    "D": {
+      "tag": "c:dyes/purple"
+    },
+    "G": {
+      "tag": "c:dusts/glowstone"
+    },
+    "H": {
+      "item": "mekanism:hdpe_sheet"
+    },
+    "P": {
+      "tag": "c:glass_panes"
+    }
   },
   "pattern": [
     "PHP",

@@ -5,6 +5,7 @@
     "item": "minecraft:polished_tuff"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:tuff_bricks"
   }
 }

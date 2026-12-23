@@ -1,7 +1,6 @@
 package mekanism.client.gui.element.custom.module;
 
-import net.minecraft.client.input.MouseButtonEvent;
-import org.joml.Matrix3x2fStack;
+import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -22,10 +21,10 @@ import mekanism.client.gui.element.scroll.GuiScrollList;
 import mekanism.client.gui.element.scroll.GuiScrollableElement;
 import mekanism.common.MekanismLang;
 import mekanism.common.content.gear.Module;
-import net.minecraft.util.Util;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.Util;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -41,7 +40,7 @@ public class GuiModuleScreen extends GuiScrollableElement {
 
     @Nullable
     private Module<?> currentModule;
-    private Map<Identifier, MiniElement<?>> miniElements = new LinkedHashMap<>();
+    private Map<ResourceLocation, MiniElement<?>> miniElements = new LinkedHashMap<>();
     private int maxElements;
 
     public GuiModuleScreen(IGuiWrapper gui, int x, int y, Supplier<ItemStack> itemSupplier, Consumer<ModuleConfig<?>> saveCallback, ArmorPreview armorPreview) {
@@ -56,7 +55,7 @@ public class GuiModuleScreen extends GuiScrollableElement {
     }
 
     public void setModule(@Nullable Module<?> module) {
-        Map<Identifier, MiniElement<?>> newElements = new LinkedHashMap<>();
+        Map<ResourceLocation, MiniElement<?>> newElements = new LinkedHashMap<>();
 
         if (module != null) {
             ModuleData<?> untypedData = module.getUntypedData();
@@ -67,7 +66,7 @@ public class GuiModuleScreen extends GuiScrollableElement {
                     continue;
                 }
                 Component description = TextComponentUtil.translate(Util.makeDescriptionId("module", configItem.name()));
-                Identifier name = configItem.name();
+                ResourceLocation name = configItem.name();
                 MiniElement<?> element = switch (configItem) {
                     // Don't show the enabled option if this is enabled by default
                     case ModuleBooleanConfig config when !name.equals(ModuleConfig.ENABLED_KEY) || !untypedData.isNoDisable() ->
@@ -157,11 +156,8 @@ public class GuiModuleScreen extends GuiScrollableElement {
     }
 
     @Override
-    public void onClick(MouseButtonEvent event, boolean doubleClick) {
-        double mouseX = event.x();
-        double mouseY = event.y();
-        int button = event.button();
-        super.onClick(event, doubleClick);
+    public void onClick(double mouseX, double mouseY, int button) {
+        super.onClick(mouseX, mouseY, button);
         //Shift the mouse y by the proper amount so that we click the correct spots
         mouseY += getCurrentSelection();
         for (MiniElement<?> element : miniElements.values()) {
@@ -170,10 +166,8 @@ public class GuiModuleScreen extends GuiScrollableElement {
     }
 
     @Override
-    public void onRelease(MouseButtonEvent event) {
-        double mouseX = event.x();
-        double mouseY = event.y();
-        super.onRelease(event);
+    public void onRelease(double mouseX, double mouseY) {
+        super.onRelease(mouseX, mouseY);
         //Shift the mouse y by the proper amount so that we click the correct spots
         mouseY += getCurrentSelection();
         for (MiniElement<?> element : miniElements.values()) {
@@ -182,10 +176,8 @@ public class GuiModuleScreen extends GuiScrollableElement {
     }
 
     @Override
-    public void onDrag(MouseButtonEvent event, double deltaX, double deltaY) {
-        double mouseX = event.x();
-        double mouseY = event.y();
-        super.onDrag(event, deltaX, deltaY);
+    public void onDrag(double mouseX, double mouseY, double deltaX, double deltaY) {
+        super.onDrag(mouseX, mouseY, deltaX, deltaY);
         //Shift the mouse y by the proper amount so that we click the correct spots
         mouseY += getCurrentSelection();
         for (MiniElement<?> element : miniElements.values()) {
@@ -194,7 +186,7 @@ public class GuiModuleScreen extends GuiScrollableElement {
     }
 
     @Override
-    public void drawBackground(@NotNull GuiGraphicsExtractor guiGraphics, int mx, int my, float partialTicks) {
+    public void drawBackground(@NotNull GuiGraphics guiGraphics, int mx, int my, float partialTicks) {
         super.drawBackground(guiGraphics, mx, my, partialTicks);
         renderBackgroundTexture(guiGraphics, GuiInnerScreen.SCREEN, GuiInnerScreen.SCREEN_SIZE, GuiInnerScreen.SCREEN_SIZE);
         drawScrollBar(guiGraphics, GuiScrollList.TEXTURE_WIDTH, GuiScrollList.TEXTURE_HEIGHT);
@@ -203,7 +195,7 @@ public class GuiModuleScreen extends GuiScrollableElement {
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics, int mx, int my) {
+    public void renderForeground(GuiGraphics guiGraphics, int mx, int my) {
         super.renderForeground(guiGraphics, mx, my);
         scissorScreen(guiGraphics, mx, my, (g, mouseX, mouseY, module, shift) -> {
             int startY = ELEMENT_SPACER + 1;
@@ -227,13 +219,13 @@ public class GuiModuleScreen extends GuiScrollableElement {
         }, MiniElement::renderForeground);
     }
 
-    private void scissorScreen(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, ScissorRender renderer, ScissorMiniElementRender miniElementRender) {
+    private void scissorScreen(GuiGraphics guiGraphics, int mouseX, int mouseY, ScissorRender renderer, ScissorMiniElementRender miniElementRender) {
         //Note: Scissor width at edge of monitor to make it, so we effectively only are scissoring height
         guiGraphics.enableScissor(0, getY() + 1, guiGraphics.guiWidth(), getBottom() - 1);
-        Matrix3x2fStack pose = guiGraphics.pose();
-        pose.pushMatrix();
+        PoseStack pose = guiGraphics.pose();
+        pose.pushPose();
         int shift = getCurrentSelection();
-        pose.translate(0, -shift);
+        pose.translate(0, -shift, 0);
         //Shift the mouse y by the proper amount
         mouseY += shift;
 
@@ -251,19 +243,19 @@ public class GuiModuleScreen extends GuiScrollableElement {
             startY += element.getNeededHeight() + ELEMENT_SPACER;
         }
 
-        pose.popMatrix();
+        pose.popPose();
         guiGraphics.disableScissor();
     }
 
     @FunctionalInterface
     private interface ScissorRender {
 
-        int render(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, @Nullable IModule<?> module, int shift);
+        int render(GuiGraphics guiGraphics, int mouseX, int mouseY, @Nullable IModule<?> module, int shift);
     }
 
     @FunctionalInterface
     private interface ScissorMiniElementRender {
 
-        void render(MiniElement<?> element, GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY);
+        void render(MiniElement<?> element, GuiGraphics guiGraphics, int mouseX, int mouseY);
     }
 }

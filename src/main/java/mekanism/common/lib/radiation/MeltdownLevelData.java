@@ -1,10 +1,5 @@
 package mekanism.common.lib.radiation;
 
-import mekanism.common.util.NBTUtils;
-import mekanism.api.SerializationConstants;
-import net.minecraft.world.level.storage.ValueOutput.ValueOutputList;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -12,17 +7,22 @@ import java.util.UUID;
 import javax.annotation.ParametersAreNonnullByDefault;
 import mekanism.common.Mekanism;
 import mekanism.common.registries.MekanismAttachmentTypes;
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.common.util.ValueIOSerializable;
+import net.neoforged.neoforge.common.util.INBTSerializable;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import org.jetbrains.annotations.Nullable;
 
+@MethodsReturnNonnullByDefault
 @ParametersAreNonnullByDefault
 @EventBusSubscriber(modid = Mekanism.MODID)
-public class MeltdownLevelData implements ValueIOSerializable {
+public class MeltdownLevelData implements INBTSerializable<ListTag> {
 
     private final List<Meltdown> meltdowns = new ArrayList<>();
 
@@ -55,9 +55,9 @@ public class MeltdownLevelData implements ValueIOSerializable {
     }
 
     @Override
-    public void deserialize(ValueInput input) {
-        for (ValueInput child : input.childrenListOrEmpty(SerializationConstants.DATA)) {
-            Meltdown meltdown = Meltdown.load(NBTUtils.toTag(child));
+    public void deserializeNBT(HolderLookup.Provider provider, ListTag meltdownList) {
+        for (int i = 0; i < meltdownList.size(); i++) {
+            Meltdown meltdown = Meltdown.load(meltdownList.getCompound(i));
             if (meltdown != null) {
                 this.meltdowns.add(meltdown);
             }
@@ -65,12 +65,17 @@ public class MeltdownLevelData implements ValueIOSerializable {
     }
 
     @Override
-    public void serialize(ValueOutput output) {
-        if (!meltdowns.isEmpty()) {
-            ValueOutputList list = output.childrenList(SerializationConstants.DATA);
-            for (Meltdown meltdown : meltdowns) {
-                list.addChild().store(meltdown.write());
-            }
+    @Nullable
+    public ListTag serializeNBT(HolderLookup.Provider provider) {
+        if (meltdowns.isEmpty()) {
+            return null;
         }
+
+        ListTag list = new ListTag(meltdowns.size());
+        for (Meltdown meltdown : meltdowns) {
+            list.add(meltdown.write());
+        }
+        return list;
     }
+
 }

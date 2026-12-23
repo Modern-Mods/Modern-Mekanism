@@ -11,6 +11,7 @@
     "item": "biomesoplenty:palm_pressure_plate"
   },
   "main_output": {
+    "count": 1,
     "id": "biomesoplenty:palm_planks"
   },
   "secondary_chance": 0.25,

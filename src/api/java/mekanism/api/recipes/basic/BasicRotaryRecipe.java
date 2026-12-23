@@ -1,6 +1,5 @@
 package mekanism.api.recipes.basic;
 
-import net.neoforged.neoforge.fluids.FluidStackTemplate;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -20,8 +19,7 @@ public class BasicRotaryRecipe extends RotaryRecipe {
 
     protected final ChemicalStackIngredient chemicalInput;
     protected final FluidStackIngredient fluidInput;
-    @Nullable
-    protected final FluidStackTemplate fluidOutput;
+    protected final FluidStack fluidOutput;
     protected final ChemicalStack chemicalOutput;
     protected final boolean hasChemicalToFluid;
     protected final boolean hasFluidToChemical;
@@ -45,7 +43,7 @@ public class BasicRotaryRecipe extends RotaryRecipe {
         this.chemicalOutput = chemicalOutput.copy();
         //noinspection ConstantConditions we safety check it being null behind require hasChemicalToFluid
         this.chemicalInput = null;
-        this.fluidOutput = null;
+        this.fluidOutput = FluidStack.EMPTY;
         this.hasChemicalToFluid = false;
         this.hasFluidToChemical = true;
     }
@@ -61,13 +59,12 @@ public class BasicRotaryRecipe extends RotaryRecipe {
      * directions.
      */
     public BasicRotaryRecipe(ChemicalStackIngredient chemicalInput, FluidStack fluidOutput) {
-        this(chemicalInput, RecipeTemplates.require(fluidOutput, "Fluid output"));
-    }
-
-    public BasicRotaryRecipe(ChemicalStackIngredient chemicalInput, FluidStackTemplate fluidOutput) {
         this.chemicalInput = Objects.requireNonNull(chemicalInput, "Chemical input cannot be null.");
         Objects.requireNonNull(fluidOutput, "Fluid output cannot be null.");
-        this.fluidOutput = fluidOutput;
+        if (fluidOutput.isEmpty()) {
+            throw new IllegalArgumentException("Fluid output cannot be empty.");
+        }
+        this.fluidOutput = fluidOutput.copy();
         //noinspection ConstantConditions we safety check it being null behind require hasFluidToChemical
         this.fluidInput = null;
         this.chemicalOutput = ChemicalStack.EMPTY;
@@ -87,19 +84,17 @@ public class BasicRotaryRecipe extends RotaryRecipe {
      * {@link #BasicRotaryRecipe(ChemicalStackIngredient, FluidStack)} in combination and creating two recipes if the conversion will be possible in both directions.
      */
     public BasicRotaryRecipe(FluidStackIngredient fluidInput, ChemicalStackIngredient chemicalInput, ChemicalStack chemicalOutput, FluidStack fluidOutput) {
-        this(fluidInput, chemicalInput, chemicalOutput, RecipeTemplates.require(fluidOutput, "Fluid output"));
-    }
-
-    public BasicRotaryRecipe(FluidStackIngredient fluidInput, ChemicalStackIngredient chemicalInput, ChemicalStack chemicalOutput, FluidStackTemplate fluidOutput) {
         this.chemicalInput = Objects.requireNonNull(chemicalInput, "Chemical input cannot be null.");
         this.fluidInput = Objects.requireNonNull(fluidInput, "Fluid input cannot be null.");
         Objects.requireNonNull(chemicalOutput, "Chemical output cannot be null.");
         Objects.requireNonNull(fluidOutput, "Fluid output cannot be null.");
         if (chemicalOutput.isEmpty()) {
             throw new IllegalArgumentException("Chemical output cannot be empty.");
+        } else if (fluidOutput.isEmpty()) {
+            throw new IllegalArgumentException("Fluid output cannot be empty.");
         }
         this.chemicalOutput = chemicalOutput.copy();
-        this.fluidOutput = fluidOutput;
+        this.fluidOutput = fluidOutput.copy();
         this.hasChemicalToFluid = true;
         this.hasFluidToChemical = true;
     }
@@ -163,7 +158,7 @@ public class BasicRotaryRecipe extends RotaryRecipe {
     @Override
     public List<FluidStack> getFluidOutputDefinition() {
         assertHasChemicalToFluid();
-        return Collections.singletonList(createFluidOutput());
+        return Collections.singletonList(fluidOutput);
     }
 
     @Override
@@ -177,7 +172,7 @@ public class BasicRotaryRecipe extends RotaryRecipe {
     @Contract(value = "_ -> new", pure = true)
     public FluidStack getFluidOutput(ChemicalStack input) {
         assertHasChemicalToFluid();
-        return createFluidOutput();
+        return fluidOutput.copy();
     }
 
     /**
@@ -215,19 +210,7 @@ public class BasicRotaryRecipe extends RotaryRecipe {
      * @return the uncopied basic output
      */
     public FluidStack getFluidOutputRaw() {
-        return createFluidOutput();
-    }
-
-    /**
-     * For Serializer use. Null if this recipe has no chemical to fluid conversion.
-     */
-    @Nullable
-    public FluidStackTemplate getFluidOutputTemplate() {
         return this.fluidOutput;
-    }
-
-    private FluidStack createFluidOutput() {
-        return fluidOutput == null ? FluidStack.EMPTY : fluidOutput.create();
     }
 
     @Override
@@ -246,7 +229,7 @@ public class BasicRotaryRecipe extends RotaryRecipe {
         if (hasChemicalToFluid == other.hasChemicalToFluid && hasFluidToChemical == other.hasFluidToChemical) {
             boolean equal = true;
             if (hasChemicalToFluid) {
-                equal = chemicalInput.equals(other.chemicalInput) && Objects.equals(fluidOutput, other.fluidOutput);
+                equal = chemicalInput.equals(other.chemicalInput) && FluidStack.matches(fluidOutput, other.fluidOutput);
             }
             if (hasFluidToChemical) {
                 equal |= fluidInput.equals(other.fluidInput) && chemicalOutput.equals(other.chemicalOutput);
@@ -266,7 +249,8 @@ public class BasicRotaryRecipe extends RotaryRecipe {
         }
         if (hasChemicalToFluid) {
             hash = 31 * hash + chemicalInput.hashCode();
-            hash = 31 * hash + Objects.hashCode(fluidOutput);
+            hash = 31 * hash + FluidStack.hashFluidAndComponents(fluidOutput);
+            hash = 31 * hash + fluidOutput.getAmount();
         }
         return hash;
     }

@@ -2,9 +2,15 @@
   "type": "mekanism:mek_data",
   "category": "misc",
   "key": {
-    "#": "mekanism:teleportation_core",
-    "I": "#c:pellets/plutonium",
-    "P": "mekanism:qio_drive_base"
+    "#": {
+      "item": "mekanism:teleportation_core"
+    },
+    "I": {
+      "tag": "c:pellets/plutonium"
+    },
+    "P": {
+      "item": "mekanism:qio_drive_base"
+    }
   },
   "pattern": [
     "IPI",
@@ -12,6 +18,7 @@
     "IPI"
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:qio_drive_hyper_dense"
   }
 }

@@ -1,8 +1,5 @@
 package mekanism.additions.common.block;
 
-import mekanism.common.registration.BlockIdContext;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.ScheduledTickAccess;
 import mekanism.additions.common.registries.AdditionsBlockTypes;
 import mekanism.api.text.EnumColor;
 import mekanism.common.block.attribute.Attribute;
@@ -14,6 +11,7 @@ import mekanism.common.util.VoxelShapeUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -34,7 +32,7 @@ public class BlockGlowPanel extends BlockBaseModel<BlockType> implements IColore
     private final EnumColor color;
 
     public BlockGlowPanel(EnumColor color) {
-        super(AdditionsBlockTypes.GLOW_PANEL, BlockIdContext.properties().mapColor(color.getMapColor()).strength(1, 6));
+        super(AdditionsBlockTypes.GLOW_PANEL, BlockBehaviour.Properties.of().mapColor(color.getMapColor()).strength(1, 6));
         this.color = color;
     }
 
@@ -45,12 +43,12 @@ public class BlockGlowPanel extends BlockBaseModel<BlockType> implements IColore
 
     @NotNull
     @Override
-    protected BlockState updateShape(@NotNull BlockState state, @NotNull LevelReader world, @NotNull ScheduledTickAccess ticks, @NotNull BlockPos currentPos,
-          @NotNull Direction facing, @NotNull BlockPos facingPos, @NotNull BlockState facingState, @NotNull RandomSource random) {
+    protected BlockState updateShape(BlockState state, @NotNull Direction facing, @NotNull BlockState facingState, @NotNull LevelAccessor world,
+          @NotNull BlockPos currentPos, @NotNull BlockPos facingPos) {
         if (facing.getOpposite() == Attribute.getFacing(state) && !state.canSurvive(world, currentPos)) {
             return Blocks.AIR.defaultBlockState();
         }
-        return super.updateShape(state, world, ticks, currentPos, facing, facingPos, facingState, random);
+        return super.updateShape(state, facing, facingState, world, currentPos, facingPos);
     }
 
     @Override

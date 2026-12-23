@@ -10,8 +10,8 @@ import mekanism.tools.common.config.ToolsConfigTranslations.MaterialTranslations
 import net.minecraft.core.Holder;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.equipment.ArmorType;
-import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
@@ -128,31 +128,31 @@ public class MaterialCreator implements BaseMekanismMaterial {
               .defineInRange(toolKey + "KnockbackResistance", materialDefaults.knockbackResistance(), 0, Float.MAX_VALUE));
         bootDurability = CachedIntValue.wrap(config, translations.bootDurability().applyToBuilder(builder)
               .gameRestart()
-              .defineInRange(toolKey + "BootDurability", materialDefaults.getDurabilityForType(ArmorType.BOOTS), 1, Integer.MAX_VALUE));
+              .defineInRange(toolKey + "BootDurability", materialDefaults.getDurabilityForType(ArmorItem.Type.BOOTS), 1, Integer.MAX_VALUE));
         bootArmor = CachedIntValue.wrap(config, translations.bootArmor().applyToBuilder(builder)
               .gameRestart()
-              .defineInRange(toolKey + "BootArmor", materialDefaults.getDefense(ArmorType.BOOTS), 0, Integer.MAX_VALUE));
+              .defineInRange(toolKey + "BootArmor", materialDefaults.getDefense(ArmorItem.Type.BOOTS), 0, Integer.MAX_VALUE));
         leggingDurability = CachedIntValue.wrap(config, translations.leggingDurability().applyToBuilder(builder)
               .gameRestart()
-              .defineInRange(toolKey + "LeggingDurability", materialDefaults.getDurabilityForType(ArmorType.LEGGINGS), 1, Integer.MAX_VALUE));
+              .defineInRange(toolKey + "LeggingDurability", materialDefaults.getDurabilityForType(ArmorItem.Type.LEGGINGS), 1, Integer.MAX_VALUE));
         leggingArmor = CachedIntValue.wrap(config, translations.leggingArmor().applyToBuilder(builder)
               .gameRestart()
-              .defineInRange(toolKey + "LeggingArmor", materialDefaults.getDefense(ArmorType.LEGGINGS), 0, Integer.MAX_VALUE));
+              .defineInRange(toolKey + "LeggingArmor", materialDefaults.getDefense(ArmorItem.Type.LEGGINGS), 0, Integer.MAX_VALUE));
         chestplateDurability = CachedIntValue.wrap(config, translations.chestplateDurability().applyToBuilder(builder)
               .gameRestart()
-              .defineInRange(toolKey + "ChestplateDurability", materialDefaults.getDurabilityForType(ArmorType.CHESTPLATE), 1, Integer.MAX_VALUE));
+              .defineInRange(toolKey + "ChestplateDurability", materialDefaults.getDurabilityForType(ArmorItem.Type.CHESTPLATE), 1, Integer.MAX_VALUE));
         chestplateArmor = CachedIntValue.wrap(config, translations.chestplateArmor().applyToBuilder(builder)
               .gameRestart()
-              .defineInRange(toolKey + "ChestplateArmor", materialDefaults.getDefense(ArmorType.CHESTPLATE), 0, Integer.MAX_VALUE));
+              .defineInRange(toolKey + "ChestplateArmor", materialDefaults.getDefense(ArmorItem.Type.CHESTPLATE), 0, Integer.MAX_VALUE));
         helmetDurability = CachedIntValue.wrap(config, translations.helmetDurability().applyToBuilder(builder)
               .gameRestart()
-              .defineInRange(toolKey + "HelmetDurability", materialDefaults.getDurabilityForType(ArmorType.HELMET), 1, Integer.MAX_VALUE));
+              .defineInRange(toolKey + "HelmetDurability", materialDefaults.getDurabilityForType(ArmorItem.Type.HELMET), 1, Integer.MAX_VALUE));
         helmetArmor = CachedIntValue.wrap(config, translations.helmetArmor().applyToBuilder(builder)
               .gameRestart()
-              .defineInRange(toolKey + "HelmetArmor", materialDefaults.getDefense(ArmorType.HELMET), 0, Integer.MAX_VALUE));
+              .defineInRange(toolKey + "HelmetArmor", materialDefaults.getDefense(ArmorItem.Type.HELMET), 0, Integer.MAX_VALUE));
         bodyArmor = CachedIntValue.wrap(config, translations.bodyArmor().applyToBuilder(builder)
               .gameRestart()
-              .defineInRange(toolKey + "BodyArmor", materialDefaults.getDefense(ArmorType.BODY), 0, Integer.MAX_VALUE));
+              .defineInRange(toolKey + "BodyArmor", materialDefaults.getDefense(ArmorItem.Type.BODY), 0, Integer.MAX_VALUE));
         builder.pop();
     }
 
@@ -280,7 +280,7 @@ public class MaterialCreator implements BaseMekanismMaterial {
     }
 
     @Override
-    public int getDurabilityForType(ArmorType armorType) {
+    public int getDurabilityForType(ArmorItem.Type armorType) {
         return switch (armorType) {
             case BOOTS -> bootDurability.get();
             case LEGGINGS -> leggingDurability.get();
@@ -290,7 +290,7 @@ public class MaterialCreator implements BaseMekanismMaterial {
     }
 
     @Override
-    public int getDefense(ArmorType armorType) {
+    public int getDefense(ArmorItem.Type armorType) {
         return switch (armorType) {
             case BOOTS -> bootArmor.get();
             case LEGGINGS -> leggingArmor.get();
@@ -321,8 +321,8 @@ public class MaterialCreator implements BaseMekanismMaterial {
     }
 
     @Override
-    public TagKey<Item> getRepairTag() {
-        return fallBack.getRepairTag();
+    public Ingredient getRepairIngredient() {
+        return fallBack.getRepairIngredient();
     }
 
     @Override

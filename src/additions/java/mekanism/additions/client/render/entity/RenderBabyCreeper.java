@@ -6,39 +6,25 @@ import mekanism.additions.client.render.entity.layer.BabyCreeperChargeLayer;
 import mekanism.additions.common.entity.baby.EntityBabyCreeper;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.client.renderer.entity.state.CreeperRenderState;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 
 /**
  * Copy of vanilla's creeper render, modified to use our own model/layer that is properly scaled
  */
-public class RenderBabyCreeper extends MobRenderer<EntityBabyCreeper, CreeperRenderState, ModelBabyCreeper> {
+public class RenderBabyCreeper extends MobRenderer<EntityBabyCreeper, ModelBabyCreeper> {
 
-    private static final Identifier CREEPER_TEXTURES = Identifier.withDefaultNamespace("textures/entity/creeper/creeper.png");
+    private static final ResourceLocation CREEPER_TEXTURES = ResourceLocation.withDefaultNamespace("textures/entity/creeper/creeper.png");
 
     public RenderBabyCreeper(EntityRendererProvider.Context context) {
-        super(context, new ModelBabyCreeper(context.bakeLayer(ModelBabyCreeper.CREEPER_LAYER)), 0.5F);
+        super(context, new ModelBabyCreeper(context.getModelSet().bakeLayer(ModelBabyCreeper.CREEPER_LAYER)), 0.5F);
         this.addLayer(new BabyCreeperChargeLayer(this, context.getModelSet()));
     }
 
-    @NotNull
     @Override
-    public CreeperRenderState createRenderState() {
-        return new CreeperRenderState();
-    }
-
-    @Override
-    public void extractRenderState(@NotNull EntityBabyCreeper creeper, @NotNull CreeperRenderState state, float partialTicks) {
-        super.extractRenderState(creeper, state, partialTicks);
-        state.swelling = creeper.getSwelling(partialTicks);
-        state.isPowered = creeper.isPowered();
-    }
-
-    @Override
-    protected void scale(CreeperRenderState state, PoseStack matrix) {
-        float f = state.swelling;
+    protected void scale(EntityBabyCreeper creeper, PoseStack matrix, float partialTicks) {
+        float f = creeper.getSwelling(partialTicks);
         float f1 = 1.0F + Mth.sin(f * 100.0F) * f * 0.01F;
         f = Mth.clamp(f, 0.0F, 1.0F);
         f = f * f;
@@ -49,14 +35,14 @@ public class RenderBabyCreeper extends MobRenderer<EntityBabyCreeper, CreeperRen
     }
 
     @Override
-    protected float getWhiteOverlayProgress(CreeperRenderState state) {
-        float f = state.swelling;
+    protected float getWhiteOverlayProgress(EntityBabyCreeper creeper, float partialTicks) {
+        float f = creeper.getSwelling(partialTicks);
         return (int) (f * 10.0F) % 2 == 0 ? 0.0F : Mth.clamp(f, 0.5F, 1.0F);
     }
 
     @NotNull
     @Override
-    public Identifier getTextureLocation(@NotNull CreeperRenderState state) {
+    public ResourceLocation getTextureLocation(@NotNull EntityBabyCreeper entity) {
         return CREEPER_TEXTURES;
     }
 }

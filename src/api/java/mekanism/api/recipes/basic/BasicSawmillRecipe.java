@@ -1,8 +1,6 @@
 package mekanism.api.recipes.basic;
 
 
-import org.jetbrains.annotations.Nullable;
-import net.minecraft.world.item.ItemStackTemplate;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -19,10 +17,8 @@ import org.jetbrains.annotations.Contract;
 public class BasicSawmillRecipe extends SawmillRecipe {
 
     protected final ItemStackIngredient input;
-    @Nullable
-    protected final ItemStackTemplate mainOutput;
-    @Nullable
-    protected final ItemStackTemplate secondaryOutput;
+    protected final ItemStack mainOutput;
+    protected final ItemStack secondaryOutput;
     protected final double secondaryChance;
 
     /**
@@ -34,27 +30,22 @@ public class BasicSawmillRecipe extends SawmillRecipe {
      * @apiNote At least one output must not be empty.
      */
     public BasicSawmillRecipe(ItemStackIngredient input, ItemStack mainOutput, ItemStack secondaryOutput, double secondaryChance) {
-        this(input, RecipeTemplates.optional(mainOutput, "Main output"), RecipeTemplates.optional(secondaryOutput, "Secondary output"), secondaryChance);
-    }
-
-    /**
-     * @apiNote At least one output must not be null.
-     */
-    public BasicSawmillRecipe(ItemStackIngredient input, @Nullable ItemStackTemplate mainOutput, @Nullable ItemStackTemplate secondaryOutput, double secondaryChance) {
         this.input = Objects.requireNonNull(input, "Input cannot be null.");
-        if (mainOutput == null && secondaryOutput == null) {
+        Objects.requireNonNull(mainOutput, "Main output cannot be null.");
+        Objects.requireNonNull(secondaryOutput, "Secondary output cannot be null.");
+        if (mainOutput.isEmpty() && secondaryOutput.isEmpty()) {
             throw new IllegalArgumentException("At least one output must not be empty.");
         } else if (secondaryChance < 0 || secondaryChance > 1) {
             throw new IllegalArgumentException("Secondary output chance must be at least zero and at most one.");
-        } else if (mainOutput == null) {
+        } else if (mainOutput.isEmpty()) {
             if (secondaryChance == 0 || secondaryChance == 1) {
                 throw new IllegalArgumentException("Secondary output must have a chance greater than zero and less than one.");
             }
-        } else if (secondaryOutput == null && secondaryChance != 0) {
+        } else if (secondaryOutput.isEmpty() && secondaryChance != 0) {
             throw new IllegalArgumentException("If there is no secondary output, the chance of getting the secondary output should be zero.");
         }
-        this.mainOutput = mainOutput;
-        this.secondaryOutput = secondaryOutput;
+        this.mainOutput = mainOutput.copy();
+        this.secondaryOutput = secondaryOutput.copy();
         this.secondaryChance = secondaryChance;
     }
 
@@ -71,12 +62,12 @@ public class BasicSawmillRecipe extends SawmillRecipe {
 
     @Override
     public List<ItemStack> getMainOutputDefinition() {
-        return mainOutput == null ? Collections.emptyList() : Collections.singletonList(mainOutput.create());
+        return mainOutput.isEmpty() ? Collections.emptyList() : Collections.singletonList(mainOutput);
     }
 
     @Override
     public List<ItemStack> getSecondaryOutputDefinition() {
-        return secondaryOutput == null ? Collections.emptyList() : Collections.singletonList(secondaryOutput.create());
+        return secondaryOutput.isEmpty() ? Collections.emptyList() : Collections.singletonList(secondaryOutput);
     }
 
     @Override
@@ -95,14 +86,7 @@ public class BasicSawmillRecipe extends SawmillRecipe {
      * @return the uncopied basic output, or empty if the value is ItemStack.EMPTY
      */
     public Optional<ItemStack> getMainOutputRaw() {
-        return Optional.ofNullable(this.mainOutput).map(ItemStackTemplate::create);
-    }
-
-    /**
-     * For Serializer use.
-     */
-    public Optional<ItemStackTemplate> getMainOutputTemplate() {
-        return Optional.ofNullable(this.mainOutput);
+        return this.mainOutput.isEmpty() ? Optional.empty() : Optional.of(this.mainOutput);
     }
 
     /**
@@ -111,14 +95,7 @@ public class BasicSawmillRecipe extends SawmillRecipe {
      * @return the uncopied basic output
      */
     public Optional<ItemStack> getSecondaryOutputRaw() {
-        return Optional.ofNullable(this.secondaryOutput).map(ItemStackTemplate::create);
-    }
-
-    /**
-     * For Serializer use.
-     */
-    public Optional<ItemStackTemplate> getSecondaryOutputTemplate() {
-        return Optional.ofNullable(this.secondaryOutput);
+        return this.secondaryOutput.isEmpty() ? Optional.empty() : Optional.of(this.secondaryOutput);
     }
 
     @Override
@@ -134,15 +111,19 @@ public class BasicSawmillRecipe extends SawmillRecipe {
             return false;
         }
         BasicSawmillRecipe other = (BasicSawmillRecipe) o;
-        return secondaryChance == other.secondaryChance && input.equals(other.input) && Objects.equals(mainOutput, other.mainOutput) &&
-               Objects.equals(secondaryOutput, other.secondaryOutput);
+        return secondaryChance == other.secondaryChance && input.equals(other.input) && ItemStack.matches(mainOutput, other.mainOutput) &&
+               ItemStack.matches(secondaryOutput, other.secondaryOutput);
     }
 
     @Override
     public int hashCode() {
         int hash = 31 * input.hashCode() + Double.hashCode(secondaryChance);
-        hash = 31 * hash + Objects.hashCode(mainOutput);
-        hash = 31 * hash + Objects.hashCode(secondaryOutput);
+        hash = 31 * hash + ItemStack.hashItemAndComponents(mainOutput);
+        hash = 31 * hash + mainOutput.getCount();
+        if (!secondaryOutput.isEmpty()) {
+            hash = 31 * hash + ItemStack.hashItemAndComponents(secondaryOutput);
+            hash = 31 * hash + secondaryOutput.getCount();
+        }
         return hash;
     }
 
@@ -156,18 +137,18 @@ public class BasicSawmillRecipe extends SawmillRecipe {
 
         @Override
         public ItemStack getMainOutput() {
-            return RecipeTemplates.create(mainOutput);
+            return mainOutput.copy();
         }
 
         @Override
         public ItemStack getMaxSecondaryOutput() {
-            return secondaryChance > 0 ? RecipeTemplates.create(secondaryOutput) : ItemStack.EMPTY;
+            return secondaryChance > 0 ? secondaryOutput.copy() : ItemStack.EMPTY;
         }
 
         @Override
         public ItemStack getSecondaryOutput() {
             if (rand <= secondaryChance) {
-                return RecipeTemplates.create(secondaryOutput);
+                return secondaryOutput.copy();
             }
             return ItemStack.EMPTY;
         }
@@ -177,7 +158,7 @@ public class BasicSawmillRecipe extends SawmillRecipe {
             if (secondaryChance > 0) {
                 double rand = RANDOM.nextDouble();
                 if (rand <= secondaryChance) {
-                    return RecipeTemplates.create(secondaryOutput);
+                    return secondaryOutput.copy();
                 }
             }
             return ItemStack.EMPTY;

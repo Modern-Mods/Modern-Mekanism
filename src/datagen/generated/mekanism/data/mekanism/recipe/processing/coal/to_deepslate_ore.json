@@ -9,6 +9,7 @@
     "tag": "c:dusts/coal"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:deepslate_coal_ore"
   }
 }

@@ -1,6 +1,5 @@
 package mekanism.client.render.tileentity;
 
-import mekanism.client.render.MekanismRenderType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import mekanism.api.annotations.NothingNullByDefault;
 import mekanism.client.render.MekanismRenderer;
@@ -10,8 +9,9 @@ import mekanism.client.render.RenderResizableCuboid.FaceDisplay;
 import mekanism.common.base.ProfilerConstants;
 import mekanism.common.tile.machine.TileEntityDigitalMiner;
 import mekanism.common.util.EnumUtils;
-import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -55,7 +55,7 @@ public class RenderDigitalMiner extends MekanismTileEntityRenderer<TileEntityDig
         FaceDisplay faceDisplay = isInsideBounds(miner.getBlockPos().getX() - miner.getRadius(), miner.getMinY(), miner.getBlockPos().getZ() - miner.getRadius(),
               miner.getBlockPos().getX() + miner.getRadius() + 1, miner.getMaxY(), miner.getBlockPos().getZ() + miner.getRadius() + 1)
                                   ? FaceDisplay.BACK : FaceDisplay.BOTH;
-        MekanismRenderer.renderObject(model.get(), matrix.last(), renderer.getBuffer(MekanismRenderType.BLOCK_TRANSLUCENT), colors, LightCoordsUtil.FULL_BRIGHT, overlayLight,
+        MekanismRenderer.renderObject(model.get(), matrix, renderer.getBuffer(Sheets.translucentCullBlockSheet()), colors, LightTexture.FULL_BRIGHT, overlayLight,
               faceDisplay, getCamera());
         matrix.popPose();
     }
@@ -66,7 +66,7 @@ public class RenderDigitalMiner extends MekanismTileEntityRenderer<TileEntityDig
     }
 
     @Override
-    public boolean shouldRenderOffScreen() {
+    public boolean shouldRenderOffScreen(TileEntityDigitalMiner tile) {
         return true;
     }
 

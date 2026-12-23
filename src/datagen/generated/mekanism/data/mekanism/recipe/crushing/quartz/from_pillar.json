@@ -5,6 +5,7 @@
     "item": "minecraft:quartz_pillar"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:quartz_block"
   }
 }

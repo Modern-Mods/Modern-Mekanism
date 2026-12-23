@@ -5,6 +5,7 @@
     "chemical": "mekanism:brine"
   },
   "output": {
+    "count": 1,
     "id": "mekanism:salt"
   }
 }

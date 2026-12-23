@@ -2,13 +2,16 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "#": "mekanismadditions:cyan_plastic_slab"
+    "#": {
+      "item": "mekanismadditions:cyan_plastic_slab"
+    }
   },
   "pattern": [
     "#",
     "#"
   ],
   "result": {
+    "count": 1,
     "id": "mekanismadditions:cyan_plastic"
   }
 }

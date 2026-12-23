@@ -1,6 +1,5 @@
 package mekanism.common.content.network.transmitter;
 
-import net.minecraft.nbt.NbtOps;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -58,7 +57,7 @@ public class MechanicalPipe extends BufferedTransmitter<IFluidHandler, FluidNetw
 
     @Override
     protected AbstractAcceptorCache<IFluidHandler, ?> createAcceptorCache() {
-        return new AcceptorCache<>(getTransmitterTile(), Capabilities.FLUID);
+        return new AcceptorCache<>(getTransmitterTile(), Capabilities.FLUID.block());
     }
 
     @Override
@@ -135,7 +134,7 @@ public class MechanicalPipe extends BufferedTransmitter<IFluidHandler, FluidNetw
     @Override
     public void read(HolderLookup.Provider provider, @NotNull CompoundTag nbtTags) {
         super.read(provider, nbtTags);
-        saveShare = nbtTags.read(SerializationConstants.FLUID, FluidStack.OPTIONAL_CODEC, provider.createSerializationContext(NbtOps.INSTANCE)).orElse(FluidStack.EMPTY);
+        saveShare = FluidStack.parseOptional(provider, nbtTags.getCompound(SerializationConstants.FLUID));
         buffer.setStack(saveShare);
     }
 
@@ -149,7 +148,7 @@ public class MechanicalPipe extends BufferedTransmitter<IFluidHandler, FluidNetw
         if (saveShare.isEmpty()) {
             nbtTags.remove(SerializationConstants.FLUID);
         } else {
-            nbtTags.store(SerializationConstants.FLUID, FluidStack.CODEC, provider.createSerializationContext(NbtOps.INSTANCE), saveShare);
+            nbtTags.put(SerializationConstants.FLUID, saveShare.save(provider));
         }
         return nbtTags;
     }

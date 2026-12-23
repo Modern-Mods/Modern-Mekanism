@@ -25,12 +25,13 @@ import mekanism.api.text.IHasTextComponent;
 import mekanism.common.MekanismLang;
 import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.StorageUtils;
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Holder;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -38,6 +39,7 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 @ParametersAreNotNullByDefault
+@MethodsReturnNonnullByDefault
 public final class Module<MODULE extends ICustomModule<MODULE>> implements IModule<MODULE> {
 
     private record InstalledData(Holder<ModuleData<?>> holder, int installed) {
@@ -77,7 +79,7 @@ public final class Module<MODULE extends ICustomModule<MODULE>> implements IModu
           installedData -> installedData.configStreamCodecs().map(installedData::create, Module::getConfigs)
     );
 
-    private final Map<Identifier, ModuleConfig<?>> configItemsByName = new HashMap<>();
+    private final Map<ResourceLocation, ModuleConfig<?>> configItemsByName = new HashMap<>();
     private final List<ModuleConfig<?>> configItems;
 
     private final Holder<ModuleData<?>> holder;
@@ -196,7 +198,7 @@ public final class Module<MODULE extends ICustomModule<MODULE>> implements IModu
 
     @Nullable
     @Override
-    public <TYPE> ModuleConfig<TYPE> getConfig(Identifier name) {
+    public <TYPE> ModuleConfig<TYPE> getConfig(ResourceLocation name) {
         //TODO - 1.20.5: Do we want to allow passing in the type to validate that the type is correct?
         return (ModuleConfig<TYPE>) configItemsByName.get(name);
     }
@@ -219,7 +221,7 @@ public final class Module<MODULE extends ICustomModule<MODULE>> implements IModu
         List<ModuleConfig<?>> moduleConfigs = getUntypedData().defaultConfigs(installed);
         List<ModuleConfig<?>> copiedConfigs = new ArrayList<>(moduleConfigs.size());
         for (ModuleConfig<?> moduleConfig : moduleConfigs) {
-            Identifier name = moduleConfig.name();
+            ResourceLocation name = moduleConfig.name();
             ModuleConfig<?> existingConfig = configItemsByName.get(name);
             if (existingConfig == null) {
                 copiedConfigs.add(moduleConfig);
@@ -315,9 +317,9 @@ public final class Module<MODULE extends ICustomModule<MODULE>> implements IModu
     public void displayModeChange(Player player, Component modeName, IHasTextComponent mode) {
         Component modeComponent = mode.getTextComponent();
         if (modeComponent.getStyle().getColor() != null) {
-            player.sendOverlayMessage(MekanismLang.MODULE_MODE_CHANGE.translate(modeName, modeComponent));
+            player.displayClientMessage(MekanismLang.MODULE_MODE_CHANGE.translate(modeName, modeComponent), true);
         } else {
-            player.sendOverlayMessage(MekanismLang.MODULE_MODE_CHANGE.translate(modeName, EnumColor.INDIGO, modeComponent));
+            player.displayClientMessage(MekanismLang.MODULE_MODE_CHANGE.translate(modeName, EnumColor.INDIGO, modeComponent), true);
         }
     }
 
@@ -329,7 +331,7 @@ public final class Module<MODULE extends ICustomModule<MODULE>> implements IModu
         } else {//Going from disabled to enabled
             message = MekanismLang.GENERIC_STORED.translate(modeName, EnumColor.BRIGHT_GREEN, MekanismLang.MODULE_ENABLED_LOWER);
         }
-        player.sendOverlayMessage(message);
+        player.displayClientMessage(message, true);
         ((ModuleContainer) moduleContainer).toggleEnabled(player.registryAccess(), stack, holder);
     }
 

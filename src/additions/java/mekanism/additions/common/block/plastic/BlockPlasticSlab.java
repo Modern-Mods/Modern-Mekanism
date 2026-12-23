@@ -1,11 +1,5 @@
 package mekanism.additions.common.block.plastic;
 
-import mekanism.common.registration.BlockIdContext;
-import org.jetbrains.annotations.Nullable;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.ScheduledTickAccess;
-import net.minecraft.world.level.LevelReader;
 import java.util.Optional;
 import java.util.function.UnaryOperator;
 import mekanism.additions.common.block.IStateExtendedFluidLoggable;
@@ -15,6 +9,7 @@ import mekanism.common.block.states.BlockStateHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -34,7 +29,7 @@ public class BlockPlasticSlab extends SlabBlock implements IColoredBlock, IState
     private final EnumColor color;
 
     public BlockPlasticSlab(EnumColor color, UnaryOperator<Properties> propertyModifier) {
-        super(BlockStateHelper.applyLightLevelAdjustments(propertyModifier.apply(BlockIdContext.properties().mapColor(color.getMapColor())
+        super(BlockStateHelper.applyLightLevelAdjustments(propertyModifier.apply(BlockBehaviour.Properties.of().mapColor(color.getMapColor())
               .strength(5, 6))));
         this.color = color;
         //Uses getDefaultState as starting state to take into account the stuff from super
@@ -69,21 +64,21 @@ public class BlockPlasticSlab extends SlabBlock implements IColoredBlock, IState
     }
 
     @Override
-    public boolean canPlaceLiquid(@Nullable LivingEntity player, @NotNull BlockGetter world, @NotNull BlockPos pos, @NotNull BlockState state, @NotNull Fluid fluid) {
+    public boolean canPlaceLiquid(Player player, @NotNull BlockGetter world, @NotNull BlockPos pos, @NotNull BlockState state, @NotNull Fluid fluid) {
         return state.getValue(TYPE) != SlabType.DOUBLE && IStateExtendedFluidLoggable.super.canPlaceLiquid(player, world, pos, state, fluid);
     }
 
     @NotNull
     @Override
-    protected BlockState updateShape(@NotNull BlockState state, @NotNull LevelReader world, @NotNull ScheduledTickAccess ticks, @NotNull BlockPos currentPos,
-          @NotNull Direction facing, @NotNull BlockPos facingPos, @NotNull BlockState facingState, @NotNull RandomSource random) {
-        updateFluids(state, world, ticks, currentPos);
-        return super.updateShape(state, world, ticks, currentPos, facing, facingPos, facingState, random);
+    protected BlockState updateShape(@NotNull BlockState state, @NotNull Direction facing, @NotNull BlockState facingState, @NotNull LevelAccessor world,
+          @NotNull BlockPos currentPos, @NotNull BlockPos facingPos) {
+        updateFluids(state, world, currentPos);
+        return super.updateShape(state, facing, facingState, world, currentPos, facingPos);
     }
 
     @NotNull
     @Override
-    public ItemStack pickupBlock(@Nullable LivingEntity player, @NotNull LevelAccessor world, @NotNull BlockPos pos, @NotNull BlockState state) {
+    public ItemStack pickupBlock(Player player, @NotNull LevelAccessor world, @NotNull BlockPos pos, @NotNull BlockState state) {
         //Manually declare which pickupBlock we want to be using
         return IStateExtendedFluidLoggable.super.pickupBlock(player, world, pos, state);
     }

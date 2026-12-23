@@ -17,7 +17,7 @@ import mekanism.api.heat.IHeatHandler;
 import mekanism.api.security.SecurityMode;
 import mekanism.common.attachments.containers.ContainerType;
 import mekanism.common.capabilities.Capabilities;
-import mekanism.common.capabilities.LegacyCapabilityCache;
+import mekanism.common.capabilities.IMultiTypeCapability;
 import mekanism.common.capabilities.heat.CachedAmbientTemperature;
 import mekanism.common.capabilities.holder.chemical.IChemicalTankHolder;
 import mekanism.common.capabilities.holder.chemical.QuantumEntangloporterChemicalTankHolder;
@@ -69,7 +69,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class TileEntityQuantumEntangloporter extends TileEntityConfigurableMachine implements IChunkLoader {
 
-    private final Map<TransmissionType, Map<Direction, Object>> capabilityCaches = new EnumMap<>(TransmissionType.class);
+    private final Map<TransmissionType, Map<Direction, BlockCapabilityCache<?, @Nullable Direction>>> capabilityCaches = new EnumMap<>(TransmissionType.class);
     private final Map<Direction, BlockEnergyCapabilityCache> adjacentEnergyCaps = new EnumMap<>(Direction.class);
     private final TileComponentChunkLoader<TileEntityQuantumEntangloporter> chunkLoaderComponent;
 
@@ -204,24 +204,20 @@ public class TileEntityQuantumEntangloporter extends TileEntityConfigurableMachi
             //Not currently handled
             return null;
         }
-        Map<Direction, Object> caches = capabilityCaches.computeIfAbsent(transmissionType, type -> new EnumMap<>(Direction.class));
-        Object cache = caches.get(side);
+        Map<Direction, BlockCapabilityCache<?, @Nullable Direction>> caches = capabilityCaches.computeIfAbsent(transmissionType, type -> new EnumMap<>(Direction.class));
+        BlockCapabilityCache<?, @Nullable Direction> cache = caches.get(side);
         if (cache == null) {
-            ServerLevel serverLevel = (ServerLevel) level;
-            BlockPos target = worldPosition.relative(side);
-            cache = switch (transmissionType) {
-                case FLUID -> Capabilities.FLUID.createCache(serverLevel, target, side.getOpposite());
-                case CHEMICAL -> Capabilities.CHEMICAL.createCache(serverLevel, target, side.getOpposite());
+            IMultiTypeCapability<HANDLER, ?> capability = (IMultiTypeCapability<HANDLER, ?>) switch (transmissionType) {
+                case FLUID -> Capabilities.FLUID;
+                case CHEMICAL -> Capabilities.CHEMICAL;
                 default -> null;
             };
-            if (cache != null) {
+            if (capability != null) {
+                cache = capability.createCache((ServerLevel) level, worldPosition.relative(side), side.getOpposite());
                 caches.put(side, cache);
             }
         }
-        if (cache instanceof LegacyCapabilityCache<?> legacy) {
-            return (HANDLER) legacy.getCapability();
-        }
-        return cache == null ? null : (HANDLER) ((BlockCapabilityCache<?, ?>) cache).getCapability();
+        return cache == null ? null : (HANDLER) cache.getCapability();
     }
 
     @Override
@@ -231,7 +227,7 @@ public class TileEntityQuantumEntangloporter extends TileEntityConfigurableMachi
 
     @Override
     public Set<ChunkPos> getChunkSet() {
-        return Collections.singleton(ChunkPos.containing(getBlockPos()));
+        return Collections.singleton(new ChunkPos(getBlockPos()));
     }
 
     public InventoryFrequency getFreq() {

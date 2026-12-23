@@ -3,13 +3,20 @@
   "category": "misc",
   "ingredients": [
     {
-      "neoforge:ingredient_type": "neoforge:difference",
-      "base": "#mekanismadditions:balloons",
-      "subtracted": "mekanismadditions:magenta_balloon"
+      "type": "neoforge:difference",
+      "base": {
+        "tag": "mekanismadditions:balloons"
+      },
+      "subtracted": {
+        "item": "mekanismadditions:magenta_balloon"
+      }
     },
-    "#c:dyes/magenta"
+    {
+      "tag": "c:dyes/magenta"
+    }
   ],
   "result": {
+    "count": 1,
     "id": "mekanismadditions:magenta_balloon"
   }
 }

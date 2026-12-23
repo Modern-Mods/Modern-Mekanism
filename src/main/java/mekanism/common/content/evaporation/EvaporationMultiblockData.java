@@ -1,6 +1,5 @@
 package mekanism.common.content.evaporation;
 
-import net.minecraft.nbt.NbtOps;
 import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import java.util.Arrays;
@@ -185,7 +184,7 @@ public class EvaporationMultiblockData extends MultiblockData implements IValveH
     @Override
     public void writeUpdateTag(CompoundTag tag, HolderLookup.Provider provider) {
         super.writeUpdateTag(tag, provider);
-        tag.store(SerializationConstants.FLUID, FluidStack.OPTIONAL_CODEC, provider.createSerializationContext(NbtOps.INSTANCE), inputTank.getFluid());
+        tag.put(SerializationConstants.FLUID, inputTank.getFluid().saveOptional(provider));
         tag.putFloat(SerializationConstants.SCALE, prevScale);
         writeValves(tag);
     }

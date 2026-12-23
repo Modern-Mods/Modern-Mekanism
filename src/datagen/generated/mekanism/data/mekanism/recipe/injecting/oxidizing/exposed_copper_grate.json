@@ -9,6 +9,7 @@
     "item": "minecraft:copper_grate"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:exposed_copper_grate"
   },
   "per_tick_usage": true

@@ -2,7 +2,7 @@ package mekanism.common.integration.lookingat.jade;
 
 import mekanism.common.integration.lookingat.LookingAtUtils;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IServerDataProvider;
 
@@ -11,7 +11,7 @@ public class JadeDataProvider implements IServerDataProvider<BlockAccessor> {
     static final JadeDataProvider INSTANCE = new JadeDataProvider();
 
     @Override
-    public Identifier getUid() {
+    public ResourceLocation getUid() {
         return JadeConstants.BLOCK_DATA;
     }
 

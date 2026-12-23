@@ -1,7 +1,5 @@
 package mekanism.client.render;
 
-import net.minecraft.client.resources.model.geometry.BakedQuad;
-import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -40,25 +38,25 @@ import mekanism.common.lib.multiblock.IValveHandler.ValveData;
 import mekanism.common.lib.transmitter.TransmissionType;
 import mekanism.common.util.EnumUtils;
 import mekanism.common.util.MekanismUtils;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.block.FluidModel;
-import net.neoforged.neoforge.client.fluid.FluidTintSource;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.data.AtlasIds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.ARGB;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.TextureAtlasStitchedEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -66,7 +64,7 @@ import org.jetbrains.annotations.Nullable;
 @EventBusSubscriber(modid = Mekanism.MODID, value = Dist.CLIENT)
 public class MekanismRenderer {
 
-    //TODO: Replace various usages of LightCoordsUtil.FULL_BRIGHT with the getter for calculating glow light, at least if we end up making it only
+    //TODO: Replace various usages of LightTexture.FULL_BRIGHT with the getter for calculating glow light, at least if we end up making it only
     // effect block light for the glow rather than having it actually become full light
     public static TextureAtlasSprite energyIcon;
     public static TextureAtlasSprite heatIcon;
@@ -83,17 +81,26 @@ public class MekanismRenderer {
      *
      * @return the sprite, or missing sprite if not found
      */
-    private static FluidModel getFluidModel(@NotNull Fluid fluid) {
-        return Minecraft.getInstance().getModelManager().getFluidStateModelSet().get(fluid.defaultFluidState());
-    }
-
     public static TextureAtlasSprite getBaseFluidTexture(@NotNull Fluid fluid, @NotNull FluidTextureType type) {
-        FluidModel model = getFluidModel(fluid);
-        return type == FluidTextureType.STILL ? model.stillMaterial().sprite() : model.flowingMaterial().sprite();
+        IClientFluidTypeExtensions properties = IClientFluidTypeExtensions.of(fluid);
+        ResourceLocation spriteLocation;
+        if (type == FluidTextureType.STILL) {
+            spriteLocation = properties.getStillTexture();
+        } else {
+            spriteLocation = properties.getFlowingTexture();
+        }
+        return getSprite(spriteLocation);
     }
 
     public static TextureAtlasSprite getFluidTexture(@NotNull FluidStack fluidStack, @NotNull FluidTextureType type) {
-        return getBaseFluidTexture(fluidStack.getFluid(), type);
+        IClientFluidTypeExtensions properties = IClientFluidTypeExtensions.of(fluidStack.getFluid());
+        ResourceLocation spriteLocation;
+        if (type == FluidTextureType.STILL) {
+            spriteLocation = properties.getStillTexture(fluidStack);
+        } else {
+            spriteLocation = properties.getFlowingTexture(fluidStack);
+        }
+        return getSprite(spriteLocation);
     }
 
     public static TextureAtlasSprite getChemicalTexture(@NotNull ChemicalStack stack) {
@@ -104,82 +111,98 @@ public class MekanismRenderer {
         return getSprite(chemical.value().getIcon());
     }
 
-    public static TextureAtlasSprite getSprite(Identifier spriteLocation) {
+    public static TextureAtlasSprite getSprite(ResourceLocation spriteLocation) {
         if (spriteLocation == null) { // e.g. badly implemented fluids
             spriteLocation = MissingTextureAtlasSprite.getLocation();
         }
-        return Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).getSprite(spriteLocation);
+        return Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(spriteLocation);
     }
 
-    public static void putQuads(VertexConsumer buffer, PoseStack.Pose pose, List<BakedQuad> quads, int light, int overlay, int argb) {
-        QuadInstance instance = new QuadInstance();
-        instance.setColor(argb);
-        instance.setLightCoords(light);
-        instance.setOverlayCoords(overlay);
-        for (BakedQuad quad : quads) {
-            buffer.putBakedQuad(pose, quad, instance);
-        }
-    }
-
-    public static void renderObject(@Nullable Model3D object, @NotNull PoseStack.Pose pose, VertexConsumer buffer, int argb, int light, int overlay,
-          FaceDisplay faceDisplay, Vec3 camPos, BlockPos renderPos) {
+    public static void renderObject(@Nullable Model3D object, @NotNull PoseStack matrix, VertexConsumer buffer, int argb, int light, int overlay,
+          FaceDisplay faceDisplay, Camera camera, BlockPos renderPos) {
         if (object != null) {
-            RenderResizableCuboid.renderCube(object, pose, buffer, argb, light, overlay, faceDisplay, camPos, Vec3.atLowerCornerOf(renderPos));
+            RenderResizableCuboid.renderCube(object, matrix, buffer, argb, light, overlay, faceDisplay, camera, Vec3.atLowerCornerOf(renderPos));
         }
     }
 
-    public static void renderObject(@Nullable Model3D object, @NotNull PoseStack.Pose pose, VertexConsumer buffer, int[] colors, int light, int overlay,
-          FaceDisplay faceDisplay, Vec3 camPos) {
+    public static void renderObject(@Nullable Model3D object, @NotNull PoseStack matrix, VertexConsumer buffer, int[] colors, int light, int overlay,
+          FaceDisplay faceDisplay, Camera camera) {
         if (object != null) {
-            RenderResizableCuboid.renderCube(object, pose, buffer, colors, light, overlay, faceDisplay, camPos, null);
+            RenderResizableCuboid.renderCube(object, matrix, buffer, colors, light, overlay, faceDisplay, camera, null);
         }
     }
 
-    public static void renderValves(PoseStack.Pose pose, VertexConsumer buffer, Set<ValveData> valves, FluidRenderData data, float fluidHeight, BlockPos pos, int glow,
-          int overlay, FaceDisplay faceDisplay, Vec3 camPos) {
+    public static void renderValves(PoseStack matrix, VertexConsumer buffer, Set<ValveData> valves, FluidRenderData data, float fluidHeight, BlockPos pos, int glow,
+          int overlay, FaceDisplay faceDisplay, Camera camera) {
         for (ValveData valveData : valves) {
             ValveRenderData valveRenderData = ValveRenderData.get(data, valveData);
             Model3D valveModel = ModelRenderer.getValveModel(valveRenderData, fluidHeight);
             if (valveModel != null) {
-                PoseStack.Pose valvePose = pose.copy();
-                valvePose.translate(valveData.location.getX() - pos.getX(), valveData.location.getY() - pos.getY(), valveData.location.getZ() - pos.getZ());
-                renderObject(valveModel, valvePose, buffer, valveRenderData.getColorARGB(), glow, overlay, faceDisplay, camPos, valveData.location);
+                matrix.pushPose();
+                matrix.translate(valveData.location.getX() - pos.getX(), valveData.location.getY() - pos.getY(), valveData.location.getZ() - pos.getZ());
+                renderObject(valveModel, matrix, buffer, valveRenderData.getColorARGB(), glow, overlay, faceDisplay, camera, valveData.location);
+                matrix.popPose();
             }
         }
     }
 
     //Color
+    public static void resetColor(GuiGraphics guiGraphics) {
+        guiGraphics.setColor(1, 1, 1, 1);
+    }
+
     public static float getRed(int color) {
-        return ARGB.red(color) / 255.0F;
+        return FastColor.ARGB32.red(color) / 255.0F;
     }
 
     public static float getGreen(int color) {
-        return ARGB.green(color) / 255.0F;
+        return FastColor.ARGB32.green(color) / 255.0F;
     }
 
     public static float getBlue(int color) {
-        return ARGB.blue(color) / 255.0F;
+        return FastColor.ARGB32.blue(color) / 255.0F;
     }
 
     public static float getAlpha(int color) {
-        return ARGB.alpha(color) / 255.0F;
+        return FastColor.ARGB32.alpha(color) / 255.0F;
     }
 
-    //Note: In 26.1 there is no global shader color, so what used to be color(guiGraphics, X) is now getColorARGB(X) and the result is passed to the draw call.
-    public static int getColorARGB(Color color) {
-        return color.argb();
+    public static void color(GuiGraphics guiGraphics, int color) {
+        color(guiGraphics, color, getAlpha(color));
     }
 
-    public static int getColorARGB(ColorRegistryObject colorRO) {
-        return getColorARGB(colorRO.get());
+    public static void color(GuiGraphics guiGraphics, int color, float alpha) {
+        guiGraphics.setColor(getRed(color), getGreen(color), getBlue(color), alpha);
     }
 
-    public static int getColorARGB(@NotNull ChemicalStack chemicalStack) {
-        return chemicalStack.isEmpty() ? -1 : getColorARGB(chemicalStack.getChemicalTint(), 1F);
+    public static void color(GuiGraphics guiGraphics, ColorRegistryObject colorRO) {
+        color(guiGraphics, colorRO.get());
     }
 
-    public static int getColorARGB(SupportsColorMap color) {
-        return getColorARGB(color, 1.0F);
+    public static void color(GuiGraphics guiGraphics, Color color) {
+        guiGraphics.setColor(color.rf(), color.gf(), color.bf(), color.af());
+    }
+
+    public static void color(GuiGraphics guiGraphics, @NotNull FluidStack fluid) {
+        if (!fluid.isEmpty()) {
+            color(guiGraphics, IClientFluidTypeExtensions.of(fluid.getFluid()).getTintColor(fluid));
+        }
+    }
+
+    public static void color(GuiGraphics guiGraphics, @NotNull ChemicalStack chemicalStack) {
+        if (!chemicalStack.isEmpty()) {
+            color(guiGraphics, chemicalStack.getChemicalTint(), 1F);
+        }
+    }
+
+    public static void color(GuiGraphics guiGraphics, @Nullable SupportsColorMap color) {
+        color(guiGraphics, color, 1.0F);
+    }
+
+    public static void color(GuiGraphics guiGraphics, @Nullable SupportsColorMap color, float alpha) {
+        if (color != null) {
+            guiGraphics.setColor(color.getColor(0), color.getColor(1), color.getColor(2), alpha);
+        }
     }
 
     public static int getColorARGB(SupportsColorMap color, float alpha) {
@@ -187,8 +210,7 @@ public class MekanismRenderer {
     }
 
     public static int getColorARGB(@NotNull FluidStack fluidStack) {
-        FluidTintSource tintSource = getFluidModel(fluidStack.getFluid()).fluidTintSource();
-        return tintSource == null ? -1 : tintSource.colorAsStack(fluidStack);
+        return IClientFluidTypeExtensions.of(fluidStack.getFluid()).getTintColor(fluidStack);
     }
 
     public static int getColorARGB(@NotNull FluidStack fluidStack, float fluidScale) {
@@ -219,16 +241,16 @@ public class MekanismRenderer {
             //TODO - 1.22: Remove the legacy gaseous check
             return getColorARGB(getTint(chemical), Math.min(1, scale + 0.2F));
         }
-        return ARGB.opaque(getTint(chemical));
+        return FastColor.ARGB32.opaque(getTint(chemical));
     }
 
     public static int getColorARGB(int rgb, float alpha) {
         if (alpha >= 1) {
-            return ARGB.opaque(rgb);
+            return FastColor.ARGB32.opaque(rgb);
         } else if (alpha < 0) {
             alpha = 0;
         }
-        return ARGB.color(alpha, rgb);
+        return FastColor.ARGB32.color(FastColor.as8BitChannel(alpha), rgb);
     }
 
     public static int calculateGlowLight(int combinedLight, @NotNull FluidStack fluid) {
@@ -240,8 +262,8 @@ public class MekanismRenderer {
         return (combinedLight & 0xFFFF0000) | Math.max(Math.min(glow, 15) << 4, combinedLight & 0xFFFF);
     }
 
-    public static void renderColorOverlay(GuiGraphicsExtractor guiGraphics, int x, int y, int color) {
-        guiGraphics.fill(x, y, guiGraphics.guiWidth(), guiGraphics.guiHeight(), color);
+    public static void renderColorOverlay(GuiGraphics guiGraphics, int x, int y, int color) {
+        guiGraphics.fill(RenderType.guiOverlay(), x, y, guiGraphics.guiWidth(), guiGraphics.guiHeight(), color);
     }
 
     public static boolean isRunningNormally() {
@@ -250,7 +272,7 @@ public class MekanismRenderer {
     }
 
     public static float getPartialTick() {
-        return Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        return Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
     }
 
     public static void rotate(PoseStack matrix, Direction facing, float north, float south, float west, float east) {
@@ -262,7 +284,7 @@ public class MekanismRenderer {
         }
     }
 
-    private static <T extends Enum<T> & SupportsColorMap> void parseColorAtlas(Identifier rl, T[] elements) {
+    private static <T extends Enum<T> & SupportsColorMap> void parseColorAtlas(ResourceLocation rl, T[] elements) {
         List<Color> parsed = ColorAtlas.load(rl, elements.length);
         if (parsed.size() < elements.length) {
             Mekanism.logger.error("Failed to parse color atlas: {}.", rl);

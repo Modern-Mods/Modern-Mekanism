@@ -6,8 +6,6 @@ import mekanism.api.robit.IRobit;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -25,20 +23,14 @@ import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
 @NothingNullByDefault
 public class MekanismTeleportEvent extends EntityTeleportEvent {
 
-    private static ServerLevel resolveLevel(Entity entity, ResourceKey<Level> dimension) {
-        MinecraftServer server = Objects.requireNonNull(entity.level().getServer(), "Teleport events can only be created on the server");
-        return Objects.requireNonNull(server.getLevel(dimension), "Teleport event target dimension is not loaded");
-    }
-
     /**
-     * @param entity      Entity teleporting.
-     * @param targetLevel Destination level.
+     * @param entity  Entity teleporting.
      * @param targetX Destination x position.
      * @param targetY Destination y position.
      * @param targetZ Destination z position.
      */
-    protected MekanismTeleportEvent(Entity entity, ServerLevel targetLevel, double targetX, double targetY, double targetZ) {
-        super(entity, targetLevel, targetX, targetY, targetZ);
+    protected MekanismTeleportEvent(Entity entity, double targetX, double targetY, double targetZ) {
+        super(entity, targetX, targetY, targetZ);
     }
 
     /**
@@ -69,7 +61,7 @@ public class MekanismTeleportEvent extends EntityTeleportEvent {
          * @param targetBlock The hit result representing the target block.
          */
         public MekaTool(Player player, double targetX, double targetY, double targetZ, ItemStack mekaTool, BlockHitResult targetBlock) {
-            super(player, resolveLevel(player, player.level().dimension()), targetX, targetY, targetZ);
+            super(player, targetX, targetY, targetZ);
             this.mekaTool = mekaTool;
             this.targetBlock = targetBlock;
         }
@@ -112,7 +104,7 @@ public class MekanismTeleportEvent extends EntityTeleportEvent {
          * @param targetDimension Destination dimension.
          */
         public GlobalTeleport(Entity entity, double targetX, double targetY, double targetZ, ResourceKey<Level> targetDimension) {
-            super(entity, resolveLevel(entity, targetDimension), targetX, targetY, targetZ);
+            super(entity, targetX, targetY, targetZ);
             this.targetDimension = targetDimension;
         }
 

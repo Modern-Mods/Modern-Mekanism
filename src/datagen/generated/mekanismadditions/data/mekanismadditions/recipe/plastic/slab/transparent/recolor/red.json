@@ -3,11 +3,17 @@
   "category": "building",
   "key": {
     "#": {
-      "neoforge:ingredient_type": "neoforge:difference",
-      "base": "#mekanismadditions:plastic_slabs/transparent",
-      "subtracted": "mekanismadditions:red_plastic_transparent_slab"
+      "type": "neoforge:difference",
+      "base": {
+        "tag": "mekanismadditions:plastic_slabs/transparent"
+      },
+      "subtracted": {
+        "item": "mekanismadditions:red_plastic_transparent_slab"
+      }
     },
-    "D": "#c:dyes/red"
+    "D": {
+      "tag": "c:dyes/red"
+    }
   },
   "pattern": [
     "###",

@@ -1,8 +1,8 @@
 package mekanism.client.recipe_viewer.emi;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public interface INamedRVRecipe {
 
-    Identifier id();
+    ResourceLocation id();
 }

@@ -5,6 +5,7 @@
     "item": "minecraft:diorite_slab"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:polished_diorite_slab"
   }
 }

@@ -28,7 +28,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -68,9 +68,9 @@ public class SpecialConverters {
 
     private static Item tryCreateItem(@Nullable Object rawName) {
         if (rawName instanceof String name) {
-            Identifier itemName = Identifier.tryParse(name);
+            ResourceLocation itemName = ResourceLocation.tryParse(name);
             if (itemName != null) {
-                return BuiltInRegistries.ITEM.getValue(itemName);
+                return BuiltInRegistries.ITEM.get(itemName);
             }
         }
         return Items.AIR;
@@ -151,7 +151,7 @@ public class SpecialConverters {
         if (!(rawTag instanceof String tag) || tag.isEmpty()) {
             throw new ComputerException("Missing '" + SerializationConstants.TARGET + "'");
         }
-        Identifier rl = Identifier.tryParse(tag);
+        ResourceLocation rl = ResourceLocation.tryParse(tag);
         if (rl == null || !TileEntityOredictionificator.isValidTarget(rl)) {
             throw new ComputerException("Invalid '" + SerializationConstants.TARGET + "'");
         }

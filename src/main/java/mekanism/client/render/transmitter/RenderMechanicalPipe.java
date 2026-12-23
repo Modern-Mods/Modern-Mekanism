@@ -1,6 +1,5 @@
 package mekanism.client.render.transmitter;
 
-import mekanism.client.render.MekanismRenderType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
@@ -24,8 +23,9 @@ import mekanism.common.content.network.transmitter.MechanicalPipe;
 import mekanism.common.lib.transmitter.ConnectionType;
 import mekanism.common.tile.transmitter.TileEntityMechanicalPipe;
 import mekanism.common.util.EnumUtils;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
@@ -75,13 +75,13 @@ public class RenderMechanicalPipe extends RenderTransmitterBase<TileEntityMechan
         boolean[] renderSides = new boolean[6];
         boolean hasHorizontalSide = false;
         int verticalSides = 0;
-        VertexConsumer buffer = renderer.getBuffer(MekanismRenderType.BLOCK_TRANSLUCENT);
-        Vec3 camera = getCamera();
+        VertexConsumer buffer = renderer.getBuffer(Sheets.translucentCullBlockSheet());
+        Camera camera = getCamera();
         for (Direction side : EnumUtils.DIRECTIONS) {
             ConnectionType connectionType = pipe.getConnectionType(side);
             if (connectionType == ConnectionType.NORMAL) {
                 //If it is normal we need to render it manually so to have it be the correct dimensions instead of too narrow
-                MekanismRenderer.renderObject(getModel(side, fluidStack, stage), matrix.last(), buffer, color, glow, overlayLight, FaceDisplay.FRONT, camera, tile.getBlockPos());
+                MekanismRenderer.renderObject(getModel(side, fluidStack, stage), matrix, buffer, color, glow, overlayLight, FaceDisplay.FRONT, camera, tile.getBlockPos());
             } else if (connectionType != ConnectionType.NONE) {
                 connectionContents.add(side.getSerializedName() + connectionType.getSerializedName().toUpperCase(Locale.ROOT));
             }
@@ -103,7 +103,7 @@ public class RenderMechanicalPipe extends RenderTransmitterBase<TileEntityMechan
             // small gaps if we didn't render
             model.setSideRender(side, renderSides[side.ordinal()] || (side.getAxis().isVertical() && renderBase && stage != stages - 1));
         }
-        MekanismRenderer.renderObject(model, matrix.last(), buffer, color, glow, overlayLight, FaceDisplay.FRONT, camera, tile.getBlockPos());
+        MekanismRenderer.renderObject(model, matrix, buffer, color, glow, overlayLight, FaceDisplay.FRONT, camera, tile.getBlockPos());
         if (!connectionContents.isEmpty()) {
             matrix.pushPose();
             matrix.translate(0.5, 0.5, 0.5);

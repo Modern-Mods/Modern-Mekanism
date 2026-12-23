@@ -1,8 +1,5 @@
 package mekanism.client.recipe_viewer.jei;
 
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonInfo;
-import net.minecraft.client.input.MouseButtonEvent;
 import mekanism.client.gui.element.GuiElement;
 import mezz.jei.api.gui.inputs.IJeiGuiEventListener;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
@@ -35,7 +32,7 @@ public class MekJeiWidget implements IJeiGuiEventListener {
         //Shift the mouse positions to being global instead of relative
         mouseX += element.getX();
         mouseY += element.getY();
-        return element.mouseClicked(new MouseButtonEvent(mouseX, mouseY, new MouseButtonInfo(button, 0)), false);
+        return element.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
@@ -43,7 +40,7 @@ public class MekJeiWidget implements IJeiGuiEventListener {
         //Shift the mouse positions to being global instead of relative
         mouseX += element.getX();
         mouseY += element.getY();
-        return element.mouseReleased(new MouseButtonEvent(mouseX, mouseY, new MouseButtonInfo(button, 0)));
+        return element.mouseReleased(mouseX, mouseY, button);
     }
 
     @Override
@@ -51,7 +48,7 @@ public class MekJeiWidget implements IJeiGuiEventListener {
         //Shift the mouse positions to being global instead of relative
         mouseX += element.getX();
         mouseY += element.getY();
-        return element.mouseDragged(new MouseButtonEvent(mouseX, mouseY, new MouseButtonInfo(button, 0)), dragX, dragY);
+        return element.mouseDragged(mouseX, mouseY, button, dragX, dragY);
     }
 
     @Override
@@ -64,6 +61,6 @@ public class MekJeiWidget implements IJeiGuiEventListener {
 
     @Override
     public boolean keyPressed(double mouseX, double mouseY, int keyCode, int scanCode, int modifiers) {
-        return element.keyPressed(new KeyEvent(keyCode, scanCode, modifiers));
+        return element.keyPressed(keyCode, scanCode, modifiers);
     }
 }

@@ -4,13 +4,12 @@ import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import mekanism.api.SerializationConstants;
-import net.neoforged.neoforge.client.model.StandardModelParameters;
-import net.neoforged.neoforge.client.model.UnbakedModelLoader;
-import net.neoforged.neoforge.client.model.obj.ObjGeometry;
+import net.neoforged.neoforge.client.model.geometry.IGeometryLoader;
 import net.neoforged.neoforge.client.model.obj.ObjLoader;
+import net.neoforged.neoforge.client.model.obj.ObjModel;
 import org.jetbrains.annotations.NotNull;
 
-public class TransmitterLoader implements UnbakedModelLoader<TransmitterModel> {
+public class TransmitterLoader implements IGeometryLoader<TransmitterModel> {
 
     public static final TransmitterLoader INSTANCE = new TransmitterLoader();
 
@@ -21,11 +20,11 @@ public class TransmitterLoader implements UnbakedModelLoader<TransmitterModel> {
     @Override
     public TransmitterModel read(@NotNull JsonObject modelContents, @NotNull JsonDeserializationContext deserializationContext) throws JsonParseException {
         //Wrap the Obj loader to read our file
-        ObjGeometry model = (ObjGeometry) ObjLoader.INSTANCE.read(modelContents, deserializationContext).geometry();
-        ObjGeometry glass = null;
+        ObjModel model = ObjLoader.INSTANCE.read(modelContents, deserializationContext);
+        ObjModel glass = null;
         if (modelContents.has(SerializationConstants.GLASS)) {
-            glass = (ObjGeometry) ObjLoader.INSTANCE.read(modelContents.getAsJsonObject(SerializationConstants.GLASS), deserializationContext).geometry();
+            glass = ObjLoader.INSTANCE.read(modelContents.getAsJsonObject(SerializationConstants.GLASS), deserializationContext);
         }
-        return new TransmitterModel(StandardModelParameters.parse(modelContents, deserializationContext), model, glass);
+        return new TransmitterModel(model, glass);
     }
 }

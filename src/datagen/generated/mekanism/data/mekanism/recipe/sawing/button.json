@@ -5,10 +5,12 @@
     "tag": "minecraft:wooden_buttons"
   },
   "main_output": {
+    "count": 1,
     "id": "mekanism:sawdust"
   },
   "secondary_chance": 0.25,
   "secondary_output": {
+    "count": 1,
     "id": "mekanism:sawdust"
   }
 }

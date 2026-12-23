@@ -8,7 +8,7 @@ import mekanism.api.MekanismAPI;
 import mekanism.api.annotations.NothingNullByDefault;
 import mekanism.api.chemical.attribute.ChemicalAttribute;
 import mekanism.api.datamaps.chemical.ChemicalSolidTag;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -17,7 +17,7 @@ import org.jetbrains.annotations.Nullable;
 @NothingNullByDefault
 public class ChemicalBuilder {
 
-    private final Identifier texture;
+    private final ResourceLocation texture;
     private int tint = 0xFFFFFF;
 
     @SuppressWarnings("removal")
@@ -29,7 +29,7 @@ public class ChemicalBuilder {
     @Deprecated(forRemoval = true, since = "10.7.11")
     private boolean isGaseous = false;
 
-    protected ChemicalBuilder(Identifier texture) {
+    protected ChemicalBuilder(ResourceLocation texture) {
         this.texture = texture;
     }
 
@@ -57,9 +57,9 @@ public class ChemicalBuilder {
     }
 
     /**
-     * Gets the {@link Identifier} representing the texture this chemical will use.
+     * Gets the {@link ResourceLocation} representing the texture this chemical will use.
      */
-    public Identifier getTexture() {
+    public ResourceLocation getTexture() {
         return texture;
     }
 
@@ -85,12 +85,12 @@ public class ChemicalBuilder {
     /**
      * Sets the tag that represents the ore that goes with this {@link Chemical}.
      *
-     * @param oreTagLocation {@link Identifier} of the item tag representing the ore.
+     * @param oreTagLocation {@link ResourceLocation} of the item tag representing the ore.
      *
      * @deprecated Please see {@link ChemicalSolidTag}
      */
     @Deprecated(forRemoval = true, since = "10.7.11")
-    public ChemicalBuilder ore(Identifier oreTagLocation) {
+    public ChemicalBuilder ore(ResourceLocation oreTagLocation) {
         return ore(ItemTags.create(Objects.requireNonNull(oreTagLocation)));
     }
 
@@ -145,7 +145,7 @@ public class ChemicalBuilder {
     /**
      * Creates a builder for registering a {@link Chemical}, with a given texture.
      *
-     * @param texture A {@link Identifier} representing the texture this {@link Chemical} will use.
+     * @param texture A {@link ResourceLocation} representing the texture this {@link Chemical} will use.
      *
      * @return A builder for creating a {@link Chemical}.
      *
@@ -154,7 +154,7 @@ public class ChemicalBuilder {
      * It is recommended to override {@link Chemical#getColorRepresentation()} if this builder method is not used in combination with {@link #tint(int)} due to the
      * texture not needing tinting.
      */
-    public static ChemicalBuilder builder(Identifier texture) {
+    public static ChemicalBuilder builder(ResourceLocation texture) {
         return new ChemicalBuilder(Objects.requireNonNull(texture));
     }
 
@@ -164,7 +164,7 @@ public class ChemicalBuilder {
      * @return A builder for creating a {@link Chemical}.
      */
     public static ChemicalBuilder builder() {
-        return builder(Identifier.fromNamespaceAndPath(MekanismAPI.MEKANISM_MODID, "liquid/liquid"));
+        return builder(ResourceLocation.fromNamespaceAndPath(MekanismAPI.MEKANISM_MODID, "liquid/liquid"));
     }
 
     /**
@@ -173,7 +173,7 @@ public class ChemicalBuilder {
      * @return A builder for creating a {@link Chemical}.
      */
     public static ChemicalBuilder cleanSlurry() {
-        return builder(Identifier.fromNamespaceAndPath(MekanismAPI.MEKANISM_MODID, "slurry/clean"));
+        return builder(ResourceLocation.fromNamespaceAndPath(MekanismAPI.MEKANISM_MODID, "slurry/clean"));
     }
 
     /**
@@ -182,7 +182,7 @@ public class ChemicalBuilder {
      * @return A builder for creating a {@link Chemical}.
      */
     public static ChemicalBuilder dirtySlurry() {
-        return builder(Identifier.fromNamespaceAndPath(MekanismAPI.MEKANISM_MODID, "slurry/dirty"));
+        return builder(ResourceLocation.fromNamespaceAndPath(MekanismAPI.MEKANISM_MODID, "slurry/dirty"));
     }
 
     /**
@@ -191,7 +191,7 @@ public class ChemicalBuilder {
      * @return A builder for creating an {@link Chemical}.
      */
     public static ChemicalBuilder infuseType() {
-        return builder(Identifier.fromNamespaceAndPath(MekanismAPI.MEKANISM_MODID, "infuse_type/base"));
+        return builder(ResourceLocation.fromNamespaceAndPath(MekanismAPI.MEKANISM_MODID, "infuse_type/base"));
     }
 
     /**
@@ -200,6 +200,6 @@ public class ChemicalBuilder {
      * @return A builder for creating a {@link Chemical}.
      */
     public static ChemicalBuilder pigment() {
-        return builder(Identifier.fromNamespaceAndPath(MekanismAPI.MEKANISM_MODID, "pigment/base"));
+        return builder(ResourceLocation.fromNamespaceAndPath(MekanismAPI.MEKANISM_MODID, "pigment/base"));
     }
 }

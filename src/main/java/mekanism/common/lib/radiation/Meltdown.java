@@ -1,33 +1,27 @@
 package mekanism.common.lib.radiation;
 
-import net.minecraft.core.UUIDUtil;
 import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import mekanism.api.SerializationConstants;
 import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.WorldUtils;
 import net.minecraft.SharedConstants;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.protocol.game.ClientboundExplodePacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
-import net.minecraft.util.random.WeightedList;
-import net.minecraft.core.particles.ExplosionParticleInfo;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Explosion;
-import mekanism.common.util.NBTUtils;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.level.ServerExplosion;
-import net.minecraft.world.level.gamerules.GameRules;
-import java.util.Optional;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
@@ -38,11 +32,6 @@ import org.jetbrains.annotations.Nullable;
 public class Meltdown {
 
     private static final int DURATION = 5 * SharedConstants.TICKS_PER_SECOND;
-    //Copy of Level#DEFAULT_EXPLOSION_BLOCK_PARTICLES
-    private static final WeightedList<ExplosionParticleInfo> BLOCK_PARTICLES = WeightedList.<ExplosionParticleInfo>builder()
-          .add(new ExplosionParticleInfo(ParticleTypes.POOF, 0.5F, 1.0F))
-          .add(new ExplosionParticleInfo(ParticleTypes.SMOKE, 1.0F, 1.0F))
-          .build();
 
     private final BlockPos minPos, maxPos;
     private final double magnitude, chance;
@@ -67,31 +56,30 @@ public class Meltdown {
 
     @Nullable
     public static Meltdown load(CompoundTag tag) {
-        Optional<BlockPos> minPos = tag.read(SerializationConstants.MIN, BlockPos.CODEC);
-        Optional<BlockPos> maxPos = tag.read(SerializationConstants.MAX, BlockPos.CODEC);
-        Optional<UUID> id = tag.read(SerializationConstants.INVENTORY_ID, UUIDUtil.CODEC);
-        if (minPos.isEmpty() || maxPos.isEmpty() || id.isEmpty()) {
+        Optional<BlockPos> minPos = NbtUtils.readBlockPos(tag, SerializationConstants.MIN);
+        Optional<BlockPos> maxPos = NbtUtils.readBlockPos(tag, SerializationConstants.MAX);
+        if (minPos.isEmpty() || maxPos.isEmpty()) {
             return null;
         }
         return new Meltdown(
               minPos.get(),
               maxPos.get(),
-              tag.getDoubleOr(SerializationConstants.MAGNITUDE, 0D),
-              tag.getDoubleOr(SerializationConstants.CHANCE, 0D),
-              tag.getFloatOr(SerializationConstants.RADIUS, 0F),
-              id.get(),
-              tag.getIntOr(SerializationConstants.AGE, 0)
+              tag.getDouble(SerializationConstants.MAGNITUDE),
+              tag.getDouble(SerializationConstants.CHANCE),
+              tag.getFloat(SerializationConstants.RADIUS),
+              tag.getUUID(SerializationConstants.INVENTORY_ID),
+              tag.getInt(SerializationConstants.AGE)
         );
     }
 
     public CompoundTag write() {
         CompoundTag tag = new CompoundTag();
-        tag.store(SerializationConstants.MIN, BlockPos.CODEC, minPos);
-        tag.store(SerializationConstants.MAX, BlockPos.CODEC, maxPos);
+        tag.put(SerializationConstants.MIN, NbtUtils.writeBlockPos(minPos));
+        tag.put(SerializationConstants.MAX, NbtUtils.writeBlockPos(maxPos));
         tag.putDouble(SerializationConstants.MAGNITUDE, magnitude);
         tag.putDouble(SerializationConstants.CHANCE, chance);
         tag.putFloat(SerializationConstants.RADIUS, radius);
-        NBTUtils.writeUUID(tag, SerializationConstants.INVENTORY_ID, multiblockID);
+        tag.putUUID(SerializationConstants.INVENTORY_ID, multiblockID);
         tag.putInt(SerializationConstants.AGE, ticksExisted);
         return tag;
     }
@@ -99,11 +87,11 @@ public class Meltdown {
     public boolean update(ServerLevel world) {
         ticksExisted++;
 
-        if (world.getRandom().nextInt() % MekanismUtils.TICKS_PER_HALF_SECOND == 0 && world.getRandom().nextDouble() < magnitude * chance) {
-            int x = Mth.nextInt(world.getRandom(), minPos.getX(), maxPos.getX());
-            int y = Mth.nextInt(world.getRandom(), minPos.getY(), maxPos.getY());
-            int z = Mth.nextInt(world.getRandom(), minPos.getZ(), maxPos.getZ());
-            Explosion.BlockInteraction mode = world.getGameRules().get(GameRules.BLOCK_EXPLOSION_DROP_DECAY) ? Explosion.BlockInteraction.DESTROY_WITH_DECAY
+        if (world.random.nextInt() % MekanismUtils.TICKS_PER_HALF_SECOND == 0 && world.random.nextDouble() < magnitude * chance) {
+            int x = Mth.nextInt(world.random, minPos.getX(), maxPos.getX());
+            int y = Mth.nextInt(world.random, minPos.getY(), maxPos.getY());
+            int z = Mth.nextInt(world.random, minPos.getZ(), maxPos.getZ());
+            Explosion.BlockInteraction mode = world.getGameRules().getBoolean(GameRules.RULE_BLOCK_EXPLOSION_DROP_DECAY) ? Explosion.BlockInteraction.DESTROY_WITH_DECAY
                                                                                                                          : Explosion.BlockInteraction.DESTROY;
             createExplosion(world, x, y, z, radius, true, mode);
         }
@@ -119,7 +107,7 @@ public class Meltdown {
      * Creates an explosion and ensures all blocks that are inside our meltdown radius actually get destroyed
      */
     private void createExplosion(ServerLevel world, double x, double y, double z, float radius, boolean causesFire, Explosion.BlockInteraction mode) {
-        MeltdownExplosion explosion = new MeltdownExplosion(world, x, y, z, radius, causesFire, mode, multiblockID);
+        Explosion explosion = new MeltdownExplosion(world, x, y, z, radius, causesFire, mode, multiblockID);
         //Calculate which block positions should get broken based on the logic that would happen in Explosion#explode
         ObjectArrayList<BlockPos> toBlow = new ObjectArrayList<>();
         for (int j = 0; j < 16; ++j) {
@@ -133,7 +121,7 @@ public class Meltdown {
                         d0 = d0 / d3;
                         d1 = d1 / d3;
                         d2 = d2 / d3;
-                        float f = radius * (0.7F + world.getRandom().nextFloat() * 0.6F);
+                        float f = radius * (0.7F + world.random.nextFloat() * 0.6F);
                         double d4 = x;
                         double d6 = y;
                         double d8 = z;
@@ -160,59 +148,55 @@ public class Meltdown {
             }
         }
         //Try to make the explosion actually happen
-        int blockCount = 0;
         if (!EventHooks.onExplosionStart(world, explosion)) {
-            blockCount = explosion.explode();
+            explosion.explode();
+            explosion.finalizeExplosion(false);
         }
         //Note: Regardless of if the event got canceled vanilla syncs it to the client so that sounds and the like can play
-        syncExplosionToClient(world, explosion, blockCount);
+        syncExplosionToClient(world, explosion);
 
         //Next go through the different locations that were inside our reactor that should have exploded and make sure
         // that if they didn't explode that we manually run the logic to make them "explode" so that the reactor stops
         //Note: Shuffle so that the drops don't end up all in one corner of an explosion
-        Util.shuffle(toBlow, world.getRandom());
+        Util.shuffle(toBlow, world.random);
         List<Pair<ItemStack, BlockPos>> drops = new ArrayList<>();
         for (BlockPos toExplode : toBlow) {
             world.getBlockState(toExplode)
-                  .onExplosionHit(world, toExplode, explosion, (stack, position) -> addOrAppendStack(drops, stack, position));
+                  .onExplosionHit(world, toExplode, explosion, (stack, position) -> Explosion.addOrAppendStack(drops, stack, position));
         }
         for (Pair<ItemStack, BlockPos> pair : drops) {
             Block.popResource(world, pair.getSecond(), pair.getFirst());
         }
     }
 
-    private static void addOrAppendStack(List<Pair<ItemStack, BlockPos>> drops, ItemStack stack, BlockPos pos) {
-        for (int i = 0; i < drops.size(); i++) {
-            Pair<ItemStack, BlockPos> pair = drops.get(i);
-            ItemStack existing = pair.getFirst();
-            if (ItemEntity.areMergable(existing, stack)) {
-                drops.set(i, Pair.of(ItemEntity.merge(existing, stack, 16), pair.getSecond()));
-                if (stack.isEmpty()) {
-                    return;
-                }
-            }
-        }
-        drops.add(Pair.of(stack, pos));
-    }
-
-    private static void syncExplosionToClient(ServerLevel level, ServerExplosion explosion, int blockCount) {
+    private static void syncExplosionToClient(ServerLevel level, Explosion explosion) {
         //Note: We can just sync the explosion the same way vanilla does (ServerLevel#explode) after setting it off
         // as the client doesn't need to know about the multiblock's uuid that caused the meltdown
+        if (!explosion.interactsWithBlocks()) {
+            explosion.clearToBlow();
+        }
         Vec3 center = explosion.center();
         for (ServerPlayer player : level.players()) {
-            if (player.distanceToSqr(center) < 4096.0) {
-                player.connection.send(new ClientboundExplodePacket(center, explosion.radius(), blockCount, Optional.ofNullable(explosion.getHitPlayers().get(player)),
-                      explosion.isSmall() ? ParticleTypes.EXPLOSION : ParticleTypes.EXPLOSION_EMITTER, SoundEvents.GENERIC_EXPLODE, BLOCK_PARTICLES));
+            if (player.distanceToSqr(center.x, center.y, center.z) < 4096.0) {
+                player.connection.send(new ClientboundExplodePacket(center.x, center.y, center.z,
+                      explosion.radius(),
+                      explosion.getToBlow(),
+                      explosion.getHitPlayers().get(player),
+                      explosion.getBlockInteraction(),
+                      explosion.getSmallExplosionParticles(),
+                      explosion.getLargeExplosionParticles(),
+                      explosion.getExplosionSound()
+                ));
             }
         }
     }
 
-    public static class MeltdownExplosion extends ServerExplosion {
+    public static class MeltdownExplosion extends Explosion {
 
         private final UUID multiblockID;
 
-        private MeltdownExplosion(ServerLevel world, double x, double y, double z, float radius, boolean causesFire, BlockInteraction mode, UUID multiblockID) {
-            super(world, null, null, null, new Vec3(x, y, z), radius, causesFire, mode);
+        private MeltdownExplosion(Level world, double x, double y, double z, float radius, boolean causesFire, BlockInteraction mode, UUID multiblockID) {
+            super(world, null, x, y, z, radius, causesFire, mode);
             this.multiblockID = multiblockID;
         }
 

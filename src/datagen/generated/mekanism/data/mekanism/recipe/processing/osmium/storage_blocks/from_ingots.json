@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "#c:ingots/osmium",
-    "P": "mekanism:ingot_osmium"
+    "#": {
+      "tag": "c:ingots/osmium"
+    },
+    "P": {
+      "item": "mekanism:ingot_osmium"
+    }
   },
   "pattern": [
     "###",
@@ -11,6 +15,7 @@
     "###"
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:block_osmium"
   }
 }

@@ -3,12 +3,13 @@ package mekanism.api.heat;
 import mekanism.api.IContentsListener;
 import mekanism.api.SerializationConstants;
 import mekanism.api.annotations.NothingNullByDefault;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.common.util.ValueIOSerializable;
+import net.neoforged.neoforge.common.util.INBTSerializable;
 
 @NothingNullByDefault
-public interface IHeatCapacitor extends ValueIOSerializable, IContentsListener {
+public interface IHeatCapacitor extends INBTSerializable<CompoundTag>, IContentsListener {
 
     /**
      * Returns the temperature of this capacitor.
@@ -82,7 +83,9 @@ public interface IHeatCapacitor extends ValueIOSerializable, IContentsListener {
     }
 
     @Override
-    default void serialize(ValueOutput output) {
-        output.putDouble(SerializationConstants.STORED, getHeat());
+    default CompoundTag serializeNBT(HolderLookup.Provider provider) {
+        CompoundTag nbt = new CompoundTag();
+        nbt.putDouble(SerializationConstants.STORED, getHeat());
+        return nbt;
     }
 }

@@ -1,6 +1,5 @@
 package mekanism.client.render.tileentity;
 
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -12,16 +11,16 @@ import mekanism.common.util.MekanismUtils.ResourceType;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.profiling.ProfilerFiller;
 
 @NothingNullByDefault
 public class RenderPersonalChest extends MekanismTileEntityRenderer<TileEntityPersonalChest> {
 
-    private static final Identifier texture = MekanismUtils.getResource(ResourceType.TEXTURE_BLOCKS, "models/personal_chest.png");
+    private static final ResourceLocation texture = MekanismUtils.getResource(ResourceType.TEXTURE_BLOCKS, "models/personal_chest.png");
 
     private final ModelPart lid;
     private final ModelPart bottom;
@@ -45,7 +44,7 @@ public class RenderPersonalChest extends MekanismTileEntityRenderer<TileEntityPe
         }
         float lidAngle = 1.0F - tile.getOpenNess(partialTick);
         lidAngle = 1.0F - lidAngle * lidAngle * lidAngle;
-        VertexConsumer builder = renderer.getBuffer(RenderTypes.entityCutout(texture));
+        VertexConsumer builder = renderer.getBuffer(RenderType.entityCutout(texture));
         lid.xRot = -(lidAngle * Mth.HALF_PI);
         lock.xRot = lid.xRot;
         lid.render(matrix, builder, light, overlayLight);

@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "#c:ingots/refined_obsidian",
-    "P": "mekanism:ingot_refined_obsidian"
+    "#": {
+      "tag": "c:ingots/refined_obsidian"
+    },
+    "P": {
+      "item": "mekanism:ingot_refined_obsidian"
+    }
   },
   "pattern": [
     "###",
@@ -11,6 +15,7 @@
     "###"
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:block_refined_obsidian"
   }
 }

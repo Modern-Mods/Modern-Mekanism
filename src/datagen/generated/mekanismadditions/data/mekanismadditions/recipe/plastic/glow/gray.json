@@ -2,10 +2,18 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    "mekanismadditions:gray_plastic",
-    "mekanismadditions:gray_plastic",
-    "mekanismadditions:gray_plastic",
-    "#c:dusts/glowstone"
+    {
+      "item": "mekanismadditions:gray_plastic"
+    },
+    {
+      "item": "mekanismadditions:gray_plastic"
+    },
+    {
+      "item": "mekanismadditions:gray_plastic"
+    },
+    {
+      "tag": "c:dusts/glowstone"
+    }
   ],
   "result": {
     "count": 3,

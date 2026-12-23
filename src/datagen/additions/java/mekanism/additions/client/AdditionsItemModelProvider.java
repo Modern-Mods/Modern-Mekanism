@@ -1,22 +1,27 @@
 package mekanism.additions.client;
 
+import java.util.List;
 import java.util.Map;
 import mekanism.additions.common.MekanismAdditions;
 import mekanism.additions.common.registries.AdditionsBlocks;
+import mekanism.additions.common.registries.AdditionsItems;
 import mekanism.client.model.BaseItemModelProvider;
 import mekanism.common.registration.INamedEntry;
+import mekanism.common.registration.impl.ItemRegistryObject;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.Identifier;
-import net.minecraft.server.packs.resources.ResourceManager;
+import net.neoforged.neoforge.client.model.generators.ModelFile;
+import net.neoforged.neoforge.common.DeferredSpawnEggItem;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 public class AdditionsItemModelProvider extends BaseItemModelProvider {
 
-    public AdditionsItemModelProvider(PackOutput output, ResourceManager resourceManager) {
-        super(output, MekanismAdditions.MODID, resourceManager);
+    public AdditionsItemModelProvider(PackOutput output, ExistingFileHelper existingFileHelper) {
+        super(output, MekanismAdditions.MODID, existingFileHelper);
     }
 
     @Override
     protected void registerModels() {
+        withParent(AdditionsItems.BALLOONS, "item/balloon");
         withParent(AdditionsBlocks.GLOW_PANELS, "item/glow_panel");
         withParent(AdditionsBlocks.PLASTIC_BLOCKS, "block/plastic/block");
         withParent(AdditionsBlocks.SLICK_PLASTIC_BLOCKS, "block/plastic/slick");
@@ -32,12 +37,18 @@ public class AdditionsItemModelProvider extends BaseItemModelProvider {
         withParent(AdditionsBlocks.PLASTIC_GLOW_SLABS, "block/plastic/glow_slab");
         withParent(AdditionsBlocks.TRANSPARENT_PLASTIC_STAIRS, "block/plastic/transparent_stairs");
         withParent(AdditionsBlocks.TRANSPARENT_PLASTIC_SLABS, "block/plastic/transparent_slab");
+        ModelFile spawnEgg = getExistingFile(mcLoc("item/template_spawn_egg"));
+        for (ItemRegistryObject<DeferredSpawnEggItem> egg : List.of(AdditionsItems.BABY_BLAZE_SPAWN_EGG, AdditionsItems.BABY_BREEZE_SPAWN_EGG,
+              AdditionsItems.BABY_EVOKER_SPAWN_EGG, AdditionsItems.BABY_ILLUSIONER_SPAWN_EGG, AdditionsItems.BABY_PILLAGER_SPAWN_EGG,
+              AdditionsItems.BABY_RAVAGER_SPAWN_EGG, AdditionsItems.BABY_VINDICATOR_SPAWN_EGG, AdditionsItems.BABY_WITCH_SPAWN_EGG)) {
+            getBuilder(egg.getName()).parent(spawnEgg);
+        }
     }
 
     private void withParent(Map<?, ? extends INamedEntry> items, String modelName) {
-        Identifier parent = modLoc(modelName);
+        ModelFile parent = getExistingFile(modLoc(modelName));
         for (INamedEntry item : items.values()) {
-            model(item.getName(), parent);
+            getBuilder(item.getName()).parent(parent);
         }
     }
 }

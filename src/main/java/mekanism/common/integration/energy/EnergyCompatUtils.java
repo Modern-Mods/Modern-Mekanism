@@ -4,7 +4,9 @@ import java.util.List;
 import java.util.function.BiFunction;
 import mekanism.api.energy.IStrictEnergyHandler;
 import mekanism.common.capabilities.Capabilities;
+import mekanism.common.integration.energy.fluxnetworks.FNEnergyCompat;
 import mekanism.common.integration.energy.forgeenergy.ForgeEnergyCompat;
+import mekanism.common.integration.energy.grandpower.GPEnergyCompat;
 import mekanism.common.registration.impl.TileEntityTypeDeferredRegister.BlockEntityTypeBuilder;
 import mekanism.common.tile.base.CapabilityTileEntity;
 import net.minecraft.core.BlockPos;
@@ -17,7 +19,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.BlockCapability;
+import net.neoforged.neoforge.capabilities.EntityCapability;
 import net.neoforged.neoforge.capabilities.ICapabilityProvider;
+import net.neoforged.neoforge.capabilities.ItemCapability;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -30,8 +34,10 @@ public class EnergyCompatUtils {
     private static final List<IEnergyCompat> energyCompats = List.of(
           //We always have our own energy capability as the first one we check
           new StrictEnergyCompat(),
-          //TODO(port26): Re-add GPEnergyCompat (above Forge's) once Grand Power has a 26.1.2 version
-          //TODO(port26): Re-add FNEnergyCompat (above Forge's) once Flux Networks has a version
+          //Note: We check the Grand Power capability above Forge's so that we allow it to use the higher throughput amount supported by Grand Power
+          new GPEnergyCompat(),
+          //Note: We check the Flux Networks capability above Forge's so that we allow it to use the higher throughput amount supported by Flux Networks
+          new FNEnergyCompat(),
           new ForgeEnergyCompat()
     );
 
@@ -70,18 +76,30 @@ public class EnergyCompatUtils {
     public static void registerItemCapabilities(RegisterCapabilitiesEvent event, Item item, ICapabilityProvider<ItemStack, Void, IStrictEnergyHandler> mekProvider) {
         for (IEnergyCompat energyCompat : energyCompats) {
             if (energyCompat.capabilityExists()) {
-                energyCompat.registerItem(event, item, mekProvider);
+                register(event, energyCompat.getCapability().item(), energyCompat.getProviderAs(mekProvider), item);
             }
         }
+    }
+
+    //Note: This extra method is required so that the code can compile even though inlining without the cast doesn't display any errors until attempting to compile
+    @SuppressWarnings("unchecked")
+    private static <CAP> void register(RegisterCapabilitiesEvent event, ItemCapability<CAP, Void> capability, ICapabilityProvider<ItemStack, Void, ?> provider, Item item) {
+        event.registerItem(capability, (ICapabilityProvider<ItemStack, Void, CAP>) provider, item);
     }
 
     public static <ENTITY extends Entity> void registerEntityCapabilities(RegisterCapabilitiesEvent event, EntityType<ENTITY> entity,
           ICapabilityProvider<? super ENTITY, ?, IStrictEnergyHandler> mekProvider) {
         for (IEnergyCompat energyCompat : energyCompats) {
             if (energyCompat.capabilityExists()) {
-                energyCompat.registerEntity(event, entity, mekProvider);
+                register(event, energyCompat.getCapability().entity(), entity, energyCompat.getProviderAs(mekProvider));
             }
         }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <ENTITY extends Entity, CAP, CONTEXT> void register(RegisterCapabilitiesEvent event, EntityCapability<CAP, CONTEXT> capability, EntityType<ENTITY> entity,
+          ICapabilityProvider<? super ENTITY, ?, ?> provider) {
+        event.registerEntity(capability, entity, (ICapabilityProvider<? super ENTITY, CONTEXT, CAP>) provider);
     }
 
     public static void addBlockCapabilities(BlockEntityTypeBuilder<? extends CapabilityTileEntity> builder) {

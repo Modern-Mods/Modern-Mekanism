@@ -5,6 +5,7 @@
     "item": "minecraft:oxidized_copper_grate"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:weathered_copper_grate"
   }
 }

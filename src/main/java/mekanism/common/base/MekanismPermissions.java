@@ -1,6 +1,5 @@
 package mekanism.common.base;
 
-import net.minecraft.server.permissions.PermissionCheck;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -22,15 +21,15 @@ import org.jetbrains.annotations.Nullable;
 public class MekanismPermissions {
 
     private static final List<PermissionNode<?>> NODES_TO_REGISTER = new ArrayList<>();
-    private static final PermissionResolver<Boolean> PLAYER_IS_OP = (player, uuid, context) -> player != null && Commands.LEVEL_GAMEMASTERS.check(player.permissions());
+    private static final PermissionResolver<Boolean> PLAYER_IS_OP = (player, uuid, context) -> player != null && player.hasPermissions(Commands.LEVEL_GAMEMASTERS);
     private static final PermissionResolver<Boolean> ALWAYS_TRUE = (player, uuid, context) -> true;
 
     public static final PermissionNode<Boolean> BYPASS_SECURITY = node("bypass_security", PermissionTypes.BOOLEAN,
-          (player, uuid, context) -> player != null && player.level().getServer().getPlayerList().isOp(player.nameAndId()));
+          (player, uuid, context) -> player != null && player.server.getPlayerList().isOp(player.getGameProfile()));
 
     //Commands
     public static final CommandPermissionNode COMMAND = new CommandPermissionNode(node("command", PermissionTypes.BOOLEAN,
-          (player, uuid, contexts) -> player != null && Commands.LEVEL_ALL.check(player.permissions())), Commands.LEVEL_ALL);
+          (player, uuid, contexts) -> player != null && player.hasPermissions(Commands.LEVEL_ALL)), Commands.LEVEL_ALL);
 
     public static final CommandPermissionNode COMMAND_BUILD = nodeOpCommand("build");
     public static final CommandPermissionNode COMMAND_BUILD_REMOVE = nodeSubCommand(COMMAND_BUILD, "remove");
@@ -110,13 +109,13 @@ public class MekanismPermissions {
         return PermissionAPI.getPermission(player, node, context);
     }
 
-    public record CommandPermissionNode(PermissionNode<Boolean> node, PermissionCheck fallbackLevel) implements Predicate<CommandSourceStack> {
+    public record CommandPermissionNode(PermissionNode<Boolean> node, int fallbackLevel) implements Predicate<CommandSourceStack> {
 
         @Override
         public boolean test(CommandSourceStack source) {
             //See https://github.com/MinecraftForge/MinecraftForge/commit/f7eea35cb9b043aae0a3866a9578724aa7560585 for details on why
             // has permission is checked first and the implications
-            return fallbackLevel.check(source.permissions()) || source.source instanceof ServerPlayer player && PermissionAPI.getPermission(player, node);
+            return source.hasPermission(fallbackLevel) || source.source instanceof ServerPlayer player && PermissionAPI.getPermission(player, node);
         }
     }
 

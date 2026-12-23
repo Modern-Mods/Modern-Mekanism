@@ -2,9 +2,15 @@
   "type": "mekanism:mek_data",
   "category": "misc",
   "key": {
-    "#": "mekanism:basic_energy_cube",
-    "E": "mekanism:energy_tablet",
-    "L": "#c:dusts/lithium"
+    "#": {
+      "item": "mekanism:basic_energy_cube"
+    },
+    "E": {
+      "item": "mekanism:energy_tablet"
+    },
+    "L": {
+      "tag": "c:dusts/lithium"
+    }
   },
   "pattern": [
     "LEL",
@@ -12,6 +18,7 @@
     "LEL"
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:basic_induction_cell"
   }
 }

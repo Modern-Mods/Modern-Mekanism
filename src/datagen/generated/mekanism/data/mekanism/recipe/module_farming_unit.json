@@ -2,10 +2,18 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "minecraft:iron_hoe",
-    "A": "#c:alloys/advanced",
-    "H": "mekanism:hdpe_sheet",
-    "P": "mekanism:module_base"
+    "#": {
+      "item": "minecraft:iron_hoe"
+    },
+    "A": {
+      "tag": "c:alloys/advanced"
+    },
+    "H": {
+      "item": "mekanism:hdpe_sheet"
+    },
+    "P": {
+      "item": "mekanism:module_base"
+    }
   },
   "pattern": [
     "A#A",
@@ -13,6 +21,7 @@
     "HHH"
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:module_farming_unit"
   }
 }

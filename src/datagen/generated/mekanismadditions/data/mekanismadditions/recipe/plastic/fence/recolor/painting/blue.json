@@ -15,6 +15,7 @@
     }
   },
   "output": {
+    "count": 1,
     "id": "mekanismadditions:blue_plastic_fence"
   },
   "per_tick_usage": false

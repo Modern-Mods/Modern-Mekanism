@@ -2,7 +2,7 @@
   "type": "mekanism:crushing",
   "input": {
     "count": 1,
-    "tag": "c:flowers/tall"
+    "tag": "minecraft:tall_flowers"
   },
   "output": {
     "count": 2,

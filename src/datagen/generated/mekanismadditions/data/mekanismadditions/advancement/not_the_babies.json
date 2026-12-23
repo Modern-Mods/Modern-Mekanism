@@ -1,6 +1,20 @@
 {
   "parent": "mekanism:root",
   "criteria": {
+    "baby_blaze": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mekanismadditions:baby_blaze"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
     "baby_bogged": {
       "conditions": {
         "entity": [
@@ -9,6 +23,20 @@
             "entity": "this",
             "predicate": {
               "type": "mekanismadditions:baby_bogged"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "baby_breeze": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mekanismadditions:baby_breeze"
             }
           }
         ]
@@ -43,14 +71,56 @@
       },
       "trigger": "minecraft:player_killed_entity"
     },
-    "baby_parched": {
+    "baby_evoker": {
       "conditions": {
         "entity": [
           {
             "condition": "minecraft:entity_properties",
             "entity": "this",
             "predicate": {
-              "type": "mekanismadditions:baby_parched"
+              "type": "mekanismadditions:baby_evoker"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "baby_illusioner": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mekanismadditions:baby_illusioner"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "baby_pillager": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mekanismadditions:baby_pillager"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "baby_ravager": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mekanismadditions:baby_ravager"
             }
           }
         ]
@@ -85,6 +155,34 @@
       },
       "trigger": "minecraft:player_killed_entity"
     },
+    "baby_vindicator": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mekanismadditions:baby_vindicator"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "baby_witch": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mekanismadditions:baby_witch"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
     "baby_wither_skeleton": {
       "conditions": {
         "entity": [
@@ -107,6 +205,7 @@
     },
     "frame": "goal",
     "icon": {
+      "count": 1,
       "id": "minecraft:wither_skeleton_skull"
     },
     "title": {
@@ -118,10 +217,17 @@
       "baby_bogged",
       "baby_creeper",
       "baby_enderman",
-      "baby_parched",
       "baby_skeleton",
       "baby_stray",
-      "baby_wither_skeleton"
+      "baby_wither_skeleton",
+      "baby_blaze",
+      "baby_breeze",
+      "baby_evoker",
+      "baby_illusioner",
+      "baby_pillager",
+      "baby_ravager",
+      "baby_vindicator",
+      "baby_witch"
     ]
   ],
   "sends_telemetry_event": true

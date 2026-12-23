@@ -26,12 +26,14 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.registries.DeferredHolder;
+import org.jetbrains.annotations.Nullable;
 
 public class AdditionsTagProvider extends BaseTagProvider {
 
-    public AdditionsTagProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-        super(output, lookupProvider, MekanismAdditions.MODID);
+    public AdditionsTagProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider, @Nullable ExistingFileHelper existingFileHelper) {
+        super(output, lookupProvider, MekanismAdditions.MODID, existingFileHelper);
     }
 
     @Override
@@ -59,7 +61,6 @@ public class AdditionsTagProvider extends BaseTagProvider {
         getBuilder(EntityTypeTags.FALL_DAMAGE_IMMUNE).add(AdditionsEntityTypes.BALLOON);
         getBuilder(EntityTypeTags.SKELETONS).add(
               AdditionsEntityTypes.BABY_BOGGED,
-              AdditionsEntityTypes.BABY_PARCHED,
               AdditionsEntityTypes.BABY_SKELETON,
               AdditionsEntityTypes.BABY_STRAY,
               AdditionsEntityTypes.BABY_WITHER_SKELETON
@@ -77,17 +78,42 @@ public class AdditionsTagProvider extends BaseTagProvider {
         getBuilder(AdditionsTags.Entities.ENDERMEN)
               .addIntrinsic(BuiltInRegistries.ENTITY_TYPE, EntityType.ENDERMAN)
               .add(AdditionsEntityTypes.BABY_ENDERMAN);
-        getBuilder(AdditionsTags.Entities.PARCHED)
-              .addIntrinsic(BuiltInRegistries.ENTITY_TYPE, EntityType.PARCHED)
-              .add(AdditionsEntityTypes.BABY_PARCHED);
         getBuilder(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES).add(AdditionsEntityTypes.BABY_STRAY);
+        getBuilder(EntityTypeTags.FALL_DAMAGE_IMMUNE).add(
+              AdditionsEntityTypes.BABY_BLAZE,
+              AdditionsEntityTypes.BABY_BREEZE
+        );
+        getBuilder(EntityTypeTags.FREEZE_HURTS_EXTRA_TYPES).add(AdditionsEntityTypes.BABY_BLAZE);
+        getBuilder(EntityTypeTags.NO_ANGER_FROM_WIND_CHARGE).add(AdditionsEntityTypes.BABY_BREEZE);
+        getBuilder(EntityTypeTags.DEFLECTS_PROJECTILES).add(AdditionsEntityTypes.BABY_BREEZE);
+        getBuilder(EntityTypeTags.CAN_TURN_IN_BOATS).add(AdditionsEntityTypes.BABY_BREEZE);
+        getBuilder(EntityTypeTags.DISMOUNTS_UNDERWATER).add(AdditionsEntityTypes.BABY_RAVAGER);
+        getBuilder(EntityTypeTags.ILLAGER).add(
+              AdditionsEntityTypes.BABY_EVOKER,
+              AdditionsEntityTypes.BABY_ILLUSIONER,
+              AdditionsEntityTypes.BABY_PILLAGER,
+              AdditionsEntityTypes.BABY_VINDICATOR
+        );
+        getBuilder(EntityTypeTags.RAIDERS).add(
+              AdditionsEntityTypes.BABY_EVOKER,
+              AdditionsEntityTypes.BABY_ILLUSIONER,
+              AdditionsEntityTypes.BABY_PILLAGER,
+              AdditionsEntityTypes.BABY_RAVAGER,
+              AdditionsEntityTypes.BABY_VINDICATOR,
+              AdditionsEntityTypes.BABY_WITCH
+        );
         getBuilder(PVI_COMPAT).add(
               AdditionsEntityTypes.BABY_CREEPER,
               AdditionsEntityTypes.BABY_ENDERMAN,
-              AdditionsEntityTypes.BABY_PARCHED,
               AdditionsEntityTypes.BABY_SKELETON,
               AdditionsEntityTypes.BABY_STRAY,
-              AdditionsEntityTypes.BABY_WITHER_SKELETON
+              AdditionsEntityTypes.BABY_WITHER_SKELETON,
+              AdditionsEntityTypes.BABY_EVOKER,
+              AdditionsEntityTypes.BABY_ILLUSIONER,
+              AdditionsEntityTypes.BABY_PILLAGER,
+              AdditionsEntityTypes.BABY_RAVAGER,
+              AdditionsEntityTypes.BABY_VINDICATOR,
+              AdditionsEntityTypes.BABY_WITCH
         );
     }
 

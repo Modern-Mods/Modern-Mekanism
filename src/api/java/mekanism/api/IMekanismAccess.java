@@ -1,5 +1,6 @@
 package mekanism.api;
 
+import mekanism.api.integration.emi.IMekanismEmiHelper;
 import mekanism.api.integration.jei.IMekanismJEIHelper;
 import mekanism.api.recipes.ingredients.creator.IChemicalIngredientCreator;
 import mekanism.api.recipes.ingredients.creator.IChemicalStackIngredientCreator;
@@ -25,8 +26,13 @@ public interface IMekanismAccess {
      */
     IMekanismJEIHelper jeiHelper();
 
-    //TODO: Re-enable once EMI is available for 26.1.2 (EMI integration is currently excluded from compilation)
-    //IMekanismEmiHelper emiHelper();
+    /**
+     * Gets a helper to interact with some of Mekanism's EMI integration internals. This should only be called if EMI is loaded.
+     *
+     * @throws IllegalStateException if EMI is not loaded.
+     * @since 10.5.10
+     */
+    IMekanismEmiHelper emiHelper();
 
     /**
      * Gets the item stack ingredient creator.

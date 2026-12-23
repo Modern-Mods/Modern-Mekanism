@@ -9,16 +9,18 @@ import mekanism.tools.common.item.ItemMekanismShield;
 import mekanism.tools.common.registries.ToolsItems;
 import net.minecraft.core.Holder;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
-import net.minecraft.server.packs.resources.ResourceManager;
+import net.neoforged.neoforge.client.model.generators.ItemModelBuilder;
+import net.neoforged.neoforge.client.model.generators.ModelFile.ExistingModelFile;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 public class ToolsItemModelProvider extends BaseItemModelProvider {
 
     private static final String HORSE_ARMOR_SUFFIX = "_horse_armor";
 
-    public ToolsItemModelProvider(PackOutput output, ResourceManager resourceManager) {
-        super(output, MekanismTools.MODID, resourceManager);
+    public ToolsItemModelProvider(PackOutput output, ExistingFileHelper existingFileHelper) {
+        super(output, MekanismTools.MODID, existingFileHelper);
     }
 
     @Override
@@ -42,7 +44,7 @@ public class ToolsItemModelProvider extends BaseItemModelProvider {
                 generated(holder, modLoc("item/" + name.substring(0, name.length() - HORSE_ARMOR_SUFFIX.length()) + "/horse_armor"));
                 continue;
             }
-            Identifier texture;
+            ResourceLocation texture;
             if (isVanilla(holder, name)) {
                 texture = itemTexture(holder);
             } else {
@@ -61,9 +63,16 @@ public class ToolsItemModelProvider extends BaseItemModelProvider {
         return false;
     }
 
-    private void addShieldModel(INamedEntry shield, Identifier particle) {
-        //Note: Which model is used (and the blocking state) is declared in the handwritten items/*.json
-        model(shield.getName() + "_blocking", mcLoc("item/shield_blocking"), "particle", particle);
-        model(shield.getName(), mcLoc("item/shield"), "particle", particle);
+    private void addShieldModel(INamedEntry shield, ResourceLocation particle) {
+        ItemModelBuilder blockingModel = getBuilder(shield.getName() + "_blocking")
+              .parent(new ExistingModelFile(mcLoc(folder + "/shield_blocking"), existingFileHelper))
+              .texture("particle", particle);
+        getBuilder(shield.getName())
+              .parent(new ExistingModelFile(mcLoc(folder + "/shield"), existingFileHelper))
+              .texture("particle", particle)
+              .override()
+              .predicate(modLoc("blocking"), 1)
+              .model(blockingModel)
+              .end();
     }
 }

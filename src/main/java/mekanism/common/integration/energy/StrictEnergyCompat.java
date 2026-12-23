@@ -3,12 +3,11 @@ package mekanism.common.integration.energy;
 import mekanism.api.annotations.NothingNullByDefault;
 import mekanism.api.energy.IStrictEnergyHandler;
 import mekanism.common.capabilities.Capabilities;
+import mekanism.common.capabilities.MultiTypeCapability;
 import net.neoforged.neoforge.capabilities.ICapabilityProvider;
 
 @NothingNullByDefault
 public class StrictEnergyCompat implements IEnergyCompat {
-
-    private static final IEnergyCapability CAPABILITY = IEnergyCapability.of(Capabilities.STRICT_ENERGY);
 
     @Override
     public boolean isUsable() {
@@ -16,8 +15,8 @@ public class StrictEnergyCompat implements IEnergyCompat {
     }
 
     @Override
-    public IEnergyCapability getCapability() {
-        return CAPABILITY;
+    public MultiTypeCapability<IStrictEnergyHandler> getCapability() {
+        return Capabilities.STRICT_ENERGY;
     }
 
     @Override

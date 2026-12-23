@@ -1,7 +1,5 @@
 package mekanism.common.content.network.transmitter;
 
-import java.util.Optional;
-import mekanism.common.capabilities.LegacyCapabilityCache;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
@@ -45,9 +43,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -60,8 +60,8 @@ public abstract class LogisticalTransporterBase extends Transmitter<IItemHandler
     protected int nextId = 0;
     protected int delay = 0;
     protected int delayCount = 0;
-    private final Map<Direction, LegacyCapabilityCache<IItemHandler>> capabilityCache = new EnumMap<>(Direction.class);
-    private final Long2ReferenceMap<EnumMap<Direction, LegacyCapabilityCache<IItemHandler>>> fallbackHandlerCache = new Long2ReferenceRBTreeMap<>();
+    private final Map<Direction, BlockCapabilityCache<IItemHandler, Direction>> capabilityCache = new EnumMap<>(Direction.class);
+    private final Long2ReferenceMap<EnumMap<Direction, BlockCapabilityCache<IItemHandler, Direction>>> fallbackHandlerCache = new Long2ReferenceRBTreeMap<>();
 
     protected LogisticalTransporterBase(TileEntityTransmitter tile, TransporterTier tier) {
         super(tile, TransmissionType.ITEM);
@@ -70,7 +70,7 @@ public abstract class LogisticalTransporterBase extends Transmitter<IItemHandler
 
     @Nullable
     private IItemHandler getCapForSide(Direction logisticalSide) {
-        LegacyCapabilityCache<IItemHandler> cache = capabilityCache.get(logisticalSide);
+        BlockCapabilityCache<IItemHandler, Direction> cache = capabilityCache.get(logisticalSide);
         if (cache == null) {
             cache = Capabilities.ITEM.createCache((ServerLevel) getLevel(), getBlockPos().relative(logisticalSide), logisticalSide.getOpposite(), this::isValid);
             capabilityCache.put(logisticalSide, cache);
@@ -80,8 +80,8 @@ public abstract class LogisticalTransporterBase extends Transmitter<IItemHandler
 
     @Nullable
     private IItemHandler getFallbackCapForSide(long pos, Direction handlerSide) {
-        EnumMap<Direction, LegacyCapabilityCache<IItemHandler>> sideCache = fallbackHandlerCache.computeIfAbsent(pos, k -> new EnumMap<>(Direction.class));
-        LegacyCapabilityCache<IItemHandler> cache = sideCache.get(handlerSide);
+        EnumMap<Direction, BlockCapabilityCache<IItemHandler, Direction>> sideCache = fallbackHandlerCache.computeIfAbsent(pos, k -> new EnumMap<>(Direction.class));
+        BlockCapabilityCache<IItemHandler, Direction> cache = sideCache.get(handlerSide);
         if (cache == null) {
             cache = Capabilities.ITEM.createCache((ServerLevel) getLevel(), BlockPos.of(pos), handlerSide, this::isValid);
             sideCache.put(handlerSide, cache);
@@ -92,7 +92,7 @@ public abstract class LogisticalTransporterBase extends Transmitter<IItemHandler
 
     @Override
     protected AbstractAcceptorCache<IItemHandler, ?> createAcceptorCache() {
-        return new AcceptorCache<>(getTransmitterTile(), Capabilities.ITEM);
+        return new AcceptorCache<>(getTransmitterTile(), Capabilities.ITEM.block());
     }
 
     @Override
@@ -364,13 +364,12 @@ public abstract class LogisticalTransporterBase extends Transmitter<IItemHandler
     public boolean handleUpdateTag(@NotNull CompoundTag tag, @NotNull HolderLookup.Provider provider) {
         boolean refreshModelData = super.handleUpdateTag(tag, provider);
         transit.clear();
-        Optional<ListTag> storedItems = tag.getList(SerializationConstants.ITEMS);
-        if (storedItems.isPresent()) {
-            ListTag tagList = storedItems.get();
+        if (tag.contains(SerializationConstants.ITEMS, Tag.TAG_LIST)) {
+            ListTag tagList = tag.getList(SerializationConstants.ITEMS, Tag.TAG_COMPOUND);
             for (int i = 0; i < tagList.size(); i++) {
-                CompoundTag compound = tagList.getCompoundOrEmpty(i);
+                CompoundTag compound = tagList.getCompound(i);
                 TransporterStack stack = TransporterStack.readFromUpdate(provider, compound);
-                addStack(compound.getIntOr(SerializationConstants.INDEX, 0), stack);
+                addStack(compound.getInt(SerializationConstants.INDEX), stack);
             }
         }
         return refreshModelData;
@@ -383,11 +382,10 @@ public abstract class LogisticalTransporterBase extends Transmitter<IItemHandler
     }
 
     protected void readFromNBT(HolderLookup.Provider provider, CompoundTag nbtTags) {
-        Optional<ListTag> storedItems = nbtTags.getList(SerializationConstants.ITEMS);
-        if (storedItems.isPresent()) {
-            ListTag tagList = storedItems.get();
+        if (nbtTags.contains(SerializationConstants.ITEMS, Tag.TAG_LIST)) {
+            ListTag tagList = nbtTags.getList(SerializationConstants.ITEMS, Tag.TAG_COMPOUND);
             for (int i = 0; i < tagList.size(); i++) {
-                addStack(nextId++, TransporterStack.readFromNBT(provider, tagList.getCompoundOrEmpty(i)));
+                addStack(nextId++, TransporterStack.readFromNBT(provider, tagList.getCompound(i)));
             }
         }
     }

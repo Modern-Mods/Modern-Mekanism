@@ -9,6 +9,7 @@
     "item": "minecraft:cobblestone_wall"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:mossy_cobblestone_wall"
   },
   "per_tick_usage": false

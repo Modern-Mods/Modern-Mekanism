@@ -9,6 +9,7 @@
     "item": "minecraft:chiseled_copper"
   },
   "output": {
+    "count": 1,
     "id": "minecraft:exposed_chiseled_copper"
   },
   "per_tick_usage": true

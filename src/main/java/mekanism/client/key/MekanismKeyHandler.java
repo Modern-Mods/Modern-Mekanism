@@ -30,9 +30,6 @@ import top.theillusivec4.curios.api.SlotResult;
 
 public class MekanismKeyHandler {
 
-    //Note: Translation key is key.category.mekanism.mekanism. Has to be declared before the key mappings as the builder defaults to it
-    public static final KeyMapping.Category CATEGORY = new KeyMapping.Category(Mekanism.rl(Mekanism.MODID));
-
     public static final KeyMapping handModeSwitchKey = new MekKeyBindingBuilder().description(MekanismLang.KEY_HAND_MODE).conflictInGame().keyCode(GLFW.GLFW_KEY_N)
           .onKeyDown((kb, isRepeat) -> {
               Player player = Minecraft.getInstance().player;
@@ -73,7 +70,6 @@ public class MekanismKeyHandler {
           }).build();
 
     public static void registerKeybindings(RegisterKeyMappingsEvent event) {
-        event.registerCategory(CATEGORY);
         ClientRegistrationUtil.registerKeyBindings(event, handModeSwitchKey, headModeSwitchKey, chestModeSwitchKey, legsModeSwitchKey, feetModeSwitchKey,
               detailsKey, descriptionKey, moduleTweakerKey, boostKey, hudKey);
     }

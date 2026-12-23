@@ -1,6 +1,5 @@
 package mekanism.common.block.basic;
 
-import mekanism.common.registration.BlockIdContext;
 import mekanism.common.block.BlockMekanism;
 import mekanism.common.resource.BlockResourceInfo;
 import net.minecraft.core.BlockPos;
@@ -16,7 +15,7 @@ public class BlockResource extends BlockMekanism {
 
     //TODO: Isn't as "generic"? So make it be from one BlockType thing?
     public BlockResource(@NotNull BlockResourceInfo resource) {
-        super(resource.modifyProperties(BlockIdContext.properties().requiresCorrectToolForDrops()));
+        super(resource.modifyProperties(BlockBehaviour.Properties.of().requiresCorrectToolForDrops()));
         this.resource = resource;
     }
 

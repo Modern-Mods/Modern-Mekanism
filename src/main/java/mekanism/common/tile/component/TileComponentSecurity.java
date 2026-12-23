@@ -1,8 +1,5 @@
 package mekanism.common.tile.component;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.core.component.DataComponentGetter;
 import java.util.List;
 import java.util.UUID;
 import mekanism.api.SerializationConstants;
@@ -18,8 +15,10 @@ import mekanism.common.registries.MekanismDataComponents;
 import mekanism.common.tile.base.TileEntityMekanism;
 import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.NBTUtils;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.NotNull;
 
@@ -85,7 +84,7 @@ public class TileComponentSecurity implements ITileComponent {
     }
 
     @Override
-    public void applyImplicitComponents(@NotNull DataComponentGetter input) {
+    public void applyImplicitComponents(@NotNull BlockEntity.DataComponentInput input) {
         securityMode = input.getOrDefault(MekanismDataComponents.SECURITY, securityMode);
         setOwnerUUID(input.getOrDefault(MekanismDataComponents.OWNER, ownerUUID));
     }
@@ -106,7 +105,7 @@ public class TileComponentSecurity implements ITileComponent {
     }
 
     @Override
-    public void deserialize(ValueInput securityNBT) {
+    public void deserialize(CompoundTag securityNBT, HolderLookup.Provider provider) {
         NBTUtils.setEnumIfPresent(securityNBT, SerializationConstants.SECURITY_MODE, SecurityMode.BY_ID, mode -> securityMode = mode);
         //Note: We can just set the owner uuid directly as the frequency data should be set already from the frequency component
         // Or if it was cleared due to changing owner data as an item, the block place should update it properly
@@ -115,13 +114,15 @@ public class TileComponentSecurity implements ITileComponent {
     }
 
     @Override
-    public void serialize(ValueOutput securityNBT) {
+    public CompoundTag serialize(HolderLookup.Provider provider) {
+        CompoundTag securityNBT = new CompoundTag();
         if (securityMode != SecurityMode.PUBLIC) {
             NBTUtils.writeEnum(securityNBT, SerializationConstants.SECURITY_MODE, securityMode);
         }
         if (ownerUUID != null) {
-            NBTUtils.writeUUID(securityNBT, SerializationConstants.OWNER_UUID, ownerUUID);
+            securityNBT.putUUID(SerializationConstants.OWNER_UUID, ownerUUID);
         }
+        return securityNBT;
     }
 
     @Override
@@ -130,15 +131,15 @@ public class TileComponentSecurity implements ITileComponent {
     }
 
     @Override
-    public void addToUpdateTag(ValueOutput updateTag) {
+    public void addToUpdateTag(CompoundTag updateTag) {
         if (ownerUUID != null) {
-            NBTUtils.writeUUID(updateTag, SerializationConstants.OWNER_UUID, ownerUUID);
+            updateTag.putUUID(SerializationConstants.OWNER_UUID, ownerUUID);
             updateTag.putString(SerializationConstants.OWNER_NAME, MekanismUtils.getLastKnownUsername(ownerUUID));
         }
     }
 
     @Override
-    public void readFromUpdateTag(ValueInput updateTag) {
+    public void readFromUpdateTag(CompoundTag updateTag) {
         NBTUtils.setUUIDIfPresent(updateTag, SerializationConstants.OWNER_UUID, uuid -> ownerUUID = uuid);
         NBTUtils.setStringIfPresent(updateTag, SerializationConstants.OWNER_NAME, name -> ownerName = name);
     }

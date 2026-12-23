@@ -2,9 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "minecraft:iron_bars",
-    "R": "#c:dusts/redstone",
-    "S": "#c:ingots/steel"
+    "#": {
+      "item": "minecraft:iron_bars"
+    },
+    "R": {
+      "tag": "c:dusts/redstone"
+    },
+    "S": {
+      "tag": "c:ingots/steel"
+    }
   },
   "pattern": [
     "RRR",

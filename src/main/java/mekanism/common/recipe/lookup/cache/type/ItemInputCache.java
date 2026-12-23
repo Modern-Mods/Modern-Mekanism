@@ -3,9 +3,7 @@ package mekanism.common.recipe.lookup.cache.type;
 import java.util.List;
 import mekanism.api.recipes.MekanismRecipe;
 import mekanism.api.recipes.ingredients.ItemStackIngredient;
-import net.minecraft.core.Holder;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackLinkedSet;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -27,10 +25,10 @@ public class ItemInputCache<RECIPE extends MekanismRecipe<?>> extends ComponentS
         if (input.isSimple()) {
             //Simple ingredients don't actually check anything related to NBT,
             // so we can add the items to our base/raw input cache directly
-            for (Holder<Item> item : (Iterable<Holder<Item>>) input.items()::iterator) {
-                if (!item.value().equals(Items.AIR)) {
+            for (ItemStack item : input.getItems()) {
+                if (!item.isEmpty()) {
                     //Ignore empty stacks as some mods have ingredients that some stacks are empty
-                    addInputCache(item.value(), recipe);
+                    addInputCache(item.getItem(), recipe);
                 }
             }
         } else if (input.getCustomIngredient() instanceof CompoundIngredient(List<Ingredient> children)) {
@@ -41,12 +39,12 @@ public class ItemInputCache<RECIPE extends MekanismRecipe<?>> extends ComponentS
                 result |= mapIngredient(recipe, child);
             }
             return result;
-        } else if (input.getCustomIngredient() instanceof DataComponentIngredient componentIngredient && componentIngredient.componentsExhaustive()) {
+        } else if (input.getCustomIngredient() instanceof DataComponentIngredient componentIngredient && componentIngredient.isStrict()) {
             //Special handling for neo's NBT Ingredient as it requires an exact component match
-            for (Holder<Item> item : (Iterable<Holder<Item>>) input.items()::iterator) {
+            for (ItemStack item : input.getItems()) {
                 //Note: We copy it with a count of one, as we need to copy it anyway to ensure nothing somehow causes our backing map to mutate it,
                 // so while we are at it, we just set the size to one, as we don't care about the size
-                addNbtInputCache(new ItemStack(item, 1, componentIngredient.components()), recipe);
+                addNbtInputCache(item.copyWithCount(1), recipe);
             }
         } else {
             //Else it is a custom ingredient, so we don't have a great way of handling it using the normal extraction checks

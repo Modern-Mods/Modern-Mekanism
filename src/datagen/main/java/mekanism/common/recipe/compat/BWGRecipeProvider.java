@@ -7,7 +7,6 @@ import mekanism.api.datagen.recipe.builder.ItemStackToChemicalRecipeBuilder;
 import mekanism.api.datagen.recipe.builder.ItemStackToItemStackRecipeBuilder;
 import mekanism.api.recipes.ingredients.ItemStackIngredient;
 import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess;
-import mekanism.common.recipe.DataGenIngredients;
 import mekanism.api.text.EnumColor;
 import mekanism.common.Mekanism;
 import mekanism.common.lib.FieldReflectionHelper;
@@ -92,7 +91,7 @@ public class BWGRecipeProvider extends CompatRecipeProvider {
         }
         TagKey<Item> makesDyeTag = tag("dye/makes_" + makeTarget + "_dye");
         ICondition tagNotEmpty = new NotCondition(new TagEmptyCondition(makesDyeTag));
-        ItemStackIngredient inputIngredient = DataGenIngredients.item().from(makesDyeTag);
+        ItemStackIngredient inputIngredient = IngredientCreatorAccess.item().from(makesDyeTag);
         ItemStackToItemStackRecipeBuilder.enriching(
                     inputIngredient,
                     new ItemStack(output, large ? 4 : 2)
@@ -130,7 +129,7 @@ public class BWGRecipeProvider extends CompatRecipeProvider {
         crushing(consumer, basePath, BWGBlocks.CRACKED_DACITE_BRICKS_SET, BWGBlocks.DACITE_SET, villageUpdate);
         //Dacite Pillar -> Dacite
         ItemStackToItemStackRecipeBuilder.crushing(
-                    DataGenIngredients.item().from(BWGBlocks.DACITE_PILLAR.get()),
+                    IngredientCreatorAccess.item().from(BWGBlocks.DACITE_PILLAR.get()),
                     new ItemStack(BWGBlocks.DACITE_SET.getBase(), 2)
               ).addCondition(villageUpdate)
               .build(consumer, Mekanism.rl(basePath + "from_dacite_pillar"));
@@ -150,7 +149,7 @@ public class BWGRecipeProvider extends CompatRecipeProvider {
         //White Dacite Bricks -> White Dacite
         crushing(consumer, basePath, BWGBlocks.CRACKED_WHITE_DACITE_BRICKS_SET, BWGBlocks.WHITE_DACITE_SET, villageUpdate);
         ItemStackToItemStackRecipeBuilder.crushing(
-                    DataGenIngredients.item().from(BWGBlocks.WHITE_DACITE_PILLAR.get()),
+                    IngredientCreatorAccess.item().from(BWGBlocks.WHITE_DACITE_PILLAR.get()),
                     new ItemStack(BWGBlocks.WHITE_DACITE_SET.getBase(), 2)
               ).addCondition(villageUpdate)
               .build(consumer, Mekanism.rl(basePath + "from_white_dacite_pillar"));
@@ -185,7 +184,7 @@ public class BWGRecipeProvider extends CompatRecipeProvider {
 
     private void crushing(RecipeOutput consumer, ItemLike input, ItemLike output, String path, @Nullable ICondition condition) {
         ItemStackToItemStackRecipeBuilder.crushing(
-                    DataGenIngredients.item().from(input),
+                    IngredientCreatorAccess.item().from(input),
                     new ItemStack(output)
               ).addCondition(condition == null ? modLoaded : condition)
               .build(consumer, Mekanism.rl(path));
@@ -273,7 +272,7 @@ public class BWGRecipeProvider extends CompatRecipeProvider {
 
     private void enriching(RecipeOutput consumer, ItemLike input, ItemLike output, String path, @Nullable ICondition condition) {
         ItemStackToItemStackRecipeBuilder.enriching(
-                    DataGenIngredients.item().from(input),
+                    IngredientCreatorAccess.item().from(input),
                     new ItemStack(output)
               ).addCondition(condition == null ? modLoaded : condition)
               .build(consumer, Mekanism.rl(path));
@@ -303,7 +302,7 @@ public class BWGRecipeProvider extends CompatRecipeProvider {
 
     private void infuseMoss(RecipeOutput consumer, ItemLike input, ItemLike output, String path) {
         ItemStackChemicalToItemStackRecipeBuilder.metallurgicInfusing(
-                    DataGenIngredients.item().from(input),
+                    IngredientCreatorAccess.item().from(input),
                     IngredientCreatorAccess.chemicalStack().from(MekanismAPITags.Chemicals.BIO, 10),
                     new ItemStack(output),
                     false

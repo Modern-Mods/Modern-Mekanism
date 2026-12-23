@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "#c:raw_materials/uranium",
-    "P": "mekanism:raw_uranium"
+    "#": {
+      "tag": "c:raw_materials/uranium"
+    },
+    "P": {
+      "item": "mekanism:raw_uranium"
+    }
   },
   "pattern": [
     "###",
@@ -11,6 +15,7 @@
     "###"
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:block_raw_uranium"
   }
 }

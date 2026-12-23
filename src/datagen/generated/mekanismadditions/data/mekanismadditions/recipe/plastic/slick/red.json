@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "#": "mekanismadditions:red_plastic",
-    "S": "#c:slime_balls"
+    "#": {
+      "item": "mekanismadditions:red_plastic"
+    },
+    "S": {
+      "tag": "c:slimeballs"
+    }
   },
   "pattern": [
     " # ",

@@ -1,12 +1,14 @@
 package mekanism.api.providers;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 @SuppressWarnings("removal")
+@MethodsReturnNonnullByDefault
 @Deprecated(forRemoval = true, since = "10.7.11")
 public interface IFluidProvider extends IBaseProvider {
 
@@ -25,7 +27,7 @@ public interface IFluidProvider extends IBaseProvider {
     }
 
     @Override
-    default Identifier getRegistryName() {
+    default ResourceLocation getRegistryName() {
         return BuiltInRegistries.FLUID.getKey(getFluid());
     }
 

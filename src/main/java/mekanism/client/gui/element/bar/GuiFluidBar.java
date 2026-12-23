@@ -1,6 +1,5 @@
 package mekanism.client.gui.element.bar;
 
-import mekanism.client.gui.GuiUtils;
 import java.util.List;
 import mekanism.api.fluid.IExtendedFluidTank;
 import mekanism.api.math.MathUtils;
@@ -10,7 +9,7 @@ import mekanism.client.render.MekanismRenderer.FluidTextureType;
 import mekanism.common.MekanismLang;
 import mekanism.common.network.to_server.PacketDropperUse.TankType;
 import mekanism.common.util.text.TextUtils;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -33,8 +32,8 @@ public class GuiFluidBar extends GuiTankBar<FluidStack> {
     }
 
     @Override
-    protected void applyRenderColor(GuiGraphicsExtractor guiGraphics, FluidStack stack) {
-        GuiUtils.color(guiGraphics, stack);
+    protected void applyRenderColor(GuiGraphics guiGraphics, FluidStack stack) {
+        MekanismRenderer.color(guiGraphics, stack);
     }
 
     @Override

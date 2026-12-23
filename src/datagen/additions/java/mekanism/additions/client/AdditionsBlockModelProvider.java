@@ -1,15 +1,19 @@
 package mekanism.additions.client;
 
-import java.util.function.BiConsumer;
-import mekanism.client.model.BaseBlockModelProvider;
 import mekanism.additions.common.MekanismAdditions;
-import net.minecraft.client.data.models.model.ModelInstance;
-import net.minecraft.resources.Identifier;
-import net.minecraft.server.packs.resources.ResourceManager;
+import mekanism.client.model.BaseBlockModelProvider;
+import net.minecraft.data.PackOutput;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 public class AdditionsBlockModelProvider extends BaseBlockModelProvider {
 
-    public AdditionsBlockModelProvider(BiConsumer<Identifier, ModelInstance> output, ResourceManager resourceManager) {
-        super(MekanismAdditions.MODID, output, resourceManager);
+    //TODO: Add helpers for the color block stuff
+    public AdditionsBlockModelProvider(PackOutput output, ExistingFileHelper existingFileHelper) {
+        super(output, MekanismAdditions.MODID, existingFileHelper);
+    }
+
+    @Override
+    protected void registerModels() {
+
     }
 }

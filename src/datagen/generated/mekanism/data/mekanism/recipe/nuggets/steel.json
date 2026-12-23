@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "mekanism:ingot_steel"
+    {
+      "item": "mekanism:ingot_steel"
+    }
   ],
   "result": {
     "count": 9,

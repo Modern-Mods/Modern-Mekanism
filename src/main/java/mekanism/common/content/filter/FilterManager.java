@@ -1,8 +1,5 @@
 package mekanism.common.content.filter;
 
-import net.minecraft.world.level.storage.ValueOutput.TypedOutputList;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import com.mojang.serialization.DataResult;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -16,6 +13,11 @@ import mekanism.common.inventory.container.MekanismContainer;
 import mekanism.common.inventory.container.sync.list.SyncableFilterList;
 import mekanism.common.lib.collection.HashList;
 import mekanism.common.util.NBTUtils;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.RegistryOps;
 import org.jetbrains.annotations.Nullable;
 
@@ -159,22 +161,36 @@ public class FilterManager<FILTER extends IFilter<?>> {
         }));
     }
 
-    public void writeToNBT(ValueOutput output) {
+    public void writeToNBT(HolderLookup.Provider provider, CompoundTag nbt) {
         if (!filters.isEmpty()) {
-            TypedOutputList<IFilter<?>> list = output.list(SerializationConstants.FILTERS, BaseFilter.GENERIC_CODEC);
+            ListTag filterTags = new ListTag(filters.size());
+            RegistryOps<Tag> serializationContext = provider.createSerializationContext(NbtOps.INSTANCE);
             for (FILTER filter : filters) {
-                list.add(filter);
+                DataResult<Tag> encoded = BaseFilter.GENERIC_CODEC.encodeStart(serializationContext, filter);
+                encoded.ifSuccess(filterTags::add);
+                encoded.ifError(error -> Mekanism.logger.warn("Failed to serialize filter: {}", error.message()));
+            }
+            if (!filterTags.isEmpty()) {
+                nbt.put(SerializationConstants.FILTERS, filterTags);
             }
         }
     }
 
-    public void readFromNBT(ValueInput input) {
+    public void readFromNBT(HolderLookup.Provider provider, CompoundTag nbt) {
         filters.clear();
         //Instantiate an empty cache for enabled filters so that when we add enabled filters
         // we can also add them to the enabled ones, and also overwrite our old cache
         enabledFilters = new ArrayList<>();
-        for (IFilter<?> filter : input.listOrEmpty(SerializationConstants.FILTERS, BaseFilter.GENERIC_CODEC)) {
-            tryAddFilter(filter, false);
-        }
+        NBTUtils.setListIfPresent(nbt, SerializationConstants.FILTERS, Tag.TAG_COMPOUND, tagList -> {
+            RegistryOps<Tag> serializationContext = provider.createSerializationContext(NbtOps.INSTANCE);
+            for (int i = 0, size = tagList.size(); i < size; i++) {
+                DataResult<IFilter<?>> decoded = BaseFilter.GENERIC_CODEC.parse(serializationContext, tagList.getCompound(i));
+                if (decoded.isSuccess()) {
+                    tryAddFilter(decoded.getOrThrow(), false);
+                } else {
+                    decoded.ifError(error -> Mekanism.logger.warn("Failed to deserialize stored filter: {}", error.message()));
+                }
+            }
+        });
     }
 }

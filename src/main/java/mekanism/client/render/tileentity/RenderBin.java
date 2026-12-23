@@ -1,6 +1,5 @@
 package mekanism.client.render.tileentity;
 
-import net.minecraft.util.ARGB;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import java.util.Optional;
@@ -14,7 +13,8 @@ import mekanism.common.inventory.slot.BinInventorySlot;
 import mekanism.common.tier.BinTier;
 import mekanism.common.tile.TileEntityBin;
 import mekanism.common.util.WorldUtils;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.Font.DisplayMode;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -83,11 +83,11 @@ public class RenderBin extends MekanismTileEntityRenderer<TileEntityBin> {
                 // ourselves so need to trick it
                 matrix.last().normal().set(FAKE_NORMALS);
                 //Calculate lighting based on the light at the block the bin is facing
-                light = LevelRenderer.getLightCoords(world, tile.getBlockPos().relative(facing));
-                renderItem(binSlot.getRenderStack(), ItemDisplayContext.GUI, matrix, light, overlayLight, world,
+                light = LevelRenderer.getLightColor(world, tile.getBlockPos().relative(facing));
+                Minecraft.getInstance().getItemRenderer().renderStatic(binSlot.getRenderStack(), ItemDisplayContext.GUI, light, overlayLight, matrix, renderer, world,
                       MathUtils.clampToInt(tile.getBlockPos().asLong()));
                 matrix.popPose();
-                renderText(matrix, light, overlayLight, getCount(tile), facing, 0.02F);
+                renderText(matrix, renderer, light, overlayLight, getCount(tile), facing, 0.02F);
             }
         }
     }
@@ -106,7 +106,7 @@ public class RenderBin extends MekanismTileEntityRenderer<TileEntityBin> {
     }
 
     @SuppressWarnings("incomplete-switch")
-    private void renderText(@NotNull PoseStack matrix, int light, int overlayLight, Component text, Direction side,
+    private void renderText(@NotNull PoseStack matrix, @NotNull MultiBufferSource renderer, int light, int overlayLight, Component text, Direction side,
           float maxScale) {
         matrix.pushPose();
         matrix.translate(0, -0.25, 0);
@@ -137,7 +137,7 @@ public class RenderBin extends MekanismTileEntityRenderer<TileEntityBin> {
         matrix.translate(displayWidth / 2, 1, displayHeight / 2);
         matrix.mulPose(Axis.XP.rotationDegrees(-90));
 
-        Font font = context.font();
+        Font font = context.getFont();
 
         int requiredWidth = Math.max(font.width(text), 1);
         int requiredHeight = font.lineHeight + 2;
@@ -153,8 +153,8 @@ public class RenderBin extends MekanismTileEntityRenderer<TileEntityBin> {
         int realWidth = Mth.floor(displayWidth / scale);
         int offsetX = (realWidth - requiredWidth) / 2;
         int offsetY = (realHeight - requiredHeight) / 2;
-        collector.submitText(matrix, offsetX - realWidth / 2, 1 + offsetY - realHeight / 2, text.getVisualOrderText(), false, DisplayMode.POLYGON_OFFSET, light,
-              ARGB.opaque(overlayLight), 0, 0);
+        font.drawInBatch(text, offsetX - realWidth / 2, 1 + offsetY - realHeight / 2, overlayLight,
+              false, matrix.last().pose(), renderer, DisplayMode.POLYGON_OFFSET, 0, light);
         matrix.popPose();
     }
 }

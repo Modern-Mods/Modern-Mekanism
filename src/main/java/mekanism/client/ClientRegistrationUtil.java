@@ -1,9 +1,7 @@
 package mekanism.client;
 
-import net.minecraft.world.entity.ItemOwner;
-import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty;
-import java.util.concurrent.ConcurrentHashMap;
-import mekanism.common.Mekanism;
+import com.mojang.blaze3d.shaders.FogShape;
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.lang.ref.WeakReference;
 import mekanism.api.text.EnumColor;
 import mekanism.client.gui.machine.GuiAdvancedElectricMachine;
@@ -24,42 +22,23 @@ import mekanism.common.registries.MekanismDataComponents;
 import mekanism.common.tile.prefab.TileEntityAdvancedElectricMachine;
 import mekanism.common.tile.prefab.TileEntityElectricMachine;
 import net.minecraft.client.Camera;
-import net.minecraft.client.color.block.BlockTintSource;
-import net.minecraft.client.color.item.ItemTintSource;
-import net.minecraft.client.renderer.block.FluidModel;
-import net.minecraft.client.renderer.block.BlockAndTintGetter;
-import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
-import net.minecraft.client.renderer.fog.FogData;
-import net.minecraft.client.renderer.fog.environment.FogEnvironment;
-import net.minecraft.client.resources.model.sprite.Material;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
-import net.neoforged.neoforge.client.fluid.FluidTintSource;
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import org.joml.Vector4f;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.color.block.BlockColor;
+import net.minecraft.client.color.item.ItemColor;
 import net.minecraft.client.gui.screens.MenuScreens.ScreenConstructor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.client.renderer.item.ItemPropertyFunction;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
-import net.minecraft.util.ARGB;
+import net.minecraft.util.FastColor;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -67,68 +46,20 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.neoforge.client.model.DynamicFluidContainerModel;
 import net.neoforged.neoforge.fluids.FluidType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
 
 public class ClientRegistrationUtil {
-
-    /**
-     * Replacement of the removed BlockColor, the result gets wrapped into {@link BlockTintSource}s.
-     */
-    @FunctionalInterface
-    public interface BlockColor {
-
-        int getColor(BlockState state, @Nullable BlockGetter level, @Nullable BlockPos pos, int tintIndex);
-    }
-
-    /**
-     * Replacement of the removed ItemColor, the handlers are looked up by {@link MekanismItemTintSource}, which has to be referenced from the tints of the item definition.
-     */
-    @FunctionalInterface
-    public interface ItemColor {
-
-        int getColor(ItemStack stack, int tintIndex);
-    }
-
-    /**
-     * Replacement of the removed ItemPropertyFunction, exposed to item definitions through {@link OverrideProperty}.
-     */
-    @FunctionalInterface
-    public interface ItemPropertyFunction {
-
-        float call(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity, int seed);
-    }
-
-    private static final Map<Item, ItemColor> ITEM_COLORS = new HashMap<>();
-
-    /**
-     * Item tint source that redirects to the {@link ItemColor} that was registered for the item.
-     */
-    public record MekanismItemTintSource(int index) implements ItemTintSource {
-
-        public static final MapCodec<MekanismItemTintSource> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-              Codec.INT.optionalFieldOf("index", 0).forGetter(MekanismItemTintSource::index)
-        ).apply(instance, MekanismItemTintSource::new));
-
-        @Override
-        public int calculate(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity) {
-            ItemColor color = ITEM_COLORS.get(stack.getItem());
-            return color == null ? -1 : color.getColor(stack, index);
-        }
-
-        @Override
-        public MapCodec<? extends ItemTintSource> type() {
-            return MAP_CODEC;
-        }
-    }
 
     private static final BlockColor COLORED_BLOCK_COLOR = (state, world, pos, tintIndex) -> {
         Block block = state.getBlock();
@@ -155,35 +86,35 @@ public class ClientRegistrationUtil {
                 return 0xFF555555;
             }
             int[] rgbCode = color.getRgbCode();
-            return ARGB.color(255, rgbCode[0], rgbCode[1], rgbCode[2]);
+            return FastColor.ARGB32.color(255, rgbCode[0], rgbCode[1], rgbCode[2]);
         }
         return -1;
     };
-    //TODO(port26): PENDIENTE: bucket tint (DynamicFluidContainerModel.Colors): the item definition of the buckets has to use the neoforge fluid container model with its tint source
+    private static final ItemColor BUCKET_ITEM_COLOR = new DynamicFluidContainerModel.Colors();
 
     private ClientRegistrationUtil() {
     }
 
     @SafeVarargs
-    public static <T extends BlockEntity, S extends BlockEntityRenderState> void bindTileEntityRenderer(EntityRenderersEvent.RegisterRenderers event, BlockEntityRendererProvider<T, S> rendererProvider,
+    public static <T extends BlockEntity> void bindTileEntityRenderer(EntityRenderersEvent.RegisterRenderers event, BlockEntityRendererProvider<T> rendererProvider,
           TileEntityTypeRegistryObject<? extends T>... tileEntityTypeROs) {
         if (tileEntityTypeROs.length == 0) {
             throw new IllegalArgumentException("No renderers provided.");
         } else if (tileEntityTypeROs.length == 1) {
             event.registerBlockEntityRenderer(tileEntityTypeROs[0].get(), rendererProvider);
         } else {
-            BlockEntityRendererProvider<T, S> provider = new BlockEntityRendererProvider<>() {
+            BlockEntityRendererProvider<T> provider = new BlockEntityRendererProvider<>() {
                 @Nullable
                 private WeakReference<Context> cachedContext;
                 @Nullable
-                private WeakReference<BlockEntityRenderer<T, S>> cachedRenderer;
+                private WeakReference<BlockEntityRenderer<T>> cachedRenderer;
 
                 @NotNull
                 @Override
-                public BlockEntityRenderer<T, S> create(@NotNull Context context) {
+                public BlockEntityRenderer<T> create(@NotNull Context context) {
                     //If there is a cached context and renderer make use of it, otherwise create one and cache it
                     // this allows us to reduce the number of renderer classes we create
-                    BlockEntityRenderer<T, S> renderer = cachedRenderer == null ? null : cachedRenderer.get();
+                    BlockEntityRenderer<T> renderer = cachedRenderer == null ? null : cachedRenderer.get();
                     if (cachedContext == null || cachedContext.get() != context || renderer == null) {
                         renderer = rendererProvider.create(context);
                         cachedContext = new WeakReference<>(context);
@@ -198,9 +129,9 @@ public class ClientRegistrationUtil {
         }
     }
 
-    public static void registerClientReloadListeners(AddClientReloadListenersEvent event, PreparableReloadListener... listeners) {
-        for (int i = 0; i < listeners.length; i++) {
-            event.addListener(Mekanism.rl("client_reload_listener_" + i), listeners[i]);
+    public static void registerClientReloadListeners(RegisterClientReloadListenersEvent event, PreparableReloadListener... listeners) {
+        for (PreparableReloadListener listener : listeners) {
+            event.registerReloadListener(listener);
         }
     }
 
@@ -229,78 +160,38 @@ public class ClientRegistrationUtil {
         }
     }
 
-    private static final Map<Item, Map<Identifier, ItemPropertyFunction>> PROPERTY_OVERRIDES = new ConcurrentHashMap<>();
-
-    public static void setPropertyOverride(Holder<Item> item, Identifier override, ItemPropertyFunction propertyGetter) {
-        PROPERTY_OVERRIDES.computeIfAbsent(item.value(), key -> new ConcurrentHashMap<>()).put(override, propertyGetter);
+    public static void setPropertyOverride(Holder<Item> item, ResourceLocation override, ItemPropertyFunction propertyGetter) {
+        ItemProperties.register(item.value(), override, propertyGetter);
     }
 
-    /**
-     * Range select property ({@code mekanism:override}) that redirects to the function registered via {@link #setPropertyOverride}.
-     */
-    public record OverrideProperty(Identifier key) implements RangeSelectItemModelProperty {
-
-        public static final MapCodec<OverrideProperty> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-              Identifier.CODEC.fieldOf("key").forGetter(OverrideProperty::key)
-        ).apply(instance, OverrideProperty::new));
-
-        @Override
-        public float get(ItemStack stack, @Nullable ClientLevel level, @Nullable ItemOwner owner, int seed) {
-            Map<Identifier, ItemPropertyFunction> functions = PROPERTY_OVERRIDES.get(stack.getItem());
-            ItemPropertyFunction function = functions == null ? null : functions.get(key);
-            return function == null ? 0 : function.call(stack, level, owner == null ? null : owner.asLivingEntity(), seed);
-        }
-
-        @Override
-        public MapCodec<OverrideProperty> type() {
-            return MAP_CODEC;
-        }
-    }
-
-    public static void registerItemColorHandler(RegisterColorHandlersEvent.ItemTintSources event, ItemColor itemColor, ItemLike... items) {
+    public static void registerItemColorHandler(RegisterColorHandlersEvent.Item event, ItemColor itemColor, ItemLike... items) {
         for (ItemLike itemProvider : items) {
-            ITEM_COLORS.put(itemProvider.asItem(), itemColor);
+            event.register(itemColor, itemProvider);
         }
     }
 
     @SafeVarargs
-    public static void registerBlockColorHandler(RegisterColorHandlersEvent.BlockTintSources event, BlockColor blockColor, Holder<Block>... blocks) {
-        //Tint indices used by Mekanism blocks are 0 and 1
-        List<BlockTintSource> tintSources = new ArrayList<>();
-        for (int i = 0; i < 2; i++) {
-            tintSources.add(new MekanismBlockTintSource(blockColor, i));
-        }
+    public static void registerBlockColorHandler(RegisterColorHandlersEvent.Block event, BlockColor blockColor, Holder<Block>... blocks) {
         for (Holder<Block> blockProvider : blocks) {
-            event.register(tintSources, blockProvider.value());
+            event.register(blockColor, blockProvider.value());
         }
     }
 
-    private record MekanismBlockTintSource(BlockColor blockColor, int tintIndex) implements BlockTintSource {
-
-        @Override
-        public int color(BlockState state) {
-            return blockColor.getColor(state, null, null, tintIndex);
-        }
-
-        @Override
-        public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
-            return blockColor.getColor(state, level, pos, tintIndex);
+    public static void registerBucketColorHandler(RegisterColorHandlersEvent.Item event, FluidDeferredRegister register) {
+        for (Holder<Item> bucket : register.getBucketEntries()) {
+            event.register(BUCKET_ITEM_COLOR, bucket.value());
         }
     }
 
-    public static void registerBucketColorHandler(RegisterColorHandlersEvent.ItemTintSources event, FluidDeferredRegister register) {
-        //TODO(port26): PENDIENTE: see the bucket tint note above
+    public static void registerIColoredBlockHandler(RegisterColorHandlersEvent event, BlockRegistryObject<?, ?>... blocks) {
+        if (event instanceof RegisterColorHandlersEvent.Block blockEvent) {
+            registerBlockColorHandler(blockEvent, COLORED_BLOCK_COLOR, blocks);
+        } else if (event instanceof RegisterColorHandlersEvent.Item itemEvent) {
+            registerItemColorHandler(itemEvent, COLORED_BLOCK_ITEM_COLOR, blocks);
+        }
     }
 
-    public static void registerIColoredBlockHandler(RegisterColorHandlersEvent.BlockTintSources event, BlockRegistryObject<?, ?>... blocks) {
-        registerBlockColorHandler(event, COLORED_BLOCK_COLOR, blocks);
-    }
-
-    public static void registerIColoredBlockHandler(RegisterColorHandlersEvent.ItemTintSources event, BlockRegistryObject<?, ?>... blocks) {
-        registerItemColorHandler(event, COLORED_BLOCK_ITEM_COLOR, blocks);
-    }
-
-    public static void registerIColoredItemHandler(RegisterColorHandlersEvent.ItemTintSources event, ItemLike... items) {
+    public static void registerIColoredItemHandler(RegisterColorHandlersEvent.Item event, ItemLike... items) {
         registerItemColorHandler(event, COLORED_ITEM_COLOR, items);
     }
 
@@ -318,42 +209,58 @@ public class ClientRegistrationUtil {
         }
     }
 
-    public static void registerFluidModels(RegisterFluidModelsEvent event, FluidDeferredRegister allFluids) {
-        for (Holder<Fluid> fluidEntry : allFluids.getFluidEntries()) {
-            Fluid fluid = fluidEntry.value();
-            if (fluid.getFluidType() instanceof MekanismFluidType fluidType) {
-                Material still = new Material(fluidType.stillTexture);
-                Material flowing = new Material(fluidType.flowingTexture);
-                Material overlay = new Material(fluidType.overlayTexture == null ? fluidType.stillTexture : fluidType.overlayTexture);
-                FluidTintSource tintSource = state -> fluidType.color;
-                event.register(new FluidModel.Unbaked(still, flowing, overlay, tintSource), fluid);
-            }
-        }
-    }
-
     public static void registerFluidExtensions(RegisterClientExtensionsEvent event, FluidDeferredRegister allFluids) {
         for (Holder<FluidType> fluidTypeEntry : allFluids.getFluidTypeEntries()) {
             if (fluidTypeEntry.value() instanceof MekanismFluidType fluidType) {
                 event.registerFluidType(new IClientFluidTypeExtensions() {
+                    @NotNull
+                    @Override
+                    public ResourceLocation getStillTexture() {
+                        return fluidType.stillTexture;
+                    }
+
+                    @NotNull
+                    @Override
+                    public ResourceLocation getFlowingTexture() {
+                        return fluidType.flowingTexture;
+                    }
+
+                    @Override
+                    public ResourceLocation getOverlayTexture() {
+                        return fluidType.overlayTexture;
+                    }
+
                     @Nullable
                     @Override
-                    public Identifier getRenderOverlayTexture(Minecraft mc) {
+                    public ResourceLocation getRenderOverlayTexture(Minecraft mc) {
                         return fluidType.renderOverlayTexture;
                     }
 
+                    @NotNull
                     @Override
-                    public void modifyFogColor(Camera camera, float partialTick, ClientLevel level, int renderDistance, float darkenWorldAmount, Vector4f fluidFogColor) {
-                        fluidFogColor.set(MekanismRenderer.getRed(fluidType.color), MekanismRenderer.getGreen(fluidType.color), MekanismRenderer.getBlue(fluidType.color), fluidFogColor.w);
+                    public Vector3f modifyFogColor(@NotNull Camera camera, float partialTick, @NotNull ClientLevel level, int renderDistance, float darkenWorldAmount,
+                          @NotNull Vector3f fluidFogColor) {
+                        return new Vector3f(MekanismRenderer.getRed(getTintColor()), MekanismRenderer.getGreen(getTintColor()), MekanismRenderer.getBlue(getTintColor()));
                     }
 
                     @Override
-                    public void modifyFogRender(Camera camera, @Nullable FogEnvironment environment, float renderDistance, float partialTick, FogData fogData) {
+                    public void modifyFogRender(@NotNull Camera camera, @NotNull FogRenderer.FogMode mode, float renderDistance, float partialTick, float nearDistance,
+                          float farDistance, @NotNull FogShape shape) {
                         //Copy of logic for water except always treating it as if it was a player who has no water vision
                         // and does not take the biome's closer water fog into account
-                        fogData.environmentalStart = -8;
-                        fogData.environmentalEnd = Math.min(24F, renderDistance);
-                        fogData.skyEnd = fogData.environmentalEnd;
-                        fogData.cloudEnd = fogData.environmentalEnd;
+                        farDistance = 24F;
+                        if (farDistance > renderDistance) {
+                            farDistance = renderDistance;
+                            shape = FogShape.CYLINDER;
+                        }
+                        RenderSystem.setShaderFogStart(-8);
+                        RenderSystem.setShaderFogEnd(farDistance);
+                        RenderSystem.setShaderFogShape(shape);
+                    }
+
+                    @Override
+                    public int getTintColor() {
+                        return fluidType.color;
                     }
                 }, fluidType);
             }

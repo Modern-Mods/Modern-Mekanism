@@ -15,6 +15,7 @@
     }
   },
   "output": {
+    "count": 1,
     "id": "minecraft:purple_concrete_powder"
   },
   "per_tick_usage": false

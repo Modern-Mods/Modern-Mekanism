@@ -2,10 +2,18 @@
   "type": "mekanism:mek_data",
   "category": "misc",
   "key": {
-    "A": "#mekanism:alloys/reinforced",
-    "E": "mekanism:energy_tablet",
-    "I": "#c:ingots/gold",
-    "P": "mekanism:advanced_energy_cube"
+    "A": {
+      "tag": "mekanism:alloys/reinforced"
+    },
+    "E": {
+      "item": "mekanism:energy_tablet"
+    },
+    "I": {
+      "tag": "c:ingots/gold"
+    },
+    "P": {
+      "item": "mekanism:advanced_energy_cube"
+    }
   },
   "pattern": [
     "AEA",
@@ -13,6 +21,7 @@
     "AEA"
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:elite_energy_cube"
   }
 }

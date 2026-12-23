@@ -5,14 +5,15 @@ import mekanism.api.AutomationType;
 import mekanism.api.IContentsListener;
 import mekanism.api.SerializationConstants;
 import mekanism.api.annotations.NothingNullByDefault;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.common.util.ValueIOSerializable;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.neoforged.neoforge.common.util.INBTSerializable;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import org.jetbrains.annotations.Range;
 
 @NothingNullByDefault
-public interface IEnergyContainer extends ValueIOSerializable, IContentsListener {
+public interface IEnergyContainer extends INBTSerializable<CompoundTag>, IContentsListener {
 
     /**
      * Returns the energy in this container.
@@ -127,9 +128,11 @@ public interface IEnergyContainer extends ValueIOSerializable, IContentsListener
     }
 
     @Override
-    default void serialize(ValueOutput output) {
+    default CompoundTag serializeNBT(HolderLookup.Provider provider) {
+        CompoundTag nbt = new CompoundTag();
         if (!isEmpty()) {
-            output.putLong(SerializationConstants.STORED, getEnergy());
+            nbt.putLong(SerializationConstants.STORED, getEnergy());
         }
+        return nbt;
     }
 }

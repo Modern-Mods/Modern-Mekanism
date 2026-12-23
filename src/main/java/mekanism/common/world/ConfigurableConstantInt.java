@@ -6,13 +6,15 @@ import java.util.Optional;
 import mekanism.api.SerializationConstants;
 import mekanism.common.config.MekanismConfig;
 import mekanism.common.config.value.CachedIntValue;
+import mekanism.common.registries.MekanismIntProviderTypes;
 import mekanism.common.resource.ore.OreType.OreVeinType;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
+import net.minecraft.util.valueproviders.IntProviderType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class ConfigurableConstantInt implements IntProvider {
+public class ConfigurableConstantInt extends IntProvider {
 
     public static final MapCodec<ConfigurableConstantInt> CODEC = RecordCodecBuilder.mapCodec(builder -> builder.group(
           OreVeinType.CODEC.optionalFieldOf(SerializationConstants.ORE_TYPE).forGetter(config -> Optional.ofNullable(config.oreVeinType))
@@ -46,19 +48,19 @@ public class ConfigurableConstantInt implements IntProvider {
     }
 
     @Override
-    public int minInclusive() {
+    public int getMinValue() {
         return getValue();
     }
 
     @Override
-    public int maxInclusive() {
+    public int getMaxValue() {
         return getValue();
     }
 
     @NotNull
     @Override
-    public MapCodec<? extends IntProvider> codec() {
-        return CODEC;
+    public IntProviderType<?> getType() {
+        return MekanismIntProviderTypes.CONFIGURABLE_CONSTANT.get();
     }
 
     @Override

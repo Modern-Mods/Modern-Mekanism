@@ -1,5 +1,24 @@
 # ⚡ Mekanism — Changelog
 
+## 🚀 [10.8.0-1.21.1] 22/12/2026 12:00
+
+### Additions
+- Port of Modern Mekanism to Minecraft 1.21.1 (NeoForge 21.1.250, Java 21), based on the official Mekanism 1.21.x branch (10.7.20) with all the Modern additions applied on top.
+- Fluid Tanks can now turn items into other items using the fluid they hold (concrete powder + water becomes concrete, 125 mB per item). New recipe type `mekanism:tank_converting`, usable from datapacks.
+- Added horse armor for Bronze, Lapis Lazuli, Osmium, Refined Glowstone, Refined Obsidian and Steel (config `<material>BodyArmor`). The Bronze one uses iron horse armor as its base, because 1.21.1 has no copper horse armor.
+- Added 18 new Robit skins, Robit tint and eye color, skins of premium accounts by name, "Dinnerbone", "Grumm" and "Jeb_" easter eggs, and Robits that follow you across dimensions.
+- Added new baby mobs to Mekanism Additions: Baby Blaze, Baby Breeze, Baby Witch, Baby Pillager, Baby Vindicator, Baby Evoker, Baby Ravager and Baby Illusioner, with spawn eggs, config options, drops, advancements and biome blacklist tags (`blacklist_baby_*`). Everything is generated with datagen.
+
+### Fixes
+- Fixed the Jade tooltip on dedicated servers.
+- The Robit item now shows skin by name, `Jeb_`, `Dinnerbone`/`Grumm`, eye color and premium account skins.
+
+### Changes
+- The Oredictionificator now converts as many items as fit in its output slot at once, instead of one item per tick.
+- Updated the incompatibility with Applied Mekanistics: it requires version 1.0.0 or higher.
+- Added velrondevs and joanfo360 to the authors of the mod.
+- Not ported because they do not exist or do not apply in 1.21.1: Baby Parched (the Parched mob does not exist in 1.21.1), the `c:armors/horse` tag and the 26.1.2-only fixes (hopper transactions, ModernFix, Iris and FramedBlocks fixes).
+
 ## 🚀 [10.8.7-26.1.2] 20/12/2026 23:58
 
 ### Additions

@@ -1,6 +1,5 @@
 package mekanism.common.item;
 
-import net.minecraft.world.InteractionResult;
 import mekanism.api.radiation.IRadiationManager;
 import mekanism.api.text.EnumColor;
 import mekanism.common.MekanismLang;
@@ -15,6 +14,7 @@ import mekanism.common.util.text.TextUtils;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -30,7 +30,7 @@ public class ItemGeigerCounter extends Item {
 
     @NotNull
     @Override
-    public InteractionResult use(@NotNull Level world, Player player, @NotNull InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(@NotNull Level world, Player player, @NotNull InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (!player.isShiftKeyDown()) {
             if (!world.isClientSide()) {
@@ -45,8 +45,8 @@ public class ItemGeigerCounter extends Item {
                 }
                 CriteriaTriggers.USING_ITEM.trigger((ServerPlayer) player, stack);
             }
-            return InteractionResult.SUCCESS;
+            return InteractionResultHolder.sidedSuccess(stack, world.isClientSide);
         }
-        return InteractionResult.PASS;
+        return InteractionResultHolder.pass(stack);
     }
 }

@@ -6,14 +6,12 @@
       {
         "tag": "c:mushrooms"
       },
-      [
-        {
-          "item": "minecraft:warped_fungus"
-        },
-        {
-          "item": "minecraft:crimson_fungus"
-        }
-      ]
+      {
+        "item": "minecraft:warped_fungus"
+      },
+      {
+        "item": "minecraft:crimson_fungus"
+      }
     ],
     "count": 1
   },

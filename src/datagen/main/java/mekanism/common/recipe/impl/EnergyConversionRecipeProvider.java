@@ -1,7 +1,7 @@
 package mekanism.common.recipe.impl;
 
 import mekanism.api.datagen.recipe.builder.ItemStackToEnergyRecipeBuilder;
-import mekanism.common.recipe.DataGenIngredients;
+import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess;
 import mekanism.common.Mekanism;
 import mekanism.common.recipe.ISubRecipeProvider;
 import net.minecraft.core.HolderLookup;
@@ -22,7 +22,7 @@ class EnergyConversionRecipeProvider implements ISubRecipeProvider {
 
     private void addEnergyConversionRecipe(RecipeOutput consumer, String basePath, String name, TagKey<Item> inputTag, long output) {
         ItemStackToEnergyRecipeBuilder.energyConversion(
-              DataGenIngredients.item().from(inputTag),
+              IngredientCreatorAccess.item().from(inputTag),
               output
         ).build(consumer, Mekanism.rl(basePath + name));
     }

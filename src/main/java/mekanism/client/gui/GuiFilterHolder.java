@@ -18,7 +18,7 @@ import mekanism.common.network.to_server.PacketGuiInteract;
 import mekanism.common.network.to_server.PacketGuiInteract.GuiInteraction;
 import mekanism.common.tile.base.TileEntityMekanism;
 import mekanism.common.tile.interfaces.ITileFilterHolder;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -36,7 +36,9 @@ public abstract class GuiFilterHolder<FILTER extends IFilter<?>, TILE extends Ti
     private GuiScrollBar scrollBar;
 
     protected GuiFilterHolder(CONTAINER container, Inventory inv, Component title) {
-        super(container, inv, title, DEFAULT_IMAGE_WIDTH + 100, DEFAULT_IMAGE_HEIGHT + 88);
+        super(container, inv, title);
+        imageHeight += 88;
+        imageWidth += 100;
         inventoryLabelX += 50;
         inventoryLabelY = imageHeight - 94;
         dynamicSlots = true;
@@ -56,23 +58,23 @@ public abstract class GuiFilterHolder<FILTER extends IFilter<?>, TILE extends Ti
         for (int i = 0; i < FILTER_COUNT; i++) {
             addFilterButton(new MovableFilterButton(this, 96, 18 + i * 29, i, scrollBar::getCurrentSelection, filterManager, index -> {
                 if (index > 0) {
-                    GuiInteraction interaction = minecraft.hasShiftDown() ? GuiInteraction.MOVE_FILTER_TO_TOP : GuiInteraction.MOVE_FILTER_UP;
+                    GuiInteraction interaction = hasShiftDown() ? GuiInteraction.MOVE_FILTER_TO_TOP : GuiInteraction.MOVE_FILTER_UP;
                     PacketUtils.sendToServer(new PacketGuiInteract(interaction, tile, index));
                 }
             }, index -> {
                 if (index < filterManager.count() - 1) {
-                    GuiInteraction interaction = minecraft.hasShiftDown() ? GuiInteraction.MOVE_FILTER_TO_BOTTOM : GuiInteraction.MOVE_FILTER_DOWN;
+                    GuiInteraction interaction = hasShiftDown() ? GuiInteraction.MOVE_FILTER_TO_BOTTOM : GuiInteraction.MOVE_FILTER_DOWN;
                     PacketUtils.sendToServer(new PacketGuiInteract(interaction, tile, index));
                 }
             }, this::onClick, index -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.TOGGLE_FILTER_STATE, tile, index)), this::getRenderStacks));
         }
     }
 
-    protected void drawScreenText(GuiGraphicsExtractor guiGraphics, Component text, int y) {
+    protected void drawScreenText(GuiGraphics guiGraphics, Component text, int y) {
         drawScreenText(guiGraphics, text, 0, y);
     }
 
-    protected void drawScreenText(GuiGraphicsExtractor guiGraphics, Component text, int x, int y) {
+    protected void drawScreenText(GuiGraphics guiGraphics, Component text, int x, int y) {
         //TODO: Do we want to make usages of this method eventually set the text to be rendered within the gui element for the screen?
         if (leftScreen != null) {//Validate it was properly set
             leftScreen.drawScaledScrollingString(guiGraphics, text, x, y, TextAlignment.LEFT, screenTextColor(), leftScreen.getXSize() - x, 5, false, 0.8F);
@@ -111,7 +113,7 @@ public abstract class GuiFilterHolder<FILTER extends IFilter<?>, TILE extends Ti
     protected abstract List<ItemStack> getModIDStacks(String tagName);
 
     @Override
-    protected void drawForegroundText(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void drawForegroundText(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY) {
         super.drawForegroundText(guiGraphics, mouseX, mouseY);
         renderInventoryText(guiGraphics);
     }

@@ -10,7 +10,6 @@ import mekanism.api.datagen.recipe.builder.ElectrolysisRecipeBuilder;
 import mekanism.api.datagen.recipe.builder.ItemStackChemicalToItemStackRecipeBuilder;
 import mekanism.api.datagen.recipe.builder.RotaryRecipeBuilder;
 import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess;
-import mekanism.common.recipe.DataGenIngredients;
 import mekanism.common.recipe.BaseRecipeProvider;
 import mekanism.common.recipe.builder.ExtendedShapedRecipeBuilder;
 import mekanism.common.recipe.builder.MekDataShapedRecipeBuilder;
@@ -33,12 +32,12 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 @NothingNullByDefault
@@ -52,8 +51,8 @@ public class GeneratorsRecipeProvider extends BaseRecipeProvider {
     private static final char COPPER_CHAR = 'C';
     private static final char FURNACE_CHAR = 'F';
 
-    private GeneratorsRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
-        super(registries, output);
+    public GeneratorsRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> provider, ExistingFileHelper existingFileHelper) {
+        super(output, provider, existingFileHelper);
     }
 
     @Override
@@ -73,7 +72,7 @@ public class GeneratorsRecipeProvider extends BaseRecipeProvider {
         String basePath = "separator/";
         //Heavy water
         ElectrolysisRecipeBuilder.separating(
-                    DataGenIngredients.fluid().from(MekanismTags.Fluids.HEAVY_WATER, 2),
+                    IngredientCreatorAccess.fluid().from(MekanismTags.Fluids.HEAVY_WATER, 2),
                     GeneratorsChemicals.DEUTERIUM.asStack(2),
                     MekanismChemicals.OXYGEN.asStack(1)
               ).energyMultiplier(2)
@@ -90,7 +89,7 @@ public class GeneratorsRecipeProvider extends BaseRecipeProvider {
     private void addRotaryCondensentratorRecipe(RecipeOutput consumer, String basePath, DeferredChemical<Chemical> gas, Holder<Fluid> fluidOutput,
           TagKey<Fluid> fluidInput, TagKey<Chemical> gasInput) {
         RotaryRecipeBuilder.rotary(
-              DataGenIngredients.fluid().from(fluidInput, 1),
+              IngredientCreatorAccess.fluid().from(fluidInput, 1),
               IngredientCreatorAccess.chemicalStack().from(gasInput, 1),
               gas.asStack(1),
               new FluidStack(fluidOutput, 1)
@@ -269,7 +268,7 @@ public class GeneratorsRecipeProvider extends BaseRecipeProvider {
     private void addFusionReactorRecipes(RecipeOutput consumer) {
         //Hohlraum
         ItemStackChemicalToItemStackRecipeBuilder.metallurgicInfusing(
-              DataGenIngredients.item().from(MekanismTags.Items.PROCESSED_RESOURCES.get(ResourceType.DUST, PrimaryResource.GOLD), 4),
+              IngredientCreatorAccess.item().from(MekanismTags.Items.PROCESSED_RESOURCES.get(ResourceType.DUST, PrimaryResource.GOLD), 4),
               IngredientCreatorAccess.chemicalStack().from(MekanismAPITags.Chemicals.CARBON, 10),
               GeneratorsItems.HOHLRAUM.asStack(),
               false
@@ -410,22 +409,5 @@ public class GeneratorsRecipeProvider extends BaseRecipeProvider {
               ).key(Pattern.CONSTANT, GeneratorsBlocks.TURBINE_CASING)
               .key(IRON_BARS_CHAR, Items.IRON_BARS)
               .build(consumer, MekanismGenerators.rl("turbine/vent"));
-    }
-
-    public static class Runner extends RecipeProvider.Runner {
-
-        public Runner(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-            super(output, registries);
-        }
-
-        @Override
-        protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
-            return new GeneratorsRecipeProvider(registries, output);
-        }
-
-        @Override
-        public String getName() {
-            return "Recipes: mekanismgenerators";
-        }
     }
 }

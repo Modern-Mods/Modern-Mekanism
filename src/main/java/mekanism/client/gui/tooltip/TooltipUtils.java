@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import mekanism.api.text.ILangEntry;
 import mekanism.common.MekanismLang;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Contract;
@@ -40,7 +39,7 @@ public class TooltipUtils {
         for (ILangEntry langEntry : langEntries) {
             messages.add(langEntry.translate());
         }
-        return Tooltip.create(CommonComponents.joinLines(List.copyOf(messages)));
+        return new MultiLineTooltip(List.copyOf(messages));
     }
 
     public static Tooltip create(Component... messages) {
@@ -50,7 +49,7 @@ public class TooltipUtils {
             //Note: This should never happen unless we are manually called with an explicit array
             return create(messages[0]);
         }
-        return Tooltip.create(CommonComponents.joinLines(List.of(messages)));
+        return new MultiLineTooltip(List.of(messages));
     }
 
     @Nullable
@@ -60,6 +59,6 @@ public class TooltipUtils {
         } else if (messages.size() == 1) {
             return create(messages.getFirst());
         }
-        return Tooltip.create(CommonComponents.joinLines(List.copyOf(messages)));
+        return new MultiLineTooltip(List.copyOf(messages));
     }
 }

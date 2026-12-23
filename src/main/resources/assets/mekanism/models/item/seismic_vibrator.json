@@ -1,7 +1,4 @@
 {
-  "textures": {
-    "particle": "mekanism:block/steel_casing"
-  },
   "loader": "neoforge:composite",
   "gui_light": "side",
   "display": {

@@ -2,10 +2,18 @@
   "type": "mekanism:mek_data",
   "category": "misc",
   "key": {
-    "A": "#mekanism:alloys/infused",
-    "E": "mekanism:energy_tablet",
-    "G": "#c:glass_blocks/cheap",
-    "S": "#c:ingots/steel"
+    "A": {
+      "tag": "mekanism:alloys/infused"
+    },
+    "E": {
+      "item": "mekanism:energy_tablet"
+    },
+    "G": {
+      "tag": "c:glass_blocks/cheap"
+    },
+    "S": {
+      "tag": "c:ingots/steel"
+    }
   },
   "pattern": [
     " G ",
@@ -13,6 +21,7 @@
     " S "
   ],
   "result": {
+    "count": 1,
     "id": "mekanism:network_reader"
   }
 }
