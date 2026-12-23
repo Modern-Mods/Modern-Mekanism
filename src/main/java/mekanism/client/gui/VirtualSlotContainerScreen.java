@@ -59,12 +59,9 @@ public abstract class VirtualSlotContainerScreen<T extends AbstractContainerMenu
         // for if we are a virtual slot
         ItemStack currentStack = slot.getItem();
         boolean shouldDrawOverlay = false;
-        boolean skipStackRendering = slot == this.clickedSlot && !this.draggingItem.isEmpty() && !this.isSplittingStack;
         ItemStack heldStack = menu.getCarried();
         String s = null;
-        if (slot == this.clickedSlot && !this.draggingItem.isEmpty() && this.isSplittingStack && !currentStack.isEmpty()) {
-            currentStack = currentStack.copyWithCount(currentStack.getCount() / 2);
-        } else if (isQuickCrafting && quickCraftSlots.contains(slot) && !heldStack.isEmpty()) {
+        if (isQuickCrafting && quickCraftSlots.contains(slot) && !heldStack.isEmpty()) {
             if (quickCraftSlots.size() == 1) {
                 return;
             }
@@ -85,7 +82,7 @@ public abstract class VirtualSlotContainerScreen<T extends AbstractContainerMenu
         }
         //Note: We don't include vanilla's no item icon rendering here as virtual slots can just have that set directly, and it simplifies our copy
         //If the slot is a virtual slot, have the GuiSlot that corresponds to it handle the rendering
-        virtualSlot.updateRenderInfo(skipStackRendering ? ItemStack.EMPTY : currentStack, shouldDrawOverlay, s);
+        virtualSlot.updateRenderInfo(currentStack, shouldDrawOverlay, s);
     }
 
     public boolean slotClicked(@NotNull Slot slot, int button) {
@@ -97,15 +94,7 @@ public abstract class VirtualSlotContainerScreen<T extends AbstractContainerMenu
         if (button != GLFW.GLFW_MOUSE_BUTTON_LEFT && button != GLFW.GLFW_MOUSE_BUTTON_RIGHT && !pickBlockButton) {
             checkHotbarMouseClicked(button);
         } else if (slot.index != -1) {
-            if (minecraft.options.touchscreen().get()) {
-                if (slot.hasItem()) {
-                    this.clickedSlot = slot;
-                    this.draggingItem = ItemStack.EMPTY;
-                    this.isSplittingStack = button == GLFW.GLFW_MOUSE_BUTTON_RIGHT;
-                } else {
-                    this.clickedSlot = null;
-                }
-            } else if (!this.isQuickCrafting) {
+            if (!this.isQuickCrafting) {
                 if (menu.getCarried().isEmpty()) {
                     if (pickBlockButton) {
                         this.slotClicked(slot, slot.index, button, ContainerInput.CLONE);

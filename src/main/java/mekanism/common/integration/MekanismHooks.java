@@ -6,7 +6,6 @@ import java.util.function.Supplier;
 import mekanism.common.integration.computer.FactoryRegistry;
 import mekanism.common.integration.curios.CuriosIntegration;
 import mekanism.common.integration.energy.EnergyCompatUtils;
-import mekanism.common.integration.framedblocks.FramedBlocksIntegration;
 import mekanism.common.integration.jsonthings.JsonThingsIntegration;
 import mekanism.common.integration.lookingat.theoneprobe.TOPProvider;
 import mekanism.common.integration.projecte.MekanismNormalizedSimpleStacks;
@@ -103,9 +102,7 @@ public final class MekanismHooks {
         if (projecte.isLoaded()) {
             MekanismNormalizedSimpleStacks.NSS_SERIALIZERS.register(modEventBus);
         }
-        if (framedBlocks.isLoaded()) {
-            FramedBlocksIntegration.init(modEventBus);
-        }
+        //TODO(port26): FramedBlocksIntegration.init(modEventBus) once FramedBlocks has a 26.2 version
     }
 
     public void hookCapabilityRegistration(RegisterCapabilitiesEvent event) {

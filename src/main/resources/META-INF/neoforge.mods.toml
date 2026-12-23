@@ -10,7 +10,7 @@ license="MIT"
     displayURL="https://aidancbrady.com/mekanism/"
     authors="Aidancbrady, Thommy101, Thiakil, pupnewfster, dizzyd, UnnamedUser12, velrondevs, joanfo360"
     credits="unpairedbracket, CyanideX, Ridanisaurus and many others"
-    logoFile="logo.png"
+    bannerFile="logo.png"
     description='''Mekanism is a Minecraft add-on featuring high-tech machinery that can be used to create powerful tools, armor, and weapons.'''
 
 [[dependencies.mekanism]]
@@ -62,3 +62,5 @@ versionRange = "[,3.0.7]"
 side = "BOTH"
 [[mixins]]
 config="mekanism.mixins.json"
+[[mixins]]
+config="mekanism.jei.mixins.json"

@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "horse_body": [
+      {
+        "texture": "mekanismtools:steel"
+      }
+    ],
+    "humanoid": [
+      {
+        "texture": "mekanismtools:steel"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "mekanismtools:steel"
+      }
+    ]
+  }
+}

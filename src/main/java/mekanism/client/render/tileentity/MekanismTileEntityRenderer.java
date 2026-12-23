@@ -20,7 +20,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.util.LightCoordsUtil;
 import mekanism.client.render.lib.RecordingBufferSource;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import mekanism.client.render.lib.MultiBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;

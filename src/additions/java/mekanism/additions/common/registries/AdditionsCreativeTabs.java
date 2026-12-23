@@ -42,9 +42,11 @@ public class AdditionsCreativeTabs {
         } else if (tabKey == CreativeModeTabs.COMBAT) {
             CreativeTabDeferredRegister.addToDisplay(event, AdditionsBlocks.OBSIDIAN_TNT);
         } else if (tabKey == CreativeModeTabs.SPAWN_EGGS) {
-            CreativeTabDeferredRegister.addToDisplay(event, AdditionsItems.BABY_BOGGED_SPAWN_EGG, AdditionsItems.BABY_CREEPER_SPAWN_EGG,
-                  AdditionsItems.BABY_ENDERMAN_SPAWN_EGG, AdditionsItems.BABY_PARCHED_SPAWN_EGG, AdditionsItems.BABY_SKELETON_SPAWN_EGG,
-                  AdditionsItems.BABY_STRAY_SPAWN_EGG,
+            CreativeTabDeferredRegister.addToDisplay(event, AdditionsItems.BABY_BLAZE_SPAWN_EGG, AdditionsItems.BABY_BOGGED_SPAWN_EGG,
+                  AdditionsItems.BABY_BREEZE_SPAWN_EGG, AdditionsItems.BABY_CREEPER_SPAWN_EGG, AdditionsItems.BABY_ENDERMAN_SPAWN_EGG,
+                  AdditionsItems.BABY_EVOKER_SPAWN_EGG, AdditionsItems.BABY_ILLUSIONER_SPAWN_EGG, AdditionsItems.BABY_PARCHED_SPAWN_EGG,
+                  AdditionsItems.BABY_PILLAGER_SPAWN_EGG, AdditionsItems.BABY_RAVAGER_SPAWN_EGG, AdditionsItems.BABY_SKELETON_SPAWN_EGG,
+                  AdditionsItems.BABY_STRAY_SPAWN_EGG, AdditionsItems.BABY_VINDICATOR_SPAWN_EGG, AdditionsItems.BABY_WITCH_SPAWN_EGG,
                   AdditionsItems.BABY_WITHER_SKELETON_SPAWN_EGG);
         }
     }

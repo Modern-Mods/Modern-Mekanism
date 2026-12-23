@@ -1,0 +1,15 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "mekanism:item/dimensional_stabilizer",
+    "tints": [
+      {
+        "type": "mekanism:handler"
+      },
+      {
+        "type": "mekanism:handler",
+        "index": 1
+      }
+    ]
+  }
+}

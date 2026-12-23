@@ -1,0 +1,15 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "mekanismadditions:item/brown_plastic_slab",
+    "tints": [
+      {
+        "type": "mekanism:handler"
+      },
+      {
+        "type": "mekanism:handler",
+        "index": 1
+      }
+    ]
+  }
+}

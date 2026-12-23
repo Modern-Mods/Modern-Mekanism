@@ -1,5 +1,6 @@
 package mekanism.client.render.transmitter;
 
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
@@ -32,7 +33,7 @@ import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.TransporterUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.client.renderer.MultiBufferSource;
+import mekanism.client.render.lib.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -208,7 +209,7 @@ public class RenderLogisticalTransporter extends RenderTransmitterBase<TileEntit
 
         public void init(Level world, BlockPos pos) {
             if (entityItem == null) {
-                entityItem = new ItemEntity(EntityType.ITEM, world);
+                entityItem = new ItemEntity(EntityTypes.ITEM, world);
             } else {
                 entityItem.setLevel(world);
             }

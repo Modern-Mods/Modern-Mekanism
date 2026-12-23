@@ -217,7 +217,7 @@ public class MekanismRecipeProvider extends BaseRecipeProvider {
               .addIngredient(MekanismBlocks.BIO_FUEL_BLOCK)
               .build(consumer, Mekanism.rl("bio_fuel"));
         //Sulfur as dye
-        ExtendedShapelessRecipeBuilder.shapelessRecipe(Items.YELLOW_DYE.builtInRegistryHolder())
+        ExtendedShapelessRecipeBuilder.shapelessRecipe(Items.DYE.yellow().builtInRegistryHolder())
               .addIngredient(MekanismItems.SULFUR_DUST)
               .build(consumer, Mekanism.rl("sulfur_dye"));
         //Charcoal
@@ -1597,7 +1597,7 @@ public class MekanismRecipeProvider extends BaseRecipeProvider {
               .pattern(BASIC_MODULE)
               .key(Pattern.ALLOY, MekanismTags.Items.ALLOYS_ELITE)
               .key(Pattern.PREVIOUS, MekanismItems.MODULE_BASE)
-              .key(Pattern.CONSTANT, Items.LIGHTNING_ROD)
+              .key(Pattern.CONSTANT, Items.LIGHTNING_ROD.weathering().unaffected())
               .key(Pattern.HDPE_CHAR, MekanismTags.Items.PELLETS_POLONIUM)
               .build(consumer);
         //Motorized Servo Unit

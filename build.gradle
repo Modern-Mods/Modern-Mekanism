@@ -22,7 +22,7 @@ plugins {
     id('eclipse')
     id('idea')
     id('maven-publish')
-    id('net.neoforged.moddev').version('2.0.148')//https://projects.neoforged.net/neoforged/moddevgradle
+    id('net.neoforged.moddev').version('2.0.150')//https://projects.neoforged.net/neoforged/moddevgradle
 }
 
 tasks.named('wrapper', Wrapper) {
@@ -70,6 +70,7 @@ sourceSets {
                 'mekanism/common/integration/computer/opencomputers2/**',//OpenComputers 2
                 'mekanism/common/integration/energy/fluxnetworks/**',//Flux Networks
                 'mekanism/common/integration/energy/grandpower/**',//Grand Power
+                'mekanism/common/integration/framedblocks/**',//FramedBlocks
                 'mekanism/common/integration/gender/**',//Female Gender Mod
                 'mekanism/client/recipe_viewer/emi/**'//EMI
         )
@@ -77,7 +78,7 @@ sourceSets {
             include('**/**')
             // copy everything else, but blender and bbmodel files.
             // And also exclude the cache of the generated data from what gets built
-            exclude('**/*.blend', '**/*.bbmodel', '.cache')
+            exclude('**/*.blend', '**/*.bbmodel', '.cache', '**/.cache/**')
             //Add the generated main module resources
             srcDirs += ['src/datagen/generated/mekanism']
         }
@@ -141,7 +142,7 @@ for (String name : secondaryModules) {
         //Add the generated module resources
         srcDirs += ["src/datagen/generated/mekanism${name}"]
         //But exclude the cache of the generated data from what gets built
-        exclude('.cache')
+        exclude('.cache', '**/.cache/**')
     }
     sourceSet.compileClasspath += sourceSets.api.output
     sourceSet.compileClasspath += sourceSets.main.output
@@ -525,8 +526,7 @@ dependencies {
     // compileOnly("dev.technici4n:GrandPower:${grand_power_version}")
     // curios api
     compileOnly("top.theillusivec4.curios:curios-neoforge:${curios_version}:api")
-    // framedblocks
-    compileOnly("curse.maven:framedblocks-441647:${framedblocks_mod_id}")
+    // FramedBlocks no tiene version 26.2: no se agrega y su integracion esta excluida de la compilacion (ver sourceSets)
 
     //Dependencies for data generators for mod compat reference
     // ae2

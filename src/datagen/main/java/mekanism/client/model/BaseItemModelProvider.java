@@ -1,17 +1,23 @@
 package mekanism.client.model;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
+import mekanism.client.ClientRegistrationUtil.MekanismItemTintSource;
 import mekanism.common.item.ItemModule;
 import mekanism.common.registration.impl.ItemDeferredRegister;
 import mekanism.common.util.RegistryUtils;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
+import net.minecraft.client.data.models.ItemModelOutput;
 import net.minecraft.client.data.models.ModelProvider;
+import net.minecraft.client.data.models.model.ItemModelUtils;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.equipment.ArmorType;
@@ -19,7 +25,7 @@ import net.minecraft.world.level.block.Block;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Only generates models, the client item definitions (items/*.json) are written by hand.
+ * Generates models, the client item definitions (items/*.json) are written by hand except for the ones registered through {@link #itemModelOutput}.
  */
 public abstract class BaseItemModelProvider extends ModelProvider {
 
@@ -27,6 +33,10 @@ public abstract class BaseItemModelProvider extends ModelProvider {
 
     private final ResourceManager resourceManager;
     private ModelWriter writer;
+    /**
+     * Allows registering client item definitions (items/*.json) for items that do not have one written by hand.
+     */
+    protected ItemModelOutput itemModelOutput;
 
     protected BaseItemModelProvider(PackOutput output, String modid, ResourceManager resourceManager) {
         super(output, modid);
@@ -54,10 +64,28 @@ public abstract class BaseItemModelProvider extends ModelProvider {
     @Override
     protected void registerModels(@NotNull BlockModelGenerators blockModels, @NotNull ItemModelGenerators itemModels) {
         writer = new ModelWriter(modId, itemModels.modelOutput, resourceManager);
+        itemModelOutput = itemModels.itemModelOutput;
         registerModels();
     }
 
     protected abstract void registerModels();
+
+    /**
+     * Registers the standard client item definition (items/<name>.json, that points to the item model with the same name) of every item of this mod except the ones
+     * in {@code excluded}, which have a custom definition.
+     *
+     * @param tinted if the definition has the two tint layers that are resolved through the handlers registered by Mekanism
+     */
+    protected void standardItemDefinitions(Set<String> excluded, boolean tinted) {
+        for (Map.Entry<ResourceKey<Item>, Item> entry : BuiltInRegistries.ITEM.entrySet()) {
+            Identifier id = entry.getKey().identifier();
+            if (id.getNamespace().equals(modId) && !excluded.contains(id.getPath())) {
+                Identifier model = modLoc("item/" + id.getPath());
+                itemModelOutput.accept(entry.getValue(), tinted ? ItemModelUtils.tintedModel(model, new MekanismItemTintSource(0), new MekanismItemTintSource(1))
+                                                                : ItemModelUtils.plainModel(model));
+            }
+        }
+    }
 
     protected Identifier modLoc(String path) {
         return writer.modLoc(path);

@@ -61,55 +61,55 @@ class CombinerRecipeProvider implements ISubRecipeProvider {
         CombinerRecipeBuilder.combining(
               DataGenIngredients.item().from(Tags.Items.DYES_BLACK),
               DataGenIngredients.item().from(Tags.Items.DYES_WHITE, 2),
-              new ItemStack(Items.LIGHT_GRAY_DYE, 6)
+              new ItemStack(Items.DYE.lightGray(), 6)
         ).build(consumer, Mekanism.rl(basePath + "black_to_light_gray"));
         //Blue + green -> cyan
         CombinerRecipeBuilder.combining(
               DataGenIngredients.item().from(Tags.Items.DYES_BLUE),
               DataGenIngredients.item().from(Tags.Items.DYES_GREEN),
-              new ItemStack(Items.CYAN_DYE, 4)
+              new ItemStack(Items.DYE.cyan(), 4)
         ).build(consumer, Mekanism.rl(basePath + "cyan"));
         //Gray + white -> light gray
         CombinerRecipeBuilder.combining(
               DataGenIngredients.item().from(Tags.Items.DYES_GRAY),
               DataGenIngredients.item().from(Tags.Items.DYES_WHITE),
-              new ItemStack(Items.LIGHT_GRAY_DYE, 4)
+              new ItemStack(Items.DYE.lightGray(), 4)
         ).build(consumer, Mekanism.rl(basePath + "gray_to_light_gray"));
         //Blue + white -> light blue
         CombinerRecipeBuilder.combining(
               DataGenIngredients.item().from(Tags.Items.DYES_BLUE),
               DataGenIngredients.item().from(Tags.Items.DYES_WHITE),
-              new ItemStack(Items.LIGHT_BLUE_DYE, 4)
+              new ItemStack(Items.DYE.lightBlue(), 4)
         ).build(consumer, Mekanism.rl(basePath + "light_blue"));
         //Green + white -> lime
         CombinerRecipeBuilder.combining(
               DataGenIngredients.item().from(Tags.Items.DYES_GREEN),
               DataGenIngredients.item().from(Tags.Items.DYES_WHITE),
-              new ItemStack(Items.LIME_DYE, 4)
+              new ItemStack(Items.DYE.lime(), 4)
         ).build(consumer, Mekanism.rl(basePath + "lime"));
         //Purple + pink -> magenta
         CombinerRecipeBuilder.combining(
               DataGenIngredients.item().from(Tags.Items.DYES_PURPLE),
               DataGenIngredients.item().from(Tags.Items.DYES_PINK),
-              new ItemStack(Items.MAGENTA_DYE, 4)
+              new ItemStack(Items.DYE.magenta(), 4)
         ).build(consumer, Mekanism.rl(basePath + "magenta"));
         //Red + yellow -> orange
         CombinerRecipeBuilder.combining(
               DataGenIngredients.item().from(Tags.Items.DYES_RED),
               DataGenIngredients.item().from(Tags.Items.DYES_YELLOW),
-              new ItemStack(Items.ORANGE_DYE, 4)
+              new ItemStack(Items.DYE.orange(), 4)
         ).build(consumer, Mekanism.rl(basePath + "orange"));
         //Red + white -> pink
         CombinerRecipeBuilder.combining(
               DataGenIngredients.item().from(Tags.Items.DYES_RED),
               DataGenIngredients.item().from(Tags.Items.DYES_WHITE),
-              new ItemStack(Items.PINK_DYE, 4)
+              new ItemStack(Items.DYE.pink(), 4)
         ).build(consumer, Mekanism.rl(basePath + "pink"));
         //Blue + red -> purple
         CombinerRecipeBuilder.combining(
               DataGenIngredients.item().from(Tags.Items.DYES_BLUE),
               DataGenIngredients.item().from(Tags.Items.DYES_RED),
-              new ItemStack(Items.PURPLE_DYE, 4)
+              new ItemStack(Items.DYE.purple(), 4)
         ).build(consumer, Mekanism.rl(basePath + "purple"));
     }
 

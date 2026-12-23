@@ -1,7 +1,7 @@
 package mekanism.api.datagen.recipe;
 
 import java.util.Objects;
-import net.minecraft.advancements.Criterion;
+import net.minecraft.advancements.triggers.Criterion;
 import org.jetbrains.annotations.NotNull;
 
 /**

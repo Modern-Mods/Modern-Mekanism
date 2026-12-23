@@ -1,5 +1,6 @@
 package mekanism.tools.client;
 
+import java.util.Set;
 import mekanism.client.model.BaseItemModelProvider;
 import mekanism.common.Mekanism;
 import mekanism.common.registration.INamedEntry;
@@ -21,8 +22,19 @@ public class ToolsItemModelProvider extends BaseItemModelProvider {
         super(output, MekanismTools.MODID, resourceManager);
     }
 
+    //Items with a custom client item definition (items/*.json written by hand: special renderers, buckets, properties...)
+    private static final Set<String> CUSTOM_DEFINITIONS = Set.of(
+          "bronze_boots", "bronze_chestplate", "bronze_helmet", "bronze_leggings", "bronze_shield", "lapis_lazuli_boots", "lapis_lazuli_chestplate",
+          "lapis_lazuli_helmet", "lapis_lazuli_leggings", "lapis_lazuli_shield", "osmium_boots", "osmium_chestplate", "osmium_helmet",
+          "osmium_leggings", "osmium_shield", "refined_glowstone_boots", "refined_glowstone_chestplate", "refined_glowstone_helmet",
+          "refined_glowstone_leggings", "refined_glowstone_shield", "refined_obsidian_boots", "refined_obsidian_chestplate",
+          "refined_obsidian_helmet", "refined_obsidian_leggings", "refined_obsidian_shield", "steel_boots", "steel_chestplate", "steel_helmet",
+          "steel_leggings", "steel_shield"
+    );
+
     @Override
     protected void registerModels() {
+        standardItemDefinitions(CUSTOM_DEFINITIONS, false);
         //Shields
         addShieldModel(ToolsItems.BRONZE_SHIELD, Mekanism.rl("block/block_bronze"));
         addShieldModel(ToolsItems.LAPIS_LAZULI_SHIELD, mcLoc("block/lapis_block"));

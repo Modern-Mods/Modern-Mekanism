@@ -1,0 +1,11 @@
+{
+  "required": false,
+  "package": "mekanism.client.mixin.jei",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "SimpleItemStackBatchRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

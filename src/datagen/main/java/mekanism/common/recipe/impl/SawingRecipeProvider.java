@@ -209,21 +209,21 @@ class SawingRecipeProvider implements ISubRecipeProvider {
     }
 
     private void addPrecisionSawmillBedRecipes(RecipeOutput consumer, String basePath) {
-        RecipeProviderUtil.addPrecisionSawmillBedRecipe(consumer, basePath, Items.BLACK_BED, DyeColor.BLACK);
-        RecipeProviderUtil.addPrecisionSawmillBedRecipe(consumer, basePath, Items.BLUE_BED, DyeColor.BLUE);
-        RecipeProviderUtil.addPrecisionSawmillBedRecipe(consumer, basePath, Items.BROWN_BED, DyeColor.BROWN);
-        RecipeProviderUtil.addPrecisionSawmillBedRecipe(consumer, basePath, Items.CYAN_BED, DyeColor.CYAN);
-        RecipeProviderUtil.addPrecisionSawmillBedRecipe(consumer, basePath, Items.GRAY_BED, DyeColor.GRAY);
-        RecipeProviderUtil.addPrecisionSawmillBedRecipe(consumer, basePath, Items.GREEN_BED, DyeColor.GREEN);
-        RecipeProviderUtil.addPrecisionSawmillBedRecipe(consumer, basePath, Items.LIGHT_BLUE_BED, DyeColor.LIGHT_BLUE);
-        RecipeProviderUtil.addPrecisionSawmillBedRecipe(consumer, basePath, Items.LIGHT_GRAY_BED, DyeColor.LIGHT_GRAY);
-        RecipeProviderUtil.addPrecisionSawmillBedRecipe(consumer, basePath, Items.LIME_BED, DyeColor.LIME);
-        RecipeProviderUtil.addPrecisionSawmillBedRecipe(consumer, basePath, Items.MAGENTA_BED, DyeColor.MAGENTA);
-        RecipeProviderUtil.addPrecisionSawmillBedRecipe(consumer, basePath, Items.ORANGE_BED, DyeColor.ORANGE);
-        RecipeProviderUtil.addPrecisionSawmillBedRecipe(consumer, basePath, Items.PINK_BED, DyeColor.PINK);
-        RecipeProviderUtil.addPrecisionSawmillBedRecipe(consumer, basePath, Items.PURPLE_BED, DyeColor.PURPLE);
-        RecipeProviderUtil.addPrecisionSawmillBedRecipe(consumer, basePath, Items.RED_BED, DyeColor.RED);
-        RecipeProviderUtil.addPrecisionSawmillBedRecipe(consumer, basePath, Items.WHITE_BED, DyeColor.WHITE);
-        RecipeProviderUtil.addPrecisionSawmillBedRecipe(consumer, basePath, Items.YELLOW_BED, DyeColor.YELLOW);
+        RecipeProviderUtil.addPrecisionSawmillBedRecipe(consumer, basePath, Items.BED.black(), DyeColor.BLACK);
+        RecipeProviderUtil.addPrecisionSawmillBedRecipe(consumer, basePath, Items.BED.blue(), DyeColor.BLUE);
+        RecipeProviderUtil.addPrecisionSawmillBedRecipe(consumer, basePath, Items.BED.brown(), DyeColor.BROWN);
+        RecipeProviderUtil.addPrecisionSawmillBedRecipe(consumer, basePath, Items.BED.cyan(), DyeColor.CYAN);
+        RecipeProviderUtil.addPrecisionSawmillBedRecipe(consumer, basePath, Items.BED.gray(), DyeColor.GRAY);
+        RecipeProviderUtil.addPrecisionSawmillBedRecipe(consumer, basePath, Items.BED.green(), DyeColor.GREEN);
+        RecipeProviderUtil.addPrecisionSawmillBedRecipe(consumer, basePath, Items.BED.lightBlue(), DyeColor.LIGHT_BLUE);
+        RecipeProviderUtil.addPrecisionSawmillBedRecipe(consumer, basePath, Items.BED.lightGray(), DyeColor.LIGHT_GRAY);
+        RecipeProviderUtil.addPrecisionSawmillBedRecipe(consumer, basePath, Items.BED.lime(), DyeColor.LIME);
+        RecipeProviderUtil.addPrecisionSawmillBedRecipe(consumer, basePath, Items.BED.magenta(), DyeColor.MAGENTA);
+        RecipeProviderUtil.addPrecisionSawmillBedRecipe(consumer, basePath, Items.BED.orange(), DyeColor.ORANGE);
+        RecipeProviderUtil.addPrecisionSawmillBedRecipe(consumer, basePath, Items.BED.pink(), DyeColor.PINK);
+        RecipeProviderUtil.addPrecisionSawmillBedRecipe(consumer, basePath, Items.BED.purple(), DyeColor.PURPLE);
+        RecipeProviderUtil.addPrecisionSawmillBedRecipe(consumer, basePath, Items.BED.red(), DyeColor.RED);
+        RecipeProviderUtil.addPrecisionSawmillBedRecipe(consumer, basePath, Items.BED.white(), DyeColor.WHITE);
+        RecipeProviderUtil.addPrecisionSawmillBedRecipe(consumer, basePath, Items.BED.yellow(), DyeColor.YELLOW);
     }
 }

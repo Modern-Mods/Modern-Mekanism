@@ -1,0 +1,15 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "mekanism:item/qio_drive_time_dilating",
+    "tints": [
+      {
+        "type": "mekanism:handler"
+      },
+      {
+        "type": "mekanism:handler",
+        "index": 1
+      }
+    ]
+  }
+}

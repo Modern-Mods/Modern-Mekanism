@@ -4,7 +4,7 @@ We welcome any contributions and Pull Requests made to Mekanism.
 
 ## Lang file contributions
 
-Please make any localization contributions via [crowdin](https://crowdin.com/project/mekanism).
+Languages are generated with data generation (the language providers); only the English files are maintained in this repository.
 
 ## Code contributions
 

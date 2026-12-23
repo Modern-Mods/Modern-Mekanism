@@ -152,22 +152,22 @@ public class RecipeProviderUtil {
 
     private static Item getWool(DyeColor color) {
         return switch (color) {
-            case WHITE -> Items.WHITE_WOOL;
-            case ORANGE -> Items.ORANGE_WOOL;
-            case MAGENTA -> Items.MAGENTA_WOOL;
-            case LIGHT_BLUE -> Items.LIGHT_BLUE_WOOL;
-            case YELLOW -> Items.YELLOW_WOOL;
-            case LIME -> Items.LIME_WOOL;
-            case PINK -> Items.PINK_WOOL;
-            case GRAY -> Items.GRAY_WOOL;
-            case LIGHT_GRAY -> Items.LIGHT_GRAY_WOOL;
-            case CYAN -> Items.CYAN_WOOL;
-            case PURPLE -> Items.PURPLE_WOOL;
-            case BLUE -> Items.BLUE_WOOL;
-            case BROWN -> Items.BROWN_WOOL;
-            case GREEN -> Items.GREEN_WOOL;
-            case RED -> Items.RED_WOOL;
-            case BLACK -> Items.BLACK_WOOL;
+            case WHITE -> Items.WOOL.white();
+            case ORANGE -> Items.WOOL.orange();
+            case MAGENTA -> Items.WOOL.magenta();
+            case LIGHT_BLUE -> Items.WOOL.lightBlue();
+            case YELLOW -> Items.WOOL.yellow();
+            case LIME -> Items.WOOL.lime();
+            case PINK -> Items.WOOL.pink();
+            case GRAY -> Items.WOOL.gray();
+            case LIGHT_GRAY -> Items.WOOL.lightGray();
+            case CYAN -> Items.WOOL.cyan();
+            case PURPLE -> Items.WOOL.purple();
+            case BLUE -> Items.WOOL.blue();
+            case BROWN -> Items.WOOL.brown();
+            case GREEN -> Items.WOOL.green();
+            case RED -> Items.WOOL.red();
+            case BLACK -> Items.WOOL.black();
         };
     }
 }

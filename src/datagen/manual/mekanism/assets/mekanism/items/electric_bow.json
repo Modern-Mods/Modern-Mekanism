@@ -1,0 +1,81 @@
+{
+  "model" : {
+    "entries" : [
+      {
+        "model" : {
+          "entries" : [
+            {
+              "model" : {
+                "model" : "mekanism:item/electric_bow_pulling_1",
+                "tints" : [
+                  {
+                    "index" : 0,
+                    "type" : "mekanism:handler"
+                  },
+                  {
+                    "index" : 1,
+                    "type" : "mekanism:handler"
+                  }
+                ],
+                "type" : "minecraft:model"
+              },
+              "threshold" : 0.65
+            },
+            {
+              "model" : {
+                "model" : "mekanism:item/electric_bow_pulling_2",
+                "tints" : [
+                  {
+                    "index" : 0,
+                    "type" : "mekanism:handler"
+                  },
+                  {
+                    "index" : 1,
+                    "type" : "mekanism:handler"
+                  }
+                ],
+                "type" : "minecraft:model"
+              },
+              "threshold" : 0.9
+            }
+          ],
+          "fallback" : {
+            "model" : "mekanism:item/electric_bow_pulling_0",
+            "tints" : [
+              {
+                "index" : 0,
+                "type" : "mekanism:handler"
+              },
+              {
+                "index" : 1,
+                "type" : "mekanism:handler"
+              }
+            ],
+            "type" : "minecraft:model"
+          },
+          "key" : "mekanism:pull",
+          "property" : "mekanism:override",
+          "type" : "minecraft:range_dispatch"
+        },
+        "threshold" : 1
+      }
+    ],
+    "fallback" : {
+      "model" : "mekanism:item/electric_bow",
+      "tints" : [
+        {
+          "index" : 0,
+          "type" : "mekanism:handler"
+        },
+        {
+          "index" : 1,
+          "type" : "mekanism:handler"
+        }
+      ],
+      "type" : "minecraft:model"
+    },
+    "key" : "mekanism:pulling",
+    "property" : "mekanism:override",
+    "type" : "minecraft:range_dispatch"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "mekanism:item/dust_refined_obsidian",
+    "tints": [
+      {
+        "type": "mekanism:handler"
+      },
+      {
+        "type": "mekanism:handler",
+        "index": 1
+      }
+    ]
+  }
+}

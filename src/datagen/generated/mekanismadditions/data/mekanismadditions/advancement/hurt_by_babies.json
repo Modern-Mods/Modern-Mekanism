@@ -1,12 +1,34 @@
 {
   "parent": "mekanism:root",
   "criteria": {
+    "baby_blaze": {
+      "conditions": {
+        "damage": {
+          "blocked": false,
+          "source_entity": {
+            "minecraft:entity_type": "mekanismadditions:baby_blaze"
+          }
+        }
+      },
+      "trigger": "minecraft:entity_hurt_player"
+    },
     "baby_bogged": {
       "conditions": {
         "damage": {
           "blocked": false,
           "source_entity": {
-            "type": "mekanismadditions:baby_bogged"
+            "minecraft:entity_type": "mekanismadditions:baby_bogged"
+          }
+        }
+      },
+      "trigger": "minecraft:entity_hurt_player"
+    },
+    "baby_breeze": {
+      "conditions": {
+        "damage": {
+          "blocked": false,
+          "source_entity": {
+            "minecraft:entity_type": "mekanismadditions:baby_breeze"
           }
         }
       },
@@ -17,7 +39,7 @@
         "damage": {
           "blocked": false,
           "source_entity": {
-            "type": "mekanismadditions:baby_creeper"
+            "minecraft:entity_type": "mekanismadditions:baby_creeper"
           }
         }
       },
@@ -28,7 +50,29 @@
         "damage": {
           "blocked": false,
           "source_entity": {
-            "type": "mekanismadditions:baby_enderman"
+            "minecraft:entity_type": "mekanismadditions:baby_enderman"
+          }
+        }
+      },
+      "trigger": "minecraft:entity_hurt_player"
+    },
+    "baby_evoker": {
+      "conditions": {
+        "damage": {
+          "blocked": false,
+          "source_entity": {
+            "minecraft:entity_type": "mekanismadditions:baby_evoker"
+          }
+        }
+      },
+      "trigger": "minecraft:entity_hurt_player"
+    },
+    "baby_illusioner": {
+      "conditions": {
+        "damage": {
+          "blocked": false,
+          "source_entity": {
+            "minecraft:entity_type": "mekanismadditions:baby_illusioner"
           }
         }
       },
@@ -39,7 +83,29 @@
         "damage": {
           "blocked": false,
           "source_entity": {
-            "type": "mekanismadditions:baby_parched"
+            "minecraft:entity_type": "mekanismadditions:baby_parched"
+          }
+        }
+      },
+      "trigger": "minecraft:entity_hurt_player"
+    },
+    "baby_pillager": {
+      "conditions": {
+        "damage": {
+          "blocked": false,
+          "source_entity": {
+            "minecraft:entity_type": "mekanismadditions:baby_pillager"
+          }
+        }
+      },
+      "trigger": "minecraft:entity_hurt_player"
+    },
+    "baby_ravager": {
+      "conditions": {
+        "damage": {
+          "blocked": false,
+          "source_entity": {
+            "minecraft:entity_type": "mekanismadditions:baby_ravager"
           }
         }
       },
@@ -50,7 +116,7 @@
         "damage": {
           "blocked": false,
           "source_entity": {
-            "type": "mekanismadditions:baby_skeleton"
+            "minecraft:entity_type": "mekanismadditions:baby_skeleton"
           }
         }
       },
@@ -61,7 +127,29 @@
         "damage": {
           "blocked": false,
           "source_entity": {
-            "type": "mekanismadditions:baby_stray"
+            "minecraft:entity_type": "mekanismadditions:baby_stray"
+          }
+        }
+      },
+      "trigger": "minecraft:entity_hurt_player"
+    },
+    "baby_vindicator": {
+      "conditions": {
+        "damage": {
+          "blocked": false,
+          "source_entity": {
+            "minecraft:entity_type": "mekanismadditions:baby_vindicator"
+          }
+        }
+      },
+      "trigger": "minecraft:entity_hurt_player"
+    },
+    "baby_witch": {
+      "conditions": {
+        "damage": {
+          "blocked": false,
+          "source_entity": {
+            "minecraft:entity_type": "mekanismadditions:baby_witch"
           }
         }
       },
@@ -72,7 +160,7 @@
         "damage": {
           "blocked": false,
           "source_entity": {
-            "type": "mekanismadditions:baby_wither_skeleton"
+            "minecraft:entity_type": "mekanismadditions:baby_wither_skeleton"
           }
         }
       },
@@ -97,19 +185,43 @@
       "baby_bogged"
     ],
     [
+      "baby_blaze"
+    ],
+    [
+      "baby_breeze"
+    ],
+    [
       "baby_creeper"
     ],
     [
       "baby_enderman"
     ],
     [
+      "baby_evoker"
+    ],
+    [
+      "baby_illusioner"
+    ],
+    [
       "baby_parched"
+    ],
+    [
+      "baby_pillager"
+    ],
+    [
+      "baby_ravager"
     ],
     [
       "baby_skeleton"
     ],
     [
       "baby_stray"
+    ],
+    [
+      "baby_vindicator"
+    ],
+    [
+      "baby_witch"
     ],
     [
       "baby_wither_skeleton"

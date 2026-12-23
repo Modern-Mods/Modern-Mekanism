@@ -174,9 +174,8 @@ public abstract class GuiQIOItemViewer<CONTAINER extends QIOItemViewerContainer>
         GuiQIOItemViewer<CONTAINER> s = recreate(c);
         //Skip loading pinned windows for now on the new viewer as we will transfer any open windows manually (pinned or not)
         s.loadPinned = false;
-        getMinecraft().screen = null;
         getMinecraft().player.containerMenu = s.getMenu();
-        getMinecraft().setScreen(s);
+        getMinecraft().gui.setScreen(s);
         s.searchField.setText(searchField.getText());
         //Transfer all the windows to the new GUI
         s.transferWindows(windows);

@@ -1,6 +1,6 @@
 package mekanism.client.render.armor;
 
-import com.mojang.blaze3d.vertex.VertexMultiConsumer;
+import mekanism.client.render.lib.VertexMultiConsumer;
 import mekanism.client.model.MekanismGeometryConfig;
 import mekanism.client.render.MekanismRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -56,7 +56,7 @@ import mekanism.common.util.MekanismUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import mekanism.client.render.lib.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlas;

@@ -38,38 +38,38 @@ class PaintingRecipeProvider implements ISubRecipeProvider {
     private static final Map<EnumColor, Item> WOOL = new EnumMap<>(EnumColor.class);
 
     static {
-        addTypes(EnumColor.WHITE, Items.WHITE_BED, Items.WHITE_CANDLE, Items.WHITE_CONCRETE, Items.WHITE_CONCRETE_POWDER, Items.WHITE_CARPET, Items.WHITE_STAINED_GLASS,
-              Items.WHITE_STAINED_GLASS_PANE, Items.WHITE_TERRACOTTA, Items.WHITE_WOOL);
-        addTypes(EnumColor.ORANGE, Items.ORANGE_BED, Items.ORANGE_CANDLE, Items.ORANGE_CONCRETE, Items.ORANGE_CONCRETE_POWDER, Items.ORANGE_CARPET, Items.ORANGE_STAINED_GLASS,
-              Items.ORANGE_STAINED_GLASS_PANE, Items.ORANGE_TERRACOTTA, Items.ORANGE_WOOL);
-        addTypes(EnumColor.PINK, Items.MAGENTA_BED, Items.MAGENTA_CANDLE, Items.MAGENTA_CONCRETE, Items.MAGENTA_CONCRETE_POWDER, Items.MAGENTA_CARPET, Items.MAGENTA_STAINED_GLASS,
-              Items.MAGENTA_STAINED_GLASS_PANE, Items.MAGENTA_TERRACOTTA, Items.MAGENTA_WOOL);
-        addTypes(EnumColor.INDIGO, Items.LIGHT_BLUE_BED, Items.LIGHT_BLUE_CANDLE, Items.LIGHT_BLUE_CONCRETE, Items.LIGHT_BLUE_CONCRETE_POWDER, Items.LIGHT_BLUE_CARPET,
-              Items.LIGHT_BLUE_STAINED_GLASS, Items.LIGHT_BLUE_STAINED_GLASS_PANE, Items.LIGHT_BLUE_TERRACOTTA, Items.LIGHT_BLUE_WOOL);
-        addTypes(EnumColor.YELLOW, Items.YELLOW_BED, Items.YELLOW_CANDLE, Items.YELLOW_CONCRETE, Items.YELLOW_CONCRETE_POWDER, Items.YELLOW_CARPET, Items.YELLOW_STAINED_GLASS,
-              Items.YELLOW_STAINED_GLASS_PANE, Items.YELLOW_TERRACOTTA, Items.YELLOW_WOOL);
-        addTypes(EnumColor.BRIGHT_GREEN, Items.LIME_BED, Items.LIME_CANDLE, Items.LIME_CONCRETE, Items.LIME_CONCRETE_POWDER, Items.LIME_CARPET, Items.LIME_STAINED_GLASS,
-              Items.LIME_STAINED_GLASS_PANE, Items.LIME_TERRACOTTA, Items.LIME_WOOL);
-        addTypes(EnumColor.BRIGHT_PINK, Items.PINK_BED, Items.PINK_CANDLE, Items.PINK_CONCRETE, Items.PINK_CONCRETE_POWDER, Items.PINK_CARPET, Items.PINK_STAINED_GLASS,
-              Items.PINK_STAINED_GLASS_PANE, Items.PINK_TERRACOTTA, Items.PINK_WOOL);
-        addTypes(EnumColor.DARK_GRAY, Items.GRAY_BED, Items.GRAY_CANDLE, Items.GRAY_CONCRETE, Items.GRAY_CONCRETE_POWDER, Items.GRAY_CARPET, Items.GRAY_STAINED_GLASS,
-              Items.GRAY_STAINED_GLASS_PANE, Items.GRAY_TERRACOTTA, Items.GRAY_WOOL);
-        addTypes(EnumColor.GRAY, Items.LIGHT_GRAY_BED, Items.LIGHT_GRAY_CANDLE, Items.LIGHT_GRAY_CONCRETE, Items.LIGHT_GRAY_CONCRETE_POWDER, Items.LIGHT_GRAY_CARPET,
-              Items.LIGHT_GRAY_STAINED_GLASS, Items.LIGHT_GRAY_STAINED_GLASS_PANE, Items.LIGHT_GRAY_TERRACOTTA, Items.LIGHT_GRAY_WOOL);
-        addTypes(EnumColor.DARK_AQUA, Items.CYAN_BED, Items.CYAN_CANDLE, Items.CYAN_CONCRETE, Items.CYAN_CONCRETE_POWDER, Items.CYAN_CARPET, Items.CYAN_STAINED_GLASS,
-              Items.CYAN_STAINED_GLASS_PANE, Items.CYAN_TERRACOTTA, Items.CYAN_WOOL);
-        addTypes(EnumColor.PURPLE, Items.PURPLE_BED, Items.PURPLE_CANDLE, Items.PURPLE_CONCRETE, Items.PURPLE_CONCRETE_POWDER, Items.PURPLE_CARPET, Items.PURPLE_STAINED_GLASS,
-              Items.PURPLE_STAINED_GLASS_PANE, Items.PURPLE_TERRACOTTA, Items.PURPLE_WOOL);
-        addTypes(EnumColor.DARK_BLUE, Items.BLUE_BED, Items.BLUE_CANDLE, Items.BLUE_CONCRETE, Items.BLUE_CONCRETE_POWDER, Items.BLUE_CARPET, Items.BLUE_STAINED_GLASS,
-              Items.BLUE_STAINED_GLASS_PANE, Items.BLUE_TERRACOTTA, Items.BLUE_WOOL);
-        addTypes(EnumColor.BROWN, Items.BROWN_BED, Items.BROWN_CANDLE, Items.BROWN_CONCRETE, Items.BROWN_CONCRETE_POWDER, Items.BROWN_CARPET, Items.BROWN_STAINED_GLASS,
-              Items.BROWN_STAINED_GLASS_PANE, Items.BROWN_TERRACOTTA, Items.BROWN_WOOL);
-        addTypes(EnumColor.DARK_GREEN, Items.GREEN_BED, Items.GREEN_CANDLE, Items.GREEN_CONCRETE, Items.GREEN_CONCRETE_POWDER, Items.GREEN_CARPET, Items.GREEN_STAINED_GLASS,
-              Items.GREEN_STAINED_GLASS_PANE, Items.GREEN_TERRACOTTA, Items.GREEN_WOOL);
-        addTypes(EnumColor.RED, Items.RED_BED, Items.RED_CANDLE, Items.RED_CONCRETE, Items.RED_CONCRETE_POWDER, Items.RED_CARPET, Items.RED_STAINED_GLASS, Items.RED_STAINED_GLASS_PANE,
-              Items.RED_TERRACOTTA, Items.RED_WOOL);
-        addTypes(EnumColor.BLACK, Items.BLACK_BED, Items.BLACK_CANDLE, Items.BLACK_CONCRETE, Items.BLACK_CONCRETE_POWDER, Items.BLACK_CARPET, Items.BLACK_STAINED_GLASS,
-              Items.BLACK_STAINED_GLASS_PANE, Items.BLACK_TERRACOTTA, Items.BLACK_WOOL);
+        addTypes(EnumColor.WHITE, Items.BED.white(), Items.DYED_CANDLE.white(), Items.CONCRETE.white(), Items.CONCRETE_POWDER.white(), Items.CARPET.white(), Items.STAINED_GLASS.white(),
+              Items.STAINED_GLASS_PANE.white(), Items.DYED_TERRACOTTA.white(), Items.WOOL.white());
+        addTypes(EnumColor.ORANGE, Items.BED.orange(), Items.DYED_CANDLE.orange(), Items.CONCRETE.orange(), Items.CONCRETE_POWDER.orange(), Items.CARPET.orange(), Items.STAINED_GLASS.orange(),
+              Items.STAINED_GLASS_PANE.orange(), Items.DYED_TERRACOTTA.orange(), Items.WOOL.orange());
+        addTypes(EnumColor.PINK, Items.BED.magenta(), Items.DYED_CANDLE.magenta(), Items.CONCRETE.magenta(), Items.CONCRETE_POWDER.magenta(), Items.CARPET.magenta(), Items.STAINED_GLASS.magenta(),
+              Items.STAINED_GLASS_PANE.magenta(), Items.DYED_TERRACOTTA.magenta(), Items.WOOL.magenta());
+        addTypes(EnumColor.INDIGO, Items.BED.lightBlue(), Items.DYED_CANDLE.lightBlue(), Items.CONCRETE.lightBlue(), Items.CONCRETE_POWDER.lightBlue(), Items.CARPET.lightBlue(),
+              Items.STAINED_GLASS.lightBlue(), Items.STAINED_GLASS_PANE.lightBlue(), Items.DYED_TERRACOTTA.lightBlue(), Items.WOOL.lightBlue());
+        addTypes(EnumColor.YELLOW, Items.BED.yellow(), Items.DYED_CANDLE.yellow(), Items.CONCRETE.yellow(), Items.CONCRETE_POWDER.yellow(), Items.CARPET.yellow(), Items.STAINED_GLASS.yellow(),
+              Items.STAINED_GLASS_PANE.yellow(), Items.DYED_TERRACOTTA.yellow(), Items.WOOL.yellow());
+        addTypes(EnumColor.BRIGHT_GREEN, Items.BED.lime(), Items.DYED_CANDLE.lime(), Items.CONCRETE.lime(), Items.CONCRETE_POWDER.lime(), Items.CARPET.lime(), Items.STAINED_GLASS.lime(),
+              Items.STAINED_GLASS_PANE.lime(), Items.DYED_TERRACOTTA.lime(), Items.WOOL.lime());
+        addTypes(EnumColor.BRIGHT_PINK, Items.BED.pink(), Items.DYED_CANDLE.pink(), Items.CONCRETE.pink(), Items.CONCRETE_POWDER.pink(), Items.CARPET.pink(), Items.STAINED_GLASS.pink(),
+              Items.STAINED_GLASS_PANE.pink(), Items.DYED_TERRACOTTA.pink(), Items.WOOL.pink());
+        addTypes(EnumColor.DARK_GRAY, Items.BED.gray(), Items.DYED_CANDLE.gray(), Items.CONCRETE.gray(), Items.CONCRETE_POWDER.gray(), Items.CARPET.gray(), Items.STAINED_GLASS.gray(),
+              Items.STAINED_GLASS_PANE.gray(), Items.DYED_TERRACOTTA.gray(), Items.WOOL.gray());
+        addTypes(EnumColor.GRAY, Items.BED.lightGray(), Items.DYED_CANDLE.lightGray(), Items.CONCRETE.lightGray(), Items.CONCRETE_POWDER.lightGray(), Items.CARPET.lightGray(),
+              Items.STAINED_GLASS.lightGray(), Items.STAINED_GLASS_PANE.lightGray(), Items.DYED_TERRACOTTA.lightGray(), Items.WOOL.lightGray());
+        addTypes(EnumColor.DARK_AQUA, Items.BED.cyan(), Items.DYED_CANDLE.cyan(), Items.CONCRETE.cyan(), Items.CONCRETE_POWDER.cyan(), Items.CARPET.cyan(), Items.STAINED_GLASS.cyan(),
+              Items.STAINED_GLASS_PANE.cyan(), Items.DYED_TERRACOTTA.cyan(), Items.WOOL.cyan());
+        addTypes(EnumColor.PURPLE, Items.BED.purple(), Items.DYED_CANDLE.purple(), Items.CONCRETE.purple(), Items.CONCRETE_POWDER.purple(), Items.CARPET.purple(), Items.STAINED_GLASS.purple(),
+              Items.STAINED_GLASS_PANE.purple(), Items.DYED_TERRACOTTA.purple(), Items.WOOL.purple());
+        addTypes(EnumColor.DARK_BLUE, Items.BED.blue(), Items.DYED_CANDLE.blue(), Items.CONCRETE.blue(), Items.CONCRETE_POWDER.blue(), Items.CARPET.blue(), Items.STAINED_GLASS.blue(),
+              Items.STAINED_GLASS_PANE.blue(), Items.DYED_TERRACOTTA.blue(), Items.WOOL.blue());
+        addTypes(EnumColor.BROWN, Items.BED.brown(), Items.DYED_CANDLE.brown(), Items.CONCRETE.brown(), Items.CONCRETE_POWDER.brown(), Items.CARPET.brown(), Items.STAINED_GLASS.brown(),
+              Items.STAINED_GLASS_PANE.brown(), Items.DYED_TERRACOTTA.brown(), Items.WOOL.brown());
+        addTypes(EnumColor.DARK_GREEN, Items.BED.green(), Items.DYED_CANDLE.green(), Items.CONCRETE.green(), Items.CONCRETE_POWDER.green(), Items.CARPET.green(), Items.STAINED_GLASS.green(),
+              Items.STAINED_GLASS_PANE.green(), Items.DYED_TERRACOTTA.green(), Items.WOOL.green());
+        addTypes(EnumColor.RED, Items.BED.red(), Items.DYED_CANDLE.red(), Items.CONCRETE.red(), Items.CONCRETE_POWDER.red(), Items.CARPET.red(), Items.STAINED_GLASS.red(), Items.STAINED_GLASS_PANE.red(),
+              Items.DYED_TERRACOTTA.red(), Items.WOOL.red());
+        addTypes(EnumColor.BLACK, Items.BED.black(), Items.DYED_CANDLE.black(), Items.CONCRETE.black(), Items.CONCRETE_POWDER.black(), Items.CARPET.black(), Items.STAINED_GLASS.black(),
+              Items.STAINED_GLASS_PANE.black(), Items.DYED_TERRACOTTA.black(), Items.WOOL.black());
     }
 
     private static void addTypes(EnumColor color, Item bed, Item candle, Item concrete, Item concretePowder, Item carpet, Item stainedGlass, Item stainedGlassPane,
@@ -110,22 +110,22 @@ class PaintingRecipeProvider implements ISubRecipeProvider {
 
     private static void addDyeRecipes(RecipeOutput consumer, String basePath) {
         basePath += "dye/";
-        addDyeRecipe(consumer, EnumColor.WHITE, Items.WHITE_DYE, basePath);
-        addDyeRecipe(consumer, EnumColor.ORANGE, Items.ORANGE_DYE, basePath);
-        addDyeRecipe(consumer, EnumColor.PINK, Items.MAGENTA_DYE, basePath);
-        addDyeRecipe(consumer, EnumColor.INDIGO, Items.LIGHT_BLUE_DYE, basePath);
-        addDyeRecipe(consumer, EnumColor.YELLOW, Items.YELLOW_DYE, basePath);
-        addDyeRecipe(consumer, EnumColor.BRIGHT_GREEN, Items.LIME_DYE, basePath);
-        addDyeRecipe(consumer, EnumColor.BRIGHT_PINK, Items.PINK_DYE, basePath);
-        addDyeRecipe(consumer, EnumColor.DARK_GRAY, Items.GRAY_DYE, basePath);
-        addDyeRecipe(consumer, EnumColor.GRAY, Items.LIGHT_GRAY_DYE, basePath);
-        addDyeRecipe(consumer, EnumColor.DARK_AQUA, Items.CYAN_DYE, basePath);
-        addDyeRecipe(consumer, EnumColor.PURPLE, Items.PURPLE_DYE, basePath);
-        addDyeRecipe(consumer, EnumColor.DARK_BLUE, Items.BLUE_DYE, basePath);
-        addDyeRecipe(consumer, EnumColor.BROWN, Items.BROWN_DYE, basePath);
-        addDyeRecipe(consumer, EnumColor.DARK_GREEN, Items.GREEN_DYE, basePath);
-        addDyeRecipe(consumer, EnumColor.RED, Items.RED_DYE, basePath);
-        addDyeRecipe(consumer, EnumColor.BLACK, Items.BLACK_DYE, basePath);
+        addDyeRecipe(consumer, EnumColor.WHITE, Items.DYE.white(), basePath);
+        addDyeRecipe(consumer, EnumColor.ORANGE, Items.DYE.orange(), basePath);
+        addDyeRecipe(consumer, EnumColor.PINK, Items.DYE.magenta(), basePath);
+        addDyeRecipe(consumer, EnumColor.INDIGO, Items.DYE.lightBlue(), basePath);
+        addDyeRecipe(consumer, EnumColor.YELLOW, Items.DYE.yellow(), basePath);
+        addDyeRecipe(consumer, EnumColor.BRIGHT_GREEN, Items.DYE.lime(), basePath);
+        addDyeRecipe(consumer, EnumColor.BRIGHT_PINK, Items.DYE.pink(), basePath);
+        addDyeRecipe(consumer, EnumColor.DARK_GRAY, Items.DYE.gray(), basePath);
+        addDyeRecipe(consumer, EnumColor.GRAY, Items.DYE.lightGray(), basePath);
+        addDyeRecipe(consumer, EnumColor.DARK_AQUA, Items.DYE.cyan(), basePath);
+        addDyeRecipe(consumer, EnumColor.PURPLE, Items.DYE.purple(), basePath);
+        addDyeRecipe(consumer, EnumColor.DARK_BLUE, Items.DYE.blue(), basePath);
+        addDyeRecipe(consumer, EnumColor.BROWN, Items.DYE.brown(), basePath);
+        addDyeRecipe(consumer, EnumColor.DARK_GREEN, Items.DYE.green(), basePath);
+        addDyeRecipe(consumer, EnumColor.RED, Items.DYE.red(), basePath);
+        addDyeRecipe(consumer, EnumColor.BLACK, Items.DYE.black(), basePath);
     }
 
     private static void addDyeRecipe(RecipeOutput consumer, EnumColor color, Item dye, String basePath) {

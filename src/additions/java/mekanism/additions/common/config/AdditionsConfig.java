@@ -1,5 +1,6 @@
 package mekanism.additions.common.config;
 
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.util.random.Weighted;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -55,13 +56,21 @@ public class AdditionsConfig extends BaseMekanismConfig {
         babyArrowDamageMultiplier = CachedDoubleValue.wrap(this, AdditionsConfigTranslations.SERVER_BABY_ARROW_DAMAGE.applyToBuilder(builder)
               .defineInRange("arrowDamageMultiplier", 0.25, 0.1, 10));
 
-        addBabyTypeConfig(BabyType.BOGGED, builder, AdditionsEntityTypes.BABY_BOGGED, EntityType.BOGGED);
-        addBabyTypeConfig(BabyType.CREEPER, builder, AdditionsEntityTypes.BABY_CREEPER, EntityType.CREEPER);
-        addBabyTypeConfig(BabyType.ENDERMAN, builder, AdditionsEntityTypes.BABY_ENDERMAN, EntityType.ENDERMAN);
-        addBabyTypeConfig(BabyType.PARCHED, builder, AdditionsEntityTypes.BABY_PARCHED, EntityType.PARCHED);
-        addBabyTypeConfig(BabyType.SKELETON, builder, AdditionsEntityTypes.BABY_SKELETON, EntityType.SKELETON);
-        addBabyTypeConfig(BabyType.STRAY, builder, AdditionsEntityTypes.BABY_STRAY, EntityType.STRAY);
-        addBabyTypeConfig(BabyType.WITHER_SKELETON, builder, AdditionsEntityTypes.BABY_WITHER_SKELETON, EntityType.WITHER_SKELETON);
+        addBabyTypeConfig(BabyType.BOGGED, builder, AdditionsEntityTypes.BABY_BOGGED, EntityTypes.BOGGED);
+        addBabyTypeConfig(BabyType.BLAZE, builder, AdditionsEntityTypes.BABY_BLAZE, EntityTypes.BLAZE);
+        addBabyTypeConfig(BabyType.BREEZE, builder, AdditionsEntityTypes.BABY_BREEZE, EntityTypes.BREEZE);
+        addBabyTypeConfig(BabyType.CREEPER, builder, AdditionsEntityTypes.BABY_CREEPER, EntityTypes.CREEPER);
+        addBabyTypeConfig(BabyType.ENDERMAN, builder, AdditionsEntityTypes.BABY_ENDERMAN, EntityTypes.ENDERMAN);
+        addBabyTypeConfig(BabyType.EVOKER, builder, AdditionsEntityTypes.BABY_EVOKER, EntityTypes.EVOKER);
+        addBabyTypeConfig(BabyType.ILLUSIONER, builder, AdditionsEntityTypes.BABY_ILLUSIONER, EntityTypes.ILLUSIONER);
+        addBabyTypeConfig(BabyType.PARCHED, builder, AdditionsEntityTypes.BABY_PARCHED, EntityTypes.PARCHED);
+        addBabyTypeConfig(BabyType.PILLAGER, builder, AdditionsEntityTypes.BABY_PILLAGER, EntityTypes.PILLAGER);
+        addBabyTypeConfig(BabyType.RAVAGER, builder, AdditionsEntityTypes.BABY_RAVAGER, EntityTypes.RAVAGER);
+        addBabyTypeConfig(BabyType.SKELETON, builder, AdditionsEntityTypes.BABY_SKELETON, EntityTypes.SKELETON);
+        addBabyTypeConfig(BabyType.STRAY, builder, AdditionsEntityTypes.BABY_STRAY, EntityTypes.STRAY);
+        addBabyTypeConfig(BabyType.VINDICATOR, builder, AdditionsEntityTypes.BABY_VINDICATOR, EntityTypes.VINDICATOR);
+        addBabyTypeConfig(BabyType.WITCH, builder, AdditionsEntityTypes.BABY_WITCH, EntityTypes.WITCH);
+        addBabyTypeConfig(BabyType.WITHER_SKELETON, builder, AdditionsEntityTypes.BABY_WITHER_SKELETON, EntityTypes.WITHER_SKELETON);
         builder.pop();
 
         configSpec = builder.build();

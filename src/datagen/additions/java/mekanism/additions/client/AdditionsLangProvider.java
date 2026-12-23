@@ -86,11 +86,19 @@ public class AdditionsLangProvider extends BaseLanguageProvider {
 
     private void addItems() {
         add(AdditionsItems.BABY_BOGGED_SPAWN_EGG, "Baby Bogged Spawn Egg");
+        add(AdditionsItems.BABY_BREEZE_SPAWN_EGG, "Baby Breeze Spawn Egg");
+        add(AdditionsItems.BABY_BLAZE_SPAWN_EGG, "Baby Blaze Spawn Egg");
         add(AdditionsItems.BABY_CREEPER_SPAWN_EGG, "Baby Creeper Spawn Egg");
         add(AdditionsItems.BABY_ENDERMAN_SPAWN_EGG, "Baby Enderman Spawn Egg");
+        add(AdditionsItems.BABY_EVOKER_SPAWN_EGG, "Baby Evoker Spawn Egg");
+        add(AdditionsItems.BABY_ILLUSIONER_SPAWN_EGG, "Baby Illusioner Spawn Egg");
         add(AdditionsItems.BABY_PARCHED_SPAWN_EGG, "Baby Parched Spawn Egg");
+        add(AdditionsItems.BABY_PILLAGER_SPAWN_EGG, "Baby Pillager Spawn Egg");
+        add(AdditionsItems.BABY_RAVAGER_SPAWN_EGG, "Baby Ravager Spawn Egg");
         add(AdditionsItems.BABY_SKELETON_SPAWN_EGG, "Baby Skeleton Spawn Egg");
         add(AdditionsItems.BABY_STRAY_SPAWN_EGG, "Baby Stray Spawn Egg");
+        add(AdditionsItems.BABY_VINDICATOR_SPAWN_EGG, "Baby Vindicator Spawn Egg");
+        add(AdditionsItems.BABY_WITCH_SPAWN_EGG, "Baby Witch Spawn Egg");
         add(AdditionsItems.BABY_WITHER_SKELETON_SPAWN_EGG, "Baby Wither Skeleton Spawn Egg");
         add(AdditionsItems.WALKIE_TALKIE, "Walkie-Talkie");
         for (Map.Entry<EnumColor, ItemRegistryObject<ItemBalloon>> entry : AdditionsItems.BALLOONS.entrySet()) {
@@ -119,11 +127,19 @@ public class AdditionsLangProvider extends BaseLanguageProvider {
 
     private void addEntities() {
         addEntity(AdditionsEntityTypes.BABY_BOGGED, "Baby Bogged");
+        addEntity(AdditionsEntityTypes.BABY_BLAZE, "Baby Blaze");
+        addEntity(AdditionsEntityTypes.BABY_BREEZE, "Baby Breeze");
         addEntity(AdditionsEntityTypes.BABY_CREEPER, "Baby Creeper");
         addEntity(AdditionsEntityTypes.BABY_ENDERMAN, "Baby Enderman");
+        addEntity(AdditionsEntityTypes.BABY_EVOKER, "Baby Evoker");
+        addEntity(AdditionsEntityTypes.BABY_ILLUSIONER, "Baby Illusioner");
         addEntity(AdditionsEntityTypes.BABY_PARCHED, "Baby Parched");
+        addEntity(AdditionsEntityTypes.BABY_PILLAGER, "Baby Pillager");
+        addEntity(AdditionsEntityTypes.BABY_RAVAGER, "Baby Ravager");
         addEntity(AdditionsEntityTypes.BABY_SKELETON, "Baby Skeleton");
         addEntity(AdditionsEntityTypes.BABY_STRAY, "Baby Stray");
+        addEntity(AdditionsEntityTypes.BABY_VINDICATOR, "Baby Vindicator");
+        addEntity(AdditionsEntityTypes.BABY_WITCH, "Baby Witch");
         addEntity(AdditionsEntityTypes.BABY_WITHER_SKELETON, "Baby Wither Skeleton");
         addEntity(AdditionsEntityTypes.BALLOON, "Balloon");
         addEntity(AdditionsEntityTypes.OBSIDIAN_TNT, "Obsidian TNT");

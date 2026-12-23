@@ -1,5 +1,7 @@
 package mekanism.additions.common;
 
+import net.minecraft.tags.BlockItemTags;
+import net.minecraft.world.entity.EntityTypes;
 import java.util.Collection;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -66,27 +68,49 @@ public class AdditionsTagProvider extends BaseTagProvider {
         );
         getBuilder(EntityTypeTags.NO_ANGER_FROM_WIND_CHARGE).add(
               AdditionsEntityTypes.BABY_BOGGED,
+              AdditionsEntityTypes.BABY_BREEZE,
               AdditionsEntityTypes.BABY_SKELETON,
               AdditionsEntityTypes.BABY_STRAY
         );
         getBuilder(AdditionsTags.Entities.BOGGED)
-              .addIntrinsic(BuiltInRegistries.ENTITY_TYPE, EntityType.BOGGED)
+              .addIntrinsic(BuiltInRegistries.ENTITY_TYPE, EntityTypes.BOGGED)
               .add(AdditionsEntityTypes.BABY_BOGGED);
         getBuilder(MekanismTags.Entities.CREEPERS)
               .add(AdditionsEntityTypes.BABY_CREEPER);
         getBuilder(AdditionsTags.Entities.ENDERMEN)
-              .addIntrinsic(BuiltInRegistries.ENTITY_TYPE, EntityType.ENDERMAN)
+              .addIntrinsic(BuiltInRegistries.ENTITY_TYPE, EntityTypes.ENDERMAN)
               .add(AdditionsEntityTypes.BABY_ENDERMAN);
         getBuilder(AdditionsTags.Entities.PARCHED)
-              .addIntrinsic(BuiltInRegistries.ENTITY_TYPE, EntityType.PARCHED)
+              .addIntrinsic(BuiltInRegistries.ENTITY_TYPE, EntityTypes.PARCHED)
               .add(AdditionsEntityTypes.BABY_PARCHED);
         getBuilder(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES).add(AdditionsEntityTypes.BABY_STRAY);
+        //Same tags as the vanilla mobs they are based on
+        getBuilder(EntityTypeTags.ILLAGER).add(
+              AdditionsEntityTypes.BABY_EVOKER,
+              AdditionsEntityTypes.BABY_ILLUSIONER,
+              AdditionsEntityTypes.BABY_PILLAGER,
+              AdditionsEntityTypes.BABY_VINDICATOR
+        );
+        getBuilder(EntityTypeTags.FALL_DAMAGE_IMMUNE).add(
+              AdditionsEntityTypes.BABY_BLAZE,
+              AdditionsEntityTypes.BABY_BREEZE
+        );
+        getBuilder(EntityTypeTags.FREEZE_HURTS_EXTRA_TYPES).add(AdditionsEntityTypes.BABY_BLAZE);
+        getBuilder(EntityTypeTags.DEFLECTS_PROJECTILES).add(AdditionsEntityTypes.BABY_BREEZE);
+        getBuilder(EntityTypeTags.CAN_TURN_IN_BOATS).add(AdditionsEntityTypes.BABY_BREEZE);
+        getBuilder(EntityTypeTags.DISMOUNTS_UNDERWATER).add(AdditionsEntityTypes.BABY_RAVAGER);
         getBuilder(PVI_COMPAT).add(
               AdditionsEntityTypes.BABY_CREEPER,
               AdditionsEntityTypes.BABY_ENDERMAN,
+              AdditionsEntityTypes.BABY_EVOKER,
+              AdditionsEntityTypes.BABY_ILLUSIONER,
               AdditionsEntityTypes.BABY_PARCHED,
+              AdditionsEntityTypes.BABY_PILLAGER,
+              AdditionsEntityTypes.BABY_RAVAGER,
               AdditionsEntityTypes.BABY_SKELETON,
               AdditionsEntityTypes.BABY_STRAY,
+              AdditionsEntityTypes.BABY_VINDICATOR,
+              AdditionsEntityTypes.BABY_WITCH,
               AdditionsEntityTypes.BABY_WITHER_SKELETON
         );
     }
@@ -115,7 +139,7 @@ public class AdditionsTagProvider extends BaseTagProvider {
         addToTags(AdditionsTags.Items.SLABS_PLASTIC_TRANSPARENT, AdditionsTags.Blocks.SLABS_PLASTIC_TRANSPARENT, AdditionsBlocks.TRANSPARENT_PLASTIC_SLABS);
         getBuilder(AdditionsTags.Items.SLABS_PLASTIC).add(AdditionsTags.Items.SLABS_PLASTIC_NORMAL, AdditionsTags.Items.SLABS_PLASTIC_GLOW, AdditionsTags.Items.SLABS_PLASTIC_TRANSPARENT);
         getBuilder(AdditionsTags.Items.COMMON_SLABS_PLASTIC).add(AdditionsTags.Items.SLABS_PLASTIC);
-        getBuilder(ItemTags.SLABS).add(AdditionsTags.Items.COMMON_SLABS_PLASTIC);
+        getBuilder(BlockItemTags.SLABS.item()).add(AdditionsTags.Items.COMMON_SLABS_PLASTIC);
         getBuilder(BlockTags.SLABS).add(AdditionsTags.Blocks.SLABS_PLASTIC, AdditionsTags.Blocks.SLABS_PLASTIC_GLOW, AdditionsTags.Blocks.SLABS_PLASTIC_TRANSPARENT);
     }
 
@@ -125,7 +149,7 @@ public class AdditionsTagProvider extends BaseTagProvider {
         addToTags(AdditionsTags.Items.STAIRS_PLASTIC_TRANSPARENT, AdditionsTags.Blocks.STAIRS_PLASTIC_TRANSPARENT, AdditionsBlocks.TRANSPARENT_PLASTIC_STAIRS);
         getBuilder(AdditionsTags.Items.STAIRS_PLASTIC).add(AdditionsTags.Items.STAIRS_PLASTIC_NORMAL, AdditionsTags.Items.STAIRS_PLASTIC_GLOW, AdditionsTags.Items.STAIRS_PLASTIC_TRANSPARENT);
         getBuilder(AdditionsTags.Items.COMMON_STAIRS_PLASTIC).add(AdditionsTags.Items.STAIRS_PLASTIC);
-        getBuilder(ItemTags.STAIRS).add(AdditionsTags.Items.COMMON_STAIRS_PLASTIC);
+        getBuilder(BlockItemTags.STAIRS.item()).add(AdditionsTags.Items.COMMON_STAIRS_PLASTIC);
         getBuilder(BlockTags.STAIRS).add(AdditionsTags.Blocks.STAIRS_PLASTIC, AdditionsTags.Blocks.STAIRS_PLASTIC_GLOW, AdditionsTags.Blocks.STAIRS_PLASTIC_TRANSPARENT);
     }
 
@@ -135,7 +159,7 @@ public class AdditionsTagProvider extends BaseTagProvider {
         getBuilder(AdditionsTags.Items.COMMON_FENCES_PLASTIC).add(AdditionsTags.Items.FENCES_PLASTIC);
         getBuilder(Tags.Items.FENCES).add(AdditionsTags.Items.COMMON_FENCES_PLASTIC);
         getBuilder(Tags.Blocks.FENCES).add(AdditionsTags.Blocks.FENCES_PLASTIC);
-        getBuilder(ItemTags.FENCES).add(AdditionsTags.Items.COMMON_FENCES_PLASTIC);
+        getBuilder(BlockItemTags.FENCES.item()).add(AdditionsTags.Items.COMMON_FENCES_PLASTIC);
         getBuilder(BlockTags.FENCES).add(AdditionsTags.Blocks.FENCES_PLASTIC);
     }
 

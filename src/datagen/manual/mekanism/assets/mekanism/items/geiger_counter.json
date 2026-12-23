@@ -1,0 +1,125 @@
+{
+  "model" : {
+    "entries" : [
+      {
+        "model" : {
+          "model" : "mekanism:item/geiger_counter_0",
+          "tints" : [
+            {
+              "index" : 0,
+              "type" : "mekanism:handler"
+            },
+            {
+              "index" : 1,
+              "type" : "mekanism:handler"
+            }
+          ],
+          "type" : "minecraft:model"
+        },
+        "threshold" : 0
+      },
+      {
+        "model" : {
+          "model" : "mekanism:item/geiger_counter_1",
+          "tints" : [
+            {
+              "index" : 0,
+              "type" : "mekanism:handler"
+            },
+            {
+              "index" : 1,
+              "type" : "mekanism:handler"
+            }
+          ],
+          "type" : "minecraft:model"
+        },
+        "threshold" : 1
+      },
+      {
+        "model" : {
+          "model" : "mekanism:item/geiger_counter_2",
+          "tints" : [
+            {
+              "index" : 0,
+              "type" : "mekanism:handler"
+            },
+            {
+              "index" : 1,
+              "type" : "mekanism:handler"
+            }
+          ],
+          "type" : "minecraft:model"
+        },
+        "threshold" : 2
+      },
+      {
+        "model" : {
+          "model" : "mekanism:item/geiger_counter_3",
+          "tints" : [
+            {
+              "index" : 0,
+              "type" : "mekanism:handler"
+            },
+            {
+              "index" : 1,
+              "type" : "mekanism:handler"
+            }
+          ],
+          "type" : "minecraft:model"
+        },
+        "threshold" : 3
+      },
+      {
+        "model" : {
+          "model" : "mekanism:item/geiger_counter_4",
+          "tints" : [
+            {
+              "index" : 0,
+              "type" : "mekanism:handler"
+            },
+            {
+              "index" : 1,
+              "type" : "mekanism:handler"
+            }
+          ],
+          "type" : "minecraft:model"
+        },
+        "threshold" : 4
+      },
+      {
+        "model" : {
+          "model" : "mekanism:item/geiger_counter_5",
+          "tints" : [
+            {
+              "index" : 0,
+              "type" : "mekanism:handler"
+            },
+            {
+              "index" : 1,
+              "type" : "mekanism:handler"
+            }
+          ],
+          "type" : "minecraft:model"
+        },
+        "threshold" : 5
+      }
+    ],
+    "fallback" : {
+      "model" : "mekanism:item/geiger_counter",
+      "tints" : [
+        {
+          "index" : 0,
+          "type" : "mekanism:handler"
+        },
+        {
+          "index" : 1,
+          "type" : "mekanism:handler"
+        }
+      ],
+      "type" : "minecraft:model"
+    },
+    "key" : "mekanism:radiation",
+    "property" : "mekanism:override",
+    "type" : "minecraft:range_dispatch"
+  }
+}

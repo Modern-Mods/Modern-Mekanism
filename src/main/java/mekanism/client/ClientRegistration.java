@@ -1,5 +1,6 @@
 package mekanism.client;
 
+import net.minecraft.world.entity.EntityTypes;
 import com.google.common.reflect.TypeToken;
 import java.util.List;
 import mekanism.client.render.item.block.RenderDriveArrayItem;
@@ -637,7 +638,7 @@ public class ClientRegistration {
         //Add our own custom armor layer to the various player renderers
         for (PlayerModelType skin : event.getSkins()) {
             if (event.getPlayerRenderer(skin) instanceof LivingEntityRenderer<?, ?, ?> renderer) {
-                addCustomLayers(EntityType.PLAYER, renderer);
+                addCustomLayers(EntityTypes.PLAYER, renderer);
             }
         }
         //Add our own custom armor layer to everything that has an armor layer

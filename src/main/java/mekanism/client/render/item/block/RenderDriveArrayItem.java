@@ -1,5 +1,7 @@
 package mekanism.client.render.item.block;
 
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.mojang.blaze3d.vertex.PoseStack;
 import mekanism.common.tile.qio.TileEntityQIODriveArray.DriveStatus;
 import mekanism.common.registries.MekanismDataComponents;
@@ -17,8 +19,7 @@ import mekanism.client.model.baked.DriveArrayBakedModel;
 import mekanism.client.render.MekanismRenderer;
 import mekanism.client.render.item.MekanismISTER;
 import mekanism.common.tile.qio.TileEntityQIODriveArray;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.Sheets;
+import mekanism.client.render.lib.MultiBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.core.Direction;
@@ -69,7 +70,7 @@ public class RenderDriveArrayItem extends MekanismISTER {
             driveStatus[i] = status.status();
         }
         if (!allEmpty) {//Only bother actually rendering if there are some drives that aren't empty
-            MekanismRenderer.putQuads(renderer.getBuffer(Sheets.cutoutBlockSheet()), matrix.last(), DriveArrayBakedModel.getDriveQuads(driveStatus, Direction.NORTH),
+            MekanismRenderer.putQuads(renderer.getBuffer(RenderTypes.entityCutoutCull(TextureAtlas.LOCATION_BLOCKS)), matrix.last(), DriveArrayBakedModel.getDriveQuads(driveStatus, Direction.NORTH),
                   light, overlayLight, -1);
         }
     }

@@ -14,7 +14,6 @@ public class MekanismRenderType {
 
     public static final RenderType MEK_LIGHTNING = RenderType.create("mek_lightning", RenderSetup.builder(RenderPipelines.LIGHTNING)
           .sortOnUpload()
-          .bufferSize(256)
           .createRenderSetup());
 
     public static final Function<Identifier, RenderType> STANDARD = Util.memoize(texture -> createStandard("mek_standard", texture, false));
@@ -27,7 +26,6 @@ public class MekanismRenderType {
           .useLightmap()
           .useOverlay()
           .affectsCrumbling()
-          .bufferSize(256)
           .createRenderSetup()));
 
     private static RenderType createStandard(String name, Identifier texture, boolean sortOnUpload) {
@@ -37,8 +35,7 @@ public class MekanismRenderType {
               .withTexture("Sampler0", texture)
               .useLightmap()
               .useOverlay()
-              .affectsCrumbling()
-              .bufferSize(256);
+              .affectsCrumbling();
         if (sortOnUpload) {
             builder.sortOnUpload();
         }
@@ -50,13 +47,11 @@ public class MekanismRenderType {
           .useLightmap()
           .useOverlay()
           .affectsCrumbling()
-          .bufferSize(256)
           .createRenderSetup()));
 
     public static final Function<Identifier, RenderType> FLAME = Util.memoize(texture -> RenderType.create("mek_flame", RenderSetup.builder(MekanismShaders.FLAME)
           .withTexture("Sampler0", texture)
           .affectsCrumbling()
-          .bufferSize(256)
           .createRenderSetup()));
 
     //Replacements of Sheets#translucentCullBlockSheet and Sheets#solidBlockSheet from 1.21.1 (block atlas with the entity vertex format)
@@ -66,14 +61,12 @@ public class MekanismRenderType {
           .useOverlay()
           .sortOnUpload()
           .affectsCrumbling()
-          .bufferSize(786_432)
           .createRenderSetup());
     public static final RenderType BLOCK_SOLID = RenderType.create("mek_block_solid", RenderSetup.builder(RenderPipelines.ENTITY_SOLID)
           .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS)
           .useLightmap()
           .useOverlay()
           .affectsCrumbling()
-          .bufferSize(4_194_304)
           .createRenderSetup());
 
     public static final RenderType MEKASUIT = RenderType.create("mekasuit", RenderSetup.builder(MekanismShaders.MEKASUIT)
@@ -81,12 +74,10 @@ public class MekanismRenderType {
           .useLightmap()
           .useOverlay()
           .affectsCrumbling()
-          .bufferSize(131_072)
           .createRenderSetup());
 
     public static final Function<Identifier, RenderType> SPS = Util.memoize(texture -> RenderType.create("mek_sps", RenderSetup.builder(MekanismShaders.SPS)
           .withTexture("Sampler0", texture)
           .sortOnUpload()
-          .bufferSize(1_536)
           .createRenderSetup()));
 }

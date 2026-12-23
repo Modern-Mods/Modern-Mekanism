@@ -29,3 +29,12 @@ libs/
 # volcados de memoria y notas de trabajo
 *.hprof
 continuar.md
+
+# cache de datagen (no se sube)
+.cache/
+
+# docs de trabajo locales (no van a GitHub)
+/docs/PORTING.md
+/docs/UPDATE-*.md
+/docs/diagnostico-*
+texturas-preview/

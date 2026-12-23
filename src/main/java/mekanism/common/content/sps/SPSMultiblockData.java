@@ -1,5 +1,6 @@
 package mekanism.common.content.sps;
 
+import net.minecraft.world.entity.EntityTypes;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.ArrayList;
 import java.util.List;
@@ -206,7 +207,7 @@ public class SPSMultiblockData extends MultiblockData implements IValveHandler {
                         EntityType<?> type = entity.getType();
                         if (type.builtInRegistryHolder().is(MekanismTags.Entities.VALID_SPS_EXPERIMENT)) {
                             if (lightningBolt == null) {
-                                lightningBolt = new LightningBolt(EntityType.LIGHTNING_BOLT, world);
+                                lightningBolt = new LightningBolt(EntityTypes.LIGHTNING_BOLT, world);
                                 //Set the damage to zero so when we call thunderHit we don't actually hurt the entity
                                 lightningBolt.setDamage(0);
                                 lightningBolt.setVisualOnly(true);

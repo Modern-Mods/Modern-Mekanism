@@ -59,7 +59,7 @@ public class BillboardingEffectRenderer {
         int tick = renderTick % (gridSize * gridSize);
         int xIndex = tick % gridSize, yIndex = tick / gridSize;
         float spriteSize = 1F / gridSize;
-        Quaternionf quaternion = Minecraft.getInstance().gameRenderer.getMainCamera().rotation();
+        Quaternionf quaternion = Minecraft.getInstance().gameRenderer.gameRenderState().levelRenderState.cameraRenderState.orientation;
         Vector3f[] vertexPos = {new Vector3f(1.0F, -1.0F, 0.0F), new Vector3f(1.0F, 1.0F, 0.0F),
                                 new Vector3f(-1.0F, 1.0F, 0.0F), new Vector3f(-1.0F, -1.0F, 0.0F)};
         Vec3 pos = effect.getPos(partialTick).subtract(camera);

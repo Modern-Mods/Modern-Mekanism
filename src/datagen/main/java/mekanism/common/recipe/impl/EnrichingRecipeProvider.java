@@ -467,7 +467,7 @@ class EnrichingRecipeProvider implements ISubRecipeProvider {
         //Red
         ItemStackToItemStackRecipeBuilder.enriching(
               DataGenIngredients.item().from(Items.ROSE_BUSH),
-              new ItemStack(Items.RED_DYE, 4)
+              new ItemStack(Items.DYE.red(), 4)
         ).build(consumer, Mekanism.rl(basePath + "large_red"));
         ItemStackToItemStackRecipeBuilder.enriching(
               DataGenIngredients.item().from(
@@ -475,17 +475,17 @@ class EnrichingRecipeProvider implements ISubRecipeProvider {
                     Items.POPPY,
                     Items.RED_TULIP
               ),
-              new ItemStack(Items.RED_DYE, 2)
+              new ItemStack(Items.DYE.red(), 2)
         ).build(consumer, Mekanism.rl(basePath + "small_red"));
         //Cyan
         ItemStackToItemStackRecipeBuilder.enriching(
               DataGenIngredients.item().from(Items.PITCHER_PLANT),
-              new ItemStack(Items.CYAN_DYE, 4)
+              new ItemStack(Items.DYE.cyan(), 4)
         ).build(consumer, Mekanism.rl(basePath + "large_cyan"));
         //Green
         ItemStackToItemStackRecipeBuilder.enriching(
               DataGenIngredients.item().from(Items.CACTUS),
-              new ItemStack(Items.GREEN_DYE, 2)
+              new ItemStack(Items.DYE.green(), 2)
         ).build(consumer, Mekanism.rl(basePath + "green"));
         //Light gray
         ItemStackToItemStackRecipeBuilder.enriching(
@@ -494,47 +494,47 @@ class EnrichingRecipeProvider implements ISubRecipeProvider {
                     Items.AZURE_BLUET,
                     Items.WHITE_TULIP
               ),
-              new ItemStack(Items.LIGHT_GRAY_DYE, 2)
+              new ItemStack(Items.DYE.lightGray(), 2)
         ).build(consumer, Mekanism.rl(basePath + "light_gray"));
         //Pink
         ItemStackToItemStackRecipeBuilder.enriching(
               DataGenIngredients.item().from(Items.PEONY),
-              new ItemStack(Items.PINK_DYE, 4)
+              new ItemStack(Items.DYE.pink(), 4)
         ).build(consumer, Mekanism.rl(basePath + "large_pink"));
         ItemStackToItemStackRecipeBuilder.enriching(
               DataGenIngredients.item().from(
                     Items.PINK_TULIP,
                     Items.PINK_PETALS
               ),
-              new ItemStack(Items.PINK_DYE, 2)
+              new ItemStack(Items.DYE.pink(), 2)
         ).build(consumer, Mekanism.rl(basePath + "small_pink"));
         //Lime
         ItemStackToItemStackRecipeBuilder.enriching(
               DataGenIngredients.item().from(Items.SEA_PICKLE),
-              new ItemStack(Items.LIME_DYE, 2)
+              new ItemStack(Items.DYE.lime(), 2)
         ).build(consumer, Mekanism.rl(basePath + "lime"));
         //Yellow
         ItemStackToItemStackRecipeBuilder.enriching(
               DataGenIngredients.item().from(Items.SUNFLOWER),
-              new ItemStack(Items.YELLOW_DYE, 4)
+              new ItemStack(Items.DYE.yellow(), 4)
         ).build(consumer, Mekanism.rl(basePath + "large_yellow"));
         ItemStackToItemStackRecipeBuilder.enriching(
               DataGenIngredients.item().from(Items.DANDELION),
-              new ItemStack(Items.YELLOW_DYE, 2)
+              new ItemStack(Items.DYE.yellow(), 2)
         ).build(consumer, Mekanism.rl(basePath + "small_yellow"));
         //Light blue
         ItemStackToItemStackRecipeBuilder.enriching(
               DataGenIngredients.item().from(Items.BLUE_ORCHID),
-              new ItemStack(Items.LIGHT_BLUE_DYE, 2)
+              new ItemStack(Items.DYE.lightBlue(), 2)
         ).build(consumer, Mekanism.rl(basePath + "light_blue"));
         //Magenta
         ItemStackToItemStackRecipeBuilder.enriching(
               DataGenIngredients.item().from(Items.LILAC),
-              new ItemStack(Items.MAGENTA_DYE, 4)
+              new ItemStack(Items.DYE.magenta(), 4)
         ).build(consumer, Mekanism.rl(basePath + "large_magenta"));
         ItemStackToItemStackRecipeBuilder.enriching(
               DataGenIngredients.item().from(Items.ALLIUM),
-              new ItemStack(Items.MAGENTA_DYE, 2)
+              new ItemStack(Items.DYE.magenta(), 2)
         ).build(consumer, Mekanism.rl(basePath + "small_magenta"));
         //Orange
         ItemStackToItemStackRecipeBuilder.enriching(
@@ -542,7 +542,7 @@ class EnrichingRecipeProvider implements ISubRecipeProvider {
                     Items.ORANGE_TULIP,
                     Items.TORCHFLOWER
               ),
-              new ItemStack(Items.ORANGE_DYE, 2)
+              new ItemStack(Items.DYE.orange(), 2)
         ).build(consumer, Mekanism.rl(basePath + "orange"));
         //Blue
         ItemStackToItemStackRecipeBuilder.enriching(
@@ -550,12 +550,12 @@ class EnrichingRecipeProvider implements ISubRecipeProvider {
                     Items.CORNFLOWER,
                     Items.LAPIS_LAZULI
               ),
-              new ItemStack(Items.BLUE_DYE, 2)
+              new ItemStack(Items.DYE.blue(), 2)
         ).build(consumer, Mekanism.rl(basePath + "blue"));
         //Brown
         ItemStackToItemStackRecipeBuilder.enriching(
               DataGenIngredients.item().from(Items.COCOA_BEANS),
-              new ItemStack(Items.BROWN_DYE, 2)
+              new ItemStack(Items.DYE.brown(), 2)
         ).build(consumer, Mekanism.rl(basePath + "brown"));
         //Black
         ItemStackToItemStackRecipeBuilder.enriching(
@@ -563,7 +563,7 @@ class EnrichingRecipeProvider implements ISubRecipeProvider {
                     Items.INK_SAC,
                     Items.WITHER_ROSE
               ),
-              new ItemStack(Items.BLACK_DYE, 2)
+              new ItemStack(Items.DYE.black(), 2)
         ).build(consumer, Mekanism.rl(basePath + "black"));
         //White
         ItemStackToItemStackRecipeBuilder.enriching(
@@ -571,7 +571,7 @@ class EnrichingRecipeProvider implements ISubRecipeProvider {
                     Items.BONE_MEAL,
                     Items.LILY_OF_THE_VALLEY
               ),
-              new ItemStack(Items.WHITE_DYE, 2)
+              new ItemStack(Items.DYE.white(), 2)
         ).build(consumer, Mekanism.rl(basePath + "white"));
     }
 

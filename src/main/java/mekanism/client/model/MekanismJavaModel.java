@@ -15,9 +15,9 @@ import net.minecraft.client.model.geom.ModelPart.Cube;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.MultiBufferSource;
+import mekanism.client.render.lib.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
+import mekanism.client.render.lib.VertexMultiConsumer;
 import net.minecraft.util.Unit;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
@@ -33,7 +33,7 @@ public abstract class MekanismJavaModel extends Model<Unit> {
     }
 
     protected static VertexConsumer getVertexConsumer(@NotNull MultiBufferSource renderer, @NotNull RenderType renderType, boolean hasEffect) {
-        return ItemFeatureRenderer.getFoilBuffer(renderer, renderType, false, hasEffect);
+        return VertexMultiConsumer.getFoilBuffer(renderer, renderType, false, hasEffect);
     }
 
     protected static void setRotation(ModelPart model, float x, float y, float z) {

@@ -3,7 +3,7 @@ package mekanism.client.render.item;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.function.Consumer;
 import mekanism.client.render.lib.RecordingBufferSource;
-import net.minecraft.client.renderer.MultiBufferSource;
+import mekanism.client.render.lib.MultiBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.world.item.ItemStack;

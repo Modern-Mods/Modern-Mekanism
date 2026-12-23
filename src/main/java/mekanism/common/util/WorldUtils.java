@@ -1,5 +1,6 @@
 package mekanism.common.util;
 
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
@@ -547,7 +548,7 @@ public class WorldUtils {
         List<ItemStack> rawDrops = Block.getDrops(state, level, pos, tile, entity, tool);
         List<ItemEntity> initialDrops = new ArrayList<>(rawDrops.size());
         if (!rawDrops.isEmpty()) {
-            double itemHeight = EntityType.ITEM.getHeight() / 2.0;
+            double itemHeight = EntityTypes.ITEM.getHeight() / 2.0;
             for (ItemStack rawDrop : rawDrops) {
                 if (!rawDrop.isEmpty()) {//Probably won't have empty stacks, but just in case
                     double x = pos.getX() + 0.5;

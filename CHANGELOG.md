@@ -1,11 +1,35 @@
 # ⚡ Mekanism — Changelog
 
+## 🚀 [10.8.8-26.2] 22/12/2026 23:59
+
+### Additions
+- Port of Modern Mekanism to Minecraft 26.2 (NeoForge 26.2.0.95, Java 25), based on the 10.8.7 version for 26.1.2 with all its features.
+- Fluid Tanks can now turn items into other items using the fluid they hold (concrete powder + water becomes concrete, 125 mB per item). New recipe type `mekanism:tank_converting`, usable from datapacks.
+- Added horse armor for Bronze, Lapis Lazuli, Osmium, Refined Glowstone, Refined Obsidian and Steel (config `<material>BodyArmor`).
+- Added 18 new Robit skins, Robit tint and eye color, skins of premium accounts by name, "Dinnerbone", "Grumm" and "Jeb_" easter eggs, and Robits that follow you across dimensions.
+- Added the Baby Parched, Baby Blaze, Baby Breeze, Baby Witch, Baby Pillager, Baby Vindicator, Baby Evoker, Baby Ravager and Baby Illusioner, with spawn eggs, config options, drops, advancements and biome blacklist tags (`blacklist_baby_*`).
+
+### Fixes
+- Fixed the item bars (energy, fluids and chemicals) of buckets, energy cubes and chemical tanks not being drawn in the JEI ingredient list (new optional mixin, only applied when JEI is installed).
+- Fixed the crash when a hopper inserted a fluid container into the input slot of a Fluid Tank.
+- Fixed the sawmill recipes issue from 10.7.20.
+- Fixed a black screen at startup caused by empty animation frames in some textures.
+
+### Changes
+- The Oredictionificator now converts as many items as fit in its output slot at once, instead of one item per tick.
+- Updated the incompatibility with Applied Mekanistics: it requires version 1.0.0 or higher.
+- Added velrondevs and joanfo360 to the authors of the mod.
+- The MekaSuit and SPS render types now use their own shaders, as in the official Mekanism for 26.2.
+- Item definitions, models, blockstates, equipment and particles are now produced by data generation; the translations other than English are no longer kept in the repository.
+- The FramedBlocks integration is excluded from this version, because FramedBlocks has no 26.2 version yet.
+
 ## 🚀 [10.8.7-26.1.2] 20/12/2026 23:58
 
 ### Additions
 - Fluid Tanks can now turn items into other items using the fluid they hold. Put concrete powder in the input slot of a Fluid Tank with water and it becomes concrete in the output slot, using 125 mB of water per item. It works with the 16 colors, with hoppers, and nothing is used if the output slot is full. The new recipe type `mekanism:tank_converting` can also be used from datapacks.
 - Added horse armor for Bronze, Lapis Lazuli, Osmium, Refined Glowstone, Refined Obsidian and Steel, with the same stats as in the official Mekanism (6, 4, 11, 11, 25 and 7 protection). The protection can be changed in the config with the `<material>BodyArmor` options.
 - Added the Baby Parched, with its spawn egg, config options, drops and advancements, like the other baby mobs.
+- Added the Baby Blaze, Baby Breeze, Baby Witch, Baby Pillager, Baby Vindicator, Baby Evoker, Baby Ravager and Baby Illusioner, with their spawn eggs, config options, drops and advancements, like the other baby mobs.
 
 ### Fixes
 - Fixed a crash when a hopper (or any other automation) inserted a bucket or any other fluid container into the input slot of a Fluid Tank ("A root transaction ... is already active on this thread"). The same problem with fluid containers from other mods is fixed too.

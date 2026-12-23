@@ -13,12 +13,12 @@ import mekanism.api.text.EnumColor;
 import mekanism.common.advancements.BaseAdvancementProvider;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementType;
-import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.criterion.DamagePredicate;
-import net.minecraft.advancements.criterion.EntityHurtPlayerTrigger;
-import net.minecraft.advancements.criterion.EntityPredicate;
-import net.minecraft.advancements.criterion.KilledTrigger;
-import net.minecraft.advancements.criterion.KilledTrigger.TriggerInstance;
+import net.minecraft.advancements.triggers.Criterion;
+import net.minecraft.advancements.predicates.DamagePredicate;
+import net.minecraft.advancements.triggers.EntityHurtPlayerTrigger;
+import net.minecraft.advancements.predicates.entity.EntityPredicate;
+import net.minecraft.advancements.triggers.KilledTrigger;
+import net.minecraft.advancements.triggers.KilledTrigger.TriggerInstance;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
@@ -50,22 +50,38 @@ public class AdditionsAdvancementProvider extends BaseAdvancementProvider {
               .display(Items.CREEPER_HEAD, null, AdvancementType.GOAL, true, true, true)
               .andCriteria(
                     damagedCriterion(AdditionsEntityTypes.BABY_BOGGED),
+                    damagedCriterion(AdditionsEntityTypes.BABY_BLAZE),
+                    damagedCriterion(AdditionsEntityTypes.BABY_BREEZE),
                     damagedCriterion(AdditionsEntityTypes.BABY_CREEPER),
                     damagedCriterion(AdditionsEntityTypes.BABY_ENDERMAN),
+                    damagedCriterion(AdditionsEntityTypes.BABY_EVOKER),
+                    damagedCriterion(AdditionsEntityTypes.BABY_ILLUSIONER),
                     damagedCriterion(AdditionsEntityTypes.BABY_PARCHED),
+                    damagedCriterion(AdditionsEntityTypes.BABY_PILLAGER),
+                    damagedCriterion(AdditionsEntityTypes.BABY_RAVAGER),
                     damagedCriterion(AdditionsEntityTypes.BABY_SKELETON),
                     damagedCriterion(AdditionsEntityTypes.BABY_STRAY),
+                    damagedCriterion(AdditionsEntityTypes.BABY_VINDICATOR),
+                    damagedCriterion(AdditionsEntityTypes.BABY_WITCH),
                     damagedCriterion(AdditionsEntityTypes.BABY_WITHER_SKELETON)
               ).save(consumer);
         advancement(AdditionsAdvancements.NOT_THE_BABIES)
               .display(Items.WITHER_SKELETON_SKULL, AdvancementType.GOAL, false)
               .orCriteria(
                     killCriterion(AdditionsEntityTypes.BABY_BOGGED),
+                    killCriterion(AdditionsEntityTypes.BABY_BLAZE),
+                    killCriterion(AdditionsEntityTypes.BABY_BREEZE),
                     killCriterion(AdditionsEntityTypes.BABY_CREEPER),
                     killCriterion(AdditionsEntityTypes.BABY_ENDERMAN),
+                    killCriterion(AdditionsEntityTypes.BABY_EVOKER),
+                    killCriterion(AdditionsEntityTypes.BABY_ILLUSIONER),
                     killCriterion(AdditionsEntityTypes.BABY_PARCHED),
+                    killCriterion(AdditionsEntityTypes.BABY_PILLAGER),
+                    killCriterion(AdditionsEntityTypes.BABY_RAVAGER),
                     killCriterion(AdditionsEntityTypes.BABY_SKELETON),
                     killCriterion(AdditionsEntityTypes.BABY_STRAY),
+                    killCriterion(AdditionsEntityTypes.BABY_VINDICATOR),
+                    killCriterion(AdditionsEntityTypes.BABY_WITCH),
                     killCriterion(AdditionsEntityTypes.BABY_WITHER_SKELETON)
               ).save(consumer);
     }

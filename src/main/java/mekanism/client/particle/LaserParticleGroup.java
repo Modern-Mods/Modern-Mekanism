@@ -28,7 +28,7 @@ import org.joml.Vector3f;
 @EventBusSubscriber(modid = Mekanism.MODID, value = Dist.CLIENT)
 public class LaserParticleGroup extends ParticleGroup<LaserParticle> {
 
-    static final ParticleRenderType RENDER_TYPE = new ParticleRenderType("mekanism:laser");
+    static final ParticleRenderType RENDER_TYPE = new ParticleRenderType("mekanism:laser", "ML");
 
     private static final Function<Identifier, RenderType> LASER = Util.memoize(atlas -> RenderType.create("mek_laser",
           RenderSetup.builder(RenderPipelines.TRANSLUCENT_PARTICLE)

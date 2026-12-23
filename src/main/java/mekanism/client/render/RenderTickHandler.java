@@ -50,7 +50,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.client.renderer.MultiBufferSource;
+import mekanism.client.render.lib.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
@@ -68,6 +68,7 @@ import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.Pose;
@@ -214,25 +215,25 @@ public class RenderTickHandler {
 
     @SubscribeEvent
     public void renderCrosshair(RenderGuiLayerEvent.Pre event) {
-        if (event.getName().equals(VanillaGuiLayers.CROSSHAIR) && minecraft.screen instanceof GuiRadialSelector screen && screen.shouldHideCrosshair()) {
+        if (event.getName().equals(VanillaGuiLayers.CROSSHAIR) && minecraft.gui.screen() instanceof GuiRadialSelector screen && screen.shouldHideCrosshair()) {
             //Hide the crosshair if we have a radial menu open and are drawing the back button
             event.setCanceled(true);
         }
     }
 
     @SubscribeEvent
-    public void renderArm(RenderArmEvent event) {
-        AbstractClientPlayer player = event.getPlayer();
+    public void renderArm(RenderArmEvent<?> event) {
+        Avatar player = event.getAvatar();
         ItemStack chestStack = player.getItemBySlot(EquipmentSlot.CHEST);
         if (chestStack.getItem() instanceof ItemMekaSuitArmor armorItem) {
             MekaSuitRenderer armor = (MekaSuitRenderer) ((ISpecialGear) IClientItemExtensions.of(armorItem)).gearModel();
             //TODO(port26): PlayerModel is no longer generic and the pose is driven by the player render state, the model of the player's renderer is used as is
-            AvatarRenderer<AbstractClientPlayer> renderer = (AvatarRenderer<AbstractClientPlayer>) Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player);
+            AvatarRenderer<AbstractClientPlayer> renderer = (AvatarRenderer<AbstractClientPlayer>) (Object) Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player);
             PlayerModel model = renderer.getModel();
             boolean rightHand = event.getArm() == HumanoidArm.RIGHT;
             //TODO(port26): setupAnim now takes a HumanoidRenderState, the arm is rendered with the pose of the model as it currently is
             RecordingBufferSource recorder = new RecordingBufferSource();
-            armor.renderArm(model, event.getPoseStack(), recorder, event.getPackedLight(), OverlayTexture.NO_OVERLAY, player, chestStack, rightHand);
+            armor.renderArm(model, event.getPoseStack(), recorder, event.getLightCoords(), OverlayTexture.NO_OVERLAY, player, chestStack, rightHand);
             recorder.submit(event.getSubmitNodeCollector());
             event.setCanceled(true);
         }
@@ -402,7 +403,8 @@ public class RenderTickHandler {
                             BlockEntityRenderer<BlockEntity, ?> tileRenderer = Minecraft.getInstance().getBlockEntityRenderDispatcher().getRenderer(tile);
                             if (tileRenderer instanceof IWireFrameRenderer wireFrameRenderer && wireFrameRenderer.hasSelectionBox(actualState)) {
                                 float partialTick = MekanismRenderer.getPartialTick();
-                                event.addCustomRenderer((renderState, buffer, poseStack, translucentPass, levelRenderState) -> {
+                                event.addCustomRenderer((renderState, collector, poseStack, levelRenderState) -> {
+                                    RecordingBufferSource buffer = new RecordingBufferSource();
                                     poseStack.pushPose();
                                     Vec3 viewPosition = levelRenderState.cameraRenderState.pos;
                                     poseStack.translate(finalPos.getX() - viewPosition.x, finalPos.getY() - viewPosition.y, finalPos.getZ() - viewPosition.z);
@@ -413,6 +415,7 @@ public class RenderTickHandler {
                                     }
                                     wireFrameRenderer.renderWireFrame(tile, partialTick, poseStack, lines);
                                     poseStack.popPose();
+                                    buffer.submit(collector);
                                     return true;
                                 });
                                 shouldCancel = true;
@@ -420,13 +423,15 @@ public class RenderTickHandler {
                         }
                     } else {
                         //Otherwise, skip getting the tile and just grab the model
-                        event.addCustomRenderer((renderState, buffer, poseStack, translucentPass, levelRenderState) -> {
+                        event.addCustomRenderer((renderState, collector, poseStack, levelRenderState) -> {
+                            RecordingBufferSource buffer = new RecordingBufferSource();
                             poseStack.pushPose();
                             Vec3 viewPosition = levelRenderState.cameraRenderState.pos;
                             poseStack.translate(finalPos.getX() - viewPosition.x, finalPos.getY() - viewPosition.y, finalPos.getZ() - viewPosition.z);
                             //0.4 Alpha
                             renderQuadsWireFrame(finalState, buffer.getBuffer(RenderTypes.lines()), poseStack, random);
                             poseStack.popPose();
+                            buffer.submit(collector);
                             return true;
                         });
                         shouldCancel = true;
@@ -460,7 +465,8 @@ public class RenderTickHandler {
                                  Model3D object = getOverlayModel(face, type);
                                 int argb = MekanismRenderer.getColorARGB(configInfo.getDataType(side).getColor(), 0.6F);
                                 if (object != null) {
-                                    event.addCustomRenderer((renderState, buffer, poseStack, translucentPass, levelRenderState) -> {
+                                    event.addCustomRenderer((renderState, collector, poseStack, levelRenderState) -> {
+                                        RecordingBufferSource buffer = new RecordingBufferSource();
                                         Vec3 viewPosition = levelRenderState.cameraRenderState.pos;
                                         poseStack.pushPose();
                                         poseStack.translate(pos.getX() - viewPosition.x, pos.getY() - viewPosition.y, pos.getZ() - viewPosition.z);
@@ -468,6 +474,7 @@ public class RenderTickHandler {
                                         RenderResizableCuboid.renderCube(object, poseStack.last(), overlayBuffer, argb, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, FaceDisplay.FRONT,
                                               viewPosition, null);
                                         poseStack.popPose();
+                                        buffer.submit(collector);
                                         return false;
                                     });
                                 }

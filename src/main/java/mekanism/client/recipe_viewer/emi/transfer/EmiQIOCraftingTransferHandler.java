@@ -66,7 +66,7 @@ public class EmiQIOCraftingTransferHandler<CONTAINER extends QIOItemViewerContai
         EmiRecipeInfo recipeInfo = EmiRecipeInfo.create(recipe, context);
         if (recipeInfo != null && QIOCraftingTransferHandler.transferRecipe(recipeInfo, Action.EXECUTE) == null) {
             //Note: We are expected to handle switching back to the backing screen
-            Minecraft.getInstance().setScreen(context.getScreen());
+            Minecraft.getInstance().gui.setScreen(context.getScreen());
             return true;
         }
         return false;

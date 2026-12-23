@@ -1,5 +1,6 @@
 package mekanism.client.gui;
 
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
@@ -230,7 +231,7 @@ public class GuiModuleTweaker extends GuiMekanism<ModuleTweakerContainer> {
         @Override
         public LivingEntity get() {
             if (preview == null) {
-                preview = new ArmorStand(EntityType.ARMOR_STAND, Minecraft.getInstance().level);
+                preview = new ArmorStand(EntityTypes.ARMOR_STAND, Minecraft.getInstance().level);
                 preview.setNoBasePlate(true);
                 //Copy the player's current armor when we first initialize this
                 for (Entry<EquipmentSlot, Supplier<ItemStack>> entry : lazyItems.entrySet()) {

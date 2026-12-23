@@ -135,7 +135,7 @@ class OreProcessingRecipeProvider implements ISubRecipeProvider {
                 ingotTag = Tags.Items.INGOTS_COPPER;
                 nugget = null;
                 nuggetTag = null;
-                block = Items.COPPER_BLOCK.builtInRegistryHolder();
+                block = Items.COPPER_BLOCK.weathering().unaffected().builtInRegistryHolder();
                 raw = Items.RAW_COPPER.builtInRegistryHolder();
                 rawTag = Tags.Items.RAW_MATERIALS_COPPER;
                 rawBlock = Items.RAW_COPPER_BLOCK.builtInRegistryHolder();

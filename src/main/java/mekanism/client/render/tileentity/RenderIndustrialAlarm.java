@@ -11,7 +11,7 @@ import mekanism.common.base.ProfilerConstants;
 import mekanism.common.tile.TileEntityIndustrialAlarm;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.client.renderer.MultiBufferSource;
+import mekanism.client.render.lib.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -68,7 +68,7 @@ public class RenderIndustrialAlarm extends ModelTileEntityRenderer<TileEntityInd
             @NotNull
             public Vec3 getCenterPos(float partialTick) {
                 //Centered position, does not need to be cached as it is only called once
-                return tile.getBlockPos().getCenter();
+                return Vec3.atCenterOf(tile.getBlockPos());
             }
 
             @Override

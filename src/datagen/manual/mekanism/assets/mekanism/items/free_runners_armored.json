@@ -1,0 +1,10 @@
+{
+  "model" : {
+    "base" : "mekanism:item/free_runners_armored",
+    "model" : {
+      "armored" : true,
+      "type" : "mekanism:free_runners"
+    },
+    "type" : "minecraft:special"
+  }
+}

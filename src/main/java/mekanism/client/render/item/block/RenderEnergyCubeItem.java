@@ -1,9 +1,10 @@
 package mekanism.client.render.item.block;
 
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.mojang.serialization.MapCodec;
 import mekanism.client.model.energycube.EnergyCubeBakedModel;
 import net.minecraft.client.model.geom.EntityModelSet;
-import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.world.item.BlockItem;
@@ -27,7 +28,7 @@ import mekanism.common.util.EnumUtils;
 import mekanism.common.util.StorageUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.client.renderer.MultiBufferSource;
+import mekanism.client.render.lib.MultiBufferSource;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
@@ -56,11 +57,11 @@ public class RenderEnergyCubeItem extends MekanismISTER {
         }
         BlockState blockState = ((BlockItem) stack.getItem()).getBlock().defaultBlockState();
         if (Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(blockState) instanceof EnergyCubeBakedModel model) {
-            MekanismRenderer.putQuads(renderer.getBuffer(Sheets.cutoutBlockSheet()), matrix.last(), model.getQuads(sideStates), light, overlayLight, -1);
+            MekanismRenderer.putQuads(renderer.getBuffer(RenderTypes.entityCutoutCull(TextureAtlas.LOCATION_BLOCKS)), matrix.last(), model.getQuads(sideStates), light, overlayLight, -1);
         }
         double energyPercentage = StorageUtils.getEnergyRatio(stack);
         if (energyPercentage > 0) {
-            float ticks = Minecraft.getInstance().levelRenderer.getTicks() + MekanismRenderer.getPartialTick();
+            float ticks = Minecraft.getInstance().gameRenderer.gameRenderState().levelRenderState.gameTime + MekanismRenderer.getPartialTick();
             float scaledTicks = 4 * ticks;
             matrix.pushPose();
             matrix.translate(0.5, 0.5, 0.5);

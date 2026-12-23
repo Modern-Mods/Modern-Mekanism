@@ -2,9 +2,15 @@
   "values": [
     "mekanismadditions:baby_creeper",
     "mekanismadditions:baby_enderman",
+    "mekanismadditions:baby_evoker",
+    "mekanismadditions:baby_illusioner",
     "mekanismadditions:baby_parched",
+    "mekanismadditions:baby_pillager",
+    "mekanismadditions:baby_ravager",
     "mekanismadditions:baby_skeleton",
     "mekanismadditions:baby_stray",
+    "mekanismadditions:baby_vindicator",
+    "mekanismadditions:baby_witch",
     "mekanismadditions:baby_wither_skeleton"
   ]
 }

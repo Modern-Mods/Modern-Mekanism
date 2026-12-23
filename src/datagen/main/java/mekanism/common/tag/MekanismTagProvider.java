@@ -1,5 +1,6 @@
 package mekanism.common.tag;
 
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import com.google.common.collect.Table.Cell;
@@ -189,12 +190,12 @@ public class MekanismTagProvider extends BaseTagProvider {
         getBuilder(PVI_COMPAT).add(MekanismEntityTypes.ROBIT);
 
         getBuilder(MekanismTags.Entities.CREEPERS)
-              .addIntrinsic(BuiltInRegistries.ENTITY_TYPE, EntityType.CREEPER);
+              .addIntrinsic(BuiltInRegistries.ENTITY_TYPE, EntityTypes.CREEPER);
 
         getBuilder(MekanismAPITags.Entities.RADIATION_IMMUNE).add(MekanismEntityTypes.ROBIT);
         getBuilder(MekanismAPITags.Entities.MEK_RADIATION_IMMUNE).add(MekanismAPITags.Entities.RADIATION_IMMUNE).addIntrinsic(BuiltInRegistries.ENTITY_TYPE,
-              EntityType.IRON_GOLEM,
-              EntityType.SNOW_GOLEM
+              EntityTypes.IRON_GOLEM,
+              EntityTypes.SNOW_GOLEM
         );
 
         getBuilder(EntityTypeTags.POWDER_SNOW_WALKABLE_MOBS).add(MekanismEntityTypes.ROBIT);
@@ -212,9 +213,9 @@ public class MekanismTagProvider extends BaseTagProvider {
         getBuilder(EntityTypeTags.WITHER_FRIENDS).add(MekanismEntityTypes.ROBIT);
 
         getBuilder(MekanismTags.Entities.VALID_SPS_EXPERIMENT).addIntrinsic(BuiltInRegistries.ENTITY_TYPE,
-              EntityType.MOOSHROOM,//Changes color
-              EntityType.PIG,//Turns into a zombified piglin
-              EntityType.VILLAGER//Turns into witch
+              EntityTypes.MOOSHROOM,//Changes color
+              EntityTypes.PIG,//Turns into a zombified piglin
+              EntityTypes.VILLAGER//Turns into witch
         ).add(
               MekanismTags.Entities.CREEPERS//Becomes charged
         );
@@ -524,38 +525,38 @@ public class MekanismTagProvider extends BaseTagProvider {
     }
 
     private void addColorableItems() {
-        getBuilder(MekanismTags.Items.COLORABLE_WOOL).addIntrinsic(BuiltInRegistries.ITEM, Items.WHITE_WOOL, Items.ORANGE_WOOL, Items.MAGENTA_WOOL,
-              Items.LIGHT_BLUE_WOOL, Items.YELLOW_WOOL, Items.LIME_WOOL, Items.PINK_WOOL, Items.GRAY_WOOL, Items.LIGHT_GRAY_WOOL, Items.CYAN_WOOL, Items.PURPLE_WOOL,
-              Items.BLUE_WOOL, Items.BROWN_WOOL, Items.GREEN_WOOL, Items.RED_WOOL, Items.BLACK_WOOL);
-        getBuilder(MekanismTags.Items.COLORABLE_CARPETS).addIntrinsic(BuiltInRegistries.ITEM, Items.WHITE_CARPET, Items.ORANGE_CARPET, Items.MAGENTA_CARPET,
-              Items.LIGHT_BLUE_CARPET, Items.YELLOW_CARPET, Items.LIME_CARPET, Items.PINK_CARPET, Items.GRAY_CARPET, Items.LIGHT_GRAY_CARPET, Items.CYAN_CARPET,
-              Items.PURPLE_CARPET, Items.BLUE_CARPET, Items.BROWN_CARPET, Items.GREEN_CARPET, Items.RED_CARPET, Items.BLACK_CARPET);
-        getBuilder(MekanismTags.Items.COLORABLE_BEDS).addIntrinsic(BuiltInRegistries.ITEM, Items.WHITE_BED, Items.ORANGE_BED, Items.MAGENTA_BED, Items.LIGHT_BLUE_BED,
-              Items.YELLOW_BED, Items.LIME_BED, Items.PINK_BED, Items.GRAY_BED, Items.LIGHT_GRAY_BED, Items.CYAN_BED, Items.PURPLE_BED, Items.BLUE_BED, Items.BROWN_BED,
-              Items.GREEN_BED, Items.RED_BED, Items.BLACK_BED);
-        getBuilder(MekanismTags.Items.COLORABLE_GLASS).addIntrinsic(BuiltInRegistries.ITEM, Items.GLASS, Items.WHITE_STAINED_GLASS, Items.ORANGE_STAINED_GLASS,
-              Items.MAGENTA_STAINED_GLASS, Items.LIGHT_BLUE_STAINED_GLASS, Items.YELLOW_STAINED_GLASS, Items.LIME_STAINED_GLASS, Items.PINK_STAINED_GLASS,
-              Items.GRAY_STAINED_GLASS, Items.LIGHT_GRAY_STAINED_GLASS, Items.CYAN_STAINED_GLASS, Items.PURPLE_STAINED_GLASS, Items.BLUE_STAINED_GLASS,
-              Items.BROWN_STAINED_GLASS, Items.GREEN_STAINED_GLASS, Items.RED_STAINED_GLASS, Items.BLACK_STAINED_GLASS);
-        getBuilder(MekanismTags.Items.COLORABLE_GLASS_PANES).addIntrinsic(BuiltInRegistries.ITEM, Items.GLASS_PANE, Items.WHITE_STAINED_GLASS_PANE,
-              Items.ORANGE_STAINED_GLASS_PANE, Items.MAGENTA_STAINED_GLASS_PANE, Items.LIGHT_BLUE_STAINED_GLASS_PANE, Items.YELLOW_STAINED_GLASS_PANE,
-              Items.LIME_STAINED_GLASS_PANE, Items.PINK_STAINED_GLASS_PANE, Items.GRAY_STAINED_GLASS_PANE, Items.LIGHT_GRAY_STAINED_GLASS_PANE,
-              Items.CYAN_STAINED_GLASS_PANE, Items.PURPLE_STAINED_GLASS_PANE, Items.BLUE_STAINED_GLASS_PANE, Items.BROWN_STAINED_GLASS_PANE,
-              Items.GREEN_STAINED_GLASS_PANE, Items.RED_STAINED_GLASS_PANE, Items.BLACK_STAINED_GLASS_PANE);
-        getBuilder(MekanismTags.Items.COLORABLE_TERRACOTTA).addIntrinsic(BuiltInRegistries.ITEM, Items.TERRACOTTA, Items.WHITE_TERRACOTTA, Items.ORANGE_TERRACOTTA,
-              Items.MAGENTA_TERRACOTTA, Items.LIGHT_BLUE_TERRACOTTA, Items.YELLOW_TERRACOTTA, Items.LIME_TERRACOTTA, Items.PINK_TERRACOTTA, Items.GRAY_TERRACOTTA,
-              Items.LIGHT_GRAY_TERRACOTTA, Items.CYAN_TERRACOTTA, Items.PURPLE_TERRACOTTA, Items.BLUE_TERRACOTTA, Items.BROWN_TERRACOTTA, Items.GREEN_TERRACOTTA,
-              Items.RED_TERRACOTTA, Items.BLACK_TERRACOTTA);
-        getBuilder(MekanismTags.Items.COLORABLE_CANDLE).addIntrinsic(BuiltInRegistries.ITEM, Items.CANDLE, Items.WHITE_CANDLE, Items.ORANGE_CANDLE,
-              Items.MAGENTA_CANDLE, Items.LIGHT_BLUE_CANDLE, Items.YELLOW_CANDLE, Items.LIME_CANDLE, Items.PINK_CANDLE, Items.GRAY_CANDLE, Items.LIGHT_GRAY_CANDLE,
-              Items.CYAN_CANDLE, Items.PURPLE_CANDLE, Items.BLUE_CANDLE, Items.BROWN_CANDLE, Items.GREEN_CANDLE, Items.RED_CANDLE, Items.BLACK_CANDLE);
-        getBuilder(MekanismTags.Items.COLORABLE_CONCRETE).addIntrinsic(BuiltInRegistries.ITEM, Items.WHITE_CONCRETE, Items.ORANGE_CONCRETE, Items.MAGENTA_CONCRETE,
-              Items.LIGHT_BLUE_CONCRETE, Items.YELLOW_CONCRETE, Items.LIME_CONCRETE, Items.PINK_CONCRETE, Items.GRAY_CONCRETE, Items.LIGHT_GRAY_CONCRETE,
-              Items.CYAN_CONCRETE, Items.PURPLE_CONCRETE, Items.BLUE_CONCRETE, Items.BROWN_CONCRETE, Items.GREEN_CONCRETE, Items.RED_CONCRETE, Items.BLACK_CONCRETE);
-        getBuilder(MekanismTags.Items.COLORABLE_CONCRETE_POWDER).addIntrinsic(BuiltInRegistries.ITEM, Items.WHITE_CONCRETE_POWDER, Items.ORANGE_CONCRETE_POWDER,
-              Items.MAGENTA_CONCRETE_POWDER, Items.LIGHT_BLUE_CONCRETE_POWDER, Items.YELLOW_CONCRETE_POWDER, Items.LIME_CONCRETE_POWDER, Items.PINK_CONCRETE_POWDER,
-              Items.GRAY_CONCRETE_POWDER, Items.LIGHT_GRAY_CONCRETE_POWDER, Items.CYAN_CONCRETE_POWDER, Items.PURPLE_CONCRETE_POWDER, Items.BLUE_CONCRETE_POWDER,
-              Items.BROWN_CONCRETE_POWDER, Items.GREEN_CONCRETE_POWDER, Items.RED_CONCRETE_POWDER, Items.BLACK_CONCRETE_POWDER);
+        getBuilder(MekanismTags.Items.COLORABLE_WOOL).addIntrinsic(BuiltInRegistries.ITEM, Items.WOOL.white(), Items.WOOL.orange(), Items.WOOL.magenta(),
+              Items.WOOL.lightBlue(), Items.WOOL.yellow(), Items.WOOL.lime(), Items.WOOL.pink(), Items.WOOL.gray(), Items.WOOL.lightGray(), Items.WOOL.cyan(), Items.WOOL.purple(),
+              Items.WOOL.blue(), Items.WOOL.brown(), Items.WOOL.green(), Items.WOOL.red(), Items.WOOL.black());
+        getBuilder(MekanismTags.Items.COLORABLE_CARPETS).addIntrinsic(BuiltInRegistries.ITEM, Items.CARPET.white(), Items.CARPET.orange(), Items.CARPET.magenta(),
+              Items.CARPET.lightBlue(), Items.CARPET.yellow(), Items.CARPET.lime(), Items.CARPET.pink(), Items.CARPET.gray(), Items.CARPET.lightGray(), Items.CARPET.cyan(),
+              Items.CARPET.purple(), Items.CARPET.blue(), Items.CARPET.brown(), Items.CARPET.green(), Items.CARPET.red(), Items.CARPET.black());
+        getBuilder(MekanismTags.Items.COLORABLE_BEDS).addIntrinsic(BuiltInRegistries.ITEM, Items.BED.white(), Items.BED.orange(), Items.BED.magenta(), Items.BED.lightBlue(),
+              Items.BED.yellow(), Items.BED.lime(), Items.BED.pink(), Items.BED.gray(), Items.BED.lightGray(), Items.BED.cyan(), Items.BED.purple(), Items.BED.blue(), Items.BED.brown(),
+              Items.BED.green(), Items.BED.red(), Items.BED.black());
+        getBuilder(MekanismTags.Items.COLORABLE_GLASS).addIntrinsic(BuiltInRegistries.ITEM, Items.GLASS, Items.STAINED_GLASS.white(), Items.STAINED_GLASS.orange(),
+              Items.STAINED_GLASS.magenta(), Items.STAINED_GLASS.lightBlue(), Items.STAINED_GLASS.yellow(), Items.STAINED_GLASS.lime(), Items.STAINED_GLASS.pink(),
+              Items.STAINED_GLASS.gray(), Items.STAINED_GLASS.lightGray(), Items.STAINED_GLASS.cyan(), Items.STAINED_GLASS.purple(), Items.STAINED_GLASS.blue(),
+              Items.STAINED_GLASS.brown(), Items.STAINED_GLASS.green(), Items.STAINED_GLASS.red(), Items.STAINED_GLASS.black());
+        getBuilder(MekanismTags.Items.COLORABLE_GLASS_PANES).addIntrinsic(BuiltInRegistries.ITEM, Items.GLASS_PANE, Items.STAINED_GLASS_PANE.white(),
+              Items.STAINED_GLASS_PANE.orange(), Items.STAINED_GLASS_PANE.magenta(), Items.STAINED_GLASS_PANE.lightBlue(), Items.STAINED_GLASS_PANE.yellow(),
+              Items.STAINED_GLASS_PANE.lime(), Items.STAINED_GLASS_PANE.pink(), Items.STAINED_GLASS_PANE.gray(), Items.STAINED_GLASS_PANE.lightGray(),
+              Items.STAINED_GLASS_PANE.cyan(), Items.STAINED_GLASS_PANE.purple(), Items.STAINED_GLASS_PANE.blue(), Items.STAINED_GLASS_PANE.brown(),
+              Items.STAINED_GLASS_PANE.green(), Items.STAINED_GLASS_PANE.red(), Items.STAINED_GLASS_PANE.black());
+        getBuilder(MekanismTags.Items.COLORABLE_TERRACOTTA).addIntrinsic(BuiltInRegistries.ITEM, Items.TERRACOTTA, Items.DYED_TERRACOTTA.white(), Items.DYED_TERRACOTTA.orange(),
+              Items.DYED_TERRACOTTA.magenta(), Items.DYED_TERRACOTTA.lightBlue(), Items.DYED_TERRACOTTA.yellow(), Items.DYED_TERRACOTTA.lime(), Items.DYED_TERRACOTTA.pink(), Items.DYED_TERRACOTTA.gray(),
+              Items.DYED_TERRACOTTA.lightGray(), Items.DYED_TERRACOTTA.cyan(), Items.DYED_TERRACOTTA.purple(), Items.DYED_TERRACOTTA.blue(), Items.DYED_TERRACOTTA.brown(), Items.DYED_TERRACOTTA.green(),
+              Items.DYED_TERRACOTTA.red(), Items.DYED_TERRACOTTA.black());
+        getBuilder(MekanismTags.Items.COLORABLE_CANDLE).addIntrinsic(BuiltInRegistries.ITEM, Items.CANDLE, Items.DYED_CANDLE.white(), Items.DYED_CANDLE.orange(),
+              Items.DYED_CANDLE.magenta(), Items.DYED_CANDLE.lightBlue(), Items.DYED_CANDLE.yellow(), Items.DYED_CANDLE.lime(), Items.DYED_CANDLE.pink(), Items.DYED_CANDLE.gray(), Items.DYED_CANDLE.lightGray(),
+              Items.DYED_CANDLE.cyan(), Items.DYED_CANDLE.purple(), Items.DYED_CANDLE.blue(), Items.DYED_CANDLE.brown(), Items.DYED_CANDLE.green(), Items.DYED_CANDLE.red(), Items.DYED_CANDLE.black());
+        getBuilder(MekanismTags.Items.COLORABLE_CONCRETE).addIntrinsic(BuiltInRegistries.ITEM, Items.CONCRETE.white(), Items.CONCRETE.orange(), Items.CONCRETE.magenta(),
+              Items.CONCRETE.lightBlue(), Items.CONCRETE.yellow(), Items.CONCRETE.lime(), Items.CONCRETE.pink(), Items.CONCRETE.gray(), Items.CONCRETE.lightGray(),
+              Items.CONCRETE.cyan(), Items.CONCRETE.purple(), Items.CONCRETE.blue(), Items.CONCRETE.brown(), Items.CONCRETE.green(), Items.CONCRETE.red(), Items.CONCRETE.black());
+        getBuilder(MekanismTags.Items.COLORABLE_CONCRETE_POWDER).addIntrinsic(BuiltInRegistries.ITEM, Items.CONCRETE_POWDER.white(), Items.CONCRETE_POWDER.orange(),
+              Items.CONCRETE_POWDER.magenta(), Items.CONCRETE_POWDER.lightBlue(), Items.CONCRETE_POWDER.yellow(), Items.CONCRETE_POWDER.lime(), Items.CONCRETE_POWDER.pink(),
+              Items.CONCRETE_POWDER.gray(), Items.CONCRETE_POWDER.lightGray(), Items.CONCRETE_POWDER.cyan(), Items.CONCRETE_POWDER.purple(), Items.CONCRETE_POWDER.blue(),
+              Items.CONCRETE_POWDER.brown(), Items.CONCRETE_POWDER.green(), Items.CONCRETE_POWDER.red(), Items.CONCRETE_POWDER.black());
         MekanismTagBuilder<Item> colorableBanners = getBuilder(MekanismTags.Items.COLORABLE_BANNERS);
         for (DyeColor color : DyeColor.values()) {
             colorableBanners.add(ResourceKey.create(Registries.ITEM, Identifier.withDefaultNamespace(color.getName() + "_banner")));

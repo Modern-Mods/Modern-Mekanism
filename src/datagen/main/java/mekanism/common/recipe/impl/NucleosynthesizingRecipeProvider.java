@@ -1,5 +1,6 @@
 package mekanism.common.recipe.impl;
 
+import net.minecraft.tags.BlockItemTags;
 import mekanism.api.datagen.recipe.builder.NucleosynthesizingRecipeBuilder;
 import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess;
 import mekanism.common.recipe.DataGenIngredients;
@@ -104,35 +105,35 @@ class NucleosynthesizingRecipeProvider implements ISubRecipeProvider {
         ).build(consumer, Mekanism.rl(basePath + "phantom_membrane"));
 
         NucleosynthesizingRecipeBuilder.nucleosynthesizing(
-              DataGenIngredients.item().from(Items.RED_WOOL),
+              DataGenIngredients.item().from(Items.WOOL.red()),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.ANTIMATTER, 2),
               new ItemStack(Items.REDSTONE_BLOCK),
               500,
               false
         ).build(consumer, Mekanism.rl(basePath + "redstone_block"));
         NucleosynthesizingRecipeBuilder.nucleosynthesizing(
-              DataGenIngredients.item().from(Items.YELLOW_WOOL),
+              DataGenIngredients.item().from(Items.WOOL.yellow()),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.ANTIMATTER, 2),
               new ItemStack(Items.GLOWSTONE),
               500,
               false
         ).build(consumer, Mekanism.rl(basePath + "glowstone_block"));
         NucleosynthesizingRecipeBuilder.nucleosynthesizing(
-              DataGenIngredients.item().from(Items.BLUE_WOOL),
+              DataGenIngredients.item().from(Items.WOOL.blue()),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.ANTIMATTER, 2),
               new ItemStack(Items.LAPIS_BLOCK),
               500,
               false
         ).build(consumer, Mekanism.rl(basePath + "lapis_block"));
         NucleosynthesizingRecipeBuilder.nucleosynthesizing(
-              DataGenIngredients.item().from(Items.LIGHT_GRAY_WOOL),
+              DataGenIngredients.item().from(Items.WOOL.lightGray()),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.ANTIMATTER, 2),
               new ItemStack(Items.QUARTZ_BLOCK),
               500,
               false
         ).build(consumer, Mekanism.rl(basePath + "quartz_block"));
         NucleosynthesizingRecipeBuilder.nucleosynthesizing(
-              DataGenIngredients.item().from(ItemTags.SMALL_FLOWERS),
+              DataGenIngredients.item().from(BlockItemTags.SMALL_FLOWERS.item()),
               IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.ANTIMATTER, 2),
               new ItemStack(Items.CHORUS_FLOWER),
               500,

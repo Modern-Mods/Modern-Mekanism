@@ -13,7 +13,7 @@ import mekanism.common.tile.TileEntityEnergyCube;
 import mekanism.common.util.MekanismUtils;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.client.renderer.MultiBufferSource;
+import mekanism.client.render.lib.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -33,7 +33,7 @@ public class RenderEnergyCube extends ModelTileEntityRenderer<TileEntityEnergyCu
     @Override
     protected void render(TileEntityEnergyCube tile, float partialTicks, PoseStack matrix, MultiBufferSource renderer, int light, int overlayLight, ProfilerFiller profiler) {
         float energyScale = tile.getEnergyScale();
-        Vec3 renderPos = tile.getBlockPos().getCenter();
+        Vec3 renderPos = Vec3.atCenterOf(tile.getBlockPos());
         BaseTier baseTier = tile.getTier().getBaseTier();
         RenderTickHandler.addTransparentRenderer(new LazyRender() {
             @Override

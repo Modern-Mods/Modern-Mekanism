@@ -87,34 +87,34 @@ public class BiomesOPlentyRecipeProvider extends CompatRecipeProvider {
 
     private void addDyeRecipes(RecipeOutput consumer, String basePath) {
         //Brown
-        largeDye(consumer, basePath, Items.BROWN_DYE, EnumColor.BROWN, BOPBlocks.CATTAIL);
+        largeDye(consumer, basePath, Items.DYE.brown(), EnumColor.BROWN, BOPBlocks.CATTAIL);
         //Red
-        dye(consumer, basePath, Items.RED_DYE, EnumColor.RED, BOPBlocks.WATERLILY);//TODO(port26): BOP removed its rose
+        dye(consumer, basePath, Items.DYE.red(), EnumColor.RED, BOPBlocks.WATERLILY);//TODO(port26): BOP removed its rose
         //Green
-        dye(consumer, basePath, Items.GREEN_DYE, EnumColor.DARK_GREEN, BOPBlocks.TINY_CACTUS);
+        dye(consumer, basePath, Items.DYE.green(), EnumColor.DARK_GREEN, BOPBlocks.TINY_CACTUS);
         //Purple
-        dye(consumer, basePath, Items.PURPLE_DYE, EnumColor.PURPLE, BOPBlocks.VIOLET, BOPBlocks.LAVENDER);
-        largeDye(consumer, basePath, Items.PURPLE_DYE, EnumColor.PURPLE, BOPBlocks.TALL_LAVENDER);
+        dye(consumer, basePath, Items.DYE.purple(), EnumColor.PURPLE, BOPBlocks.VIOLET, BOPBlocks.LAVENDER);
+        largeDye(consumer, basePath, Items.DYE.purple(), EnumColor.PURPLE, BOPBlocks.TALL_LAVENDER);
         //Magenta
-        dye(consumer, basePath, Items.MAGENTA_DYE, EnumColor.PINK, BOPBlocks.PURPLE_WILDFLOWERS);
+        dye(consumer, basePath, Items.DYE.magenta(), EnumColor.PINK, BOPBlocks.PURPLE_WILDFLOWERS);
         //Orange
-        dye(consumer, basePath, Items.ORANGE_DYE, EnumColor.ORANGE, BOPBlocks.ORANGE_COSMOS, BOPBlocks.BURNING_BLOSSOM);
+        dye(consumer, basePath, Items.DYE.orange(), EnumColor.ORANGE, BOPBlocks.ORANGE_COSMOS, BOPBlocks.BURNING_BLOSSOM);
         //Pink
-        dye(consumer, basePath, Items.PINK_DYE, EnumColor.BRIGHT_PINK, BOPBlocks.PINK_DAFFODIL, BOPBlocks.PINK_HIBISCUS);
+        dye(consumer, basePath, Items.DYE.pink(), EnumColor.BRIGHT_PINK, BOPBlocks.PINK_DAFFODIL, BOPBlocks.PINK_HIBISCUS);
         //Cyan
-        dye(consumer, basePath, Items.CYAN_DYE, EnumColor.DARK_AQUA, BOPBlocks.GLOWFLOWER);
+        dye(consumer, basePath, Items.DYE.cyan(), EnumColor.DARK_AQUA, BOPBlocks.GLOWFLOWER);
         //Gray
-        dye(consumer, basePath, Items.GRAY_DYE, EnumColor.DARK_GRAY, BOPBlocks.WILTED_LILY);
+        dye(consumer, basePath, Items.DYE.gray(), EnumColor.DARK_GRAY, BOPBlocks.WILTED_LILY);
         //Light Blue
-        dye(consumer, basePath, Items.LIGHT_BLUE_DYE, EnumColor.INDIGO, BOPBlocks.BLUE_HYDRANGEA);
-        largeDye(consumer, basePath, Items.LIGHT_BLUE_DYE, EnumColor.INDIGO, BOPBlocks.ICY_IRIS);
+        dye(consumer, basePath, Items.DYE.lightBlue(), EnumColor.INDIGO, BOPBlocks.BLUE_HYDRANGEA);
+        largeDye(consumer, basePath, Items.DYE.lightBlue(), EnumColor.INDIGO, BOPBlocks.ICY_IRIS);
         //Light Gray
-        dye(consumer, basePath, Items.LIGHT_GRAY_DYE, EnumColor.GRAY, BOPBlocks.ENDBLOOM);
+        dye(consumer, basePath, Items.DYE.lightGray(), EnumColor.GRAY, BOPBlocks.ENDBLOOM);
         //White
-        dye(consumer, basePath, Items.WHITE_DYE, EnumColor.WHITE, BOPBlocks.WHITE_LAVENDER, BOPBlocks.WHITE_PETALS);
-        largeDye(consumer, basePath, Items.WHITE_DYE, EnumColor.WHITE, BOPBlocks.TALL_WHITE_LAVENDER);
+        dye(consumer, basePath, Items.DYE.white(), EnumColor.WHITE, BOPBlocks.WHITE_LAVENDER, BOPBlocks.WHITE_PETALS);
+        largeDye(consumer, basePath, Items.DYE.white(), EnumColor.WHITE, BOPBlocks.TALL_WHITE_LAVENDER);
         //Yellow
-        dye(consumer, basePath, Items.YELLOW_DYE, EnumColor.YELLOW, BOPBlocks.GOLDENROD);
+        dye(consumer, basePath, Items.DYE.yellow(), EnumColor.YELLOW, BOPBlocks.GOLDENROD);
     }
 
     private void dye(RecipeOutput consumer, String basePath, ItemLike output, EnumColor color, Block... inputs) {
